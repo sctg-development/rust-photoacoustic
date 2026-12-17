@@ -63,6 +63,7 @@ jobs:
 
     needs: build_web
     env:
+      COVERAGE_MIN: 60
       TESTS_TO_SKIP: "--skip test_acquisition_daemon --skip test_python_node_scipy_bandpass_filter_single_channel --skip test_python_node_scipy_bandpass_filter_dual_channel --skip test_rapidoc_shadow_dom_rendering --skip test_rapidoc_page_title --skip test_rapidoc_api_operations_visible --skip test_rapidoc_footer_github_link --skip rapidoc_playwright_test --skip test_rapidoc_json_code_block_rendering"
     strategy:
       fail-fast: false
@@ -489,9 +490,17 @@ jobs:
           echo "Disk space before code coverage:"
           df -h
           cd rust
-          cargo install cargo-tarpaulin
-          cargo tarpaulin --out Xml --output-dir . -- ${{ env.TESTS_TO_SKIP }}
-          ls -la cobertura.xml
+          rustup component add llvm-tools-preview
+          cargo install cargo-llvm-cov --locked
+          # Coverage floor (ratchet): the SIL target is 80 %. Raise COVERAGE_MIN as tests are
+          # added, never lower it. The Chebyshev/Cauer filter files are excluded because
+          # their design routine is unimplemented in sci-rs and the graph refuses them
+          # (see UNSUPPORTED_FILTER_TYPES in processing/graph.rs).
+          cargo llvm-cov --ignore-run-fail --lcov --output-path lcov.info \
+            --ignore-filename-regex 'filter/scipy_(cauer|cheby)_filter\.rs' \
+            --fail-under-lines ${{ env.COVERAGE_MIN }} \
+            -- ${{ env.TESTS_TO_SKIP }}
+          ls -la lcov.info
 
       # Check space left (Ubuntu)
       - name: Check disk space (Ubuntu)
@@ -506,7 +515,7 @@ jobs:
         if: matrix.os == 'ubuntu-latest' && matrix.cross == false
         uses: codecov/codecov-action@v5
         with:
-          files: ./rust/cobertura.xml
+          files: ./rust/lcov.info
           slug: sctg-development/rust-photoacoustic
           token: ${{ secrets.CODECOV_TOKEN }}
 

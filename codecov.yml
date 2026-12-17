@@ -1,0 +1,18 @@
+# Coverage policy. The analyser targets SIL: the objective is 80 % line coverage.
+# The project status is informational until the objective is reached (see COVERAGE_MIN in
+# .github/workflows/ci.yml, a ratchet that only goes up); new code must already meet it.
+coverage:
+  status:
+    project:
+      default:
+        target: 80%
+        informational: true
+    patch:
+      default:
+        target: 80%
+
+# Unimplemented in sci-rs 0.4.1 and refused by the processing graph
+# (UNSUPPORTED_FILTER_TYPES in rust/src/processing/graph.rs).
+ignore:
+  - "rust/src/preprocessing/filter/scipy_cauer_filter.rs"
+  - "rust/src/preprocessing/filter/scipy_cheby_filter.rs"
