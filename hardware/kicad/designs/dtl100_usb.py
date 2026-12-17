@@ -80,8 +80,9 @@ kit.R(S, G, "27R", "USB_DM_RAW", "USB_DM", desc="USB D- series termination (RP20
 
 # ---- power -------------------------------------------------------------------------------
 G = "Power"
-kit.part(S, G, "Device:Polyfuse", "500mA", "Fuse:Fuse_1206_3216Metric", {"1": "VBUS", "2": "VBUS_F"},
-         "MF-FSMF050X", "Resettable fuse: the board must not draw more than a USB port allows")
+# The MF-FSMF050X-2 is an 0603 part (LCSC C210357), hence the 0603 footprint.
+kit.part(S, G, "Device:Polyfuse", "500mA", "Fuse:Fuse_0603_1608Metric", {"1": "VBUS", "2": "VBUS_F"},
+         "MF-FSMF050X-2", "Resettable fuse: the board must not draw more than a USB port allows")
 kit.part(S, G, "Device:FerriteBead", "BLM31 120R 2A", L1206, {"1": "VBUS_F", "2": "+5V"},
          "BLM31PG121SN1L", "Isolates the USB cable from the HAT switching noise")
 kit.C(S, G, "10uF 10V", "+5V", "GND", C1206, desc="5 V bulk")
@@ -123,11 +124,13 @@ kit.C(S, G, "1uF", "DVDD", "GND", desc="DVDD decoupling")
 kit.C(S, G, "1uF", "+3V3", "GND", desc="Internal regulator input")
 kit.C(S, G, "100nF", "+3V3", "GND", desc="USB_VDD / ADC_AVDD decoupling")
 kit.part(S, G, "Device:Crystal_GND24", "12 MHz", "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm",
-         {"1": "XIN", "3": "XTAL_B", "2": "GND", "4": "GND"}, "ABM8-12.000MHZ-B2-T",
+         {"1": "XIN", "3": "XTAL_B", "2": "GND", "4": "GND"}, "ABM8G-12.000MHZ-18-D2Y-T",
          "12 MHz crystal required by the USB boot ROM")
 kit.R(S, G, "1k", "XTAL_B", "XOUT", desc="Drive-level limiting resistor (RP2040 hardware design guide)")
-kit.C(S, G, "15pF", "XIN", "GND", desc="Crystal load capacitor")
-kit.C(S, G, "15pF", "XTAL_B", "GND", desc="Crystal load capacitor")
+# Load capacitors for the ABM8G (CL = 18 pF, LCSC C596904): CL = C/2 + Cstray, with about 5 pF of
+# stray capacitance (RP2040 XIN/XOUT pins + traces), gives C = 2 x (18 - 5) = 26 pF -> 27 pF C0G.
+kit.C(S, G, "27pF", "XIN", "GND", mpn="C0G/NP0", desc="Crystal load capacitor (CL 18 pF)")
+kit.C(S, G, "27pF", "XTAL_B", "GND", mpn="C0G/NP0", desc="Crystal load capacitor (CL 18 pF)")
 kit.R(S, G, "10k", "+3V3", "RUN", desc="RUN pull-up (reset released)")
 kit.part(S, G, "Switch:SW_Push", "RESET", "Button_Switch_SMD:SW_Push_1P1T_NO_CK_KMR2",
          {"1": "RUN", "2": "GND"}, "KMR2", "Reset button")

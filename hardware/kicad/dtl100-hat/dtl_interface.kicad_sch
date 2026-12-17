@@ -3978,6 +3978,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C484743"
+      (at 53.34 121.92 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "Host to DTL100 buffers (3.3 V in, 5 V out)"
       (at 53.34 121.92 0)
       (effects
@@ -4414,6 +4420,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C14663"
+      (at 91.44 106.68 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "Host to DTL100 buffers (3.3 V in, 5 V out)"
       (at 91.44 106.68 0)
       (effects
@@ -4550,6 +4562,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C22775"
+      (at 101.6 111.76 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "Host to DTL100 buffers (3.3 V in, 5 V out)"
       (at 101.6 111.76 0)
       (effects
@@ -4619,6 +4637,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "Series resistor: ribbon cable damping"
+      (at 111.76 111.76 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C22775"
       (at 111.76 111.76 0)
       (effects
         (font
@@ -4698,6 +4722,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C22775"
+      (at 121.92 111.76 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "Host to DTL100 buffers (3.3 V in, 5 V out)"
       (at 121.92 111.76 0)
       (effects
@@ -4767,6 +4797,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "Series resistor: ribbon cable damping"
+      (at 132.08 114.3 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C22775"
       (at 132.08 114.3 0)
       (effects
         (font
@@ -4846,6 +4882,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C22775"
+      (at 142.24 111.76 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "Host to DTL100 buffers (3.3 V in, 5 V out)"
       (at 142.24 111.76 0)
       (effects
@@ -4915,6 +4957,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "Series resistor: ribbon cable damping"
+      (at 152.4 111.76 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C22775"
       (at 152.4 111.76 0)
       (effects
         (font
@@ -4994,6 +5042,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C22775"
+      (at 162.56 111.76 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "Host to DTL100 buffers (3.3 V in, 5 V out)"
       (at 162.56 111.76 0)
       (effects
@@ -5068,6 +5122,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C22775"
+      (at 172.72 114.3 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "Host to DTL100 buffers (3.3 V in, 5 V out)"
       (at 172.72 114.3 0)
       (effects
@@ -5137,6 +5197,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "ON_OFF_LAS = host request AND watchdog OK"
+      (at 55.88 187.96 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C113521"
       (at 55.88 187.96 0)
       (effects
         (font
@@ -5317,6 +5383,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C14663"
+      (at 93.98 182.88 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "Laser safety gates (hardware watchdog)"
       (at 93.98 182.88 0)
       (effects
@@ -5453,6 +5525,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C22775"
+      (at 104.14 190.5 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "Laser safety gates (hardware watchdog)"
       (at 104.14 190.5 0)
       (effects
@@ -5522,6 +5600,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "LASER_OFF = NOT (host run request AND watchdog OK)"
+      (at 144.78 187.96 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C473380"
       (at 144.78 187.96 0)
       (effects
         (font
@@ -5702,6 +5786,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C14663"
+      (at 180.34 182.88 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "Laser safety gates (hardware watchdog)"
       (at 180.34 182.88 0)
       (effects
@@ -5838,6 +5928,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C22775"
+      (at 190.5 190.5 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "Laser safety gates (hardware watchdog)"
       (at 190.5 190.5 0)
       (effects
@@ -5900,13 +5996,19 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
-    (property "MPN" "SN74HCT123D"
+    (property "MPN" "74HCT123D,653"
       (at 228.6 180.34 0)
       (effects
         (font
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "Watchdog: Q stays high ~0.37 s after each rising edge on HEARTBEAT_H (0.45 x R x C)"
+      (at 228.6 180.34 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C5961"
       (at 228.6 180.34 0)
       (effects
         (font
@@ -6088,13 +6190,19 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
-    (property "MPN" "SN74HCT123D"
+    (property "MPN" "74HCT123D,653"
       (at 274.32 180.34 0)
       (effects
         (font
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "Watchdog: Q stays high ~0.37 s after each rising edge on HEARTBEAT_H (0.45 x R x C)"
+      (at 274.32 180.34 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C5961"
       (at 274.32 180.34 0)
       (effects
         (font
@@ -6285,13 +6393,19 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
-    (property "MPN" "SN74HCT123D"
+    (property "MPN" "74HCT123D,653"
       (at 302.26 190.5 0)
       (effects
         (font
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "Watchdog: Q stays high ~0.37 s after each rising edge on HEARTBEAT_H (0.45 x R x C)"
+      (at 302.26 190.5 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C5961"
       (at 302.26 190.5 0)
       (effects
         (font
@@ -6435,6 +6549,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C14663"
+      (at 317.5 182.88 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "Laser safety gates (hardware watchdog)"
       (at 317.5 182.88 0)
       (effects
@@ -6571,6 +6691,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C2907070"
+      (at 327.66 182.88 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "Laser safety gates (hardware watchdog)"
       (at 327.66 182.88 0)
       (effects
@@ -6678,6 +6804,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C15849"
+      (at 337.82 182.88 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "Laser safety gates (hardware watchdog)"
       (at 337.82 182.88 0)
       (effects
@@ -6747,6 +6879,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "WD_OK to host: 10k / 20k divider = 3.33 V"
+      (at 347.98 182.88 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C25804"
       (at 347.98 182.88 0)
       (effects
         (font
@@ -6828,6 +6966,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "WD_OK divider"
+      (at 358.14 187.96 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C4184"
       (at 358.14 187.96 0)
       (effects
         (font
@@ -6945,6 +7089,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C25803"
+      (at 25.4 251.46 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "Safe defaults while the host is in reset"
       (at 25.4 251.46 0)
       (effects
@@ -7052,6 +7202,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "Pull-down: off / no heartbeat while the host pins float"
+      (at 35.56 251.46 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C25803"
       (at 35.56 251.46 0)
       (effects
         (font
@@ -7169,6 +7325,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C25803"
+      (at 45.72 254 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "Safe defaults while the host is in reset"
       (at 45.72 254 0)
       (effects
@@ -7276,6 +7438,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "Pull-down: off / no heartbeat while the host pins float"
+      (at 55.88 251.46 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C25803"
       (at 55.88 251.46 0)
       (effects
         (font
@@ -7393,6 +7561,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C25803"
+      (at 66.04 254 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "Safe defaults while the host is in reset"
       (at 66.04 254 0)
       (effects
@@ -7500,6 +7674,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "Pull-up: chip select idles high while the host pins float"
+      (at 76.2 241.3 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C25803"
       (at 76.2 241.3 0)
       (effects
         (font
@@ -7617,6 +7797,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C25803"
+      (at 86.36 241.3 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "Safe defaults while the host is in reset"
       (at 86.36 241.3 0)
       (effects
@@ -7724,6 +7910,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "Pull-up: chip select idles high while the host pins float"
+      (at 96.52 241.3 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C25803"
       (at 96.52 241.3 0)
       (effects
         (font
@@ -7841,6 +8033,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C21190"
+      (at 25.4 302.26 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "DTL100 status inputs"
       (at 25.4 302.26 0)
       (effects
@@ -7922,6 +8120,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C21190"
+      (at 35.56 299.72 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "DTL100 status inputs"
       (at 35.56 299.72 0)
       (effects
@@ -7998,6 +8202,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "Fault LED current limit"
+      (at 25.4 353.06 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C21190"
       (at 25.4 353.06 0)
       (effects
         (font
@@ -8108,6 +8318,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C2286"
+      (at 50.8 342.9 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "Indicators"
       (at 50.8 342.9 0)
       (effects
@@ -8182,6 +8398,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C21190"
+      (at 76.2 358.14 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "Indicators"
       (at 76.2 358.14 0)
       (effects
@@ -8251,6 +8473,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "TEC power enabled"
+      (at 93.98 342.9 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C72043"
       (at 93.98 342.9 0)
       (effects
         (font
@@ -8361,6 +8589,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C21190"
+      (at 119.38 358.14 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "Indicators"
       (at 119.38 358.14 0)
       (effects
@@ -8430,6 +8664,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "Laser relays on (ON/OFF_LAS)"
+      (at 137.16 342.9 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C72038"
       (at 137.16 342.9 0)
       (effects
         (font
@@ -8540,6 +8780,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C21190"
+      (at 162.56 358.14 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "Indicators"
       (at 162.56 358.14 0)
       (effects
@@ -8609,6 +8855,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "LASER_OFF asserted: laser current forced to zero"
+      (at 180.34 342.9 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C2286"
       (at 180.34 342.9 0)
       (effects
         (font
@@ -8719,6 +8971,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C21190"
+      (at 205.74 353.06 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "Indicators"
       (at 205.74 353.06 0)
       (effects
@@ -8788,6 +9046,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "Watchdog satisfied (host heartbeat present)"
+      (at 223.52 342.9 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C72043"
       (at 223.52 342.9 0)
       (effects
         (font

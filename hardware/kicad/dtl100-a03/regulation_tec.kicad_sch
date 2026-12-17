@@ -2449,6 +2449,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C25804"
+      (at 99.06 53.34 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "LTC1923 controller"
       (at 99.06 53.34 0)
       (effects
@@ -2730,6 +2736,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "Oscillator RT"
+      (at 129.54 50.8 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C25804"
       (at 129.54 50.8 0)
       (effects
         (font
@@ -3299,6 +3311,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C25803"
+      (at 187.96 50.8 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "LTC1923 controller"
       (at 187.96 50.8 0)
       (effects
@@ -3399,6 +3417,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "ILIM divider"
+      (at 198.12 53.34 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C25803"
       (at 198.12 53.34 0)
       (effects
         (font
@@ -3593,6 +3617,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C25804"
+      (at 228.6 50.8 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "LTC1923 controller"
       (at 228.6 50.8 0)
       (effects
@@ -3700,6 +3730,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "Pull-up of the H/C output"
+      (at 238.76 50.8 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C25804"
       (at 238.76 50.8 0)
       (effects
         (font
@@ -4572,6 +4608,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "Gain setting"
+      (at 139.7 111.76 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C21190"
       (at 139.7 111.76 0)
       (effects
         (font
@@ -5927,6 +5969,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C25804"
+      (at 78.74 220.98 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "Delta T buffer"
       (at 78.74 220.98 0)
       (effects
@@ -5996,6 +6044,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "Feedback (unity gain follower)"
+      (at 88.9 226.06 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C25804"
       (at 88.9 226.06 0)
       (effects
         (font
@@ -9016,6 +9070,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "Low-pass filter, fc = 160 Hz"
+      (at 101.6 388.62 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C21190"
       (at 101.6 388.62 0)
       (effects
         (font

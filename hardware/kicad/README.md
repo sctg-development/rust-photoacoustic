@@ -94,3 +94,23 @@ places the footprints, runs the DRC and writes the outputs.
   full scale is +/-4.096 V; calibrate in software.
 * **USB board**: the 12 MHz crystal, the 1 k BOOTSEL resistor and the flash follow the RP2040
   hardware design guide. Hold BOOTSEL while plugging USB to flash the firmware (UF2).
+
+## Sourcing (JLCPCB assembly / LCSC)
+
+Every symbol carries an `LCSC` field and each `output/bom.csv` an `LCSC Part #` column (JLCPCB
+assembly matching). The codes live in `tools/lcsc_parts.json`, keyed by `value|footprint|MPN`,
+built by `tools/lcsc_lookup.py` from the BOMs (JLCPCB parts index, 2026-12-17) and reviewed;
+generic passives use well-known JLCPCB Basic parts where one exists. To refresh:
+`python3 tools/lcsc_lookup.py dtl100-hat/output/bom.csv dtl100-usb/output/bom.csv tools/lcsc_parts.json`
+(existing entries are kept), review the diff, rebuild.
+
+Changes made for availability (2026-12-17):
+* SN74HCT123D -> **74HCT123D,653** (Nexperia, C5961), same pinout and timing law.
+* 25 MHz oscillator ASE-25.000MHZ-LC-T -> **TC32H4-25.000-33GNDTNL** (C5119013), same 3.2 x 2.5 mm
+  land pattern; pin 1 is tied high, which enables it whatever its enable polarity.
+* USB board: crystal ABM8-12.000MHZ-B2-T -> **ABM8G-12.000MHZ-18-D2Y-T** (C596904, CL 18 pF);
+  load capacitors recomputed to **27 pF C0G** (2 x (18 pF - ~5 pF stray)).
+* USB board: the MF-FSMF050X-2 fuse is an 0603 part: footprint changed to 0603.
+
+Still open: the IDC headers, pin headers and the Pi socket have no LCSC code (usually
+hand-soldered). The AD9833 costs about 12 USD per board.

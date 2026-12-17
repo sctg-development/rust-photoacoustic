@@ -35,3 +35,4 @@ config.sample.yaml
 # Coverage profiling artefacts
 *.profraw
 lcov.info
+SCH_QCNOSE-DTL100-A03.PDF

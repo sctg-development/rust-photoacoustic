@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/Users/rlemeill/Development/gas-analyzers/rust-photoacoustic/hardware/kicad/dtl100-a03/dtl100-a03.kicad_sch")
-		(date "2026-12-17T18:12:33")
+		(date "2026-12-17T18:48:59")
 		(tool "Eeschema 10.0.9")
 		(sheet
 			(number "1")
@@ -1674,6 +1674,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C4184")
+				(field
 					(name "Group") "Host connectors")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -1691,6 +1693,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C4184")
 			)
 			(property
 				(name "Group")
@@ -1740,6 +1746,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C21190")
+				(field
 					(name "Group") "TEC power relay")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -1757,6 +1765,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C21190")
 			)
 			(property
 				(name "Group")
@@ -1806,6 +1818,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C25804")
+				(field
 					(name "Group") "TEC power relay")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -1823,6 +1837,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C25804")
 			)
 			(property
 				(name "Group")
@@ -2268,6 +2286,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C4184")
+				(field
 					(name "Group") "Host connectors")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -2285,6 +2305,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C4184")
 			)
 			(property
 				(name "Group")
@@ -4326,6 +4350,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C21190")
+				(field
 					(name "Group") "Thermistor and error amplifier")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -4343,6 +4369,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C21190")
 			)
 			(property
 				(name "Group")
@@ -4590,6 +4620,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C25804")
+				(field
 					(name "Group") "LTC1923 controller")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -4607,6 +4639,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C25804")
 			)
 			(property
 				(name "Group")
@@ -4656,6 +4692,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C25804")
+				(field
 					(name "Group") "LTC1923 controller")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -4673,6 +4711,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C25804")
 			)
 			(property
 				(name "Group")
@@ -4788,6 +4830,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C25804")
+				(field
 					(name "Group") "LTC1923 controller")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -4805,6 +4849,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C25804")
 			)
 			(property
 				(name "Group")
@@ -4854,6 +4902,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C25804")
+				(field
 					(name "Group") "LTC1923 controller")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -4871,6 +4921,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C25804")
 			)
 			(property
 				(name "Group")
@@ -5316,6 +5370,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C21190")
+				(field
 					(name "Group") "TEC current readback")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -5333,6 +5389,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C21190")
 			)
 			(property
 				(name "Group")
@@ -5448,6 +5508,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C25804")
+				(field
 					(name "Group") "Delta T buffer")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -5465,6 +5527,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C25804")
 			)
 			(property
 				(name "Group")
@@ -5514,6 +5580,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C25804")
+				(field
 					(name "Group") "Delta T buffer")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -5531,6 +5599,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C25804")
 			)
 			(property
 				(name "Group")
@@ -5778,6 +5850,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C25803")
+				(field
 					(name "Group") "LTC1923 controller")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -5795,6 +5869,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C25803")
 			)
 			(property
 				(name "Group")
@@ -5844,6 +5922,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C25803")
+				(field
 					(name "Group") "LTC1923 controller")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -5861,6 +5941,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C25803")
 			)
 			(property
 				(name "Group")
@@ -8295,6 +8379,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C21190")
+				(field
 					(name "Group") "Laser relays (safety)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -8312,6 +8398,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C21190")
 			)
 			(property
 				(name "Group")
@@ -8361,6 +8451,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C21190")
+				(field
 					(name "Group") "Laser relays (safety)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -8378,6 +8470,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C21190")
 			)
 			(property
 				(name "Group")
@@ -8427,6 +8523,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C25804")
+				(field
 					(name "Group") "Laser relays (safety)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -8444,6 +8542,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C25804")
 			)
 			(property
 				(name "Group")
@@ -8691,6 +8793,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C22775")
+				(field
 					(name "Group") "Laser rail (LM1084)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -8708,6 +8812,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
 			)
 			(property
 				(name "Group")
@@ -8757,6 +8865,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C25804")
+				(field
 					(name "Group") "Laser rail (LM1084)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -8774,6 +8884,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C25804")
 			)
 			(property
 				(name "Group")
@@ -8823,6 +8937,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C21190")
+				(field
 					(name "Group") "Laser rail (LM1084)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -8840,6 +8956,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C21190")
 			)
 			(property
 				(name "Group")
@@ -9793,7 +9913,7 @@
 			(ref "C40")
 			(value "1u")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
-			(description "Sense filter")
+			(description "Sense node decoupling, in parallel with R23")
 			(fields
 				(field
 					(name "MPN") "generic X7R/X5R")
@@ -9805,7 +9925,7 @@
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "Sense filter")
+					(name "Description") "Sense node decoupling, in parallel with R23")
 			)
 			(libsource
 				(lib "Device")
@@ -10272,6 +10392,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C25804")
+				(field
 					(name "Group") "Current setpoint summer")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -10289,6 +10411,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C25804")
 			)
 			(property
 				(name "Group")
@@ -10338,6 +10464,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C25804")
+				(field
 					(name "Group") "Current setpoint summer")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -10355,6 +10483,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C25804")
 			)
 			(property
 				(name "Group")
@@ -10536,6 +10668,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C21190")
+				(field
 					(name "Group") "Current source")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -10553,6 +10687,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C21190")
 			)
 			(property
 				(name "Group")
@@ -10602,6 +10740,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C25804")
+				(field
 					(name "Group") "Current source")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -10619,6 +10759,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C25804")
 			)
 			(property
 				(name "Group")
@@ -10668,6 +10812,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C25804")
+				(field
 					(name "Group") "Current readback")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -10685,6 +10831,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C25804")
 			)
 			(property
 				(name "Group")
@@ -10734,6 +10884,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C21190")
+				(field
 					(name "Group") "Current source")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -10751,6 +10903,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C21190")
 			)
 			(property
 				(name "Group")
@@ -10795,10 +10951,12 @@
 			(ref "R22")
 			(value "10k")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
-			(description "Sense filter (with C40)")
+			(description "Feedback resistor from the sense node to the regulator input (with C8)")
 			(fields
 				(field
 					(name "MPN") "generic 1%")
+				(field
+					(name "LCSC") "C25804")
 				(field
 					(name "Group") "Current source")
 				(field
@@ -10807,7 +10965,7 @@
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "Sense filter (with C40)")
+					(name "Description") "Feedback resistor from the sense node to the regulator input (with C8)")
 			)
 			(libsource
 				(lib "Device")
@@ -10817,6 +10975,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C25804")
 			)
 			(property
 				(name "Group")
@@ -11196,6 +11358,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C23162")
+				(field
 					(name "Group") "Current readback")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -11213,6 +11377,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C23162")
 			)
 			(property
 				(name "Group")
@@ -14787,6 +14955,11 @@
 			(name "/Page 4: laser current source/GENE_1")
 			(class "Default")
 			(node
+				(ref "C40")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
 				(ref "Q2")
 				(pin "3")
 				(pinfunction "S_3")
@@ -14935,11 +15108,6 @@
 			(code "68")
 			(name "/Page 4: laser current source/SENSE_LAS")
 			(class "Default")
-			(node
-				(ref "C40")
-				(pin "1")
-				(pintype "passive")
-			)
 			(node
 				(ref "C8")
 				(pin "2")

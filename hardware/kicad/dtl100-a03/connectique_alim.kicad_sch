@@ -5268,6 +5268,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C4184"
+      (at 152.4 60.96 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "Host connectors"
       (at 152.4 60.96 0)
       (effects
@@ -5375,6 +5381,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "Pull-down: with the 10k pull-up to VCC the level is 3.33 V"
+      (at 162.56 55.88 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C4184"
       (at 162.56 55.88 0)
       (effects
         (font
@@ -7307,6 +7319,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C21190"
+      (at 124.46 218.44 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "TEC power relay"
       (at 124.46 218.44 0)
       (effects
@@ -7383,6 +7401,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "Gate pull-down: relay off by default"
+      (at 134.62 210.82 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C25804"
       (at 134.62 210.82 0)
       (effects
         (font

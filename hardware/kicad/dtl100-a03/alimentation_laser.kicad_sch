@@ -4756,6 +4756,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C22775"
+      (at 93.98 208.28 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "Laser rail (LM1084)"
       (at 93.98 208.28 0)
       (effects
@@ -5488,6 +5494,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C21190"
+      (at 193.04 215.9 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "Laser rail (LM1084)"
       (at 193.04 215.9 0)
       (effects
@@ -5564,6 +5576,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "Gate pull-down: rail enabled by default"
+      (at 203.2 210.82 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C25804"
       (at 203.2 210.82 0)
       (effects
         (font
@@ -6302,6 +6320,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C21190"
+      (at 226.06 274.32 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "Laser relays (safety)"
       (at 226.06 274.32 0)
       (effects
@@ -6378,6 +6402,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "Gate pull-down: laser relays off by default"
+      (at 236.22 266.7 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C25804"
       (at 236.22 266.7 0)
       (effects
         (font
@@ -6483,6 +6513,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "Laser bleed resistor"
+      (at 246.38 271.78 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C21190"
       (at 246.38 271.78 0)
       (effects
         (font

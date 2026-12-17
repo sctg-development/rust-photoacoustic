@@ -1431,6 +1431,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C25804"
+      (at 55.88 60.96 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "Current setpoint summer"
       (at 55.88 60.96 0)
       (effects
@@ -1649,6 +1655,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "Feedback"
+      (at 111.76 53.34 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C25804"
       (at 111.76 53.34 0)
       (effects
         (font
@@ -2542,6 +2554,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C21190"
+      (at 88.9 119.38 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "Current source"
       (at 88.9 119.38 0)
       (effects
@@ -2781,7 +2799,13 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
-    (property "Description" "Sense filter (with C40)"
+    (property "Description" "Feedback resistor from the sense node to the regulator input (with C8)"
+      (at 137.16 121.92 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C25804"
       (at 137.16 121.92 0)
       (effects
         (font
@@ -2820,7 +2844,7 @@
     (uuid "1c6b68a7-0ded-516d-a257-b787397a88bb"))
   (symbol
     (lib_id "Device:C")
-    (at 147.32 121.92 0)
+    (at 147.32 116.84 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom yes)
@@ -2828,43 +2852,43 @@
     (dnp no)
     (uuid "6783189a-5ebf-59d6-9dfb-10e3c7044ee8")
     (property "Reference" "C40"
-      (at 147.955 119.38 0)
+      (at 147.955 114.3 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Value" "1u"
-      (at 147.955 124.46 0)
+      (at 147.955 119.38 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-      (at 148.2852 125.73 0)
+      (at 148.2852 120.65 0)
       (effects
         (font
           (size 1.27 1.27))
         (hide yes)))
     (property "Datasheet" "~"
-      (at 147.32 121.92 0)
+      (at 147.32 116.84 0)
       (effects
         (font
           (size 1.27 1.27))
         (hide yes)))
     (property "MPN" "generic X7R/X5R"
-      (at 147.32 121.92 0)
+      (at 147.32 116.84 0)
       (effects
         (font
           (size 1.27 1.27))
         (hide yes)))
-    (property "Description" "Sense filter"
-      (at 147.32 121.92 0)
+    (property "Description" "Sense node decoupling, in parallel with R23"
+      (at 147.32 116.84 0)
       (effects
         (font
           (size 1.27 1.27))
         (hide yes)))
     (property "Group" "Current source"
-      (at 147.32 121.92 0)
+      (at 147.32 116.84 0)
       (effects
         (font
           (size 1.27 1.27))
@@ -2878,8 +2902,8 @@
         (path "/7b3553cf-5015-5bc1-9641-ecc254300125/97cc292b-059f-5295-a042-117ddd59574a"
           (reference "C40")
           (unit 1)))))
-  (label "SENSE_LAS"
-    (at 147.32 118.11 90)
+  (label "GENE_1"
+    (at 147.32 113.03 90)
     (fields_autoplaced yes)
     (effects
       (font
@@ -2888,7 +2912,7 @@
     (uuid "2dda5b87-2031-576f-b7e9-6aad90b2dcb2"))
   (symbol
     (lib_id "power:GND")
-    (at 147.32 125.73 0)
+    (at 147.32 120.65 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom no)
@@ -2896,24 +2920,24 @@
     (dnp no)
     (uuid "2f1c0326-6304-583f-a317-5441f759017a")
     (property "Reference" "#PWR158"
-      (at 147.32 132.08 0)
+      (at 147.32 127 0)
       (effects
         (font
           (size 1.27 1.27))
         (hide yes)))
     (property "Value" "GND"
-      (at 147.32 129.54 0)
+      (at 147.32 124.46 0)
       (effects
         (font
           (size 1.27 1.27))))
     (property "Footprint" ""
-      (at 147.32 125.73 0)
+      (at 147.32 120.65 0)
       (effects
         (font
           (size 1.27 1.27))
         (hide yes)))
     (property "Datasheet" "~"
-      (at 147.32 125.73 0)
+      (at 147.32 120.65 0)
       (effects
         (font
           (size 1.27 1.27))
@@ -3168,6 +3192,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C21190"
+      (at 193.04 124.46 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "Current source"
       (at 193.04 124.46 0)
       (effects
@@ -3244,6 +3274,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "Gate pull-down"
+      (at 203.2 119.38 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C25804"
       (at 203.2 119.38 0)
       (effects
         (font
@@ -3605,6 +3641,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "Low-pass filter (with C13)"
+      (at 86.36 185.42 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C25804"
       (at 86.36 185.42 0)
       (effects
         (font
@@ -4214,6 +4256,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "Gain resistor"
+      (at 213.36 182.88 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C23162"
       (at 213.36 182.88 0)
       (effects
         (font

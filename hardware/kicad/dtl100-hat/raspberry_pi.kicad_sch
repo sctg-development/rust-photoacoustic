@@ -2736,6 +2736,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C85841"
+      (at 27.94 127 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "Power from the Pi"
       (at 27.94 127 0)
       (effects
@@ -2838,6 +2844,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "5 V bulk"
+      (at 40.64 124.46 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C513767"
       (at 40.64 124.46 0)
       (effects
         (font
@@ -2981,6 +2993,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C14663"
+      (at 53.34 124.46 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "Power from the Pi"
       (at 53.34 124.46 0)
       (effects
@@ -3119,6 +3137,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C513767"
+      (at 66.04 124.46 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "Power from the Pi"
       (at 66.04 124.46 0)
       (effects
@@ -3252,6 +3276,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "3.3 V decoupling"
+      (at 78.74 124.46 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C14663"
       (at 78.74 124.46 0)
       (effects
         (font
@@ -3628,6 +3658,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C81195"
+      (at 40.64 205.74 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "HAT ID EEPROM"
       (at 40.64 205.74 0)
       (effects
@@ -3919,6 +3955,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C14663"
+      (at 68.58 200.66 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "HAT ID EEPROM"
       (at 68.58 200.66 0)
       (effects
@@ -4055,6 +4097,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C25804"
+      (at 78.74 200.66 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "HAT ID EEPROM"
       (at 78.74 200.66 0)
       (effects
@@ -4122,7 +4170,7 @@
     (at 99.06 193.04 0)
     (unit 1)
     (exclude_from_sim no)
-    (in_bom yes)
+    (in_bom no)
     (on_board yes)
     (dnp no)
     (uuid "fcb4899b-5b62-5d12-8f5a-44cbac09fe90")

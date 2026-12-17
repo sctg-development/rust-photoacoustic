@@ -72,8 +72,8 @@ if [ -f "$LAYOUT" ]; then
     "$KPY" "$LAYOUT" "$PRJ/$NAME.net" 2>&1 | grep -v wxApp || true
 
     echo "== outputs"
-    "$KC" sch export bom --fields 'Reference,Value,Footprint,MPN,${QUANTITY},Description' \
-        --labels 'Designator,Value,Footprint,MPN,Qty,Description' --group-by 'Value,Footprint,MPN' \
+    "$KC" sch export bom --fields 'Reference,Value,Footprint,MPN,LCSC,${QUANTITY},Description' \
+        --labels 'Designator,Value,Footprint,MPN,LCSC Part #,Qty,Description' --group-by 'Value,Footprint,MPN' \
         --ref-range-delimiter '' -o "$OUT/bom.csv" "$PRJ/$NAME.kicad_sch" >/dev/null 2>&1
     "$KC" sch export pdf -o "$OUT/$NAME-schematic.pdf" "$PRJ/$NAME.kicad_sch" >/dev/null 2>&1
     "$KC" pcb render --side top --width 1800 --height 2100 --quality basic -o "$OUT/render-top.png" \
