@@ -23,7 +23,7 @@ mod simulated_photoacoustic;
 pub mod stream;
 
 pub use daemon::AcquisitionDaemon;
-use file::FileSource;
+pub use file::FileSource;
 pub use microphone::MicrophoneSource;
 pub use mock::MockSource;
 pub use realtime_daemon::RealTimeAcquisitionDaemon;

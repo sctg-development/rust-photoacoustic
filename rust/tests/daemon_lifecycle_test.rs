@@ -31,8 +31,9 @@ fn free_port() -> u16 {
         .port()
 }
 
-/// Example configuration, restricted to simulated devices and private ports.
-fn simulated_config() -> Config {
+/// Example configuration, restricted to simulated devices and private ports. The returned
+/// directory receives the recordings and must stay alive as long as the daemon runs.
+fn simulated_config() -> (Config, tempfile::TempDir) {
     let example =
         std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("config.example.yaml"))
             .unwrap();
@@ -58,12 +59,32 @@ fn simulated_config() -> Config {
     config.modbus.enabled = true;
     config.modbus.address = "127.0.0.1".into();
     config.modbus.port = free_port();
-    config
+
+    // Record nodes write relative to the working directory by default: keep the repository
+    // clean by sending the recordings to a temporary directory.
+    let recordings = tempfile::tempdir().unwrap();
+    for node in config
+        .processing
+        .default_graph
+        .nodes
+        .iter_mut()
+        .filter(|n| n.node_type == "record")
+    {
+        if let Some(params) = node.parameters.as_object_mut() {
+            let name = format!("{}.wav", node.id);
+            params.insert(
+                "record_file".into(),
+                json!(recordings.path().join(name).to_str().unwrap()),
+            );
+        }
+    }
+    (config, recordings)
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn daemon_runs_is_reconfigured_live_and_shuts_down() {
-    let config = Arc::new(RwLock::new(simulated_config()));
+    let (config, _recordings) = simulated_config();
+    let config = Arc::new(RwLock::new(config));
     let mut daemon = Daemon::new();
     daemon
         .launch(config.clone())

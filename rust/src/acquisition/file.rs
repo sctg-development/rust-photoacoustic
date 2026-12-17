@@ -158,6 +158,22 @@ impl FileSource {
             ));
         }
 
+        // The frame reader only decodes 16-bit integer and 32-bit float samples. Any other
+        // depth (e.g. 24-bit PCM) would make every read fail, which the reader reports as an
+        // empty frame, i.e. a silent "end of file" with no data. Refuse it up front instead.
+        let supported = match spec.sample_format {
+            hound::SampleFormat::Int => spec.bits_per_sample == 16,
+            hound::SampleFormat::Float => spec.bits_per_sample == 32,
+        };
+        if !supported {
+            return Err(anyhow!(
+                "Unsupported WAV format: {:?} with {} bits per sample \
+                 (supported: 16-bit integer or 32-bit float)",
+                spec.sample_format,
+                spec.bits_per_sample
+            ));
+        }
+
         // Use frame_size from configuration instead of calculating
         let frame_size = config.frame_size as usize;
 
