@@ -1042,7 +1042,7 @@ impl ProcessingNode for UniversalActionNode {
     /// - "action_webhook" for HTTP callbacks
     /// - "action_database" for data logging
     fn node_type(&self) -> &str {
-        "action_generic_example"
+        "action_universal"
     }
 
     /// Check if this node can accept the given input type (required by ProcessingNode)
@@ -1218,7 +1218,7 @@ impl ActionNode for UniversalActionNode {
     /// ```yaml
     /// action_nodes:
     ///   - id: "co2_display"
-    ///     type: "action_generic_example"
+    ///     type: "action_universal"
     ///     monitored_nodes: ["concentration_co2"]  # NOT "peak_finder_co2"
     ///     concentration_threshold: 1000.0
     ///     amplitude_threshold: 0.8
@@ -1790,7 +1790,7 @@ mod tests {
             .with_update_interval(2000);
 
         assert_eq!(action_node.node_id(), "test_display");
-        assert_eq!(action_node.node_type(), "action_generic_example");
+        assert_eq!(action_node.node_type(), "action_universal");
         assert_eq!(action_node.buffer_size(), 150); // Test the configured capacity
         assert_eq!(
             action_node.get_monitored_node_ids(),
