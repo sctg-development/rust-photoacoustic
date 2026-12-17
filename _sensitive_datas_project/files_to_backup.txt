@@ -1,0 +1,5 @@
+# Files that must not live in git, backed up (encrypted) by _sensitive_datas/store_sensitive_datas.
+# .env holds CRYPTOKEN and the previous rotated keys (CRYPTOKEN_YYYYMMDD) needed to open
+# older archives from the git history.
+.env
+.claude/

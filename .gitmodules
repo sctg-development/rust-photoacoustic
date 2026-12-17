@@ -4,3 +4,6 @@
 [submodule "hardware/6C47543F-DEE8-4421-881E-CF5E1C8FF55D"]
 	path = hardware/6C47543F-DEE8-4421-881E-CF5E1C8FF55D
 	url = https://afs-vcs-eu1.365.altium.com/git/6C47543F-DEE8-4421-881E-CF5E1C8FF55D.git
+[submodule "_sensitive_datas"]
+	path = _sensitive_datas
+	url = https://github.com/sctg-development/_sensitive_datas.git
