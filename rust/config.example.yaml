@@ -274,7 +274,7 @@ processing:
     - id: "differential_detection"
       node_type: "channel_mixer"
       parameters:
-        strategy: add # Use 'add' for differential detection (adding the two channels at 180 degrees phase opposition)
+        strategy: subtract # Differential detection: left - right. The photoacoustic signal is in opposition of phase between the two microphones (it doubles), the ambient noise is in phase (common mode: it cancels)
 
     - id: "streaming_post_differential"
       node_type: "streaming"

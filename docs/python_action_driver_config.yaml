@@ -61,7 +61,8 @@ processing:
     - id: "differential_detection"
       node_type: "channel_mixer"
       parameters:
-        strategy: add
+        # Differential detection: left - right (signal in opposition of phase, noise in phase)
+        strategy: subtract
         
     - id: bandpass_filter
       node_type: filter

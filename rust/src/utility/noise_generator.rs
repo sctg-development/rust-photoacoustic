@@ -918,10 +918,14 @@ impl NoiseGenerator {
             // Microphone 1 (reference)
             let mic1_signal = photoacoustic_signal + total_background;
 
-            // Microphone 2 (phase-shifted, simulating opposite position in cell)
-            // Apply phase opposition correctly - signal is inverted, background is correlated
+            // Microphone 2 (phase-shifted, simulating opposite position in cell).
+            // The photoacoustic signal is multiplied by cos(phase_opposition): at 180 degrees
+            // (the documented default is 175) it is inverted, so the differential
+            // `mic1 - mic2` doubles the signal, while the background stays in phase
+            // (common mode) and cancels. An extra minus sign here used to invert the
+            // inversion, which put the signals in phase and cancelled them in the difference.
             let mic2_signal =
-                -photoacoustic_signal * actual_phase_opposition.cos() + total_background * 0.95;
+                photoacoustic_signal * actual_phase_opposition.cos() + total_background * 0.95;
 
             // === 11. APPLY SNR CONTROL ===
             // Calculate the actual differential signal (what we want to control)
@@ -941,7 +945,7 @@ impl NoiseGenerator {
 
             // Apply noise scaling to both channels
             let final_mic1 = photoacoustic_signal + total_background * noise_scale;
-            let final_mic2 = -photoacoustic_signal * actual_phase_opposition.cos()
+            let final_mic2 = photoacoustic_signal * actual_phase_opposition.cos()
                 + total_background * noise_scale * 0.95;
 
             // === 12. CONVERT TO 16-BIT INTEGER SAMPLES ===
@@ -1280,7 +1284,7 @@ impl NoiseGenerator {
             // Microphone 2: Phase-shifted signal simulating opposite cell position
             // Signal component is inverted, background shows reduced correlation
             let mic2_signal =
-                -photoacoustic_signal * actual_phase_opposition.cos() + total_background * 0.95;
+                photoacoustic_signal * actual_phase_opposition.cos() + total_background * 0.95;
 
             // === 11. SIGNAL-TO-NOISE RATIO CONTROL ===
             // Apply SNR scaling to achieve target differential signal quality
@@ -1300,7 +1304,7 @@ impl NoiseGenerator {
 
             // Apply noise scaling to both channels
             let final_mic1 = photoacoustic_signal + total_background * noise_scale;
-            let final_mic2 = -photoacoustic_signal * actual_phase_opposition.cos()
+            let final_mic2 = photoacoustic_signal * actual_phase_opposition.cos()
                 + total_background * noise_scale * 0.95;
 
             // === 12. DIGITAL CONVERSION WITH SOFT CLIPPING ===

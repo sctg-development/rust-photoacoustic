@@ -127,14 +127,11 @@ fn modulated_signal_responds_to_the_phase_opposition_parameter() {
     assert!((make(0.0) - make(180.0)).abs() > 1.0);
 }
 
-/// KNOWN DEFECT (not fixed: it changes the simulated signal used by the demo and the example
-/// thresholds). The documentation says "180 degrees = perfect opposition", but the generator
-/// computes `mic2 = -signal * cos(phase)`: at 180 degrees (and at the default 175) the two
-/// microphones are *in phase*, so the differential output cancels the signal.
-/// Remove `#[ignore]` once the sign is corrected in `generate_modulated_photoacoustic_stereo`
-/// and `generate_universal_photoacoustic_stereo`.
+/// At 180 degrees the photoacoustic signal must be in opposition between the microphones, so
+/// that the differential (left - right) doubles it and cancels the common-mode noise.
+/// Regression: the sign used to be inverted, which put the signals in phase at 180 degrees
+/// (and at the documented default of 175) and cancelled them in the difference.
 #[test]
-#[ignore = "known defect: phase opposition sign is inverted (see doc comment)"]
 fn documented_180_degrees_puts_the_microphones_in_anti_phase() {
     let s = NoiseGenerator::new(9).generate_modulated_photoacoustic_stereo(
         FS, FS, 0.01, 2000.0, 0.8, 0.6, 180.0, 0.0, 0.0, 50.0,
@@ -164,4 +161,105 @@ fn universal_generator_supports_both_modulation_modes() {
         assert_eq!(s.len(), FS as usize, "{mode}");
         assert!(rms(&s) > 0.0, "{mode} produces a signal");
     }
+}
+
+/// Amplitude of the component at `freq` (single-bin DFT).
+fn amplitude_at(x: &[f64], freq: f64) -> f64 {
+    let (mut re, mut im) = (0.0, 0.0);
+    for (i, v) in x.iter().enumerate() {
+        let a = 2.0 * std::f64::consts::PI * freq * i as f64 / FS as f64;
+        re += v * a.cos();
+        im += v * a.sin();
+    }
+    2.0 * re.hypot(im) / x.len() as f64
+}
+
+#[test]
+fn the_default_opposition_makes_the_differential_double_the_signal() {
+    // The documented default is 175 degrees: the difference left - right must carry about
+    // twice the amplitude of a single microphone at the resonance, not cancel it.
+    let generators: [(&str, Vec<i16>); 2] = [
+        (
+            "modulated",
+            NoiseGenerator::new(21).generate_modulated_photoacoustic_stereo(
+                FS, FS, 0.02, 2000.0, 0.8, 0.6, 175.0, 0.0, 0.0, 20.0,
+            ),
+        ),
+        (
+            "universal",
+            NoiseGenerator::new(21).generate_universal_photoacoustic_stereo(
+                FS,
+                FS,
+                0.02,
+                2000.0,
+                0.8,
+                0.6,
+                175.0,
+                0.0,
+                0.0,
+                20.0,
+                "amplitude",
+                0.005,
+                100.0,
+            ),
+        ),
+    ];
+    for (name, stereo) in generators {
+        let (left, right) = split(&stereo);
+        let difference: Vec<f64> = left.iter().zip(&right).map(|(l, r)| l - r).collect();
+        let ratio = amplitude_at(&difference, 2000.0) / amplitude_at(&left, 2000.0);
+        assert!(
+            ratio > 1.5,
+            "{name}: differential/single-mic amplitude ratio {ratio:.2}"
+        );
+    }
+}
+
+#[test]
+fn subtracting_the_channels_keeps_the_signal_and_adding_them_cancels_it() {
+    // Convention of the whole chain: the simulated signal is in opposition of phase, so the
+    // differential detection (channel_mixer / subtract) must double it, whereas an `add`
+    // mixer would cancel it. The example configuration must use `subtract`.
+    use rust_photoacoustic::processing::nodes::{
+        ChannelMixerNode, MixStrategy, ProcessingData, ProcessingNode,
+    };
+    let stereo = NoiseGenerator::new(33).generate_universal_photoacoustic_stereo(
+        FS,
+        FS,
+        0.02,
+        2000.0,
+        0.8,
+        0.6,
+        175.0,
+        0.0,
+        0.0,
+        20.0,
+        "amplitude",
+        0.005,
+        100.0,
+    );
+    let (l, r) = split(&stereo);
+    let frame = ProcessingData::DualChannel {
+        channel_a: l.iter().map(|&v| (v / 32768.0) as f32).collect(),
+        channel_b: r.iter().map(|&v| (v / 32768.0) as f32).collect(),
+        sample_rate: FS,
+        timestamp: 0,
+        frame_number: 0,
+    };
+    let mut mix = |strategy: MixStrategy| -> f64 {
+        let mut node = ChannelMixerNode::new("mix".into(), strategy);
+        match node.process(frame.clone()).unwrap() {
+            ProcessingData::SingleChannel { samples, .. } => {
+                let x: Vec<f64> = samples.iter().map(|&v| v as f64).collect();
+                amplitude_at(&x, 2000.0)
+            }
+            other => panic!("unexpected {other:?}"),
+        }
+    };
+    let subtracted = mix(MixStrategy::Subtract);
+    let added = mix(MixStrategy::Add);
+    assert!(
+        subtracted > 20.0 * added,
+        "subtract {subtracted:.4} vs add {added:.4}"
+    );
 }

@@ -272,3 +272,47 @@ async fn daemon_regulates_the_mock_cell_and_stops_cleanly() {
     running.store(false, Ordering::SeqCst);
     daemon.stop().await.unwrap();
 }
+
+#[tokio::test]
+async fn legacy_manager_builds_from_a_mock_bus_and_starts_and_stops() {
+    use rust_photoacoustic::thermal_regulation::ThermalRegulationManager;
+    let cfg = mock_thermal_config();
+    let mut manager = ThermalRegulationManager::new(cfg).expect("mock bus is always available");
+    manager.start().await.unwrap();
+    manager.stop().await.unwrap();
+}
+
+#[tokio::test]
+async fn missing_hardware_buses_are_reported_as_errors_not_panics() {
+    use rust_photoacoustic::thermal_regulation::ThermalRegulationManager;
+    let cfg = mock_thermal_config();
+    let regulator = cfg.regulators[0].clone();
+    let mock_bus = cfg.i2c_buses.get(&regulator.i2c_bus).unwrap().clone();
+
+    // A native I2C device node that does not exist, and a CP2112 USB bridge that is not plugged.
+    for bus_type in [I2CBusType::Native, I2CBusType::Cp2112] {
+        let bus_type_name = format!("{bus_type:?}");
+        let mut bus = mock_bus.clone();
+        bus.bus_type = bus_type;
+        bus.device = "/dev/no-such-i2c-device".into();
+        // The hardware may be opened when the driver is created, when it is initialised or
+        // at the first read; an absent bus must surface as an error at the latest there.
+        // KNOWN GAP: the native I2C driver (Raspberry Pi bus) is a stub whose read/write
+        // always return "Native I2C driver not yet implemented", so for `Native` the error
+        // only appears at the first temperature read.
+        let failed = match create_thermal_regulation_driver(&bus, &regulator) {
+            Err(_) => true,
+            Ok(mut driver) => {
+                driver.initialize().await.is_err() || driver.read_temperature().await.is_err()
+            }
+        };
+        assert!(
+            failed,
+            "{bus_type_name}: a driver for an absent bus must fail"
+        );
+        let mut broken = cfg.clone();
+        broken.i2c_buses.insert(regulator.i2c_bus.clone(), bus);
+        // Building the legacy manager may or may not open the bus; it must not panic.
+        let _ = ThermalRegulationManager::new(broken);
+    }
+}

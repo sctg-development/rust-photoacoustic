@@ -195,3 +195,116 @@ async fn reconfiguring_a_daemon_that_never_started_is_refused() {
         .is_err());
     daemon.shutdown();
 }
+
+/// Administrator token for the configuration under test (same helper as the API tests).
+fn admin_token(config: &Config) -> String {
+    use rust_photoacoustic::utility::jwt_token::{
+        ConfigLoader, JwtAlgorithm, TokenCreationParams, TokenCreator,
+    };
+    let loader = ConfigLoader::from_config(config).unwrap();
+    let creator = TokenCreator::new(&loader).unwrap();
+    creator
+        .create_token(&TokenCreationParams {
+            user_id: "administrator".into(),
+            client_id: "LaserSmartClient".into(),
+            algorithm: JwtAlgorithm::RS256,
+            duration_seconds: 300,
+        })
+        .unwrap()
+        .token
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn thermal_api_serves_the_regulation_data_behind_authentication() {
+    let (config, _recordings) = simulated_config();
+    let port = config.visualization.port;
+    let token = admin_token(&config);
+    let config = Arc::new(RwLock::new(config));
+    let mut daemon = Daemon::new();
+    daemon.launch(config).await.expect("daemon starts");
+
+    let client = reqwest::ClientBuilder::new()
+        .timeout(Duration::from_secs(30))
+        .danger_accept_invalid_certs(true)
+        .danger_accept_invalid_hostnames(true)
+        .build()
+        .unwrap();
+    let base = format!("https://localhost:{port}");
+    let get = |path: &str, auth: bool| {
+        let mut req = client.get(format!("{base}{path}"));
+        if auth {
+            req = req.header("Authorization", format!("Bearer {token}"));
+        }
+        req.send()
+    };
+
+    // Wait (bounded) until the regulator has produced a sample.
+    let mut temperatures = json!({});
+    for _ in 0..60 {
+        tokio::time::sleep(Duration::from_millis(500)).await;
+        if let Ok(resp) = get("/api/thermal/temperatures", true).await {
+            if resp.status() == 200 {
+                temperatures = resp.json().await.unwrap_or(json!({}));
+                if temperatures.get(MOCK_REGULATOR).is_some() {
+                    break;
+                }
+            }
+        }
+    }
+    let current = &temperatures[MOCK_REGULATOR];
+    assert!(current["temperature_celsius"].is_number(), "{temperatures}");
+    assert!(current["status"].is_string());
+
+    let regulators: serde_json::Value = get("/api/thermal/regulators", true)
+        .await
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert!(regulators
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|r| r == MOCK_REGULATOR));
+
+    let page = get(
+        &format!("/api/thermal?steps=1&regulators={MOCK_REGULATOR}&page=1&limit=5"),
+        true,
+    )
+    .await
+    .unwrap();
+    assert_eq!(page.status(), 200);
+    let page: serde_json::Value = page.json().await.unwrap();
+    assert_eq!(page["pagination"]["page"], 1);
+    assert_eq!(page["pagination"]["limit"], 5);
+    assert!(page["data"][MOCK_REGULATOR].is_array(), "{page}");
+    assert_eq!(page["filters"]["included_regulators"][0], MOCK_REGULATOR);
+
+    // Time filters, an unknown regulator and malformed values must not crash the endpoint.
+    for query in [
+        "/api/thermal?from=0&to=99999999999",
+        "/api/thermal?from=not-a-time",
+        "/api/thermal?regulators=ghost",
+        "/api/thermal?page=0&limit=0",
+        "/api/thermal?steps=0",
+    ] {
+        let status = get(query, true).await.unwrap().status();
+        assert!(status.as_u16() < 500, "{query} -> {status}");
+    }
+
+    // Everything under /api/thermal requires a valid token.
+    for path in [
+        "/api/thermal/regulators",
+        "/api/thermal/temperatures",
+        "/api/thermal",
+    ] {
+        assert_eq!(
+            get(path, false).await.unwrap().status(),
+            401,
+            "{path} without a token"
+        );
+    }
+
+    daemon.shutdown();
+    let _ = tokio::time::timeout(Duration::from_secs(30), daemon.join()).await;
+}

@@ -29,6 +29,8 @@ flowchart TD
 
 Le système utilise une configuration différentielle où deux microphones sont positionnés en opposition de phase approximative (θ ≈ 175°-185°) dans la cellule de résonance. Cette géométrie permet la suppression du bruit de mode commun par soustraction des signaux.
 
+> **Convention de traitement.** Le signal photoacoustique est en opposition de phase entre les deux microphones, alors que le bruit ambiant est en phase (mode commun). La détection différentielle doit donc **soustraire** les canaux (`channel_mixer` avec `strategy: subtract`, c'est-à-dire gauche − droite) : le signal est doublé et le bruit commun s'annule. Additionner les canaux ferait l'inverse (signal annulé, bruit additionné). Dans le simulateur, `phase_opposition_degrees = 180` correspond à une opposition parfaite ; la valeur par défaut (175°) laisse un résidu de 0,4 % du signal.
+
 ### 1.2 Principe de Fonctionnement
 
 1. **Excitation optique** : Un laser modulé à la fréquence de résonance (f₀ ≈ 2 kHz) génère des ondes acoustiques par effet photoacoustique
