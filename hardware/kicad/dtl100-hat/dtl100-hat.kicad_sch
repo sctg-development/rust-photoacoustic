@@ -1,0 +1,146 @@
+(kicad_sch
+  (version 20250114)
+  (generator "eeschema")
+  (generator_version "9.0")
+  (uuid "7b3553cf-5015-5bc1-9641-ecc254300125")
+  (paper "A3")
+  (title_block
+    (title "DTL100 Raspberry Pi HAT")
+    (date "2026-12-17")
+    (rev "0.1")
+    (company "SCTG Development")
+    (comment 1 "Raspberry Pi HAT interfacing the DTL100-A03 TEC / laser driver")
+    (comment 2 "Top level"))
+  (lib_symbols)
+  (sheet
+    (at 30.48 50.8)
+    (size 88.9 30.48)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (fields_autoplaced yes)
+    (stroke
+      (width 0.1524)
+      (type solid))
+    (fill
+      (color 0 0 0 0.0000))
+    (uuid "124c1c2a-7787-557f-9b8f-33a891dd9508")
+    (property "Sheetname" "Raspberry Pi header, power, ID EEPROM"
+      (at 30.48 50.0884 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left bottom)))
+    (property "Sheetfile" "raspberry_pi.kicad_sch"
+      (at 30.48 81.8646 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left top)))
+    (instances
+      (project "dtl100-hat"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125"
+          (page "2")))))
+  (sheet
+    (at 150.48 50.8)
+    (size 88.9 30.48)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (fields_autoplaced yes)
+    (stroke
+      (width 0.1524)
+      (type solid))
+    (fill
+      (color 0 0 0 0.0000))
+    (uuid "c6e65245-91bd-57dd-b9aa-4645bd645fcb")
+    (property "Sheetname" "DTL100 interface and laser safety"
+      (at 150.48 50.0884 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left bottom)))
+    (property "Sheetfile" "dtl_interface.kicad_sch"
+      (at 150.48 81.8646 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left top)))
+    (instances
+      (project "dtl100-hat"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125"
+          (page "3")))))
+  (sheet
+    (at 270.48 50.8)
+    (size 88.9 30.48)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (fields_autoplaced yes)
+    (stroke
+      (width 0.1524)
+      (type solid))
+    (fill
+      (color 0 0 0 0.0000))
+    (uuid "a5ae47f5-a14d-5f2b-83d3-0cbbd0a20f31")
+    (property "Sheetname" "Analog readback (ADS1115)"
+      (at 270.48 50.0884 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left bottom)))
+    (property "Sheetfile" "adc.kicad_sch"
+      (at 270.48 81.8646 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left top)))
+    (instances
+      (project "dtl100-hat"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125"
+          (page "4")))))
+  (sheet
+    (at 30.48 110.8)
+    (size 88.9 30.48)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (fields_autoplaced yes)
+    (stroke
+      (width 0.1524)
+      (type solid))
+    (fill
+      (color 0 0 0 0.0000))
+    (uuid "eb942a30-edb8-5ec7-9856-b7c24364304a")
+    (property "Sheetname" "Laser modulation (AD9833)"
+      (at 30.48 110.0884 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left bottom)))
+    (property "Sheetfile" "modulation.kicad_sch"
+      (at 30.48 141.8646 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left top)))
+    (instances
+      (project "dtl100-hat"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125"
+          (page "5")))))
+  (text "DTL100 Raspberry Pi HAT (non-official outline, HAT ID EEPROM fitted)\n\nDrives a DTL100-A03 TEC / laser driver through J5 (control, 2x13) and J3 (measures, 2x10).\nInterface description: hardware/doc/dtl100-a03-interface.md.\n\nSAFETY: ON/OFF_LAS = ON_LAS and WD_OK; LASER_OFF = NOT (LASER_RUN and WD_OK).\nWD_OK is the output of a retriggerable monostable (74HCT123, about 0.37 s): the Pi must toggle\nGPIO6 (HEARTBEAT) at 10 Hz or more, otherwise the laser is switched off in hardware.\nAt boot every enable is pulled low and the laser stays off until the heartbeat starts.\n\nGPIO map (BCM): SPI0 GPIO10/11 + CE0 (CS_TEC) GPIO8 + CE1 (CS_LAS) GPIO7, GPIO25 AD9833 FSYNC,\nGPIO17 ON_TEC, GPIO27 ON_LAS, GPIO22 LASER_RUN, GPIO23 ON_REG, GPIO24 FAULT in, GPIO5 H/C in,\nGPIO6 HEARTBEAT, GPIO12 WD_OK in, GPIO4 ADS1115 ALERT, GPIO2/3 I2C.\nI2C: ADS1115 0x48 and 0x49, HAT EEPROM 0x50 on ID_SD / ID_SC.\nSPI modes: LTC2641 mode 0 (16 bits, no command bits), AD9833 mode 2.\nThe DTL100 logic is 5 V: 74AHCT buffers translate the 3.3 V Pi outputs. FAULT and H/C come back\nat 3.33 V from the DTL100 (10k pull-up to 5 V, 20k pull-down)."
+    (exclude_from_sim no)
+    (at 30.48 200.66 0)
+    (effects
+      (font
+        (size 1.778 1.778))
+      (justify left bottom))
+    (uuid "a0256820-8651-5959-8387-c573af142757"))
+  (sheet_instances
+    (path "/"
+      (page "1")))
+  (embedded_fonts no))

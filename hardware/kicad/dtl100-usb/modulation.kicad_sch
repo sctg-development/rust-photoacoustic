@@ -1,0 +1,3734 @@
+(kicad_sch
+  (version 20250114)
+  (generator "eeschema")
+  (generator_version "9.0")
+  (uuid "eb942a30-edb8-5ec7-9856-b7c24364304a")
+  (paper "A3")
+  (title_block
+    (title "Laser modulation (AD9833)")
+    (date "2026-12-17")
+    (rev "0.1")
+    (company "SCTG Development")
+    (comment 1 "USB (RP2040) interface board for the DTL100-A03 TEC / laser driver")
+    (comment 2 "Sheet: Laser modulation (AD9833)"))
+  (lib_symbols
+    (symbol "Amplifier_Operational:MCP6002-xSN"
+      (pin_names
+        (offset 0.127))
+      (exclude_from_sim no)
+      (in_bom yes)
+      (on_board yes)
+      (in_pos_files yes)
+      (duplicate_pin_numbers_are_jumpers no)
+      (property "Reference" "U"
+        (at 0 5.08 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (effects
+          (font
+            (size 1.27 1.27))
+          (justify left)))
+      (property "Value" "MCP6002-xSN"
+        (at 0 -5.08 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (effects
+          (font
+            (size 1.27 1.27))
+          (justify left)))
+      (property "Footprint" ""
+        (at 0 0 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (hide yes)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/21733j.pdf"
+        (at 0 0 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (hide yes)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Description" "1MHz, Low-Power Op Amp, SOIC-8"
+        (at 0 0 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (hide yes)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "ki_locked" ""
+        (at 0 0 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "ki_keywords" "dual opamp"
+        (at 0 0 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (hide yes)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "ki_fp_filters" "SOIC*3.9x4.9mm*P1.27mm* DIP*W7.62mm* TO*99* OnSemi*Micro8* TSSOP*3x3mm*P0.65mm* TSSOP*4.4x3mm*P0.65mm* MSOP*3x3mm*P0.65mm* SSOP*3.9x4.9mm*P0.635mm* LFCSP*2x2mm*P0.5mm* *SIP* SOIC*5.3x6.2mm*P1.27mm*"
+        (at 0 0 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (hide yes)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (symbol "MCP6002-xSN_1_1"
+        (polyline
+          (pts
+            (xy -5.08 5.08)
+            (xy 5.08 0)
+            (xy -5.08 -5.08)
+            (xy -5.08 5.08))
+          (stroke
+            (width 0.254)
+            (type default))
+          (fill
+            (type background)))
+        (pin output line
+          (at 7.62 0 180)
+          (length 2.54)
+          (name ""
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "1"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin input line
+          (at -7.62 -2.54 0)
+          (length 2.54)
+          (name "-"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "2"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin input line
+          (at -7.62 2.54 0)
+          (length 2.54)
+          (name "+"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "3"
+            (effects
+              (font
+                (size 1.27 1.27))))))
+      (symbol "MCP6002-xSN_2_1"
+        (polyline
+          (pts
+            (xy -5.08 5.08)
+            (xy 5.08 0)
+            (xy -5.08 -5.08)
+            (xy -5.08 5.08))
+          (stroke
+            (width 0.254)
+            (type default))
+          (fill
+            (type background)))
+        (pin input line
+          (at -7.62 2.54 0)
+          (length 2.54)
+          (name "+"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "5"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin input line
+          (at -7.62 -2.54 0)
+          (length 2.54)
+          (name "-"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "6"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin output line
+          (at 7.62 0 180)
+          (length 2.54)
+          (name ""
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "7"
+            (effects
+              (font
+                (size 1.27 1.27))))))
+      (symbol "MCP6002-xSN_3_1"
+        (pin power_in line
+          (at -2.54 -7.62 90)
+          (length 3.81)
+          (name "V-"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "4"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin power_in line
+          (at -2.54 7.62 270)
+          (length 3.81)
+          (name "V+"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "8"
+            (effects
+              (font
+                (size 1.27 1.27))))))
+      (embedded_fonts no))
+    (symbol "Device:C"
+      (pin_numbers
+        (hide yes))
+      (pin_names
+        (offset 0.254))
+      (exclude_from_sim no)
+      (in_bom yes)
+      (on_board yes)
+      (in_pos_files yes)
+      (duplicate_pin_numbers_are_jumpers no)
+      (property "Reference" "C"
+        (at 0.635 2.54 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (effects
+          (font
+            (size 1.27 1.27))
+          (justify left)))
+      (property "Value" "C"
+        (at 0.635 -2.54 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (effects
+          (font
+            (size 1.27 1.27))
+          (justify left)))
+      (property "Footprint" ""
+        (at 0.9652 -3.81 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (hide yes)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Datasheet" ""
+        (at 0 0 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (hide yes)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Description" "Unpolarized capacitor"
+        (at 0 0 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (hide yes)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "ki_keywords" "cap capacitor"
+        (at 0 0 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (hide yes)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "ki_fp_filters" "C_*"
+        (at 0 0 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (hide yes)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (symbol "C_0_1"
+        (polyline
+          (pts
+            (xy -2.032 0.762)
+            (xy 2.032 0.762))
+          (stroke
+            (width 0.508)
+            (type default))
+          (fill
+            (type none)))
+        (polyline
+          (pts
+            (xy -2.032 -0.762)
+            (xy 2.032 -0.762))
+          (stroke
+            (width 0.508)
+            (type default))
+          (fill
+            (type none))))
+      (symbol "C_1_1"
+        (pin passive line
+          (at 0 3.81 270)
+          (length 2.794)
+          (name ""
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "1"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin passive line
+          (at 0 -3.81 90)
+          (length 2.794)
+          (name ""
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "2"
+            (effects
+              (font
+                (size 1.27 1.27))))))
+      (embedded_fonts no))
+    (symbol "Device:R"
+      (pin_numbers
+        (hide yes))
+      (pin_names
+        (offset 0))
+      (exclude_from_sim no)
+      (in_bom yes)
+      (on_board yes)
+      (in_pos_files yes)
+      (duplicate_pin_numbers_are_jumpers no)
+      (property "Reference" "R"
+        (at 2.032 0 90)
+        (show_name no)
+        (do_not_autoplace no)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Value" "R"
+        (at 0 0 90)
+        (show_name no)
+        (do_not_autoplace no)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Footprint" ""
+        (at -1.778 0 90)
+        (show_name no)
+        (do_not_autoplace no)
+        (hide yes)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Datasheet" ""
+        (at 0 0 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (hide yes)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Description" "Resistor"
+        (at 0 0 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (hide yes)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "ki_keywords" "R res resistor"
+        (at 0 0 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (hide yes)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "ki_fp_filters" "R_*"
+        (at 0 0 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (hide yes)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (symbol "R_0_1"
+        (rectangle
+          (start -1.016 -2.54)
+          (end 1.016 2.54)
+          (stroke
+            (width 0.254)
+            (type default))
+          (fill
+            (type none))))
+      (symbol "R_1_1"
+        (pin passive line
+          (at 0 3.81 270)
+          (length 1.27)
+          (name ""
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "1"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin passive line
+          (at 0 -3.81 90)
+          (length 1.27)
+          (name ""
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "2"
+            (effects
+              (font
+                (size 1.27 1.27))))))
+      (embedded_fonts no))
+    (symbol "Interface:AD9833xRM"
+      (exclude_from_sim no)
+      (in_bom yes)
+      (on_board yes)
+      (in_pos_files yes)
+      (duplicate_pin_numbers_are_jumpers no)
+      (property "Reference" "U"
+        (at -12.7 11.43 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (effects
+          (font
+            (size 1.27 1.27))
+          (justify left)))
+      (property "Value" "AD9833xRM"
+        (at 5.08 11.43 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (effects
+          (font
+            (size 1.27 1.27))
+          (justify left)))
+      (property "Footprint" "Package_SO:MSOP-10_3x3mm_P0.5mm"
+        (at 0 -15.24 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (hide yes)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/ad9833.pdf"
+        (at -1.27 7.62 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (hide yes)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Description" "10 bit 25 MHz Programmable Waveform Generator, 2.3V to 5.5V, 12.65mW, MSOP-10"
+        (at 0 0 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (hide yes)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "ki_keywords" "Direct Digital Synthesizer DDS"
+        (at 0 0 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (hide yes)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "ki_fp_filters" "MSOP*3x3mm*P0.5mm*"
+        (at 0 0 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (hide yes)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (symbol "AD9833xRM_0_1"
+        (rectangle
+          (start -12.7 10.16)
+          (end 12.7 -10.16)
+          (stroke
+            (width 0.254)
+            (type default))
+          (fill
+            (type background))))
+      (symbol "AD9833xRM_1_1"
+        (pin passive line
+          (at 15.24 2.54 180)
+          (length 2.54)
+          (name "COMP"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "1"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin power_in line
+          (at 2.54 12.7 270)
+          (length 2.54)
+          (name "VDD"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "2"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin power_in line
+          (at -2.54 12.7 270)
+          (length 2.54)
+          (name "CAP/2.5V"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "3"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin power_in line
+          (at -2.54 -12.7 90)
+          (length 2.54)
+          (name "DGND"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "4"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin input line
+          (at -15.24 -5.08 0)
+          (length 2.54)
+          (name "MCLK"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "5"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin input line
+          (at -15.24 2.54 0)
+          (length 2.54)
+          (name "SDATA"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "6"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin input line
+          (at -15.24 5.08 0)
+          (length 2.54)
+          (name "SCLK"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "7"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin input line
+          (at -15.24 0 0)
+          (length 2.54)
+          (name "~{FSYNC}"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "8"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin power_in line
+          (at 2.54 -12.7 90)
+          (length 2.54)
+          (name "AGND"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "9"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin output line
+          (at 15.24 -2.54 180)
+          (length 2.54)
+          (name "VOUT"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "10"
+            (effects
+              (font
+                (size 1.27 1.27))))))
+      (embedded_fonts no))
+    (symbol "Oscillator:ASE-xxxMHz"
+      (pin_names
+        (offset 0.254))
+      (exclude_from_sim no)
+      (in_bom yes)
+      (on_board yes)
+      (in_pos_files yes)
+      (duplicate_pin_numbers_are_jumpers no)
+      (property "Reference" "Y"
+        (at -5.08 6.35 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (effects
+          (font
+            (size 1.27 1.27))
+          (justify left)))
+      (property "Value" "ASE-xxxMHz"
+        (at 1.27 -6.35 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (effects
+          (font
+            (size 1.27 1.27))
+          (justify left)))
+      (property "Footprint" "Oscillator:Oscillator_SMD_Abracon_ASE-4Pin_3.2x2.5mm"
+        (at 17.78 -8.89 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (hide yes)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Datasheet" "http://www.abracon.com/Oscillators/ASV.pdf"
+        (at -2.54 0 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (hide yes)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Description" "3.3V CMOS SMD Crystal Clock Oscillator, Abracon"
+        (at 0 0 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (hide yes)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "ki_keywords" "3.3V CMOS SMD Crystal Clock Oscillator"
+        (at 0 0 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (hide yes)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "ki_fp_filters" "Oscillator*SMD*Abracon*ASE*3.2x2.5mm*"
+        (at 0 0 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (hide yes)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (symbol "ASE-xxxMHz_0_1"
+        (rectangle
+          (start -5.08 5.08)
+          (end 5.08 -5.08)
+          (stroke
+            (width 0.254)
+            (type default))
+          (fill
+            (type background)))
+        (polyline
+          (pts
+            (xy -1.27 -0.762)
+            (xy -1.016 -0.762)
+            (xy -1.016 0.762)
+            (xy -0.508 0.762)
+            (xy -0.508 -0.762)
+            (xy 0 -0.762)
+            (xy 0 0.762)
+            (xy 0.508 0.762)
+            (xy 0.508 -0.762)
+            (xy 0.762 -0.762))
+          (stroke
+            (width 0)
+            (type default))
+          (fill
+            (type none))))
+      (symbol "ASE-xxxMHz_1_1"
+        (pin input line
+          (at -7.62 0 0)
+          (length 2.54)
+          (name "EN"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "1"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin power_in line
+          (at 0 -7.62 90)
+          (length 2.54)
+          (name "GND"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "2"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin output line
+          (at 7.62 0 180)
+          (length 2.54)
+          (name "OUT"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "3"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin power_in line
+          (at 0 7.62 270)
+          (length 2.54)
+          (name "Vdd"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "4"
+            (effects
+              (font
+                (size 1.27 1.27))))))
+      (embedded_fonts no))
+    (symbol "power:+3V3"
+      (power global)
+      (pin_numbers
+        (hide yes))
+      (pin_names
+        (offset 0)
+        (hide yes))
+      (exclude_from_sim no)
+      (in_bom yes)
+      (on_board yes)
+      (in_pos_files yes)
+      (duplicate_pin_numbers_are_jumpers no)
+      (property "Reference" "#PWR"
+        (at 0 -3.81 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (hide yes)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Value" "+3V3"
+        (at 0 3.556 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Footprint" ""
+        (at 0 0 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (hide yes)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Datasheet" ""
+        (at 0 0 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (hide yes)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Description" "Power symbol creates a global label with name \"+3V3\""
+        (at 0 0 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (hide yes)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "ki_keywords" "global power"
+        (at 0 0 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (hide yes)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (symbol "+3V3_0_1"
+        (polyline
+          (pts
+            (xy -0.762 1.27)
+            (xy 0 2.54))
+          (stroke
+            (width 0)
+            (type default))
+          (fill
+            (type none)))
+        (polyline
+          (pts
+            (xy 0 2.54)
+            (xy 0.762 1.27))
+          (stroke
+            (width 0)
+            (type default))
+          (fill
+            (type none)))
+        (polyline
+          (pts
+            (xy 0 0)
+            (xy 0 2.54))
+          (stroke
+            (width 0)
+            (type default))
+          (fill
+            (type none))))
+      (symbol "+3V3_1_1"
+        (pin power_in line
+          (at 0 0 90)
+          (length 0)
+          (name ""
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "1"
+            (effects
+              (font
+                (size 1.27 1.27))))))
+      (embedded_fonts no))
+    (symbol "power:+5V"
+      (power global)
+      (pin_numbers
+        (hide yes))
+      (pin_names
+        (offset 0)
+        (hide yes))
+      (exclude_from_sim no)
+      (in_bom yes)
+      (on_board yes)
+      (in_pos_files yes)
+      (duplicate_pin_numbers_are_jumpers no)
+      (property "Reference" "#PWR"
+        (at 0 -3.81 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (hide yes)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Value" "+5V"
+        (at 0 3.556 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Footprint" ""
+        (at 0 0 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (hide yes)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Datasheet" ""
+        (at 0 0 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (hide yes)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Description" "Power symbol creates a global label with name \"+5V\""
+        (at 0 0 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (hide yes)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "ki_keywords" "global power"
+        (at 0 0 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (hide yes)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (symbol "+5V_0_1"
+        (polyline
+          (pts
+            (xy -0.762 1.27)
+            (xy 0 2.54))
+          (stroke
+            (width 0)
+            (type default))
+          (fill
+            (type none)))
+        (polyline
+          (pts
+            (xy 0 2.54)
+            (xy 0.762 1.27))
+          (stroke
+            (width 0)
+            (type default))
+          (fill
+            (type none)))
+        (polyline
+          (pts
+            (xy 0 0)
+            (xy 0 2.54))
+          (stroke
+            (width 0)
+            (type default))
+          (fill
+            (type none))))
+      (symbol "+5V_1_1"
+        (pin power_in line
+          (at 0 0 90)
+          (length 0)
+          (name ""
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "1"
+            (effects
+              (font
+                (size 1.27 1.27))))))
+      (embedded_fonts no))
+    (symbol "power:GND"
+      (power global)
+      (pin_numbers
+        (hide yes))
+      (pin_names
+        (offset 0)
+        (hide yes))
+      (exclude_from_sim no)
+      (in_bom yes)
+      (on_board yes)
+      (in_pos_files yes)
+      (duplicate_pin_numbers_are_jumpers no)
+      (property "Reference" "#PWR"
+        (at 0 -6.35 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (hide yes)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Value" "GND"
+        (at 0 -3.81 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Footprint" ""
+        (at 0 0 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (hide yes)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Datasheet" ""
+        (at 0 0 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (hide yes)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+        (at 0 0 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (hide yes)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "ki_keywords" "global power"
+        (at 0 0 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (hide yes)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (symbol "GND_0_1"
+        (polyline
+          (pts
+            (xy 0 0)
+            (xy 0 -1.27)
+            (xy 1.27 -1.27)
+            (xy 0 -2.54)
+            (xy -1.27 -1.27)
+            (xy 0 -1.27))
+          (stroke
+            (width 0)
+            (type default))
+          (fill
+            (type none))))
+      (symbol "GND_1_1"
+        (pin power_in line
+          (at 0 0 270)
+          (length 0)
+          (name ""
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "1"
+            (effects
+              (font
+                (size 1.27 1.27))))))
+      (embedded_fonts no))
+    (symbol "power:PWR_FLAG"
+      (power global)
+      (pin_numbers
+        (hide yes))
+      (pin_names
+        (offset 0)
+        (hide yes))
+      (exclude_from_sim no)
+      (in_bom yes)
+      (on_board yes)
+      (in_pos_files yes)
+      (duplicate_pin_numbers_are_jumpers no)
+      (property "Reference" "#FLG"
+        (at 0 1.905 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (hide yes)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Value" "PWR_FLAG"
+        (at 0 3.81 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Footprint" ""
+        (at 0 0 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (hide yes)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Datasheet" ""
+        (at 0 0 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (hide yes)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Description" "Special symbol for telling ERC where power comes from"
+        (at 0 0 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (hide yes)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "ki_keywords" "flag power"
+        (at 0 0 0)
+        (show_name no)
+        (do_not_autoplace no)
+        (hide yes)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (symbol "PWR_FLAG_0_0"
+        (pin power_out line
+          (at 0 0 90)
+          (length 0)
+          (name ""
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "1"
+            (effects
+              (font
+                (size 1.27 1.27))))))
+      (symbol "PWR_FLAG_0_1"
+        (polyline
+          (pts
+            (xy 0 0)
+            (xy 0 1.27)
+            (xy -1.016 1.905)
+            (xy 0 2.54)
+            (xy 1.016 1.905)
+            (xy 0 1.27))
+          (stroke
+            (width 0)
+            (type default))
+          (fill
+            (type none))))
+      (embedded_fonts no)))
+  (text "AD9833 DDS"
+    (exclude_from_sim no)
+    (at 25.4 30.48 0)
+    (effects
+      (font
+        (size 2 2)
+        (thickness 0.4)
+        (bold yes))
+      (justify left bottom))
+    (uuid "c9362b47-b649-58c9-8811-b0787a96b0c6"))
+  (text "Power flags"
+    (exclude_from_sim no)
+    (at 25.4 94.59 0)
+    (effects
+      (font
+        (size 2 2)
+        (thickness 0.4)
+        (bold yes))
+      (justify left bottom))
+    (uuid "dc642d59-9fb3-519a-88ef-51715ce76185"))
+  (text "AD9833 DDS"
+    (exclude_from_sim no)
+    (at 25.4 129.84 0)
+    (effects
+      (font
+        (size 2 2)
+        (thickness 0.4)
+        (bold yes))
+      (justify left bottom))
+    (uuid "c9362b47-b649-58c9-8811-b0787a96b0c6"))
+  (text "Output stage"
+    (exclude_from_sim no)
+    (at 25.4 181.07 0)
+    (effects
+      (font
+        (size 2 2)
+        (thickness 0.4)
+        (bold yes))
+      (justify left bottom))
+    (uuid "3d28d708-0508-5462-aa50-e0b100373f70"))
+  (symbol
+    (lib_id "Interface:AD9833xRM")
+    (at 55.88 63.5 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (uuid "6985c3e1-72f4-5b62-97f8-bb28e39093c5")
+    (property "Reference" "U11"
+      (at 43.18 52.07 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left)))
+    (property "Value" "AD9833"
+      (at 60.96 52.07 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left)))
+    (property "Footprint" "Package_SO:MSOP-10_3x3mm_P0.5mm"
+      (at 55.88 78.74 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 54.61 55.88 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "MPN" "AD9833BRMZ"
+      (at 55.88 63.5 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Description" "25 MHz DDS, 28-bit phase accumulator"
+      (at 55.88 63.5 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Group" "AD9833 DDS"
+      (at 55.88 63.5 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "ea340118-0533-5f69-9986-0582ea7099b3"))
+    (pin "2"
+      (uuid "e4bfe5e1-df7d-52f1-8dea-69c075a5d972"))
+    (pin "3"
+      (uuid "74e4f64d-9f1c-57da-b50c-2a9307dadbc5"))
+    (pin "4"
+      (uuid "2c0b9c01-9fa0-5491-b9fc-3e45531ce2b1"))
+    (pin "5"
+      (uuid "62ef75d5-2ae0-5dae-9809-0cec4495bd33"))
+    (pin "6"
+      (uuid "14d062e4-2c38-5ca2-b723-12678da58b59"))
+    (pin "7"
+      (uuid "afc1bdbe-5148-5b64-a473-09eb2cecbeef"))
+    (pin "8"
+      (uuid "b9f1f839-bb32-5fa8-a234-1a5117b04d37"))
+    (pin "9"
+      (uuid "248bf872-59ae-534f-be00-fd8c251affe4"))
+    (pin "10"
+      (uuid "00df4661-2a5d-5f18-bc32-0f6d1229ed0f"))
+    (instances
+      (project "dtl100-usb"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a"
+          (reference "U11")
+          (unit 1)))))
+  (label "DDS_COMP"
+    (at 71.12 60.96 0)
+    (fields_autoplaced yes)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify left bottom))
+    (uuid "5c1a5323-325c-570d-b74e-4e10104d063c"))
+  (symbol
+    (lib_id "power:+3V3")
+    (at 58.42 50.8 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom no)
+    (on_board yes)
+    (dnp no)
+    (uuid "130887d0-e52e-535a-82d2-e4b5b561ed48")
+    (property "Reference" "#PWR167"
+      (at 58.42 54.61 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Value" "+3V3"
+      (at 58.42 47.244 0)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 58.42 50.8 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 58.42 50.8 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "e5e6ea1d-3266-5e54-9946-41e07d164a45"))
+    (instances
+      (project "dtl100-usb"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a"
+          (reference "#PWR167")
+          (unit 1)))))
+  (label "DDS_CAP"
+    (at 53.34 50.8 90)
+    (fields_autoplaced yes)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify left bottom))
+    (uuid "61bf10f0-088d-5aeb-8b36-0df7400eb3c1"))
+  (symbol
+    (lib_id "power:GND")
+    (at 53.34 76.2 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom no)
+    (on_board yes)
+    (dnp no)
+    (uuid "0f2a5fce-a298-5c63-8d1d-b13dbeaaa8b1")
+    (property "Reference" "#PWR168"
+      (at 53.34 82.55 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Value" "GND"
+      (at 53.34 80.01 0)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 53.34 76.2 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 53.34 76.2 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "ed9782d4-f3d3-5153-a4aa-e325af48c0f0"))
+    (instances
+      (project "dtl100-usb"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a"
+          (reference "#PWR168")
+          (unit 1)))))
+  (label "DDS_MCLK"
+    (at 40.64 68.58 180)
+    (fields_autoplaced yes)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify right bottom))
+    (uuid "75d4b6be-fb35-54c0-8b9c-60a31083f356"))
+  (global_label "SPI_MOSI"
+    (shape bidirectional)
+    (at 40.64 60.96 180)
+    (fields_autoplaced yes)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify right))
+    (uuid "84ea0dfc-be5f-5ab6-9060-2b55596c9efd")
+    (property "Intersheetrefs" "${INTERSHEET_REFS}"
+      (at 40.64 60.96 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes))))
+  (global_label "SPI_SCK"
+    (shape bidirectional)
+    (at 40.64 58.42 180)
+    (fields_autoplaced yes)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify right))
+    (uuid "b26507da-36a3-5779-84d6-00a7d416fc8e")
+    (property "Intersheetrefs" "${INTERSHEET_REFS}"
+      (at 40.64 58.42 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes))))
+  (global_label "FSYNC_H"
+    (shape bidirectional)
+    (at 40.64 63.5 180)
+    (fields_autoplaced yes)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify right))
+    (uuid "7a5670c7-90b8-55bf-969d-492837037d84")
+    (property "Intersheetrefs" "${INTERSHEET_REFS}"
+      (at 40.64 63.5 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes))))
+  (symbol
+    (lib_id "power:GND")
+    (at 58.42 76.2 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom no)
+    (on_board yes)
+    (dnp no)
+    (uuid "78f68c8d-d916-5640-b40a-d2d0f6ad7a4a")
+    (property "Reference" "#PWR169"
+      (at 58.42 82.55 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Value" "GND"
+      (at 58.42 80.01 0)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 58.42 76.2 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 58.42 76.2 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "451cc6c4-6376-538d-8d33-3fc2fb5cc447"))
+    (instances
+      (project "dtl100-usb"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a"
+          (reference "#PWR169")
+          (unit 1)))))
+  (label "DDS_OUT"
+    (at 71.12 66.04 0)
+    (fields_autoplaced yes)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify left bottom))
+    (uuid "958feb3b-a704-5d46-b1c7-cf5c2a4aa6be"))
+  (symbol
+    (lib_id "Device:C")
+    (at 91.44 50.8 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (uuid "b69e66c1-c023-583e-8bd3-5781c65a2efc")
+    (property "Reference" "C35"
+      (at 92.075 48.26 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left)))
+    (property "Value" "100nF"
+      (at 92.075 53.34 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left)))
+    (property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+      (at 92.4052 54.61 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 91.44 50.8 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "MPN" "generic X7R/X5R"
+      (at 91.44 50.8 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Description" "VDD decoupling"
+      (at 91.44 50.8 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Group" "AD9833 DDS"
+      (at 91.44 50.8 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "32c2638d-c06a-584e-8a03-9f2ec3eb736d"))
+    (pin "2"
+      (uuid "753626c2-f8ae-53dc-9543-b451efc50491"))
+    (instances
+      (project "dtl100-usb"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a"
+          (reference "C35")
+          (unit 1)))))
+  (symbol
+    (lib_id "power:+3V3")
+    (at 91.44 46.99 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom no)
+    (on_board yes)
+    (dnp no)
+    (uuid "76268422-e53d-5476-9acd-8bfc74f60d5b")
+    (property "Reference" "#PWR170"
+      (at 91.44 50.8 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Value" "+3V3"
+      (at 91.44 43.434 0)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 91.44 46.99 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 91.44 46.99 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "7163a35b-b341-5fea-8752-154c71e5e877"))
+    (instances
+      (project "dtl100-usb"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a"
+          (reference "#PWR170")
+          (unit 1)))))
+  (symbol
+    (lib_id "power:GND")
+    (at 91.44 54.61 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom no)
+    (on_board yes)
+    (dnp no)
+    (uuid "8d512a06-17f6-5753-b1fb-115075331278")
+    (property "Reference" "#PWR171"
+      (at 91.44 60.96 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Value" "GND"
+      (at 91.44 58.42 0)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 91.44 54.61 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 91.44 54.61 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "270e5cdb-9073-510a-97b6-54d39e1d41be"))
+    (instances
+      (project "dtl100-usb"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a"
+          (reference "#PWR171")
+          (unit 1)))))
+  (symbol
+    (lib_id "Device:C")
+    (at 104.14 50.8 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (uuid "15c65a87-df3f-54f2-981d-23722e1a6ecd")
+    (property "Reference" "C36"
+      (at 104.775 48.26 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left)))
+    (property "Value" "10nF"
+      (at 104.775 53.34 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left)))
+    (property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+      (at 105.1052 54.61 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 104.14 50.8 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "MPN" "generic X7R/X5R"
+      (at 104.14 50.8 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Description" "VDD HF decoupling"
+      (at 104.14 50.8 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Group" "AD9833 DDS"
+      (at 104.14 50.8 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "39e24fdc-a77f-5a62-a185-f6e7033e4506"))
+    (pin "2"
+      (uuid "6eb08e7e-dfd4-59a6-91f0-9f631386c95a"))
+    (instances
+      (project "dtl100-usb"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a"
+          (reference "C36")
+          (unit 1)))))
+  (symbol
+    (lib_id "power:+3V3")
+    (at 104.14 46.99 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom no)
+    (on_board yes)
+    (dnp no)
+    (uuid "646f3233-5f4d-5dc1-833f-163979f1454b")
+    (property "Reference" "#PWR172"
+      (at 104.14 50.8 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Value" "+3V3"
+      (at 104.14 43.434 0)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 104.14 46.99 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 104.14 46.99 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "9972cc77-1ae9-5f5e-8288-8a5c2ccf82d4"))
+    (instances
+      (project "dtl100-usb"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a"
+          (reference "#PWR172")
+          (unit 1)))))
+  (symbol
+    (lib_id "power:GND")
+    (at 104.14 54.61 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom no)
+    (on_board yes)
+    (dnp no)
+    (uuid "15ebabaa-deaf-5c5d-8f23-180c207b4261")
+    (property "Reference" "#PWR173"
+      (at 104.14 60.96 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Value" "GND"
+      (at 104.14 58.42 0)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 104.14 54.61 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 104.14 54.61 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "77791694-37a2-5b98-b165-0583a5bf60d5"))
+    (instances
+      (project "dtl100-usb"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a"
+          (reference "#PWR173")
+          (unit 1)))))
+  (symbol
+    (lib_id "Device:C")
+    (at 116.84 50.8 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (uuid "a008fc64-c4b4-5ecb-a479-7832300691f2")
+    (property "Reference" "C37"
+      (at 117.475 48.26 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left)))
+    (property "Value" "10uF"
+      (at 117.475 53.34 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left)))
+    (property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+      (at 117.8052 54.61 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 116.84 50.8 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "MPN" "generic X7R/X5R"
+      (at 116.84 50.8 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Description" "VDD bulk"
+      (at 116.84 50.8 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Group" "AD9833 DDS"
+      (at 116.84 50.8 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "40120392-438c-5e2c-b7cf-75ccc216d256"))
+    (pin "2"
+      (uuid "0ba1af07-454d-5a1e-a0ba-79c5fd2c379d"))
+    (instances
+      (project "dtl100-usb"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a"
+          (reference "C37")
+          (unit 1)))))
+  (symbol
+    (lib_id "power:+3V3")
+    (at 116.84 46.99 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom no)
+    (on_board yes)
+    (dnp no)
+    (uuid "825b984a-5ae3-5c4f-ba9b-84931fb6dbce")
+    (property "Reference" "#PWR174"
+      (at 116.84 50.8 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Value" "+3V3"
+      (at 116.84 43.434 0)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 116.84 46.99 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 116.84 46.99 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "fc1a7fea-db0f-5632-84f6-e9b3d730648a"))
+    (instances
+      (project "dtl100-usb"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a"
+          (reference "#PWR174")
+          (unit 1)))))
+  (symbol
+    (lib_id "power:GND")
+    (at 116.84 54.61 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom no)
+    (on_board yes)
+    (dnp no)
+    (uuid "f50686ce-17f8-531c-8225-1634ea9caf55")
+    (property "Reference" "#PWR175"
+      (at 116.84 60.96 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Value" "GND"
+      (at 116.84 58.42 0)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 116.84 54.61 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 116.84 54.61 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "bc6e66f4-22c2-514d-9fdd-747b5df572ec"))
+    (instances
+      (project "dtl100-usb"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a"
+          (reference "#PWR175")
+          (unit 1)))))
+  (symbol
+    (lib_id "Device:C")
+    (at 129.54 55.88 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (uuid "00ea726b-ffe7-5019-a689-0c2192be522c")
+    (property "Reference" "C38"
+      (at 130.175 53.34 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left)))
+    (property "Value" "10nF"
+      (at 130.175 58.42 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left)))
+    (property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+      (at 130.5052 59.69 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 129.54 55.88 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "MPN" "generic X7R/X5R"
+      (at 129.54 55.88 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Description" "COMP decoupling (datasheet)"
+      (at 129.54 55.88 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Group" "AD9833 DDS"
+      (at 129.54 55.88 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "1abd29d9-8192-5fef-b392-af4800ad2868"))
+    (pin "2"
+      (uuid "d24ae386-0e18-54da-89b7-05384d985042"))
+    (instances
+      (project "dtl100-usb"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a"
+          (reference "C38")
+          (unit 1)))))
+  (label "DDS_COMP"
+    (at 129.54 52.07 90)
+    (fields_autoplaced yes)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify left bottom))
+    (uuid "ed3b100d-d7dc-5915-b770-8ad9595f4bcc"))
+  (symbol
+    (lib_id "power:+3V3")
+    (at 129.54 59.69 180)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom no)
+    (on_board yes)
+    (dnp no)
+    (uuid "5d1dddde-8580-5691-89db-07c22e4a7e14")
+    (property "Reference" "#PWR176"
+      (at 129.54 55.88 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Value" "+3V3"
+      (at 129.54 63.246 0)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 129.54 59.69 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 129.54 59.69 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "54fae501-6bc5-5233-a11e-678c00d2f246"))
+    (instances
+      (project "dtl100-usb"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a"
+          (reference "#PWR176")
+          (unit 1)))))
+  (symbol
+    (lib_id "Device:C")
+    (at 142.24 53.34 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (uuid "b7fb96a5-9d29-5f49-a2de-3d56bc5e07af")
+    (property "Reference" "C39"
+      (at 142.875 50.8 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left)))
+    (property "Value" "100nF"
+      (at 142.875 55.88 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left)))
+    (property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+      (at 143.2052 57.15 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 142.24 53.34 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "MPN" "generic X7R/X5R"
+      (at 142.24 53.34 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Description" "CAP/2.5V decoupling (datasheet)"
+      (at 142.24 53.34 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Group" "AD9833 DDS"
+      (at 142.24 53.34 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "7d30952a-e496-5f34-a7ce-bfe224cf71cf"))
+    (pin "2"
+      (uuid "28c8f3da-02a1-5086-ae66-0cd90e9935bf"))
+    (instances
+      (project "dtl100-usb"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a"
+          (reference "C39")
+          (unit 1)))))
+  (label "DDS_CAP"
+    (at 142.24 49.53 90)
+    (fields_autoplaced yes)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify left bottom))
+    (uuid "6f37da95-8b1c-58b2-8c8f-dd1ed6090597"))
+  (symbol
+    (lib_id "power:GND")
+    (at 142.24 57.15 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom no)
+    (on_board yes)
+    (dnp no)
+    (uuid "2ed88124-6f92-5038-88d0-c20a3fb5a2e6")
+    (property "Reference" "#PWR177"
+      (at 142.24 63.5 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Value" "GND"
+      (at 142.24 60.96 0)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 142.24 57.15 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 142.24 57.15 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "046e24b6-dd9e-5437-ba8c-6d5f23411b55"))
+    (instances
+      (project "dtl100-usb"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a"
+          (reference "#PWR177")
+          (unit 1)))))
+  (symbol
+    (lib_id "power:PWR_FLAG")
+    (at 25.4 106.68 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom no)
+    (on_board yes)
+    (dnp no)
+    (uuid "ab56d912-aa9d-57d0-a1f2-1173c54c1ded")
+    (property "Reference" "#FLG04"
+      (at 25.4 104.775 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Value" "PWR_FLAG"
+      (at 25.4 102.87 0)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 25.4 106.68 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 25.4 106.68 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "f4dcf759-f58a-533b-a19e-383081e812c7"))
+    (instances
+      (project "dtl100-usb"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a"
+          (reference "#FLG04")
+          (unit 1)))))
+  (label "DDS_CAP"
+    (at 25.4 106.68 270)
+    (fields_autoplaced yes)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify right bottom))
+    (uuid "02d98833-91dc-59dc-8c60-ea4ac1435f7a"))
+  (symbol
+    (lib_id "Oscillator:ASE-xxxMHz")
+    (at 38.1 152.4 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (uuid "b0fb59e6-09ee-5655-b58e-4c317b904f91")
+    (property "Reference" "Y2"
+      (at 33.02 146.05 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left)))
+    (property "Value" "25MHz"
+      (at 39.37 158.75 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left)))
+    (property "Footprint" "Oscillator:Oscillator_SMD_Abracon_ASE-4Pin_3.2x2.5mm"
+      (at 55.88 161.29 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 35.56 152.4 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "MPN" "ASE-25.000MHZ-LC-T"
+      (at 38.1 152.4 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Description" "MCLK 25 MHz: frequency step 25e6 / 2^28 = 0.093 Hz"
+      (at 38.1 152.4 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Group" "AD9833 DDS"
+      (at 38.1 152.4 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "e91a815b-3549-5a81-8494-c14bb71b8563"))
+    (pin "2"
+      (uuid "2e832137-a487-536a-b20b-40da3c0bcd50"))
+    (pin "3"
+      (uuid "b37cfa9b-49dd-5d05-b3bf-0181c225f5ac"))
+    (pin "4"
+      (uuid "728e803e-9840-5a80-869a-7006628a2c96"))
+    (instances
+      (project "dtl100-usb"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a"
+          (reference "Y2")
+          (unit 1)))))
+  (symbol
+    (lib_id "power:+3V3")
+    (at 30.48 152.4 90)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom no)
+    (on_board yes)
+    (dnp no)
+    (uuid "b5c8e5cb-123f-5f58-84ca-746ee41041d4")
+    (property "Reference" "#PWR178"
+      (at 34.29 152.4 90)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Value" "+3V3"
+      (at 26.924 152.4 90)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 30.48 152.4 90)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 30.48 152.4 90)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "6f0985b5-353c-5fe1-91b3-1a2fedff94dc"))
+    (instances
+      (project "dtl100-usb"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a"
+          (reference "#PWR178")
+          (unit 1)))))
+  (symbol
+    (lib_id "power:GND")
+    (at 38.1 160.02 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom no)
+    (on_board yes)
+    (dnp no)
+    (uuid "115c6308-8157-52c3-8964-d0ac3f6076cc")
+    (property "Reference" "#PWR179"
+      (at 38.1 166.37 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Value" "GND"
+      (at 38.1 163.83 0)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 38.1 160.02 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 38.1 160.02 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "8b00eb5a-dcb3-53a6-b994-d996b9d820bb"))
+    (instances
+      (project "dtl100-usb"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a"
+          (reference "#PWR179")
+          (unit 1)))))
+  (label "DDS_OSC"
+    (at 45.72 152.4 0)
+    (fields_autoplaced yes)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify left bottom))
+    (uuid "16d878de-7f2d-52fc-b267-a782ceda1c74"))
+  (symbol
+    (lib_id "power:+3V3")
+    (at 38.1 144.78 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom no)
+    (on_board yes)
+    (dnp no)
+    (uuid "94abb2cb-7297-5cdb-8677-39f34940c1ce")
+    (property "Reference" "#PWR180"
+      (at 38.1 148.59 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Value" "+3V3"
+      (at 38.1 141.224 0)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 38.1 144.78 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 38.1 144.78 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "407d0671-67e7-5a82-a290-485c59d45cc2"))
+    (instances
+      (project "dtl100-usb"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a"
+          (reference "#PWR180")
+          (unit 1)))))
+  (symbol
+    (lib_id "Device:C")
+    (at 66.04 149.86 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (uuid "6783189a-5ebf-59d6-9dfb-10e3c7044ee8")
+    (property "Reference" "C40"
+      (at 66.675 147.32 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left)))
+    (property "Value" "100nF"
+      (at 66.675 152.4 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left)))
+    (property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+      (at 67.0052 153.67 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 66.04 149.86 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "MPN" "generic X7R/X5R"
+      (at 66.04 149.86 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Description" "Oscillator decoupling"
+      (at 66.04 149.86 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Group" "AD9833 DDS"
+      (at 66.04 149.86 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "66c88b6d-a583-5f30-be97-e38d00d372cc"))
+    (pin "2"
+      (uuid "63bce480-58a6-5245-ab31-865f45f49981"))
+    (instances
+      (project "dtl100-usb"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a"
+          (reference "C40")
+          (unit 1)))))
+  (symbol
+    (lib_id "power:+3V3")
+    (at 66.04 146.05 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom no)
+    (on_board yes)
+    (dnp no)
+    (uuid "78f94dbb-6571-561e-95d9-e5b676cdf2d0")
+    (property "Reference" "#PWR181"
+      (at 66.04 149.86 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Value" "+3V3"
+      (at 66.04 142.494 0)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 66.04 146.05 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 66.04 146.05 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "30d4149d-ab12-534b-83c2-5158f906a4a3"))
+    (instances
+      (project "dtl100-usb"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a"
+          (reference "#PWR181")
+          (unit 1)))))
+  (symbol
+    (lib_id "power:GND")
+    (at 66.04 153.67 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom no)
+    (on_board yes)
+    (dnp no)
+    (uuid "2f1c0326-6304-583f-a317-5441f759017a")
+    (property "Reference" "#PWR182"
+      (at 66.04 160.02 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Value" "GND"
+      (at 66.04 157.48 0)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 66.04 153.67 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 66.04 153.67 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "a66fe727-7ec3-5fa5-bb99-a1e6f25192f5"))
+    (instances
+      (project "dtl100-usb"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a"
+          (reference "#PWR182")
+          (unit 1)))))
+  (symbol
+    (lib_id "Device:R")
+    (at 76.2 152.4 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (uuid "d78e9b0a-2792-5078-b653-60beef99fe5e")
+    (property "Reference" "R53"
+      (at 78.232 152.4 90)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Value" "33"
+      (at 76.2 152.4 90)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+      (at 74.422 152.4 90)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 76.2 152.4 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "MPN" "generic 1%"
+      (at 76.2 152.4 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Description" "Series damping of the clock"
+      (at 76.2 152.4 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Group" "AD9833 DDS"
+      (at 76.2 152.4 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "b03b4fbe-8594-5219-9264-4c087934b169"))
+    (pin "2"
+      (uuid "02813da6-3d69-5d9c-b373-f5d9d3838da5"))
+    (instances
+      (project "dtl100-usb"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a"
+          (reference "R53")
+          (unit 1)))))
+  (label "DDS_OSC"
+    (at 76.2 148.59 90)
+    (fields_autoplaced yes)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify left bottom))
+    (uuid "e8d1185b-9b53-58b8-b10a-9ebf12b2c4f7"))
+  (label "DDS_MCLK"
+    (at 76.2 156.21 270)
+    (fields_autoplaced yes)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify right bottom))
+    (uuid "f66bfb7b-9275-528a-b9a2-5b9729becd2d"))
+  (symbol
+    (lib_id "Device:C")
+    (at 27.94 205.74 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (uuid "94788ef9-dd58-5a62-b561-12a9cd7bded3")
+    (property "Reference" "C41"
+      (at 28.575 203.2 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left)))
+    (property "Value" "1uF"
+      (at 28.575 208.28 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left)))
+    (property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+      (at 28.9052 209.55 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 27.94 205.74 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "MPN" "generic X7R/X5R"
+      (at 27.94 205.74 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Description" "AC coupling of the DDS output"
+      (at 27.94 205.74 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Group" "Output stage"
+      (at 27.94 205.74 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "9737ed8e-a780-5024-9e60-f1e6f0467798"))
+    (pin "2"
+      (uuid "6a5470f3-c9d5-5a50-8d39-2c51110d76c0"))
+    (instances
+      (project "dtl100-usb"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a"
+          (reference "C41")
+          (unit 1)))))
+  (label "DDS_OUT"
+    (at 27.94 201.93 90)
+    (fields_autoplaced yes)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify left bottom))
+    (uuid "0ac69f5b-0c57-5f8f-b8d4-fa3528d21baa"))
+  (label "MOD_IN"
+    (at 27.94 209.55 270)
+    (fields_autoplaced yes)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify right bottom))
+    (uuid "cacd6c86-9b92-5498-b87e-eaa5e99fea33"))
+  (symbol
+    (lib_id "Device:R")
+    (at 38.1 203.2 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (uuid "392ceb49-1447-511f-b0c0-5cf5bed61c5c")
+    (property "Reference" "R54"
+      (at 40.132 203.2 90)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Value" "100k"
+      (at 38.1 203.2 90)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+      (at 36.322 203.2 90)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 38.1 203.2 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "MPN" "generic 1%"
+      (at 38.1 203.2 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Description" "Op-amp input bias to mid-supply"
+      (at 38.1 203.2 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Group" "Output stage"
+      (at 38.1 203.2 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "484a3c71-869b-569d-a083-d0b3fb7b7ec1"))
+    (pin "2"
+      (uuid "881fa455-c421-5108-89c8-5e68bba5cda1"))
+    (instances
+      (project "dtl100-usb"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a"
+          (reference "R54")
+          (unit 1)))))
+  (label "MOD_IN"
+    (at 38.1 199.39 90)
+    (fields_autoplaced yes)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify left bottom))
+    (uuid "e3613572-07c8-5b11-ac7c-5177c38b5b7f"))
+  (label "MOD_BIAS"
+    (at 38.1 207.01 270)
+    (fields_autoplaced yes)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify right bottom))
+    (uuid "c20b2eea-b9b1-5063-9be4-434fedff8701"))
+  (symbol
+    (lib_id "Device:R")
+    (at 48.26 200.66 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (uuid "419b5fa6-89ba-5234-b372-78d3f2dd2ff3")
+    (property "Reference" "R55"
+      (at 50.292 200.66 90)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Value" "100k"
+      (at 48.26 200.66 90)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+      (at 46.482 200.66 90)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 48.26 200.66 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "MPN" "generic 1%"
+      (at 48.26 200.66 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Description" "Mid-supply divider"
+      (at 48.26 200.66 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Group" "Output stage"
+      (at 48.26 200.66 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "031d0017-d7e8-5aa6-8e66-e86e8d85feaf"))
+    (pin "2"
+      (uuid "8d738f95-28ee-51da-b603-2651e10e781b"))
+    (instances
+      (project "dtl100-usb"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a"
+          (reference "R55")
+          (unit 1)))))
+  (symbol
+    (lib_id "power:+5V")
+    (at 48.26 196.85 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom no)
+    (on_board yes)
+    (dnp no)
+    (uuid "c2950458-31cb-5a47-acd2-ce4395f82087")
+    (property "Reference" "#PWR183"
+      (at 48.26 200.66 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Value" "+5V"
+      (at 48.26 193.294 0)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 48.26 196.85 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 48.26 196.85 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "936430e2-dffc-5c65-967a-e29d1f0c8fb9"))
+    (instances
+      (project "dtl100-usb"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a"
+          (reference "#PWR183")
+          (unit 1)))))
+  (label "MOD_BIAS"
+    (at 48.26 204.47 270)
+    (fields_autoplaced yes)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify right bottom))
+    (uuid "8cb4e1e7-31de-560a-bf6e-7e43bd2abcd2"))
+  (symbol
+    (lib_id "Device:R")
+    (at 58.42 205.74 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (uuid "5c97037e-982d-5815-9eae-947e11f324ef")
+    (property "Reference" "R56"
+      (at 60.452 205.74 90)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Value" "100k"
+      (at 58.42 205.74 90)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+      (at 56.642 205.74 90)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 58.42 205.74 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "MPN" "generic 1%"
+      (at 58.42 205.74 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Description" "Mid-supply divider"
+      (at 58.42 205.74 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Group" "Output stage"
+      (at 58.42 205.74 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "e8f12055-900a-5e66-8f12-eadcaa38f55b"))
+    (pin "2"
+      (uuid "93174826-4bf0-5283-9bca-71be0c70e738"))
+    (instances
+      (project "dtl100-usb"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a"
+          (reference "R56")
+          (unit 1)))))
+  (label "MOD_BIAS"
+    (at 58.42 201.93 90)
+    (fields_autoplaced yes)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify left bottom))
+    (uuid "76efc68d-9a8c-58c7-a7a0-f5079b50fdcc"))
+  (symbol
+    (lib_id "power:GND")
+    (at 58.42 209.55 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom no)
+    (on_board yes)
+    (dnp no)
+    (uuid "27caae5e-0519-588b-873f-d00bbd68c999")
+    (property "Reference" "#PWR184"
+      (at 58.42 215.9 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Value" "GND"
+      (at 58.42 213.36 0)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 58.42 209.55 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 58.42 209.55 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "7c60eba4-dafe-5db8-ab78-fa387318a7e3"))
+    (instances
+      (project "dtl100-usb"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a"
+          (reference "#PWR184")
+          (unit 1)))))
+  (symbol
+    (lib_id "Device:C")
+    (at 68.58 205.74 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (uuid "2de469f8-7c36-57d8-bbab-2528ccb02b96")
+    (property "Reference" "C42"
+      (at 69.215 203.2 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left)))
+    (property "Value" "1uF"
+      (at 69.215 208.28 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left)))
+    (property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+      (at 69.5452 209.55 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 68.58 205.74 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "MPN" "generic X7R/X5R"
+      (at 68.58 205.74 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Description" "Bias decoupling"
+      (at 68.58 205.74 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Group" "Output stage"
+      (at 68.58 205.74 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "939fcd32-0de3-5c76-bed4-6d2443d4e582"))
+    (pin "2"
+      (uuid "343b3657-3ead-50c9-8c2c-d4cd74347ccc"))
+    (instances
+      (project "dtl100-usb"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a"
+          (reference "C42")
+          (unit 1)))))
+  (label "MOD_BIAS"
+    (at 68.58 201.93 90)
+    (fields_autoplaced yes)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify left bottom))
+    (uuid "9e02a88b-cc1c-5b34-9692-84d58aa62bdd"))
+  (symbol
+    (lib_id "power:GND")
+    (at 68.58 209.55 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom no)
+    (on_board yes)
+    (dnp no)
+    (uuid "ac912fdd-ff72-5f0e-bfa0-824f0cf8d518")
+    (property "Reference" "#PWR185"
+      (at 68.58 215.9 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Value" "GND"
+      (at 68.58 213.36 0)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 68.58 209.55 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 68.58 209.55 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "fc6ee0d1-9ce7-5856-b421-156aa1bb3915"))
+    (instances
+      (project "dtl100-usb"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a"
+          (reference "#PWR185")
+          (unit 1)))))
+  (symbol
+    (lib_id "Amplifier_Operational:MCP6002-xSN")
+    (at 93.98 195.58 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (uuid "dedc6d9d-bd32-539f-92e3-7a6992c6407b")
+    (property "Reference" "U12"
+      (at 93.98 190.5 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left)))
+    (property "Value" "MCP6002"
+      (at 93.98 200.66 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left)))
+    (property "Footprint" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
+      (at 93.98 195.58 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 93.98 195.58 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "MPN" "MCP6002-I/SN"
+      (at 93.98 195.58 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Description" "Rail-to-rail op-amp, gain 2 for AC around the bias; second half unused (follower on ground)"
+      (at 93.98 195.58 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Group" "Output stage"
+      (at 93.98 195.58 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "42279989-006a-52dd-ad6e-47168dc50fa6"))
+    (pin "2"
+      (uuid "8c2b2488-e866-5e3b-a60f-c22151d7af8c"))
+    (pin "3"
+      (uuid "7e755619-3914-590d-a21b-625d54b432c9"))
+    (instances
+      (project "dtl100-usb"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a"
+          (reference "U12")
+          (unit 1)))))
+  (label "MOD_OUT"
+    (at 101.6 195.58 0)
+    (fields_autoplaced yes)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify left bottom))
+    (uuid "92e6cd81-c245-5d32-b5f8-d8469103f256"))
+  (label "MOD_FB"
+    (at 86.36 198.12 180)
+    (fields_autoplaced yes)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify right bottom))
+    (uuid "cef81d6b-fd6a-532f-84d5-b5d7d34f199d"))
+  (label "MOD_IN"
+    (at 86.36 193.04 180)
+    (fields_autoplaced yes)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify right bottom))
+    (uuid "3c7cf9ac-b142-5fd9-8606-2e5aabbdf450"))
+  (symbol
+    (lib_id "Amplifier_Operational:MCP6002-xSN")
+    (at 139.7 195.58 0)
+    (unit 2)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (uuid "da5da6f6-0c6b-5bda-8144-82dc4ed96d29")
+    (property "Reference" "U12"
+      (at 139.7 190.5 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left)))
+    (property "Value" "MCP6002"
+      (at 139.7 200.66 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left)))
+    (property "Footprint" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
+      (at 139.7 195.58 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 139.7 195.58 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "MPN" "MCP6002-I/SN"
+      (at 139.7 195.58 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Description" "Rail-to-rail op-amp, gain 2 for AC around the bias; second half unused (follower on ground)"
+      (at 139.7 195.58 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Group" "Output stage"
+      (at 139.7 195.58 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "5"
+      (uuid "de32610d-2881-5f5d-8fb8-82704531b477"))
+    (pin "6"
+      (uuid "770272d8-4331-5ad2-bbb0-f2c80af5b7ee"))
+    (pin "7"
+      (uuid "4b714604-839e-5c9c-8e14-ca1212941561"))
+    (instances
+      (project "dtl100-usb"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a"
+          (reference "U12")
+          (unit 2)))))
+  (symbol
+    (lib_id "power:GND")
+    (at 132.08 193.04 270)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom no)
+    (on_board yes)
+    (dnp no)
+    (uuid "dda913ea-697d-514a-90c3-4e7f572504aa")
+    (property "Reference" "#PWR186"
+      (at 125.73 193.04 90)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Value" "GND"
+      (at 128.27 193.04 90)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 132.08 193.04 90)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 132.08 193.04 90)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "0d319989-6421-5dd2-a9d7-07d972a78409"))
+    (instances
+      (project "dtl100-usb"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a"
+          (reference "#PWR186")
+          (unit 1)))))
+  (label "MOD_SPARE"
+    (at 132.08 198.12 180)
+    (fields_autoplaced yes)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify right bottom))
+    (uuid "d60b5339-4595-5b2f-a5ee-ac283d7f366d"))
+  (label "MOD_SPARE"
+    (at 147.32 195.58 0)
+    (fields_autoplaced yes)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify left bottom))
+    (uuid "15afbb6e-5039-5680-af61-e5ceecd1ea53"))
+  (symbol
+    (lib_id "Amplifier_Operational:MCP6002-xSN")
+    (at 170.18 205.74 0)
+    (unit 3)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (uuid "72bac6e6-8a3a-5123-8fc6-20f254c47985")
+    (property "Reference" "U12"
+      (at 170.18 200.66 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left)))
+    (property "Value" "MCP6002"
+      (at 170.18 210.82 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left)))
+    (property "Footprint" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
+      (at 170.18 205.74 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 170.18 205.74 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "MPN" "MCP6002-I/SN"
+      (at 170.18 205.74 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Description" "Rail-to-rail op-amp, gain 2 for AC around the bias; second half unused (follower on ground)"
+      (at 170.18 205.74 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Group" "Output stage"
+      (at 170.18 205.74 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "4"
+      (uuid "8b5d22ea-8f44-5d2e-91f5-6840e5d76830"))
+    (pin "8"
+      (uuid "2260da3f-c17f-52bd-a132-d0f06b20b195"))
+    (instances
+      (project "dtl100-usb"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a"
+          (reference "U12")
+          (unit 3)))))
+  (symbol
+    (lib_id "power:GND")
+    (at 167.64 213.36 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom no)
+    (on_board yes)
+    (dnp no)
+    (uuid "22234873-34f0-5fe6-8893-ac3109bf36ea")
+    (property "Reference" "#PWR187"
+      (at 167.64 219.71 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Value" "GND"
+      (at 167.64 217.17 0)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 167.64 213.36 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 167.64 213.36 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "58546711-ca36-59f8-8124-3d88497cf43c"))
+    (instances
+      (project "dtl100-usb"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a"
+          (reference "#PWR187")
+          (unit 1)))))
+  (symbol
+    (lib_id "power:+5V")
+    (at 167.64 198.12 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom no)
+    (on_board yes)
+    (dnp no)
+    (uuid "5abcae23-fe24-5eeb-8309-84f7e0a08f99")
+    (property "Reference" "#PWR188"
+      (at 167.64 201.93 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Value" "+5V"
+      (at 167.64 194.564 0)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 167.64 198.12 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 167.64 198.12 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "a9a5fc20-2341-59c6-91fe-a8bf11255dd6"))
+    (instances
+      (project "dtl100-usb"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a"
+          (reference "#PWR188")
+          (unit 1)))))
+  (symbol
+    (lib_id "Device:C")
+    (at 180.34 200.66 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (uuid "24423c35-44ff-53d2-8406-5fcd85d19629")
+    (property "Reference" "C43"
+      (at 180.975 198.12 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left)))
+    (property "Value" "100nF"
+      (at 180.975 203.2 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left)))
+    (property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+      (at 181.3052 204.47 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 180.34 200.66 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "MPN" "generic X7R/X5R"
+      (at 180.34 200.66 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Description" "Op-amp decoupling"
+      (at 180.34 200.66 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Group" "Output stage"
+      (at 180.34 200.66 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "981d8cc5-a5be-539b-a912-c10f63694c24"))
+    (pin "2"
+      (uuid "4ea1e0aa-9a4d-5587-aae7-e99fa867fea3"))
+    (instances
+      (project "dtl100-usb"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a"
+          (reference "C43")
+          (unit 1)))))
+  (symbol
+    (lib_id "power:+5V")
+    (at 180.34 196.85 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom no)
+    (on_board yes)
+    (dnp no)
+    (uuid "0e544e50-98ed-5692-885c-98334d0d565e")
+    (property "Reference" "#PWR189"
+      (at 180.34 200.66 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Value" "+5V"
+      (at 180.34 193.294 0)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 180.34 196.85 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 180.34 196.85 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "f2b485a1-6543-5949-8ad3-fd6cbf1de1a3"))
+    (instances
+      (project "dtl100-usb"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a"
+          (reference "#PWR189")
+          (unit 1)))))
+  (symbol
+    (lib_id "power:GND")
+    (at 180.34 204.47 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom no)
+    (on_board yes)
+    (dnp no)
+    (uuid "e26b1f86-4d1d-52ba-9d32-5882d5de864f")
+    (property "Reference" "#PWR190"
+      (at 180.34 210.82 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Value" "GND"
+      (at 180.34 208.28 0)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" ""
+      (at 180.34 204.47 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 180.34 204.47 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "d49a9872-7774-5a35-9114-8e80d8a695d0"))
+    (instances
+      (project "dtl100-usb"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a"
+          (reference "#PWR190")
+          (unit 1)))))
+  (symbol
+    (lib_id "Device:R")
+    (at 190.5 205.74 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (uuid "b984783b-016c-5aaf-ad0a-031f1ba0dcc5")
+    (property "Reference" "R57"
+      (at 192.532 205.74 90)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Value" "10k"
+      (at 190.5 205.74 90)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+      (at 188.722 205.74 90)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 190.5 205.74 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "MPN" "generic 1%"
+      (at 190.5 205.74 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Description" "Gain 1 + 10k/10k = 2 (AC)"
+      (at 190.5 205.74 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Group" "Output stage"
+      (at 190.5 205.74 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "f4ecd49b-7cb4-5c72-89a9-38ed9d2784d0"))
+    (pin "2"
+      (uuid "ec331d50-21d5-5e5c-a72f-8571fe197123"))
+    (instances
+      (project "dtl100-usb"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a"
+          (reference "R57")
+          (unit 1)))))
+  (label "MOD_OUT"
+    (at 190.5 201.93 90)
+    (fields_autoplaced yes)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify left bottom))
+    (uuid "e6d4b2a3-f35d-5f5f-b6ca-c33c415e8462"))
+  (label "MOD_FB"
+    (at 190.5 209.55 270)
+    (fields_autoplaced yes)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify right bottom))
+    (uuid "03a84dcd-935b-5b72-9504-6bff4e1da175"))
+  (symbol
+    (lib_id "Device:R")
+    (at 200.66 203.2 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (uuid "829a55c5-7ea4-5fba-a5cc-0434c4b60511")
+    (property "Reference" "R58"
+      (at 202.692 203.2 90)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Value" "10k"
+      (at 200.66 203.2 90)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+      (at 198.882 203.2 90)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 200.66 203.2 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "MPN" "generic 1%"
+      (at 200.66 203.2 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Description" "Returned to the bias: DC gain 1"
+      (at 200.66 203.2 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Group" "Output stage"
+      (at 200.66 203.2 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "126700f6-6493-5a5f-bcb4-4c1237ef3368"))
+    (pin "2"
+      (uuid "ff1b6ec4-8872-5bc4-840c-f1fe35cfcc28"))
+    (instances
+      (project "dtl100-usb"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a"
+          (reference "R58")
+          (unit 1)))))
+  (label "MOD_FB"
+    (at 200.66 199.39 90)
+    (fields_autoplaced yes)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify left bottom))
+    (uuid "2dc22b6f-36df-5376-a5d9-250d193f8ac5"))
+  (label "MOD_BIAS"
+    (at 200.66 207.01 270)
+    (fields_autoplaced yes)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify right bottom))
+    (uuid "bbe764e2-6b9a-5abd-a889-d78acef5fa2a"))
+  (symbol
+    (lib_id "Device:C")
+    (at 210.82 205.74 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (uuid "75d16775-f485-52b2-baed-54571560f7d0")
+    (property "Reference" "C44"
+      (at 211.455 203.2 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left)))
+    (property "Value" "10uF 16V"
+      (at 211.455 208.28 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left)))
+    (property "Footprint" "Capacitor_SMD:C_1206_3216Metric"
+      (at 211.7852 209.55 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 210.82 205.74 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "MPN" "generic X7R/X5R"
+      (at 210.82 205.74 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Description" "Output AC coupling (fc = 4 Hz into 3.9 kohm)"
+      (at 210.82 205.74 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Group" "Output stage"
+      (at 210.82 205.74 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "5d175427-143a-5b4c-9e7b-29a84d8b21d0"))
+    (pin "2"
+      (uuid "c046f525-f714-5491-a4db-09c782a96c6b"))
+    (instances
+      (project "dtl100-usb"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a"
+          (reference "C44")
+          (unit 1)))))
+  (label "MOD_OUT"
+    (at 210.82 201.93 90)
+    (fields_autoplaced yes)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify left bottom))
+    (uuid "8aa7638e-eafe-53fd-a59b-9a3af5871b03"))
+  (label "MOD_C"
+    (at 210.82 209.55 270)
+    (fields_autoplaced yes)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify right bottom))
+    (uuid "65934080-43cb-5864-a638-48f3bc641337"))
+  (symbol
+    (lib_id "Device:R")
+    (at 220.98 203.2 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (uuid "e9508225-9129-586d-af6e-97391377fb97")
+    (property "Reference" "R59"
+      (at 223.012 203.2 90)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Value" "100"
+      (at 220.98 203.2 90)
+      (effects
+        (font
+          (size 1.27 1.27))))
+    (property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+      (at 219.202 203.2 90)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Datasheet" "~"
+      (at 220.98 203.2 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "MPN" "generic 1%"
+      (at 220.98 203.2 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Description" "Output protection"
+      (at 220.98 203.2 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "Group" "Output stage"
+      (at 220.98 203.2 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (pin "1"
+      (uuid "d9969ab7-65e1-5276-9795-b48629c3d29d"))
+    (pin "2"
+      (uuid "585d3abd-e8b2-547b-9364-6fd0c08aec5e"))
+    (instances
+      (project "dtl100-usb"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a"
+          (reference "R59")
+          (unit 1)))))
+  (label "MOD_C"
+    (at 220.98 199.39 90)
+    (fields_autoplaced yes)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify left bottom))
+    (uuid "02fcdc22-c731-5aad-bf19-33dd8814924d"))
+  (global_label "MODUL_LASER"
+    (shape bidirectional)
+    (at 220.98 207.01 270)
+    (fields_autoplaced yes)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify right))
+    (uuid "bd54493f-940b-5ea1-82f9-4425e09ed8fe")
+    (property "Intersheetrefs" "${INTERSHEET_REFS}"
+      (at 220.98 207.01 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes))))
+  (embedded_fonts no))

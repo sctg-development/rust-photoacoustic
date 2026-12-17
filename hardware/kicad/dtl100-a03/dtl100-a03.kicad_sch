@@ -1,0 +1,146 @@
+(kicad_sch
+  (version 20250114)
+  (generator "eeschema")
+  (generator_version "9.0")
+  (uuid "7b3553cf-5015-5bc1-9641-ecc254300125")
+  (paper "A3")
+  (title_block
+    (title "DTL100-A03 TEC / laser driver (port)")
+    (date "2026-12-17")
+    (rev "0.1")
+    (company "SCTG Development")
+    (comment 1 "Port of PCB_QCNOSE-DTL100-A03 (4 pages)")
+    (comment 2 "Top level"))
+  (lib_symbols)
+  (sheet
+    (at 30.48 50.8)
+    (size 88.9 30.48)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (fields_autoplaced yes)
+    (stroke
+      (width 0.1524)
+      (type solid))
+    (fill
+      (color 0 0 0 0.0000))
+    (uuid "433fa16d-6274-5ef2-945f-70a353490c16")
+    (property "Sheetname" "Page 1: connectors and power"
+      (at 30.48 50.0884 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left bottom)))
+    (property "Sheetfile" "connectique_alim.kicad_sch"
+      (at 30.48 81.8646 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left top)))
+    (instances
+      (project "dtl100-a03"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125"
+          (page "2")))))
+  (sheet
+    (at 150.48 50.8)
+    (size 88.9 30.48)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (fields_autoplaced yes)
+    (stroke
+      (width 0.1524)
+      (type solid))
+    (fill
+      (color 0 0 0 0.0000))
+    (uuid "a987ea5b-bc84-57e9-8c32-212052d45491")
+    (property "Sheetname" "Page 2: TEC regulation"
+      (at 150.48 50.0884 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left bottom)))
+    (property "Sheetfile" "regulation_tec.kicad_sch"
+      (at 150.48 81.8646 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left top)))
+    (instances
+      (project "dtl100-a03"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125"
+          (page "3")))))
+  (sheet
+    (at 270.48 50.8)
+    (size 88.9 30.48)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (fields_autoplaced yes)
+    (stroke
+      (width 0.1524)
+      (type solid))
+    (fill
+      (color 0 0 0 0.0000))
+    (uuid "f69ea521-ec4d-55d0-965d-170108274579")
+    (property "Sheetname" "Page 3: laser supplies and relays"
+      (at 270.48 50.0884 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left bottom)))
+    (property "Sheetfile" "alimentation_laser.kicad_sch"
+      (at 270.48 81.8646 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left top)))
+    (instances
+      (project "dtl100-a03"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125"
+          (page "4")))))
+  (sheet
+    (at 30.48 110.8)
+    (size 88.9 30.48)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (fields_autoplaced yes)
+    (stroke
+      (width 0.1524)
+      (type solid))
+    (fill
+      (color 0 0 0 0.0000))
+    (uuid "97cc292b-059f-5295-a042-117ddd59574a")
+    (property "Sheetname" "Page 4: laser current source"
+      (at 30.48 110.0884 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left bottom)))
+    (property "Sheetfile" "modulation_laser.kicad_sch"
+      (at 30.48 141.8646 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left top)))
+    (instances
+      (project "dtl100-a03"
+        (path "/7b3553cf-5015-5bc1-9641-ecc254300125"
+          (page "5")))))
+  (text "KiCad port of the DTL100-A03 schematic (original: Aerovia, 2015-2016, revision A03).\nHand transcription, verified by ERC and netlist comparison. Footprints are approximations."
+    (exclude_from_sim no)
+    (at 30.48 200.66 0)
+    (effects
+      (font
+        (size 1.778 1.778))
+      (justify left bottom))
+    (uuid "a0256820-8651-5959-8387-c573af142757"))
+  (sheet_instances
+    (path "/"
+      (page "1")))
+  (embedded_fonts no))
