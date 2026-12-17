@@ -292,6 +292,7 @@ processing:
         # "butter_highpass" - SciPy Butterworth highpass filter (from sci-rs)
         #
         # These filters are implemented here but not yet available in sci-rs so they are not used:
+        # NOT SUPPORTED YET (rejected at startup, sci-rs 0.4.1 has no elliptic/Chebyshev design):
         # "cauer_bandpass" - SciPy Cauer (elliptic) bandpass filter (from sci-rs)
         # "cauer_lowpass" - SciPy Cauer (elliptic) lowpass filter (from sci-rs)
         # "cauer_highpass" - SciPy Cauer (elliptic) highpass filter (from sci-rs)

@@ -11,8 +11,7 @@ use crate::config::processing::{NodeConfig, ProcessingGraphConfig};
 use crate::preprocessing::differential::SimpleDifferential;
 use crate::preprocessing::filter::{
     BandpassFilter, ButterBandpassFilter, ButterHighpassFilter, ButterLowpassFilter,
-    CauerBandpassFilter, CauerHighpassFilter, CauerLowpassFilter, ChebyBandpassFilter,
-    ChebyHighpassFilter, ChebyLowpassFilter, HighpassFilter, LowpassFilter,
+    HighpassFilter, LowpassFilter,
 };
 use crate::processing::computing_nodes::{
     action_drivers::{
@@ -50,15 +49,22 @@ mod duration_serde {
     where
         S: Serializer,
     {
-        duration.as_nanos().serialize(serializer)
+        // `Duration::MAX` is the initial value of every "fastest" statistic. Its nanosecond
+        // count (~1.8e28) overflows u64 and serde_json cannot represent u128 above u64::MAX
+        // ("number out of range"), which made a never-executed graph impossible to serialize.
+        // Saturating at u64::MAX ns (~584 years) keeps the wire format unchanged and the
+        // "no measurement yet" sentinel recognisable.
+        u64::try_from(duration.as_nanos())
+            .unwrap_or(u64::MAX)
+            .serialize(serializer)
     }
 
     pub fn deserialize<'de, D>(deserializer: D) -> Result<Duration, D::Error>
     where
         D: Deserializer<'de>,
     {
-        let nanos = u128::deserialize(deserializer)?;
-        Ok(Duration::from_nanos(nanos as u64))
+        let nanos = u64::deserialize(deserializer)?;
+        Ok(Duration::from_nanos(nanos))
     }
 }
 
@@ -557,6 +563,25 @@ pub struct ProcessingGraph {
     shared_computing_state: Option<SharedComputingState>,
 }
 
+/// Version of `sci-rs` whose IIR design routine lacks Chebyshev and elliptic support.
+const SCI_RS_VERSION: &str = "0.4.1";
+
+/// Filter node types declared in the configuration schema but not buildable with the
+/// current `sci-rs` (the underlying design functions are `todo!()`).
+///
+/// Their node-construction arms were removed from `create_node_from_config` (see the git
+/// history of this file, commit message "reject unsupported filters"). To re-enable one:
+/// implement its design routine, restore the arm, remove it from this list and re-enable the
+/// matching `#[ignore]`d unit test in `preprocessing/filter/`.
+pub const UNSUPPORTED_FILTER_TYPES: [&str; 6] = [
+    "cheby_bandpass",
+    "cheby_lowpass",
+    "cheby_highpass",
+    "cauer_bandpass",
+    "cauer_lowpass",
+    "cauer_highpass",
+];
+
 impl ProcessingGraph {
     /// Create a new empty processing graph
     pub fn new() -> Self {
@@ -1050,6 +1075,19 @@ impl ProcessingGraph {
                     ChannelTarget::Both // Default
                 };
 
+                // The Chebyshev and Cauer (elliptic) designs are `todo!()` in sci-rs 0.4.1:
+                // accepting them here would make the processing thread panic on the first
+                // audio frame. Rejecting them at build time turns a runtime crash (or, worse,
+                // a silent pass-through) into an explicit configuration error.
+                if UNSUPPORTED_FILTER_TYPES.contains(&filter_type) {
+                    return Err(anyhow::anyhow!(
+                        "Filter type '{}' is not supported: its design routine is not implemented \
+                         in sci-rs {}. Use a 'butter_*' filter instead",
+                        filter_type,
+                        SCI_RS_VERSION
+                    ));
+                }
+
                 match filter_type {
                     "bandpass" => {
                         let center_freq = params
@@ -1183,208 +1221,6 @@ impl ProcessingGraph {
                         let sample_rate = photoacoustic_config.sample_rate as f64;
 
                         let filter = ButterHighpassFilter::new(cutoff_freq, sample_rate, order);
-                        Ok(Box::new(FilterNode::new(
-                            config.id.clone(),
-                            Box::new(filter),
-                            target_channel,
-                        )))
-                    }
-                    "cheby_bandpass" => {
-                        let center_freq = params
-                            .get("center_frequency")
-                            .and_then(|v| v.as_f64())
-                            .ok_or_else(|| {
-                            anyhow::anyhow!("Chebyshev Bandpass filter requires 'center_frequency'")
-                        })?;
-
-                        let bandwidth = params
-                            .get("bandwidth")
-                            .and_then(|v| v.as_f64())
-                            .ok_or_else(|| {
-                                anyhow::anyhow!("Chebyshev Bandpass filter requires 'bandwidth'")
-                            })?;
-
-                        let order =
-                            params.get("order").and_then(|v| v.as_u64()).unwrap_or(4) as usize; // Default to 4th order for Chebyshev bandpass
-
-                        let ripple: f64 =
-                            params.get("ripple").and_then(|v| v.as_f64()).unwrap_or(0.1); // Default ripple of 0.1 dB
-
-                        // Convert center frequency + bandwidth to low + high frequencies
-                        let low_freq = center_freq - bandwidth / 2.0;
-                        let high_freq = center_freq + bandwidth / 2.0;
-                        let sample_rate = photoacoustic_config.sample_rate as f64;
-
-                        let filter = ChebyBandpassFilter::new(
-                            low_freq,
-                            high_freq,
-                            sample_rate,
-                            order,
-                            ripple,
-                        );
-                        Ok(Box::new(FilterNode::new(
-                            config.id.clone(),
-                            Box::new(filter),
-                            target_channel,
-                        )))
-                    }
-                    "cheby_lowpass" => {
-                        let cutoff_freq = params
-                            .get("cutoff_frequency")
-                            .and_then(|v| v.as_f64())
-                            .ok_or_else(|| {
-                            anyhow::anyhow!("Chebyshev Lowpass filter requires 'cutoff_frequency'")
-                        })?;
-
-                        let order =
-                            params.get("order").and_then(|v| v.as_u64()).unwrap_or(2) as usize; // Default to 2nd order for Chebyshev lowpass
-
-                        let ripple: f64 =
-                            params.get("ripple").and_then(|v| v.as_f64()).unwrap_or(0.1); // Default ripple of 0.1 dB
-
-                        let sample_rate = photoacoustic_config.sample_rate as f64;
-
-                        let filter =
-                            ChebyLowpassFilter::new(cutoff_freq, sample_rate, order, ripple);
-                        Ok(Box::new(FilterNode::new(
-                            config.id.clone(),
-                            Box::new(filter),
-                            target_channel,
-                        )))
-                    }
-                    "cheby_highpass" => {
-                        let cutoff_freq = params
-                            .get("cutoff_frequency")
-                            .and_then(|v| v.as_f64())
-                            .ok_or_else(|| {
-                            anyhow::anyhow!("Chebyshev Highpass filter requires 'cutoff_frequency'")
-                        })?;
-
-                        let order =
-                            params.get("order").and_then(|v| v.as_u64()).unwrap_or(2) as usize; // Default to 2nd order for Chebyshev highpass
-
-                        let ripple: f64 =
-                            params.get("ripple").and_then(|v| v.as_f64()).unwrap_or(0.1); // Default ripple of 0.1 dB
-
-                        let sample_rate = photoacoustic_config.sample_rate as f64;
-
-                        let filter =
-                            ChebyHighpassFilter::new(cutoff_freq, sample_rate, order, ripple);
-                        Ok(Box::new(FilterNode::new(
-                            config.id.clone(),
-                            Box::new(filter),
-                            target_channel,
-                        )))
-                    }
-                    "cauer_bandpass" => {
-                        let center_freq = params
-                            .get("center_frequency")
-                            .and_then(|v| v.as_f64())
-                            .ok_or_else(|| {
-                            anyhow::anyhow!(
-                                "Cauer (elliptic) Bandpass filter requires 'center_frequency'"
-                            )
-                        })?;
-
-                        let bandwidth = params
-                            .get("bandwidth")
-                            .and_then(|v| v.as_f64())
-                            .ok_or_else(|| {
-                                anyhow::anyhow!(
-                                    "Cauer (elliptic) Bandpass filter requires 'bandwidth'"
-                                )
-                            })?;
-
-                        let order =
-                            params.get("order").and_then(|v| v.as_u64()).unwrap_or(4) as usize; // Default to 4th order for Cauer (elliptic) bandpass
-
-                        let ripple = params.get("ripple").and_then(|v| v.as_f64()).unwrap_or(1.0); // Default 1 dB passband ripple
-                        let attenuation = params
-                            .get("attenuation")
-                            .and_then(|v| v.as_f64())
-                            .unwrap_or(60.0); // Default 60 dB stopband attenuation
-
-                        // Convert center frequency + bandwidth to low + high frequencies
-                        let low_freq = center_freq - bandwidth / 2.0;
-                        let high_freq = center_freq + bandwidth / 2.0;
-                        let sample_rate = photoacoustic_config.sample_rate as f64;
-
-                        let filter = CauerBandpassFilter::new(
-                            low_freq,
-                            high_freq,
-                            sample_rate,
-                            order,
-                            ripple,
-                            attenuation,
-                        );
-                        Ok(Box::new(FilterNode::new(
-                            config.id.clone(),
-                            Box::new(filter),
-                            target_channel,
-                        )))
-                    }
-                    "cauer_lowpass" => {
-                        let cutoff_freq = params
-                            .get("cutoff_frequency")
-                            .and_then(|v| v.as_f64())
-                            .ok_or_else(|| {
-                            anyhow::anyhow!(
-                                "Cauer (elliptic) Lowpass filter requires 'cutoff_frequency'"
-                            )
-                        })?;
-
-                        let order =
-                            params.get("order").and_then(|v| v.as_u64()).unwrap_or(2) as usize; // Default to 2nd order for Cauer (elliptic) lowpass
-
-                        let ripple = params.get("ripple").and_then(|v| v.as_f64()).unwrap_or(1.0); // Default 1 dB passband ripple
-                        let attenuation = params
-                            .get("attenuation")
-                            .and_then(|v| v.as_f64())
-                            .unwrap_or(60.0); // Default 60 dB stopband attenuation
-
-                        let sample_rate = photoacoustic_config.sample_rate as f64;
-
-                        let filter = CauerLowpassFilter::new(
-                            cutoff_freq,
-                            sample_rate,
-                            order,
-                            ripple,
-                            attenuation,
-                        );
-                        Ok(Box::new(FilterNode::new(
-                            config.id.clone(),
-                            Box::new(filter),
-                            target_channel,
-                        )))
-                    }
-                    "cauer_highpass" => {
-                        let cutoff_freq = params
-                            .get("cutoff_frequency")
-                            .and_then(|v| v.as_f64())
-                            .ok_or_else(|| {
-                            anyhow::anyhow!(
-                                "Cauer (elliptic) Highpass filter requires 'cutoff_frequency'"
-                            )
-                        })?;
-
-                        let order =
-                            params.get("order").and_then(|v| v.as_u64()).unwrap_or(2) as usize; // Default to 2nd order for Cauer (elliptic) highpass
-
-                        let ripple = params.get("ripple").and_then(|v| v.as_f64()).unwrap_or(1.0); // Default 1 dB passband ripple
-                        let attenuation = params
-                            .get("attenuation")
-                            .and_then(|v| v.as_f64())
-                            .unwrap_or(60.0); // Default 60 dB stopband attenuation
-
-                        let sample_rate = photoacoustic_config.sample_rate as f64;
-
-                        let filter = CauerHighpassFilter::new(
-                            cutoff_freq,
-                            sample_rate,
-                            order,
-                            ripple,
-                            attenuation,
-                        );
                         Ok(Box::new(FilterNode::new(
                             config.id.clone(),
                             Box::new(filter),
