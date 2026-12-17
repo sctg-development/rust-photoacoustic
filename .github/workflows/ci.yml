@@ -237,6 +237,12 @@ jobs:
             if [[ "${{ runner.os }}" == "macOS" ]]; then
               echo "DYLD_LIBRARY_PATH=$CONDA/envs/test-env/lib:$DYLD_LIBRARY_PATH" >> $GITHUB_ENV
             fi
+
+            # Linux: the test binaries link libpython3.12.so from the conda environment and
+            # fail with "error while loading shared libraries" when it is not on the search path.
+            if [[ "${{ runner.os }}" == "Linux" ]]; then
+              echo "LD_LIBRARY_PATH=$CONDA/envs/test-env/lib:$LD_LIBRARY_PATH" >> $GITHUB_ENV
+            fi
           fi
 
           # Install required Python packages
