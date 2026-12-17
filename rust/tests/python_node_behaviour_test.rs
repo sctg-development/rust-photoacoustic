@@ -261,3 +261,52 @@ fn script_path_can_be_changed_and_hot_reloaded() {
     let _ = n.update_config(&json!({"timeout_seconds": 10}));
     let _ = n.update_config(&json!({"script_path": first.to_str().unwrap()}));
 }
+
+#[test]
+fn a_script_never_inherits_functions_from_another_script() {
+    // Regression: every node used the module name "processor", so a script without
+    // `process_data` silently ran the function of a script loaded earlier in the process.
+    let (_da, path_a) = script(DOUBLER);
+    let (_db, path_b) = script(NO_PROCESS_FUNCTION);
+    let mut a = PythonNode::new(
+        "leak_a".into(),
+        PythonNodeConfig {
+            script_path: path_a,
+            ..PythonNodeConfig::default()
+        },
+    );
+    let mut b = PythonNode::new(
+        "leak_b".into(),
+        PythonNodeConfig {
+            script_path: path_b,
+            ..PythonNodeConfig::default()
+        },
+    );
+    assert!(a.process(single()).is_ok());
+    assert!(
+        b.process(single()).is_err(),
+        "b has no process_data of its own"
+    );
+}
+
+#[test]
+fn a_reloaded_script_does_not_keep_functions_of_its_previous_version() {
+    let (_d, path) = script(DOUBLER);
+    let mut n = PythonNode::new(
+        "reload".into(),
+        PythonNodeConfig {
+            script_path: path.clone(),
+            auto_reload: true,
+            ..PythonNodeConfig::default()
+        },
+    );
+    assert!(n.process(single()).is_ok());
+    // Make sure the modification time differs, then replace the script by one that lacks
+    // process_data (it keeps `initialize`, which every script must define).
+    std::thread::sleep(std::time::Duration::from_millis(1100));
+    std::fs::write(&path, "def initialize():\n    return {}\n").unwrap();
+    assert!(
+        n.process(single()).is_err(),
+        "the old process_data must be gone after reload"
+    );
+}

@@ -523,6 +523,20 @@ impl PythonNode {
         }
     }
 
+    /// Name of the Python module holding this node's script.
+    ///
+    /// Unique per node id and script path, so that two nodes (or two graphs in the same
+    /// process) never share a module namespace. Only characters valid in a Python
+    /// identifier are used.
+    #[cfg(feature = "python-driver")]
+    fn module_name(&self) -> String {
+        use std::hash::{Hash, Hasher};
+        let mut hasher = std::collections::hash_map::DefaultHasher::new();
+        self.id.hash(&mut hasher);
+        self.config.script_path.hash(&mut hasher);
+        format!("processor_{:016x}", hasher.finish())
+    }
+
     /// Call a Python function with the given arguments (optimized with module caching)
     #[cfg(feature = "python-driver")]
     fn call_python_function(&self, function_name: &str, args: Value) -> Result<Value> {
@@ -543,8 +557,19 @@ impl PythonNode {
             // Convert filename and module name to CString for PyO3 0.25+
             let filename =
                 CString::new("processor.py").map_err(|e| anyhow!("Invalid filename: {}", e))?;
-            let module_name =
-                CString::new("processor").map_err(|e| anyhow!("Invalid module name: {}", e))?;
+
+            // `PyModule::from_code` registers the module in `sys.modules` and, when that name
+            // is already taken, executes the new code *inside the existing module namespace*.
+            // With one shared name ("processor") a function defined by another node's script
+            // (or by a previous version of this script) stayed visible, so a script that lacked
+            // `process_data` silently ran someone else's. Give every node its own module name
+            // and drop any stale entry so each load starts from an empty namespace.
+            let module_name_str = self.module_name();
+            let module_name = CString::new(module_name_str.as_str())
+                .map_err(|e| anyhow!("Invalid module name: {}", e))?;
+            if let Ok(modules) = py.import("sys").and_then(|sys| sys.getattr("modules")) {
+                let _ = modules.del_item(module_name_str.as_str());
+            }
 
             // Create module from cached code (this is much faster than file I/O)
             let module = PyModule::from_code(
