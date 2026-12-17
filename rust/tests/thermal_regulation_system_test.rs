@@ -1,0 +1,272 @@
+// Copyright (c) 2025 Ronan LE MEILLAT, SCTG Development
+// This file is part of the rust-photoacoustic project and is licensed under the
+// SCTG Development Non-Commercial License v1.0 (see LICENSE.md for details).
+
+//! Thermal regulation system on the simulated (mock) I2C thermal bus: shared state
+//! bookkeeping, the regulation daemon's lifecycle and live reconfiguration, and the
+//! driver factory. The cell temperature is held by a PID loop, so the properties checked
+//! here are the safe ones: bounded history, refusal of unknown regulators, clean stop.
+
+use rust_photoacoustic::config::thermal_regulation::{I2CBusType, ThermalRegulationConfig};
+use rust_photoacoustic::config::Config;
+use rust_photoacoustic::thermal_regulation::daemon::ThermalRegulationSystemDaemon;
+use rust_photoacoustic::thermal_regulation::shared_state::{
+    create_shared_thermal_state, CurrentPidParams, PidComponents, RegulatorStatus,
+    SharedThermalRegulationState, MAX_HISTORY_SIZE,
+};
+use rust_photoacoustic::thermal_regulation::{
+    create_thermal_regulation_driver, PidController, ThermalController,
+};
+use std::path::Path;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
+use std::time::Duration;
+
+const MOCK_REGULATOR: &str = "mock_cell_temperature";
+
+/// Thermal configuration of the example file, limited to the simulated regulator so that no
+/// real I2C hardware is touched.
+fn mock_thermal_config() -> ThermalRegulationConfig {
+    let example =
+        std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("config.example.yaml"))
+            .unwrap();
+    let marker = "# Enable thermal regulation system\n  enabled: false";
+    assert!(example.contains(marker), "example config layout changed");
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("config.yaml");
+    std::fs::write(
+        &path,
+        example.replace(
+            marker,
+            "# Enable thermal regulation system\n  enabled: true",
+        ),
+    )
+    .unwrap();
+    let mut thermal = Config::from_file(&path).unwrap().thermal_regulation;
+    thermal.regulators.retain(|r| r.id == MOCK_REGULATOR);
+    assert_eq!(
+        thermal.regulators.len(),
+        1,
+        "the mock regulator exists in the example"
+    );
+    thermal
+}
+
+fn pid_params() -> CurrentPidParams {
+    CurrentPidParams {
+        kp: 1.0,
+        ki: 0.1,
+        kd: 0.01,
+        setpoint_celsius: 25.0,
+        output_min: -100.0,
+        output_max: 100.0,
+    }
+}
+
+fn components(error: f64) -> PidComponents {
+    PidComponents {
+        proportional: error,
+        integral: 0.0,
+        derivative: 0.0,
+        error,
+    }
+}
+
+#[test]
+fn shared_state_tracks_regulators_history_and_status() {
+    let mut s = SharedThermalRegulationState::new();
+    assert!(s.get_regulator_ids().is_empty());
+    s.initialize_regulator("r1".into(), "Regulator 1".into(), pid_params())
+        .unwrap();
+    s.initialize_regulator("r2".into(), "Regulator 2".into(), pid_params())
+        .unwrap();
+    let mut ids = s.get_regulator_ids();
+    ids.sort();
+    assert_eq!(ids, ["r1", "r2"]);
+
+    for i in 0..5 {
+        s.update_regulator_data(
+            "r1",
+            20.0 + i as f64,
+            10.0,
+            25.0,
+            components(5.0 - i as f64),
+        )
+        .unwrap();
+    }
+    let recent = s.get_recent_data("r1", 3).unwrap();
+    assert_eq!(recent.len(), 3);
+    assert_eq!(
+        recent.last().unwrap().temperature_celsius,
+        24.0,
+        "most recent kept"
+    );
+    assert_eq!(s.get_recent_data("r1", 100).unwrap().len(), 5);
+    assert!(s.get_recent_data("ghost", 3).is_none());
+    assert!(matches!(
+        s.get_regulator_history("r1").unwrap().status,
+        RegulatorStatus::Running
+    ));
+
+    s.update_regulator_status(
+        "r2",
+        RegulatorStatus::Error {
+            message: "boom".into(),
+        },
+    )
+    .unwrap();
+    let statuses = s.get_all_regulator_status();
+    assert!(matches!(statuses["r2"].0, RegulatorStatus::Error { .. }));
+    let mut changed = pid_params();
+    changed.kp = 9.0;
+    s.update_regulator_pid_params("r1", changed).unwrap();
+    assert_eq!(
+        s.get_regulator_history("r1").unwrap().current_pid_params.kp,
+        9.0
+    );
+    let _ = s.get_system_status();
+
+    // Unknown regulators are refused, never silently created.
+    assert!(s
+        .update_regulator_data("ghost", 1.0, 1.0, 1.0, components(0.0))
+        .is_err());
+    assert!(s
+        .update_regulator_status("ghost", RegulatorStatus::Stopped)
+        .is_err());
+    assert!(s
+        .update_regulator_pid_params("ghost", pid_params())
+        .is_err());
+    s.remove_regulator("r2").unwrap();
+    assert!(s.remove_regulator("r2").is_err());
+    assert_eq!(s.get_regulator_ids(), ["r1"]);
+}
+
+#[test]
+fn shared_state_history_is_bounded() {
+    let mut s = SharedThermalRegulationState::new();
+    s.initialize_regulator("r".into(), "R".into(), pid_params())
+        .unwrap();
+    let total = MAX_HISTORY_SIZE + 10;
+    for i in 0..total {
+        s.update_regulator_data("r", i as f64, 0.0, 25.0, components(0.0))
+            .unwrap();
+    }
+    assert_eq!(
+        s.get_regulator_history("r").unwrap().history.len(),
+        MAX_HISTORY_SIZE,
+        "history must not grow without bound"
+    );
+    assert_eq!(
+        s.get_recent_data("r", 1).unwrap()[0].temperature_celsius,
+        (total - 1) as f64,
+        "the newest sample survives"
+    );
+}
+
+#[test]
+fn legacy_pid_controller_clamps_its_output() {
+    let mut pid = PidController::new(10.0, 0.0, 0.0, -50.0, 50.0);
+    assert_eq!(pid.update(100.0, 0.0, 1.0), 50.0, "clamped to the maximum");
+    assert_eq!(pid.update(0.0, 100.0, 1.0), -50.0, "clamped to the minimum");
+    pid.reset();
+    let cfg = mock_thermal_config();
+    let mut controller = ThermalController::new(&cfg.regulators[0]).unwrap();
+    controller.set_target(30.0);
+    let out = controller.update(20.0, 1.0);
+    assert!(out.is_finite());
+}
+
+#[test]
+fn legacy_pid_controller_never_outputs_nan_for_a_zero_time_step() {
+    // dt == 0 divides the derivative term by zero; a NaN would reach the heater driver.
+    let mut pid = PidController::new(1.0, 0.1, 0.5, -100.0, 100.0);
+    pid.update(25.0, 20.0, 1.0);
+    // Same error again with dt == 0: the derivative term is 0/0.
+    let out = pid.update(25.0, 20.0, 0.0);
+    assert!(out.is_finite(), "output must stay finite, got {out}");
+    assert!((-100.0..=100.0).contains(&out));
+}
+
+#[tokio::test]
+async fn driver_factory_builds_the_mock_driver_and_reads_a_temperature() {
+    let cfg = mock_thermal_config();
+    let regulator = &cfg.regulators[0];
+    let bus = cfg
+        .i2c_buses
+        .get(&regulator.i2c_bus)
+        .expect("bus of the regulator");
+    assert!(matches!(bus.bus_type, I2CBusType::Mock));
+    let mut driver = create_thermal_regulation_driver(bus, regulator).unwrap();
+    driver.initialize().await.unwrap();
+    let t = driver.read_temperature().await.unwrap();
+    assert!(
+        t.is_finite() && t > -50.0 && t < 150.0,
+        "plausible temperature, got {t}"
+    );
+    driver.apply_control_output(20.0).await.unwrap();
+    assert_eq!(driver.get_current_control_output(), 20.0);
+    assert!(!driver.get_status().await.unwrap().is_empty());
+}
+
+#[tokio::test]
+async fn daemon_regulates_the_mock_cell_and_stops_cleanly() {
+    let cfg = mock_thermal_config();
+    let shared = create_shared_thermal_state();
+    let running = Arc::new(AtomicBool::new(true));
+    let mut daemon = ThermalRegulationSystemDaemon::new(cfg, shared.clone(), running.clone());
+    daemon.start().await.unwrap();
+
+    // Wait (bounded) for the first regulation cycles to be recorded.
+    let mut samples = 0;
+    for _ in 0..100 {
+        tokio::time::sleep(Duration::from_millis(100)).await;
+        samples = shared
+            .read()
+            .await
+            .get_recent_data(MOCK_REGULATOR, 100)
+            .map(|d| d.len())
+            .unwrap_or(0);
+        if samples >= 2 {
+            break;
+        }
+    }
+    assert!(
+        samples >= 2,
+        "the daemon must have recorded regulation samples"
+    );
+
+    // Live reconfiguration, then refusal of an unknown regulator.
+    daemon
+        .update_regulator_pid_parameters(MOCK_REGULATOR, 2.0, 0.2, 0.02)
+        .await
+        .unwrap();
+    daemon
+        .update_regulator_setpoint(MOCK_REGULATOR, 30.0)
+        .await
+        .unwrap();
+    assert!(daemon
+        .update_regulator_pid_parameters("ghost", 1.0, 0.0, 0.0)
+        .await
+        .is_err());
+    assert!(daemon
+        .update_regulator_setpoint("ghost", 30.0)
+        .await
+        .is_err());
+    tokio::time::sleep(Duration::from_millis(1200)).await;
+    {
+        let state = shared.read().await;
+        let p = &state
+            .get_regulator_history(MOCK_REGULATOR)
+            .unwrap()
+            .current_pid_params;
+        assert_eq!(
+            (p.kp, p.setpoint_celsius),
+            (2.0, 30.0),
+            "reconfiguration reached the loop"
+        );
+    }
+    assert!(Arc::ptr_eq(daemon.get_shared_state(), &shared));
+
+    running.store(false, Ordering::SeqCst);
+    daemon.stop().await.unwrap();
+}

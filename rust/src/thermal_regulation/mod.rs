@@ -208,12 +208,23 @@ impl PidController {
         // Proportional term
         let proportional = self.kp * error;
 
+        // A zero, negative or non-finite time step cannot be integrated or differentiated:
+        // dividing by it yields inf/NaN, and `f64::clamp` propagates NaN, which would be
+        // sent to the heater/TEC driver as a control output. Same guard as the daemon's PID.
+        let valid_dt = dt.is_finite() && dt > 0.0;
+
         // Integral term
-        self.integral += error * dt;
+        if valid_dt {
+            self.integral += error * dt;
+        }
         let integral = self.ki * self.integral;
 
         // Derivative term
-        let derivative = self.kd * (error - self.previous_error) / dt;
+        let derivative = if valid_dt {
+            self.kd * (error - self.previous_error) / dt
+        } else {
+            0.0
+        };
         self.previous_error = error;
 
         // Combine terms
