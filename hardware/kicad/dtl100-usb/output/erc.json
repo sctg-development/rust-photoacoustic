@@ -1,0 +1,57 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-17T18:12:46",
+    "ignored_checks": [
+        {
+            "description": "Global label only appears once in the schematic",
+            "key": "single_global_label"
+        },
+        {
+            "description": "Four connection points are joined together",
+            "key": "four_way_junction"
+        },
+        {
+            "description": "SPICE model issue",
+            "key": "simulation_model_issue"
+        },
+        {
+            "description": "Assigned footprint doesn't match footprint filters",
+            "key": "footprint_filter"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.9",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/7b3553cf-5015-5bc1-9641-ecc254300125",
+            "violations": []
+        },
+        {
+            "path": "/USB-C, power and RP2040/",
+            "uuid_path": "/7b3553cf-5015-5bc1-9641-ecc254300125/6b02ddc8-090d-5b1e-856a-138400b68b40",
+            "violations": []
+        },
+        {
+            "path": "/DTL100 interface and laser safety/",
+            "uuid_path": "/7b3553cf-5015-5bc1-9641-ecc254300125/c6e65245-91bd-57dd-b9aa-4645bd645fcb",
+            "violations": []
+        },
+        {
+            "path": "/Analog readback (ADS1115)/",
+            "uuid_path": "/7b3553cf-5015-5bc1-9641-ecc254300125/a5ae47f5-a14d-5f2b-83d3-0cbbd0a20f31",
+            "violations": []
+        },
+        {
+            "path": "/Laser modulation (AD9833)/",
+            "uuid_path": "/7b3553cf-5015-5bc1-9641-ecc254300125/eb942a30-edb8-5ec7-9856-b7c24364304a",
+            "violations": []
+        }
+    ],
+    "source": "dtl100-usb.kicad_sch"
+}
