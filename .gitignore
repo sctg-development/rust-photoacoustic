@@ -31,3 +31,7 @@ path/to/private_key.pem
 config.sample.yaml
 .env
 .claude
+
+# Coverage profiling artefacts
+*.profraw
+lcov.info
