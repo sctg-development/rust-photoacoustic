@@ -46,6 +46,14 @@ fn mock_thermal_config() -> ThermalRegulationConfig {
     .unwrap();
     let mut thermal = Config::from_file(&path).unwrap().thermal_regulation;
     thermal.regulators.retain(|r| r.id == MOCK_REGULATOR);
+    // Keep only the bus of that regulator: the example also declares a native I2C bus, which
+    // (rightly) fails to open on a machine without that hardware.
+    let used: Vec<String> = thermal
+        .regulators
+        .iter()
+        .map(|r| r.i2c_bus.clone())
+        .collect();
+    thermal.i2c_buses.retain(|name, _| used.contains(name));
     assert_eq!(
         thermal.regulators.len(),
         1,
@@ -314,5 +322,30 @@ async fn missing_hardware_buses_are_reported_as_errors_not_panics() {
         broken.i2c_buses.insert(regulator.i2c_bus.clone(), bus);
         // Building the legacy manager may or may not open the bus; it must not panic.
         let _ = ThermalRegulationManager::new(broken);
+    }
+}
+
+#[tokio::test]
+async fn native_bus_driver_never_reports_success_without_a_real_bus() {
+    use rust_photoacoustic::thermal_regulation::drivers::NativeI2CDriver;
+    use rust_photoacoustic::thermal_regulation::I2CBusDriver;
+
+    // No such device: opening fails, with the path in the message.
+    let err = NativeI2CDriver::new("/dev/no-such-i2c-device")
+        .err()
+        .expect("must fail");
+    assert!(err.to_string().contains("no-such-i2c-device"), "{err}");
+
+    // A regular file can be opened on Linux but is not an I2C bus: the kernel refuses every
+    // transaction, which must surface as an error (not as invented data). On other systems
+    // the native bus does not exist and opening already fails.
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("not-a-bus");
+    std::fs::write(&file, b"x").unwrap();
+    if let Ok(mut driver) = NativeI2CDriver::new(file.to_str().unwrap()) {
+        assert_eq!(driver.device_path(), file.to_str().unwrap());
+        assert!(driver.read(0x48, 0, 2).await.is_err());
+        assert!(driver.write(0x48, 0, &[1, 2]).await.is_err());
+        assert!(!driver.device_present(0x48).await.unwrap_or(false));
     }
 }

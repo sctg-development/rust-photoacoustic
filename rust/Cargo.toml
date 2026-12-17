@@ -125,6 +125,8 @@ sci-rs = "0.4.1"
 pyo3 = { version = "0.27.2", optional = true, default-features = false }
 
 [target.'cfg(target_os = "linux")'.dependencies]
+# Linux I2C bus access shared with the other SCTG analyzers (analyzer-core)
+analyzer-hal = { git = "https://github.com/sctg-development/analyzer-core", rev = "736b444f5dfe9413f83fdbbfa5f4a645ad82ee40", features = ["linux-i2c"] }
 rdkafka = { version = "0.39.0", features = ["tokio"] }
 
 [target.'cfg(any(target_os = "macos", target_os = "windows"))'.dependencies]

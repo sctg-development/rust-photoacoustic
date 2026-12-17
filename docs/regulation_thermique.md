@@ -3176,6 +3176,27 @@ L'intégration de la régulation thermique PID représente une évolution majeur
 
 Cette évolution renforce significativement la proposition de valeur du produit et ouvre de nouvelles opportunités de marché dans le contrôle thermique de précision pour applications scientifiques et industrielles.
 
+## Bus I2C natif (Linux / Raspberry Pi)
+
+Le driver natif (`i2c_buses.<nom>.type: native`) accède au bus par le périphérique caractère du
+noyau (`/dev/i2c-N`, champ `device`). Il s'appuie sur la crate `analyzer-hal`, partagée avec les
+autres analyseurs SCTG (dépôt `sctg-development/analyzer-core`) : lecture/écriture de registres
+et détection de présence sont celles de cette crate, et le bus est un `embedded_hal::i2c::I2c`.
+
+Mise en service sur un Raspberry Pi :
+
+1. activer le bus (`dtparam=i2c_arm=on` dans `config.txt`) ;
+2. donner à l'utilisateur du service l'accès au périphérique (groupe `i2c`) ;
+3. vérifier la présence des composants (`i2cdetect -y 1`) avant de lancer le démon.
+
+Le bus n'existe que sous Linux. Une configuration qui déclare un bus natif absent (périphérique
+introuvable, droits insuffisants, autre système d'exploitation) est **refusée au chargement**,
+avec le chemin dans le message, au lieu d'échouer à chaque mesure de température. Pour une
+configuration sans matériel (démonstration, tests), utiliser le bus `mock`.
+
+Les accès I2C sont des appels système bloquants de quelques centaines de microsecondes ; ils
+s'exécutent sur le pool de threads bloquants de tokio, jamais sur l'exécuteur asynchrone.
+
 ---
 
 *Document rédigé le 17 juin 2025 - Version 1.0*
