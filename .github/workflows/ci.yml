@@ -63,7 +63,7 @@ jobs:
 
     needs: build_web
     env:
-      COVERAGE_MIN: 68
+      COVERAGE_MIN: 77
       TESTS_TO_SKIP: "--skip test_acquisition_daemon --skip test_python_node_scipy_bandpass_filter_single_channel --skip test_python_node_scipy_bandpass_filter_dual_channel --skip test_rapidoc_shadow_dom_rendering --skip test_rapidoc_page_title --skip test_rapidoc_api_operations_visible --skip test_rapidoc_footer_github_link --skip rapidoc_playwright_test --skip test_rapidoc_json_code_block_rendering"
     strategy:
       fail-fast: false
