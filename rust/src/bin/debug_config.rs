@@ -39,7 +39,12 @@ fn main() -> Result<()> {
 
     match result {
         Ok(_) => println!("Validation succeeded for file: {:?}", path),
-        Err(e) => println!("Validation failed: {}", e),
+        Err(e) => {
+            // A validator must signal failure through its exit status, otherwise scripts and
+            // CI jobs cannot tell a broken configuration from a good one.
+            println!("Validation failed: {:#}", e);
+            std::process::exit(1);
+        }
     }
 
     Ok(())
