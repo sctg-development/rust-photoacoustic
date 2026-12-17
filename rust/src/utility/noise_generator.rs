@@ -386,10 +386,14 @@ impl NoiseGenerator {
         let sqrt_one_minus_corr_squared = (1.0 - correlation * correlation).sqrt();
 
         for _ in 0..num_samples {
-            let sample1 = self.random_gaussian() * amplitude;
+            // Mix the *unscaled* unit-variance variables, then apply the amplitude once.
+            // Reusing the already-scaled `sample1` here applied the amplitude twice to the
+            // correlated term, so the measured correlation depended on the amplitude
+            // (0.71 instead of 0.9 for amplitude 0.5).
+            let unit1 = self.random_gaussian();
             let independent_sample = self.random_gaussian();
-            let sample2 = (correlation * sample1
-                + sqrt_one_minus_corr_squared * independent_sample)
+            let sample1 = unit1 * amplitude;
+            let sample2 = (correlation * unit1 + sqrt_one_minus_corr_squared * independent_sample)
                 * amplitude;
 
             let value1 = (sample1 * 32767.0).clamp(-32768.0, 32767.0) as i16;

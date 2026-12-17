@@ -247,3 +247,37 @@ fn graph_built_from_configuration_executes() {
     });
     assert!(ProcessingGraph::from_config(&bad).is_err());
 }
+
+#[test]
+fn a_failing_node_aborts_the_execution_with_its_name() {
+    // The mixer needs dual-channel data: feeding it a single channel must fail loudly and name
+    // the node, not produce a partial result.
+    let mut g = ProcessingGraph::new();
+    g.add_node(Box::new(InputNode::new("input".into())))
+        .unwrap();
+    g.add_node(Box::new(ChannelMixerNode::new(
+        "mixer".into(),
+        MixStrategy::Add,
+    )))
+    .unwrap();
+    g.connect("input", "mixer").unwrap();
+    let single = ProcessingData::SingleChannel {
+        samples: vec![0.0; 8],
+        sample_rate: 48_000,
+        timestamp: 0,
+        frame_number: 0,
+    };
+    let err = g.execute(single).unwrap_err().to_string();
+    assert!(err.contains("mixer"), "{err}");
+}
+
+#[test]
+fn several_output_nodes_are_returned_in_registration_order() {
+    let mut g = chain();
+    g.set_output_node("gain").unwrap();
+    g.set_output_node("mixer").unwrap();
+    let out = g.execute(dual(16)).unwrap();
+    assert_eq!(out.len(), 2);
+    assert!(matches!(out[0], ProcessingData::DualChannel { .. }));
+    assert!(matches!(out[1], ProcessingData::SingleChannel { .. }));
+}

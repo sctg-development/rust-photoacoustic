@@ -974,6 +974,10 @@ impl ProcessingGraph {
         }
 
         debug!("Processing graph created successfully");
+        // The nodes already received the state at creation; remember it on the graph too so
+        // that nodes added later (add_node) get it as well and the getter reports it.
+        graph.shared_computing_state = computing_state;
+
         Ok(graph)
     }
 

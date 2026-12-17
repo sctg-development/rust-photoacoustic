@@ -221,3 +221,56 @@ fn unknown_node_types_and_missing_filter_parameters_are_refused() {
         .to_lowercase()
         .contains("unknown"));
 }
+
+#[test]
+fn python_node_parameters() {
+    let d = tempfile::tempdir().unwrap();
+    let script = d.path().join("p.py");
+    std::fs::write(&script, "def initialize():\n    return {}\n").unwrap();
+    builds("python", json!({"script_path": script.to_str().unwrap()}));
+    builds(
+        "python",
+        json!({
+            "script_path": script.to_str().unwrap(),
+            "venv_path": d.path().to_str().unwrap(),
+            "process_function": "run",
+            "init_function": "setup",
+            "shutdown_function": "teardown",
+            "status_function": "state",
+            "timeout_seconds": 5,
+            "auto_reload": true,
+            "python_paths": [d.path().to_str().unwrap()],
+            "accepted_types": ["SingleChannel", "DualChannel"],
+            "output_type": "SingleChannel"
+        }),
+    );
+    assert!(refused("python", Value::Null).contains("requires parameters"));
+    assert!(refused("python", json!({})).contains("script_path"));
+}
+
+#[test]
+fn universal_action_python_driver() {
+    let d = tempfile::tempdir().unwrap();
+    let script = d.path().join("driver.py");
+    std::fs::write(&script, "def initialize():\n    return {}\n").unwrap();
+    let ok =
+        json!({"driver": {"type": "python", "config": {"script_path": script.to_str().unwrap()}}});
+    let _ = ProcessingGraph::from_config(&config("action_universal", ok));
+    let missing = json!({"driver": {"type": "python", "config": {}}});
+    assert!(refused("action_universal", missing).contains("script_path"));
+}
+
+#[test]
+fn graph_builders_with_shared_state_and_photoacoustic_settings() {
+    use rust_photoacoustic::config::PhotoacousticConfig;
+    use rust_photoacoustic::processing::computing_nodes::SharedComputingState;
+    let cfg = config("computing_peak_finder", Value::Null);
+    let g = ProcessingGraph::from_config_with_photoacoustic(&cfg, &PhotoacousticConfig::default())
+        .unwrap();
+    assert_eq!(g.node_count(), 1);
+    let state: SharedComputingState = Default::default();
+    let g = ProcessingGraph::from_config_with_computing_state(&cfg, Some(state.clone())).unwrap();
+    assert!(g.get_shared_computing_state().is_some());
+    let g = ProcessingGraph::from_config_with_computing_state(&cfg, None).unwrap();
+    assert!(g.get_shared_computing_state().is_none());
+}
