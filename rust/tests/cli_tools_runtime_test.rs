@@ -150,7 +150,10 @@ fn modbus_probe_reports_an_unreachable_server() {
 fn pid_tuner_tunes_a_simulated_regulator_and_writes_a_report() {
     let d = tempfile::tempdir().unwrap();
     // The example ships with thermal regulation disabled: enable it in a private copy.
-    let example = std::fs::read_to_string(example_config()).unwrap();
+    // Git may check the file out with CRLF line endings (Windows): the markers below use \n.
+    let example = std::fs::read_to_string(example_config())
+        .unwrap()
+        .replace("\r\n", "\n");
     let marker = "# Enable thermal regulation system\n  enabled: false";
     assert!(example.contains(marker), "example config layout changed");
     let cfg = d.path().join("config.yaml");

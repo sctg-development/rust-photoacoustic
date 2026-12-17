@@ -29,7 +29,9 @@ const MOCK_REGULATOR: &str = "mock_cell_temperature";
 fn mock_thermal_config() -> ThermalRegulationConfig {
     let example =
         std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("config.example.yaml"))
-            .unwrap();
+            .unwrap()
+            // Git may check the file out with CRLF line endings (Windows): the markers use \n.
+            .replace("\r\n", "\n");
     let marker = "# Enable thermal regulation system\n  enabled: false";
     assert!(example.contains(marker), "example config layout changed");
     let dir = tempfile::tempdir().unwrap();
