@@ -400,76 +400,64 @@ impl PythonNode {
     pub fn from_config(id: String, config: HashMap<String, serde_json::Value>) -> Result<Self> {
         let mut node_config = PythonNodeConfig::default();
 
-        if let Some(script_path) = config.get("script_path") {
-            if let Some(path_str) = script_path.as_str() {
-                node_config.script_path = PathBuf::from(path_str);
-            }
+        // A value of the wrong type is an error, not something to skip: silently falling back
+        // to the default (e.g. running "processor.py" because `script_path` was a number)
+        // would run a different script than the one configured.
+        fn string<'a>(key: &str, v: &'a serde_json::Value) -> Result<&'a str> {
+            v.as_str()
+                .ok_or_else(|| anyhow!("Python node parameter '{}' must be a string", key))
+        }
+        fn string_list(key: &str, v: &serde_json::Value) -> Result<Vec<String>> {
+            v.as_array()
+                .ok_or_else(|| anyhow!("Python node parameter '{}' must be an array", key))?
+                .iter()
+                .map(|item| {
+                    item.as_str().map(String::from).ok_or_else(|| {
+                        anyhow!("Python node parameter '{}' must contain only strings", key)
+                    })
+                })
+                .collect()
         }
 
-        if let Some(venv_path) = config.get("venv_path") {
-            if let Some(path_str) = venv_path.as_str() {
-                node_config.venv_path = Some(PathBuf::from(path_str));
-            }
+        if let Some(v) = config.get("script_path") {
+            node_config.script_path = PathBuf::from(string("script_path", v)?);
         }
-
-        if let Some(process_function) = config.get("process_function") {
-            if let Some(func_str) = process_function.as_str() {
-                node_config.process_function = func_str.to_string();
-            }
+        if let Some(v) = config.get("venv_path") {
+            node_config.venv_path = Some(PathBuf::from(string("venv_path", v)?));
         }
-
-        if let Some(init_function) = config.get("init_function") {
-            if let Some(func_str) = init_function.as_str() {
-                node_config.init_function = func_str.to_string();
-            }
+        if let Some(v) = config.get("process_function") {
+            node_config.process_function = string("process_function", v)?.to_string();
         }
-
-        if let Some(shutdown_function) = config.get("shutdown_function") {
-            if let Some(func_str) = shutdown_function.as_str() {
-                node_config.shutdown_function = func_str.to_string();
-            }
+        if let Some(v) = config.get("init_function") {
+            node_config.init_function = string("init_function", v)?.to_string();
         }
-
-        if let Some(status_function) = config.get("status_function") {
-            if let Some(func_str) = status_function.as_str() {
-                node_config.status_function = func_str.to_string();
-            }
+        if let Some(v) = config.get("shutdown_function") {
+            node_config.shutdown_function = string("shutdown_function", v)?.to_string();
         }
-
-        if let Some(timeout_seconds) = config.get("timeout_seconds") {
-            if let Some(timeout) = timeout_seconds.as_u64() {
-                node_config.timeout_seconds = timeout;
-            }
+        if let Some(v) = config.get("status_function") {
+            node_config.status_function = string("status_function", v)?.to_string();
         }
-
-        if let Some(auto_reload) = config.get("auto_reload") {
-            if let Some(reload) = auto_reload.as_bool() {
-                node_config.auto_reload = reload;
-            }
+        if let Some(v) = config.get("timeout_seconds") {
+            node_config.timeout_seconds = v.as_u64().ok_or_else(|| {
+                anyhow!("Python node parameter 'timeout_seconds' must be a positive integer")
+            })?;
         }
-
-        if let Some(python_paths) = config.get("python_paths") {
-            if let Some(paths_array) = python_paths.as_array() {
-                node_config.python_paths = paths_array
-                    .iter()
-                    .filter_map(|v| v.as_str().map(PathBuf::from))
-                    .collect();
-            }
+        if let Some(v) = config.get("auto_reload") {
+            node_config.auto_reload = v
+                .as_bool()
+                .ok_or_else(|| anyhow!("Python node parameter 'auto_reload' must be a boolean"))?;
         }
-
-        if let Some(accepted_types) = config.get("accepted_types") {
-            if let Some(types_array) = accepted_types.as_array() {
-                node_config.accepted_types = types_array
-                    .iter()
-                    .filter_map(|v| v.as_str().map(String::from))
-                    .collect();
-            }
+        if let Some(v) = config.get("python_paths") {
+            node_config.python_paths = string_list("python_paths", v)?
+                .into_iter()
+                .map(PathBuf::from)
+                .collect();
         }
-
-        if let Some(output_type) = config.get("output_type") {
-            if let Some(type_str) = output_type.as_str() {
-                node_config.output_type = Some(type_str.to_string());
-            }
+        if let Some(v) = config.get("accepted_types") {
+            node_config.accepted_types = string_list("accepted_types", v)?;
+        }
+        if let Some(v) = config.get("output_type") {
+            node_config.output_type = Some(string("output_type", v)?.to_string());
         }
 
         Ok(Self::new(id, node_config))
