@@ -1245,15 +1245,15 @@ flowchart LR
         IR0["0: Resonance Freq (Hz×10)"]
         IR1["1: Amplitude (×1000)"]
         IR2["2: Concentration (ppm×10)"]
-        IR3["3-4: Timestamp (low/high)"]
+        IR3["3-4: Measurement instant (low/high)"]
         IR5["5: Status Code"]
     end
     
     subgraph Holding["Holding Registers (R/W)"]
-        HR0["0: Measurement Interval"]
+        HR0["0: Publication Interval (s)"]
         HR1["1: Averaging Count"]
-        HR2["2: Gain"]
-        HR3["3: Filter Strength"]
+        HR2["2: Gain (dB)"]
+        HR3["3: Frequency Smoothing (%)"]
     end
 ```
 
@@ -1266,11 +1266,14 @@ from pymodbus.client import ModbusTcpClient
 client = ModbusTcpClient('192.168.1.100', port=5020)
 client.connect()
 
-# Read concentration (register 2, scaled by 10)
-result = client.read_input_registers(2, 1)
-concentration_ppm = result.registers[0] / 10.0
+# Read concentration (register 2, scaled by 10) with the status (register 5)
+result = client.read_input_registers(2, 4)
+if result.registers[3] == 0:
+    concentration_ppm = result.registers[0] / 10.0
+else:
+    concentration_ppm = None  # no valid measurement: never use the value
 
-# Set measurement interval to 5 seconds
+# Set publication interval to 5 seconds (needs modbus.write_enabled: true)
 client.write_register(0, 5)
 ```
 
@@ -3654,20 +3657,30 @@ outside the map gets exception 02 and changes nothing.
 | 0 | UINT16 | ×10 | Resonance frequency (Hz) |
 | 1 | UINT16 | ×1000 | Signal amplitude |
 | 2 | UINT16 | ×10 | Concentration (ppm) |
-| 3 | UINT16 | - | Timestamp low word |
-| 4 | UINT16 | - | Timestamp high word |
+| 3 | UINT16 | - | Instant of the measurement (UNIX seconds), low word |
+| 4 | UINT16 | - | Instant of the measurement, high word |
 | 5 | UINT16 | - | Status code |
 
 ### Holding Registers (Read/Write)
 
-One table for every client. The values are kept until the application stops.
+One table for every client. Writes need `modbus.write_enabled: true` in the configuration (default
+`false`, answered with exception 01): Modbus has no authentication and these registers change the
+measurement. They act on the running application only, the configuration file is not modified.
 
-| Register | Type | Default | Description |
-|----------|------|---------|-------------|
-| 0 | UINT16 | 10 | Measurement interval (s) |
-| 1 | UINT16 | 20 | Averaging count |
-| 2 | UINT16 | 30 | Gain |
-| 3 | UINT16 | 40 | Filter strength |
+| Register | Type | Range | Default | Description |
+|----------|------|-------|---------|-------------|
+| 0 | UINT16 | 0-3600 | 0 | Publication interval of the input registers (s), 0 = every measurement |
+| 1 | UINT16 | 1-100 | 1 | Number of measurements averaged in the input registers |
+| 2 | INT16 | -60 to 60 | configuration | Gain (dB) of the nearest `gain` node before the peak finder |
+| 3 | UINT16 | 0-99 | configuration | Smoothing of the peak frequency (%), `smoothing_factor` of the first peak finder |
+
+- A value out of range gets exception 03, and nothing of the request is applied.
+- Registers 2 and 3 show the value of the configuration, rounded, and reach the processing graph
+  within about one second.
+- Without a `gain` node **before** the peak finder, register 2 reads 0 and refuses any other value
+  (exception 03). This is the case of `config.example.yaml`, whose gain only acts on the recording.
+- The concentration polynomial is calibrated for one gain: changing it changes the concentration.
+- The acquisition rate itself is not controlled by Modbus.
 
 ### Status Codes
 
@@ -3675,7 +3688,9 @@ One table for every client. The values are kept until the application stops.
 |------|---------|
 | 0 | Normal operation |
 | 1 | Warning (reserved, not used yet) |
-| 2 | Error: a value is missing |
+| 2 | Error, do not use the values: no measurement yet, last measurement older than 30 s, or value missing |
+
+An analyzer that detects no peak does not renew its measurement: status 2 after 30 s.
 
 ---
 

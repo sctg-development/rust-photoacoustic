@@ -40,6 +40,7 @@ fn test_config_load_and_save() -> Result<()> {
             enabled: false,
             port: 502,
             address: "127.0.0.1".to_string(),
+            write_enabled: false,
         },
         photoacoustic: PhotoacousticConfig::default(),
         access: AccessConfig::default(),

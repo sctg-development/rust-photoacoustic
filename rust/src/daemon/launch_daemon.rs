@@ -659,6 +659,7 @@ impl Daemon {
 
         let address = config_read.modbus.address.clone();
         let port = config_read.modbus.port;
+        let write_enabled = config_read.modbus.write_enabled;
         drop(config_read); // Release the read lock
 
         // An IPv6 address needs brackets before the port.
@@ -670,8 +671,10 @@ impl Daemon {
         let running = self.running.clone();
         // One register table for every client: a value written by one of them is seen by the
         // others and is still there at the next connection.
-        let model = Arc::new(PhotoacousticModbusServer::with_computing_state(
-            &self.computing_state,
+        let model = Arc::new(PhotoacousticModbusServer::new(
+            Arc::clone(&self.computing_state),
+            Arc::clone(&self.config),
+            write_enabled,
         ));
         self.modbus_server = Some(Arc::clone(&model));
 
@@ -679,15 +682,19 @@ impl Daemon {
             // The shared server is synchronous: it runs on its own threads, stopped by a flag of
             // the opposite sense of `running`.
             let stop = Arc::new(AtomicBool::new(false));
-            let (_, listener) = analyzer_modbus::tcp::start(&bind, model, Arc::clone(&stop))
-                .map_err(|e| {
-                    // The analyzer keeps measuring, but its supervision is blind.
-                    error!("Modbus server cannot listen on {bind}: {e}");
-                    e
-                })?;
+            let (_, listener) =
+                analyzer_modbus::tcp::start(&bind, model.clone(), Arc::clone(&stop)).map_err(
+                    |e| {
+                        // The analyzer keeps measuring, but its supervision is blind.
+                        error!("Modbus server cannot listen on {bind}: {e}");
+                        e
+                    },
+                )?;
 
             while running.load(Ordering::SeqCst) {
-                time::sleep(Duration::from_secs(1)).await;
+                // Faster than the graph (one result per audio frame, about 93 ms).
+                model.sample();
+                time::sleep(Duration::from_millis(50)).await;
             }
 
             info!("Shutting down Modbus server...");

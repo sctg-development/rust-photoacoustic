@@ -299,6 +299,7 @@ modbus:
   enabled: true
   address: "0.0.0.0"
   port: 5020
+  write_enabled: false  # accept writes of the holding registers
 
 # Thermal regulation (PID control)
 thermal_regulation:
@@ -551,12 +552,20 @@ Input registers (function code 4, read-only, unsigned 16 bits):
 | 0 | ×10 | Resonance frequency (Hz) |
 | 1 | ×1000 | Signal amplitude |
 | 2 | ×10 | Concentration (ppm) |
-| 3, 4 | 1 | Timestamp, low then high word (UNIX seconds) |
-| 5 | - | Status: 0 = normal, 2 = a value is missing |
+| 3, 4 | 1 | Instant of the measurement, low then high word (UNIX seconds) |
+| 5 | - | Status: 0 = normal, 2 = error, do not use the values (no measurement, older than 30 s, or incomplete) |
 
-Holding registers (function codes 3, 6 and 16): 0 = measurement interval (s), 1 = averaging
-count, 2 = gain, 3 = filter strength. They are common to every client and return to their
-defaults when the application restarts.
+Holding registers (function codes 3, 6 and 16), common to every client:
+
+| Address | Range | Default | Description |
+|---------|-------|---------|-------------|
+| 0 | 0-3600 | 0 | Publication interval (s), 0 = every measurement |
+| 1 | 1-100 | 1 | Number of measurements averaged |
+| 2 | -60 to 60 | configuration | Gain (dB, signed) of the `gain` node before the peak finder, if any |
+| 3 | 0-99 | configuration | Smoothing of the peak frequency (%) |
+
+Writes need `modbus.write_enabled: true`, because Modbus has no authentication. They are not saved
+in the configuration file.
 
 ### OpenAPI Documentation
 

@@ -647,7 +647,8 @@ Cette section analyse la faisabilité du hot-reload pour les deux sections de co
 pub struct ModbusConfig {
     pub enabled: bool,   // Active ou désactive le serveur Modbus
     pub port: u16,       // Port TCP d'écoute (défaut : 502)
-    pub address: String, // Adresse IP de bind (défaut : "0.0.0.0")
+    pub address: String, // Adresse IP de bind (défaut : "127.0.0.1")
+    pub write_enabled: bool, // Accepte les écritures (défaut : false)
 }
 ```
 
@@ -670,14 +671,15 @@ async fn start_modbus_server(&mut self) -> Result<()> {
     let running = self.running.clone();
     let computing_state = Arc::clone(&self.computing_state);
 
-    let model = Arc::new(PhotoacousticModbusServer::with_computing_state(&computing_state));
+    let model = Arc::new(PhotoacousticModbusServer::new(computing_state, self.config.clone(), write_enabled));
 
     let task = tokio::spawn(async move {
         let stop = Arc::new(AtomicBool::new(false));
         // Serveur synchrone partagé (analyzer-modbus), sur ses propres threads
-        let (_, listener) = analyzer_modbus::tcp::start(&bind, model, stop.clone())?;  // ← bind unique
+        let (_, listener) = analyzer_modbus::tcp::start(&bind, model.clone(), stop.clone())?;  // ← bind unique
         while running.load(Ordering::SeqCst) {
-            time::sleep(Duration::from_secs(1)).await;          // ← boucle de monitoring
+            model.sample();                                     // ← suit les mesures
+            time::sleep(Duration::from_millis(50)).await;       // ← boucle de monitoring
         }
         stop.store(true, Ordering::Relaxed); // arrêt sur signal
         // ... attente de la fin du thread d'écoute
@@ -690,7 +692,7 @@ async fn start_modbus_server(&mut self) -> Result<()> {
 1. `address` et `port` sont extraits en `String` et le lock est relâché **immédiatement**
 2. `analyzer_modbus::tcp::start()` est appelé **une seule fois** dans le `tokio::spawn` — il n'y a aucune possibilité de re-bind sans arrêter le task
 3. La boucle de monitoring contrôle l'arrêt via `Arc<AtomicBool>` — pas de relecture de config
-4. Le serveur lui-même (`PhotoacousticModbusServer`) ne lit jamais `Config` pendant les requêtes Modbus — il n'accède qu'à `SharedComputingState`
+4. Le serveur lui-même (`PhotoacousticModbusServer`) ne relit jamais la section `modbus` pendant les requêtes. Il lit, et modifie si `write_enabled` vaut `true`, deux paramètres du graphe de traitement dans `Config` : le gain en amont du détecteur de pic (`gain_db`) et `smoothing_factor`. Le `ProcessingConsumer` détecte le changement et l'applique à chaud
 
 #### Handler existant de changement de config
 
@@ -708,6 +710,7 @@ Le handler dans `launch_daemon.rs` (section monitoring) reconnaît déjà explic
 |---|---|---|
 | `enabled` | ❌ Non | Vérifié une seule fois dans `launch()` au démarrage |
 | `port` | ❌ Non | `analyzer_modbus::tcp::start()` est appelé une seule fois dans `tokio::spawn` |
+| `write_enabled` | ❌ Non | Copié au démarrage dans `PhotoacousticModbusServer` |
 | `address` | ❌ Non | Idem — `bind` extrait et figé avant le spawn |
 
 #### Amélioration possible : Redémarrage partiel du serveur Modbus
