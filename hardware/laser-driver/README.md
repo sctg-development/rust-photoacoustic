@@ -4,7 +4,8 @@ One complete board that replaces the analog driver and its interface boards: use
 Raspberry Pi in an analyser. The laser stage reproduces the original circuit, which is proven on real lasers.
 
 **Status: draft.** The laser and TEC stages, the laser key, the processor, the measurements, the modulation,
-the USB port and the Raspberry Pi connector are drawn. The gas cell stage is missing. Do not manufacture.
+the USB port, the Raspberry Pi connector and the gas cell stage are drawn. Nothing has been simulated or tested. Do not
+manufacture.
 
 | Folder | Content |
 |---|---|

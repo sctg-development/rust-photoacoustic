@@ -425,6 +425,22 @@ def _pi_symbols():
     ]
 
 
+def _cell_symbols():
+    """Gas cell: driver of the two transistors, and connector of the loads."""
+    passive, supply, logic, out = "passive", "power_in", "input", "output"
+    return [
+        # The enable pins have a pull-up inside, the inputs a pull-down: a cut track leaves the load off.
+        _block("UCC27524A_SO8", "Dual low-side gate driver with enables, SO-8", 10, -16, 16,
+               [(1, "ENA", -12, -12, logic), (2, "INA", -12, -8, logic), (4, "INB", -12, 8, logic), (8, "ENB", -12, 12, logic),
+                (7, "OUTA", 12, -12, out), (5, "OUTB", 12, 12, out), (6, "VDD", 0, -18, supply), (3, "GND", 0, 18, supply)]),
+        # Contacts of one load face each other on the connector: 1 and 4, 2 and 5, 3 and 6.
+        _block("CELL_LOADS", "Connector of the gas cell, 2 x 3 contacts", 10, -29, 29,
+               [(1, "THERMOSTAT", -12, -26, passive), (4, "THERMOSTAT", -12, -22, passive), (2, "PELTIER+", -12, -14, passive),
+                (5, "PELTIER-", -12, -8, passive), (3, "HEATER+", -12, 20, passive), (6, "HEATER-", -12, 26, passive)],
+               ref="J"),
+    ]
+
+
 def project_symbols():
     """Symbols with no usable stock equivalent, as {name: node}.
 
@@ -445,7 +461,8 @@ def project_symbols():
         out[rail] = node
     out.update({node[1]: node for node in _laser_supply_symbols() + _tec_symbols() + _boost_symbols()
                 + _key_symbols() + [_led_symbol()]
-                + _processor_symbols() + _converter_symbols() + _pi_symbols()})
+                + _processor_symbols() + _converter_symbols() + _pi_symbols()
+                   + _cell_symbols()})
     return out
 
 

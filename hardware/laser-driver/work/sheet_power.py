@@ -25,7 +25,8 @@ def power_parts():
 
     add("J7", "Conn_4", "12 V INPUT", MPC4)
     add("J8", "Conn_4", "12 V OUTPUT", MPC4)
-    # The whole analyser takes about 7 A: laser, both TECs, gas cell and processor.  Slow, because of the 2200 uF.
+    # Everything at its maximum takes 8.6 A: laser 1.7, its TEC 1.5, gas cell 2.5, Raspberry Pi 2.4, the rest 0.5.  In normal
+    # use it is about 6 A.  Slow, because of the 2200 uF.
     add("F211", "Fuse", "10A slow", "")
     add("D5", "TVS", "SMBJ15A", "Diode_SMD:D_SMB", MPN="SMBJ15A")
     add("D2", "D_Schottky", "1N5819", "Diode_SMD:D_SOD-123", MPN="1N5819HW-7-F")

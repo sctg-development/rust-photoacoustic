@@ -14,7 +14,7 @@ values.  Do not change them without reading it, the clock may not start in the c
 | 7 | measurement ready | 24 | laser armed |
 | 9 to 11 | DAC of the temperature (SPI1) | 25 | green LED |
 | 12, 13 | measurements (I2C0) | 8 | square wave in phase with the modulation |
-| 26 to 29 | free: gas cell | | |
+| 26, 27 | thermistors of the gas cell (ADC) | 28, 29 | gas cell: on, heating or cooling |
 
 The two precise DACs have separate wires on purpose: writing the temperature must not send any edge to the DAC that
 sets the laser current.
@@ -27,12 +27,13 @@ from sheets import C0805, R0805, at
 C0603 = "Capacitor_SMD:C_0603_1608Metric"
 PUSH = "Button_Switch_SMD:SW_SPST_PTS810"
 
-# Net of each GPIO used on this board.  The others are free, and marked as not connected.
+# Net of each GPIO.  All are used: another function must go on the I2C bus or replace one of these.
 GPIO = {0: "PI_RXD", 1: "PI_TXD", 8: "MOD_SYNC", 2: "CLK_LAS", 3: "DIN_LAS", 5: "CONSIGNE/CS_LAS", 4: "KEY_ID", 6: "VBUS_SENSE#2", 7: "ADC_RDY",
         9: "CONSIGNE/CS_TEC", 10: "CLK_TEC", 11: "DIN_TEC", 12: "I2C_SDA", 13: "I2C_SCL", 14: "DAC_BCK",
         15: "DAC_LRCK", 16: "DAC_DIN", 17: "DAC_ON", 18: "CMD_LAS", 19: "CMD_OFF", 20: "CMD_TEC", 21: "CMD_REG",
-        22: "FAULT_TEC", 23: "H/C_TEC", 24: "ARMED_3V3"}
-INPUTS = ("PI_TXD", "VBUS_SENSE#2", "ADC_RDY", "FAULT_TEC", "H/C_TEC", "ARMED_3V3")
+        22: "FAULT_TEC", 23: "H/C_TEC", 24: "ARMED_3V3", 26: "CELL_TEMP", 27: "SINK_TEMP", 28: "CMD_CELL",
+        29: "CELL_HEAT"}
+INPUTS = ("PI_TXD", "VBUS_SENSE#2", "ADC_RDY", "FAULT_TEC", "H/C_TEC", "ARMED_3V3", "CELL_TEMP", "SINK_TEMP")
 BOTH_WAYS = ("KEY_ID", "I2C_SDA")
 # GPIO 0 to 29 are not in a continuous order around the package.
 GPIO_PINS = (2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 18, 27, 28, 29, 30, 31, 32, 34, 35, 36, 37, 38, 39, 40, 41)
@@ -198,10 +199,10 @@ def processor(sh):
     for gpio, pin in enumerate(GPIO_PINS):
         y = 19 + 3 * gpio
         if gpio == 25:
-            place("R311", 166, y, 90, text="B")
-            place("D301", 178, y, 180, text="T")
-            net("LED_CPU", f"U301.{pin} R311.1", [(152, y), (163, y)])
-            net("LED_CPU_A", "R311.2 D301.2", [(169, y), (175, y)])
+            place("R311", 180, y, 90, text="T")
+            place("D301", 192, y, 180, text="T")
+            net("LED_CPU", f"U301.{pin} R311.1", [(152, y), (177, y)])
+            net("LED_CPU_A", "R311.2 D301.2", [(183, y), (189, y)])
             sh.rail("D301.1", "GND")
         elif gpio in GPIO:
             name = GPIO[gpio]
