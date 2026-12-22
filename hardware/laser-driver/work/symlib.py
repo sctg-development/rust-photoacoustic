@@ -61,7 +61,7 @@ STOCK = {
 # Power rails drawn with a project power symbol made from the stock "+5V" drawing (arrow up).  The KiCad rule is
 # that a power symbol's net name is its Value; the pin name is set to the same text so that older readers agree.
 # The rail names of the original drawing are kept, so that both drawings can be read side by side.
-CUSTOM_RAILS = ("ALIM_AOP_LASER", "+12V_PUIS_TEC1", "VREF1", "+15V_LASER", "+3V3", "+3V3A")
+CUSTOM_RAILS = ("ALIM_AOP_LASER", "+12V_PUIS_TEC1", "VREF1", "+15V_LASER", "+3V3", "+3V3A", "+5V_PI")
 
 _cache = {}
 
@@ -402,6 +402,29 @@ def _converter_symbols():
     ]
 
 
+def _pi_symbols():
+    """Raspberry Pi connector and its converter.
+
+    The connector has its 40 pins in the order of the real one, so that a line of the drawing can be found with a finger
+    on the board.  The pin numbers of the converter are those of its datasheet, table 5-1.
+    """
+    passive, supply, logic = "passive", "power_in", "input"
+    # Names printed for the 40 pins, 1 to 40.  A number alone is the GPIO of the Raspberry Pi, which is not the pin number:
+    # this confusion is the most common wiring error on this connector.
+    names = ("3V3 5V 2 5V 3 GND 4 14/TXD GND 15/RXD 17 18 27 GND 22 23 3V3 24 10 GND 9 25 11 8 GND 7 ID_SD ID_SC 5 GND 6 12 "
+             "13 GND 19 16 26 20 GND 21").split()
+    header = [(i + 1, f"GPIO{name}" if name[0].isdigit() and "V" not in name else name, 18 if i % 2 else -18,
+               -38 + 4 * (i // 2), passive) for i, name in enumerate(names)]
+    return [
+        _block("TPS54531_DDA", "Buck converter 5 A, 570 kHz, SO-8 with thermal pad", 10, -12, 14,
+               [(2, "VIN", -12, -8, supply), (3, "EN", -12, -2, logic), (4, "SS", -12, 8, passive),
+                (1, "BOOT", 12, -8, passive), (8, "PH", 12, -2, passive), (5, "VSENSE", 12, 4, logic),
+                (6, "COMP", 12, 10, passive), (7, "GND", -4, 16, supply), (9, "PAD", 4, 16, supply)]),
+        _block("RASPBERRY_PI", "Raspberry Pi 40-pin connector: odd pins on the left, even pins on the right", 16, -40, 40,
+               header, ref="J"),
+    ]
+
+
 def project_symbols():
     """Symbols with no usable stock equivalent, as {name: node}.
 
@@ -422,7 +445,7 @@ def project_symbols():
         out[rail] = node
     out.update({node[1]: node for node in _laser_supply_symbols() + _tec_symbols() + _boost_symbols()
                 + _key_symbols() + [_led_symbol()]
-                + _processor_symbols() + _converter_symbols()})
+                + _processor_symbols() + _converter_symbols() + _pi_symbols()})
     return out
 
 

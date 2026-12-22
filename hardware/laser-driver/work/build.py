@@ -14,6 +14,7 @@ import sys
 import sheet_boost
 import sheet_converters
 import sheet_key
+import sheet_pi
 import sheet_power
 import sheet_processor
 import sheet_tec
@@ -40,7 +41,8 @@ SHEETS = [("current_source.kicad_sch", "Laser current source", 2, sheets.current
           ("laser_key.kicad_sch", "Laser key and hardware limits", 7, sheet_key.key_parts, sheet_key.key),
           ("processor.kicad_sch", "Processor and USB", 8, sheet_processor.processor_parts, sheet_processor.processor),
           ("converters.kicad_sch", "Measurements, modulation and commands", 9, sheet_converters.converter_parts,
-           sheet_converters.converters)]
+           sheet_converters.converters),
+          ("raspberry_pi.kicad_sch", "Raspberry Pi and its supply", 10, sheet_pi.pi_parts, sheet_pi.raspberry)]
 
 
 def write(name, text):

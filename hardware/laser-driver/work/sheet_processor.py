@@ -7,13 +7,14 @@ values.  Do not change them without reading it, the clock may not start in the c
 
 | GPIO | Use | GPIO | Use |
 |---|---|---|---|
-| 0, 1 | free: serial link to the Raspberry Pi | 14 to 16 | modulation DAC (I2S made by the PIO) |
+| 0, 1 | serial link to the Raspberry Pi | 14 to 16 | modulation DAC (I2S made by the PIO) |
 | 2, 3, 5 | DAC of the laser current (SPI0) | 17 | modulation DAC on |
 | 4 | memory of the laser key (1-Wire) | 18 to 21 | commands: laser, laser off, TEC, laser supply |
 | 6 | USB cable present | 22, 23 | TEC fault, TEC heating or cooling |
 | 7 | measurement ready | 24 | laser armed |
 | 9 to 11 | DAC of the temperature (SPI1) | 25 | green LED |
-| 12, 13 | measurements (I2C0) | 8, 26 to 29 | free: gas cell |
+| 12, 13 | measurements (I2C0) | 8 | square wave in phase with the modulation |
+| 26 to 29 | free: gas cell | | |
 
 The two precise DACs have separate wires on purpose: writing the temperature must not send any edge to the DAC that
 sets the laser current.
@@ -27,11 +28,11 @@ C0603 = "Capacitor_SMD:C_0603_1608Metric"
 PUSH = "Button_Switch_SMD:SW_SPST_PTS810"
 
 # Net of each GPIO used on this board.  The others are free, and marked as not connected.
-GPIO = {2: "CLK_LAS", 3: "DIN_LAS", 5: "CONSIGNE/CS_LAS", 4: "KEY_ID", 6: "VBUS_SENSE#2", 7: "ADC_RDY",
+GPIO = {0: "PI_RXD", 1: "PI_TXD", 8: "MOD_SYNC", 2: "CLK_LAS", 3: "DIN_LAS", 5: "CONSIGNE/CS_LAS", 4: "KEY_ID", 6: "VBUS_SENSE#2", 7: "ADC_RDY",
         9: "CONSIGNE/CS_TEC", 10: "CLK_TEC", 11: "DIN_TEC", 12: "I2C_SDA", 13: "I2C_SCL", 14: "DAC_BCK",
         15: "DAC_LRCK", 16: "DAC_DIN", 17: "DAC_ON", 18: "CMD_LAS", 19: "CMD_OFF", 20: "CMD_TEC", 21: "CMD_REG",
         22: "FAULT_TEC", 23: "H/C_TEC", 24: "ARMED_3V3"}
-INPUTS = ("VBUS_SENSE#2", "ADC_RDY", "FAULT_TEC", "H/C_TEC", "ARMED_3V3")
+INPUTS = ("PI_TXD", "VBUS_SENSE#2", "ADC_RDY", "FAULT_TEC", "H/C_TEC", "ARMED_3V3")
 BOTH_WAYS = ("KEY_ID", "I2C_SDA")
 # GPIO 0 to 29 are not in a continuous order around the package.
 GPIO_PINS = (2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 18, 27, 28, 29, 30, 31, 32, 34, 35, 36, 37, 38, 39, 40, 41)
@@ -123,12 +124,17 @@ def processor(sh):
     place("R303", 98, 12)
     sh.rail("R303.1", "+3V3")
     place("SW302", 74, 19)
-    net("RUN", "U301.26 R303.2 SW302.2", [(78, 19), (108, 19)], [(98, 15), (98, 19)])
+    net("RUN", "U301.26 R303.2 SW302.2", [(78, 19), (108, 19)], [(98, 15), (98, 19)],
+        [(88, 19), (88, 16)])
+    # The Raspberry Pi can also reset and program this processor, to update an analyser from a distance.
+    sh.port("RUN", *at(88, 16), 1, "input")
     # Order of the Raspberry Pi debug probe.
     place("J301", 84, 28, mirror=True, text=((-2.5, -5.4, "right"), (-2.5, -3.2, "right")))
-    net("SWCLK", "U301.24 J301.1", [(88, 26), (92, 26), (92, 24), (108, 24)])
-    net("SWDIO", "U301.25 J301.3", [(88, 30), (92, 30), (92, 33), (108, 33)])
-    sh.rail("J301.2", "GND", length=6 * G)
+    net("SWCLK", "U301.24 J301.1", [(88, 26), (92, 26), (92, 24), (108, 24)], [(92, 26), (98, 26)])
+    net("SWDIO", "U301.25 J301.3", [(88, 30), (92, 30), (92, 33), (108, 33)], [(92, 30), (98, 30)])
+    sh.port("SWCLK", *at(98, 26), 2, "input")
+    sh.port("SWDIO", *at(98, 30), 2, "bidirectional")
+    sh.rail("J301.2", "GND", length=2 * G)
 
     # ---------------------------------------------------------------- program memory
     place("U302", 50, 55, text=((-10.2, -15.4, "left"), (3, -15.4, "left")))
