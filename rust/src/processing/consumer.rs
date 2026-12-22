@@ -861,6 +861,9 @@ impl ProcessingConsumer {
             );
 
             // Detect which specific nodes have changed by comparing individual parameters
+            // A node only updates the settings of the filter it already has: another `type` needs a
+            // new node, although the node may report the update as done.
+            let mut type_changed = false;
             let changed_nodes = {
                 let mut last_params = last_node_parameters.write().await;
                 let mut changed = HashMap::new();
@@ -878,6 +881,9 @@ impl ProcessingConsumer {
                                 "ProcessingConsumer '{}': Node '{}' parameters changed",
                                 consumer_id, node_id
                             );
+                            type_changed |= last_params
+                                .get(node_id)
+                                .is_some_and(|last| last.get("type") != current_params.get("type"));
                             changed.insert(node_id.clone(), current_params.clone());
                         }
 
@@ -952,27 +958,23 @@ impl ProcessingConsumer {
             // Update the last known hash
             last_config_version.store(current_hash, Ordering::Relaxed);
 
-            if needs_rebuild_count > 0 {
+            if needs_rebuild_count > 0 || type_changed {
                 warn!(
-                    "ProcessingConsumer '{}': {} nodes require processing graph rebuild for full configuration update",
-                    consumer_id, needs_rebuild_count
+                    "ProcessingConsumer '{}': processing graph rebuild required ({} nodes cannot be updated, filter type changed: {})",
+                    consumer_id, needs_rebuild_count, type_changed
                 );
 
                 // Reconstruct the processing graph from the updated configuration
-                match ProcessingGraph::from_config_with_photoacoustic(
-                    &graph_config,
-                    &photoacoustic_config,
-                ) {
+                let rebuilt = graph.rebuild(&graph_config, &photoacoustic_config);
+                match rebuilt {
                     Ok(new_graph) => {
-                        // Update the processing graph
-                        {
-                            let mut graph_write = processing_graph.write().await;
-                            *graph_write = new_graph;
-                        }
+                        // The lock is held since the update of the nodes: a second request here
+                        // would wait for itself forever.
+                        *graph = new_graph;
 
                         info!(
-                            "ProcessingConsumer '{}': Processing graph successfully reconstructed with {} nodes requiring rebuild",
-                            consumer_id, needs_rebuild_count
+                            "ProcessingConsumer '{}': Processing graph successfully reconstructed",
+                            consumer_id
                         );
                     }
                     Err(e) => {

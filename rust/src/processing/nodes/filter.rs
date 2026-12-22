@@ -276,16 +276,38 @@ impl ProcessingNode for FilterNode {
             filter_params.insert("order".to_string(), order.clone());
         }
 
+        // The configuration file and the filters do not use the same names. Both are accepted:
+        // with the short ones only, a change of `center_frequency` was silently ignored.
+        let center = parameters
+            .get("center_frequency")
+            .or_else(|| parameters.get("center_freq"));
+        let bandwidth = parameters.get("bandwidth");
+
         // BandpassFilter specific parameters
-        if let Some(center_freq) = parameters.get("center_freq") {
+        if let Some(center_freq) = center {
             filter_params.insert("center_freq".to_string(), center_freq.clone());
         }
-        if let Some(bandwidth) = parameters.get("bandwidth") {
+        if let Some(bandwidth) = bandwidth {
             filter_params.insert("bandwidth".to_string(), bandwidth.clone());
+        }
+        // The Butterworth band-pass filter is defined by its two edges, computed as in the
+        // creation of the graph. The other filters ignore them.
+        if let (Some(center), Some(width)) = (
+            center.and_then(|v| v.as_f64()),
+            bandwidth.and_then(|v| v.as_f64()),
+        ) {
+            if width <= 0.0 || center <= width / 2.0 {
+                anyhow::bail!("Invalid band: center {center} Hz, bandwidth {width} Hz");
+            }
+            filter_params.insert("low_freq".to_string(), (center - width / 2.0).into());
+            filter_params.insert("high_freq".to_string(), (center + width / 2.0).into());
         }
 
         // LowpassFilter and HighpassFilter specific parameters
-        if let Some(cutoff_freq) = parameters.get("cutoff_freq") {
+        if let Some(cutoff_freq) = parameters
+            .get("cutoff_frequency")
+            .or_else(|| parameters.get("cutoff_freq"))
+        {
             filter_params.insert("cutoff_freq".to_string(), cutoff_freq.clone());
         }
 
@@ -329,6 +351,56 @@ mod tests {
 
         assert_eq!(node.node_id(), "test");
         assert_eq!(node.node_type(), "filter");
+    }
+
+    /// Level of a 2 kHz tone at the output of a node, relative to its input.
+    fn tone_level(node: &mut FilterNode) -> f32 {
+        let tone: Vec<f32> = (0..9600)
+            .map(|i| (i as f32 * std::f32::consts::TAU * 2000.0 / 48_000.0).sin())
+            .collect();
+        let rms = |x: &[f32]| (x.iter().map(|v| v * v).sum::<f32>() / x.len() as f32).sqrt();
+        let input = ProcessingData::SingleChannel {
+            samples: tone.clone(),
+            sample_rate: 48_000,
+            timestamp: 0,
+            frame_number: 0,
+        };
+        match node.process(input).unwrap() {
+            // The first half is left out: the filter is settling.
+            ProcessingData::SingleChannel { samples, .. } => rms(&samples[4800..]) / rms(&tone),
+            other => panic!("unexpected output {other:?}"),
+        }
+    }
+
+    /// With the names of the configuration file, the filter really moves: the tone passes only
+    /// when the filter is on it. Checking the returned value would not be enough: it was already
+    /// `true` when the frequency was ignored.
+    #[test]
+    fn update_config_accepts_the_names_of_the_configuration_file() {
+        use crate::preprocessing::filter::{BandpassFilter, ButterBandpassFilter, Filter};
+        let band =
+            |center: f64| json!({"center_frequency": center, "bandwidth": 200.0, "order": 4});
+        let filters: [Box<dyn Filter>; 2] = [
+            Box::new(BandpassFilter::new(8000.0, 200.0).with_sample_rate(48_000)),
+            Box::new(ButterBandpassFilter::new(7900.0, 8100.0, 48_000.0, 4)),
+        ];
+        for filter in filters {
+            let mut node = FilterNode::new("f".into(), filter, ChannelTarget::Both);
+            assert!(tone_level(&mut node) < 0.1);
+            assert!(node.update_config(&band(2000.0)).unwrap());
+            assert!(tone_level(&mut node) > 0.5);
+            assert!(node.update_config(&band(8000.0)).unwrap());
+            assert!(tone_level(&mut node) < 0.1);
+            // A band that starts below 0 Hz is refused, and the filter is unchanged.
+            assert!(node.update_config(&band(50.0)).is_err());
+            assert!(tone_level(&mut node) < 0.1);
+        }
+        let low = Box::new(LowpassFilter::new(100.0).with_sample_rate(48_000));
+        let mut node = FilterNode::new("f".into(), low, ChannelTarget::Both);
+        assert!(tone_level(&mut node) < 0.1);
+        node.update_config(&json!({"cutoff_frequency": 10_000.0}))
+            .unwrap();
+        assert!(tone_level(&mut node) > 0.5);
     }
 
     #[test]

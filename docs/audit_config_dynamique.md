@@ -152,6 +152,9 @@ Cette section détaille la marche à suivre pour introduire la configuration dyn
       - La tâche de monitoring du `ProcessingConsumer` détecte le changement lors de son prochain cycle (au plus 1 seconde de délai).
       - Les nœuds supportant le hot-reload (`supports_hot_reload() == true`) sont mis à jour sans interruption.
       - Les nœuds nécessitant une reconstruction déclenchent un rebuild du graphe de traitement.
+      - Un changement de `type` de filtre déclenche aussi un rebuild, car un nœud garde le filtre créé au départ.
+      - `ProcessingGraph::rebuild()` transmet au nouveau graphe l'état partagé des mesures et le registre des flux audio : Modbus, l'interface web et les flux continuent sans redémarrage. Si la nouvelle configuration est invalide, l'ancien graphe reste en service.
+      - `FilterNode` accepte à chaud les noms du fichier de configuration (`center_frequency`, `cutoff_frequency`) comme les noms internes (`center_freq`, `cutoff_freq`).
 
    2.4.4. **Documentation des Comportements**:
       - Maintenir à jour `AUDIT_IMPACT_RELOAD_DAEMON.md` et la documentation utilisateur pour refléter quels changements de configuration entraînent un hot-reload, un redémarrage, ou n'ont pas d'effet immédiat.
