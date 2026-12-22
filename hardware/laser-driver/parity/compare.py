@@ -79,8 +79,10 @@ def compare_nets(parts, new_pins, rules):
 
     old_nets, new_nets = defaultdict(Counter), defaultdict(Counter)
     used_moves = set()
+    moved_refs = {name.partition(".")[0] for name in rules.moved}
     for ref in refs:
-        part, free = parts[ref], _exchangeable(parts[ref])
+        # The pins of a part with a moved pin are not exchangeable: the other pin must still be checked.
+        part, free = parts[ref], _exchangeable(parts[ref]) and ref not in moved_refs
         pin_map = {str(k): str(v) for k, v in rules.pins.get(ref, {}).items()}
         for pad in part.pads:
             old = str(pad.number)
@@ -89,6 +91,9 @@ def compare_nets(parts, new_pins, rules):
                 old_nets[pad.net][(ref, "*" if free else old)] += 1
             new = pin_map.pop(old, old)
             if new not in new_pins[ref]:
+                # A pad without a net only holds the part on the board: nothing is lost if the new one has none.
+                if not pad.net:
+                    continue
                 problems.append(f"{ref}.{old}: the new part has no pin {new}")
             else:
                 new_nets[new_pins[ref][new]][(ref, "*" if free else old)] += 1

@@ -3,8 +3,8 @@
 One complete board that replaces the analog driver and its interface boards: used over USB in a laboratory, or with a
 Raspberry Pi in an analyser. The laser stage reproduces the original circuit, which is proven on real lasers.
 
-**Status: draft.** The laser current source, the laser supply with its 15 V converter and the TEC
-regulation are drawn. Do not manufacture.
+**Status: draft.** Every part of the original board is drawn, with the 15 V converter and the laser key.
+The processor, its ADC, the USB port, the Raspberry Pi connector and the gas cell stage are missing. Do not manufacture.
 
 | Folder | Content |
 |---|---|
@@ -20,6 +20,12 @@ python3 work/build.py     # needs KiCad 10 and numpy
 
 The sheets keep the arrangement, the references and the net names of the original drawing, with real wires, so that a
 person can check them side by side. The build stops when a pin is forgotten or when two nets would touch.
+
+## Laser key
+
+The limits of a laser stay with the laser: a small connector fixed to its cable holds two resistors, a link and a memory.
+Without it the laser stays off, and too much current switches it off without the program. `work/sheet_key.py` explains the
+circuit and how to choose the resistors.
 
 ## Check against the original board
 

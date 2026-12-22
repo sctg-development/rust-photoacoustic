@@ -495,6 +495,9 @@ class Sheet:
             # (rotation 180 is displayed upright by KiCad with a stored 0).
             fa = {0: 0, 90: 270, 180: 0, 270: 90}[p.rot]
             for k, v, tx, ty, tj, hide in props:
+                # KiCad mirrors the alignment of the text with the part: store the opposite, to display the one asked.
+                if p.mirror:
+                    tj = {"left": "right", "right": "left"}.get(tj, tj)
                 j = f" (justify {tj})" if tj in ("left", "right") else ""
                 h = " (hide yes)" if hide else ""
                 pl += f'\n\t\t(property {quote(k)} {quote(str(v))} (at {tx:.2f} {ty:.2f} {fa}){h} (effects (font (size 1.27 1.27)){j}))'

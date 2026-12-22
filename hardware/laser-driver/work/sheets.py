@@ -70,6 +70,7 @@ def current_source_parts():
     add("U28", "OPAMP_SOT23_5", "OPA237NA", SOT23_5, "OPA237NA/250E4")
     add("Q2", "NMOS_GDS", "IRLB3034", TO220, "IRLB3034PBF")
     add("Q3", "BS170", "BS170", "Package_TO_SOT_THT:TO-92_Inline", "BS170")
+    add("D212", "D_Schottky", "BAT54", "Diode_SMD:D_SOD-123", "BAT54T1G")
     add("JP2", "Jumper_3", "50 / 200 mA/V", HEADER3)
     add("JP4", "Jumper_3", "18.4 / 5.56 V/A", HEADER3)
     return parts
@@ -90,8 +91,8 @@ def current_source(sh):
     3. Readback.  U21 copies the voltage of R23 without loading it, R12 and C13 remove the noise above 1.6 kHz, and U28
        amplifies it for the ADC.  The readback is thus independent from the set-point: a wrong set-point is visible.
 
-    Known danger of the original circuit, kept here until the laser key replaces JP2: with no jumper on JP2 nothing
-    divides the sum, and a 5 V set-point asks for 2.5 A.  Never power a laser without JP2.
+    Known danger of the original circuit: with no jumper on JP2 nothing divides the sum, and a 5 V set-point asks for
+    2.5 A.  The limit of the laser key now covers this case, but it must not be the normal way to work.
     """
 
     def place(ref, x, y, rot=0, text="auto"):
@@ -178,7 +179,7 @@ def current_source(sh):
     sh.wire_net("LASER_OFF", ["R7.1"])
     path("Q3_GATE", (123, 104), (127, 104), (127, 107))
     path("Q3_GATE", (125, 104), (125, 96), (104, 96), (104, 84), (106, 84))
-    sh.wire_net("Q3_GATE", ["R7.2", "R8.1", "Q3.2"])
+    sh.wire_net("Q3_GATE", ["R7.2", "R8.1", "Q3.2", "D212.1"])
     path("SENSE_LAS", (126, 60), (122, 60), (122, 76), (150, 76))
     path("SENSE_LAS", (112, 88), (112, 91), (132, 91), (132, 76))
     place("C8", 144, 67)
@@ -203,6 +204,15 @@ def current_source(sh):
     path("GENE_1", (166, 62), (166, 87))
     path("GENE_1", (156, 76), (166, 76))
     path("GENE_1", (166, 82), (158, 82), (158, 87))
+    # The hardware limit reads the current here, and switches Q2 off through the same transistor as LASER_OFF.  D212 lets both
+    # commands act without fighting each other.
+    sh.port("GENE_1", *at(172, 82), 2, "output")
+    path("GENE_1", (166, 82), (172, 82))
+    place("D212", 118, 117, 180, text="B")
+    sh.port("LAS_LOCK", *at(112, 117), 0, "input")
+    path("LAS_LOCK", (112, 117), (115, 117))
+    path("Q3_GATE", (121, 117), (125, 117), (125, 104))
+    sh.wire_net("LAS_LOCK", ["D212.2"])
     ground("R8.2", "U57.2", "R23.2", "C40.2")
     sh.note("I laser = V(SUM) / R23\nC40 stays across R23", *at(138, 122))
 
@@ -286,6 +296,8 @@ def laser_supply_parts():
     add("J9", "Conn_1", "TEST V LASER", "TestPoint:TestPoint_Pad_D2.0mm")
     for ref in ("Q13", "Q9"):
         add(ref, "BS170", "BS170", "Package_TO_SOT_THT:TO-92_Inline", "BS170")
+    # Low threshold: it must close fully with the 5 V of the logic, less the drop of the key.
+    add("Q212", "NMOS_GSD", "AO3400A", "Package_TO_SOT_SMD:SOT-23", "AO3400A")
     # In-line package with its own pad spacing: the footprint must be drawn from the datasheet, none is given so that a
     # wrong one cannot be used by mistake.
     for ref in ("RL2", "RL3"):
@@ -441,23 +453,30 @@ def laser_supply(sh):
     sh.wire_net("RL3_LED", ["RL3.1", "R122.1"])
     sh.wire_net("RL2_LED", ["RL2.1", "R123.1"])
     # One transistor for both relays: they can only open together.
-    place("Q9", 170, 60, text="R")
-    path("RL_ON", (152, 47), (152, 50), (172, 50), (172, 56))
+    place("Q9", 170, 57, text="R")
+    path("RL_ON", (152, 47), (152, 50), (172, 50), (172, 53))
     path("RL_ON", (162, 47), (162, 50))
     sh.wire_net("RL_ON", ["R122.2", "R123.2", "Q9.1"])
-    place("R117", 155, 60, 90)
+    place("R117", 155, 57, 90)
     # R118 keeps the relays open while the processor starts or when its cable is unplugged.
-    place("R118", 162, 65)
-    sh.port("ON/OFF_LAS", *at(149, 60), 0, "input")
-    path("ON/OFF_LAS", (149, 60), (152, 60))
-    path("Q9_GATE", (158, 60), (166, 60))
-    path("Q9_GATE", (162, 60), (162, 62))
+    place("R118", 162, 62)
+    sh.port("ON/OFF_LAS", *at(149, 57), 0, "input")
+    path("ON/OFF_LAS", (149, 57), (152, 57))
+    path("Q9_GATE", (158, 57), (166, 57))
+    path("Q9_GATE", (162, 57), (162, 59))
     sh.wire_net("ON/OFF_LAS", ["R117.1"])
     sh.wire_net("Q9_GATE", ["R117.2", "R118.1", "Q9.2"])
-    ground("R118.2", "Q9.3")
+    # Second transistor in series: the relays need the command of the program and the hardware protection to agree.
+    sh.place("Q212", *at(174, 67), text=((1, -5.8, "left"), (1, -3.8, "left")), mirror=True)
+    path("RL_COMMON", (172, 61), (172, 63))
+    sh.wire_net("RL_COMMON", ["Q9.3", "Q212.3"])
+    sh.port("LAS_KEY", *at(182, 67), 2, "input")
+    path("LAS_KEY", (178, 67), (182, 67))
+    sh.wire_net("LAS_KEY", ["Q212.1"])
+    ground("R118.2", "Q212.2")
     sh.note("The relays cut both wires of the laser.\n"
             "Their LEDs are fed by the TEC supply: when it is off, the laser is off.\n"
-            "The contact of the laser key will be added in this loop.", *at(184, 54))
+            "Q212 opens them without the program: no laser key, too much current, TEC fault.", *at(184, 54))
 
     # ---------------------------------------------------------------- supply of the laser amplifiers
     frame("SUPPLY OF THE LASER AMPLIFIERS", -18, 78, 90, 138)
@@ -512,6 +531,9 @@ def laser_supply(sh):
     path("VREF_LAS", (138, 96), (162, 96), (162, 88), (202, 88), (202, 112), (196, 112))
     path("VREF_LAS", (146, 96), (146, 100))
     path("VREF_LAS", (156, 96), (156, 100))
+    # The same reference gives the hardware limit of the current, through the laser key.
+    sh.port("VREF_LAS", *at(208, 96), 2, "output")
+    path("VREF_LAS", (202, 96), (208, 96))
     place("U5", 186, 112, text=((3.5, 11, "left"), (3.5, 13, "left")))
     sh.wire_net("VREF_LAS", ["U41.6", "C106.1", "C116.1", "U5.1"])
     place("C1", 176, 101, 90, text="T")

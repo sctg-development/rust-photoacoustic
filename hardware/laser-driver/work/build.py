@@ -12,6 +12,8 @@ import subprocess
 import sys
 
 import sheet_boost
+import sheet_key
+import sheet_power
 import sheet_tec
 import sheets
 import symlib
@@ -26,10 +28,14 @@ TITLE_BLOCK = (f'\t(title_block (title "{TITLE}") (date "2026-12-22") (rev "A (d
                '\t\t(comment 1 "to be assigned") (comment 2 "draft - not for manufacturing"))')
 
 # File, name shown on the sheet, page number, parts, layout.
+# File, title, page, function that lists the parts, function that draws.  Page 1 is the index made by this script.
+# Do not renumber the pages: the checks made by hand on a printed drawing refer to them.
 SHEETS = [("current_source.kicad_sch", "Laser current source", 2, sheets.current_source_parts, sheets.current_source),
           ("laser_supply.kicad_sch", "Laser supply", 3, sheets.laser_supply_parts, sheets.laser_supply),
           ("tec.kicad_sch", "Laser temperature (TEC)", 4, sheet_tec.tec_parts, sheet_tec.tec),
-          ("laser_boost.kicad_sch", "Laser supply converter", 5, sheet_boost.boost_parts, sheet_boost.boost)]
+          ("laser_boost.kicad_sch", "Laser supply converter", 5, sheet_boost.boost_parts, sheet_boost.boost),
+          ("power.kicad_sch", "Power input and laser connector", 6, sheet_power.power_parts, sheet_power.power),
+          ("laser_key.kicad_sch", "Laser key and hardware limits", 7, sheet_key.key_parts, sheet_key.key)]
 
 
 def write(name, text):

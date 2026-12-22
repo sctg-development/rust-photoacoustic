@@ -37,6 +37,14 @@ STOCK = {
     "C_Polarized": ("Device", "C_Polarized"),
     "Fuse": ("Device", "Fuse"),
     "D_Schottky": ("Device", "D_Schottky"),
+    # 1 gate, 2 source, 3 drain.
+    "NMOS_GSD": ("Transistor_FET", "Q_NMOS_GSD"),
+    "L7805": ("Regulator_Linear", "L7805"),
+    # 1 common, 3 closed when the coil is fed, 4 closed at rest, 2 and 5 coil.
+    "G5LE": ("Relay", "G5LE-1"),
+    "Jumper_2": ("Jumper", "Jumper_2_Open"),
+    "Conn_4": ("Connector_Generic", "Conn_01x04"),
+    "Conn_10": ("Connector_Generic", "Conn_01x10"),
     "TVS": ("Device", "D_Zener"),
     "Conn_1": ("Connector_Generic", "Conn_01x01"),
     "GND": ("power", "GND"),
@@ -277,6 +285,41 @@ def _boost_symbols():
     return [_block("TPS55340_PWP", "Boost converter, 5 A switch, HTSSOP-14 with thermal pad", 10, -14, 14, pins)]
 
 
+def _led_symbol():
+    """LED: 1 cathode, 2 anode.  The arrows of the stock symbol reach past its pin, where the wire must go."""
+    drawing = [_poly([(-1.27, 1.27), (-1.27, -1.27)]), _poly([(1.27, 1.27), (1.27, -1.27), (-1.27, 0), (1.27, 1.27)])]
+    for x in (1.0, -0.5):
+        tip = (x - 1.4, -3.2)
+        drawing += [_poly([(x, -1.8), tip]), _poly([(tip[0] + 0.8, tip[1]), tip, (tip[0], tip[1] + 0.8)])]
+    return _symbol("LED", "D", "Light emitting diode", [
+        (drawing, [_pin(1, "K", -3.81, 0, 0), _pin(2, "A", 3.81, 0, 180)])], pin_names=False)
+
+
+def _key_symbols():
+    """Laser key and its protection.
+
+    The contacts of the key are drawn by function; their numbers are those of the 2 x 5 connector, 1 to 5 on one row and
+    6 to 10 on the other, facing them.  Contact 3, the most critical one, only touches grounds: 2, 4 and 8.
+    """
+    passive, supply = "passive", "power_in"
+    contacts = ((1, "LASER LIMIT REF", -38), (3, "LASER LIMIT", -32), (10, "TEC LIMIT REF", -12), (5, "TEC LIMIT", -6),
+                (6, "LINK OUT", 12), (7, "LINK IN", 18), (9, "MEMORY", 36))
+    key = [(n, name, 12, y, passive) for n, name, y in contacts]
+    key += [(2, "GND", -4, 42, passive), (4, "GND", 0, 42, passive), (8, "GND", 4, 42, passive)]
+    return [
+        _block("LASER_KEY", "Connector of the laser key, 2 x 5 contacts", 10, -42 + 1, 40, key, ref="J"),
+        # Both comparators in one block: their open-collector outputs are joined, which is the purpose of the drawing.
+        _block("LM393_SO8", "Dual comparator, open collector, SO-8", 10, -12, 12,
+               [(3, "A+", -12, -8, "input"), (2, "A-", -12, -4, "input"), (5, "B+", -12, 4, "input"),
+                (6, "B-", -12, 8, "input"), (1, "OUT A", 12, -6, "open_collector"),
+                (7, "OUT B", 12, 6, "open_collector"), (8, "VCC", 0, -14, supply), (4, "GND", 0, 14, supply)]),
+        _block("74LVC1G74_DCU", "D flip-flop with set and clear, VSSOP-8", 8, -10, 10,
+               [(7, "~{PRE}", -10, -8, "input"), (2, "D", -10, -4, "input"), (1, "CLK", -10, 0, "input"),
+                (6, "~{CLR}", -10, 6, "input"), (5, "Q", 10, -4, "output"), (3, "~{Q}", 10, 4, "output"),
+                (8, "VCC", 0, -12, supply), (4, "GND", 0, 12, supply)]),
+    ]
+
+
 def project_symbols():
     """Symbols with no usable stock equivalent, as {name: node}.
 
@@ -295,7 +338,8 @@ def project_symbols():
             for p in find_all(sub, "pin"):
                 find(p, "name")[1] = Str(rail)
         out[rail] = node
-    out.update({node[1]: node for node in _laser_supply_symbols() + _tec_symbols() + _boost_symbols()})
+    out.update({node[1]: node for node in _laser_supply_symbols() + _tec_symbols() + _boost_symbols()
+                + _key_symbols() + [_led_symbol()]})
     return out
 
 

@@ -20,7 +20,7 @@ Limits to respect when a part or a laser changes:
 
 - U9 and U10 accept 13.2 V at most, so +12V_PUIS_TEC1 must be a true 12 V supply, not the 15 V of the laser input;
 - the current limit is set by R62 and R63 for one kind of TEC.  A fibre diode accepts 1.6 A and a large module 3 A:
-  this limit will come from the laser key.  Until then, check it against the datasheet of each laser;
+  the laser key adds its own resistor to R63 (sheet_key.py), and without a key the bridge gives no current;
 - VTHERM too high or too low (thermistor cut or shorted) must stop the TEC: a cut thermistor reads as "very cold", and
   the loop would heat the laser without end.
 """
@@ -124,7 +124,9 @@ def tec(sh):
     place("R62", 60, 46, 90)
     place("R63", 66, 52)
     net("ILIM", "U11.9 R62.2 R63.1", [(63, 46), (86, 46)], [(66, 46), (66, 49)])
-    sh.rail("R63.2", "VREF1")
+    # The original joined R63 to VREF1, a fixed limit of 3 A.  The resistor of the laser key now stands between both.
+    sh.port("KEY_ILIM", *at(64, 57), 0, "input")
+    net("KEY_ILIM", "R63.2", [(66, 55), (66, 57), (64, 57)])
     sh.rail("U11.10", "VREF1")
     # FAULT and H/C are open collectors: without R31 and R32 they would never go high.
     place("R31", 78, 78, text="L")
@@ -145,7 +147,7 @@ def tec(sh):
 
     # ---------------------------------------------------------------- copy of the error for the ADC
     # Drawn from right to left, as on the original sheet.
-    place("U14", 16, 28, text=((-7, -10, "left"), (-7, -7.8, "left")), mirror=True)
+    place("U14", 16, 28, text=((-7, -10, "right"), (-7, -7.8, "right")), mirror=True)
     # R48 equals R49 so that the input currents of U14 cancel; C39 keeps it stable.
     place("R49", 31, 26, 90)
     place("R48", 12, 44, 90)

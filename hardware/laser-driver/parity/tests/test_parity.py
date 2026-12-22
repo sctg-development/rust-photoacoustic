@@ -76,6 +76,20 @@ class Nets(unittest.TestCase):
         new["R2"]["2"] = "a"
         self.assertTrue(differences(new, moved={"J1.1": "test"}))
 
+    def test_moved_pin_keeps_the_other_pin_checked(self):
+        """The free pin of a two-pin part is still compared, although such a part may usually be turned around."""
+        new = {**NEW, "R2": {"1": "b", "2": "elsewhere"}}
+        self.assertEqual(differences(new, moved={"R2.2": "test"}), [])
+        new = {**NEW, "R2": {"1": "a", "2": "elsewhere"}}
+        self.assertTrue(differences(new, moved={"R2.2": "test"}))
+
+    def test_missing_pad_matters_only_with_a_net(self):
+        """A mechanical pad may disappear, a connected one may not."""
+        old = {**OLD, "J2": part("J2", "SIL", "CONN", "GND", None)}
+        rules = compare.Rules.load({})
+        self.assertEqual(compare.compare_nets(old, {**NEW, "J2": {"1": "g"}}, rules), [])
+        self.assertTrue(compare.compare_nets(old, {**NEW, "J2": {"2": "g"}}, rules))
+
     def test_pin_map(self):
         """A package with another numbering needs a pin map."""
         new = {**NEW, "U1": {"5": "a", "2": "b", "3": "c"}}
