@@ -115,11 +115,25 @@ impl Analyzer {
 
     /// Stores a result as the graph does, detected at `at`.
     async fn measure(&self, frequency: f32, ppm: Option<f32>, at: SystemTime) {
+        self.measure_level(frequency, 0.5, ppm, at).await;
+    }
+
+    /// Same as [`Self::measure`], with the amplitude of the signal in dB.
+    ///
+    /// Most tests do not depend on the level. Those that do must cover negative values: the
+    /// microphone signal of a clean cell is far below the reference.
+    async fn measure_level(
+        &self,
+        frequency: f32,
+        amplitude: f32,
+        ppm: Option<f32>,
+        at: SystemTime,
+    ) {
         self.state.write().await.update_peak_result(
             "peak".into(),
             PeakResult {
                 frequency,
-                amplitude: 0.5,
+                amplitude,
                 concentration_ppm: ppm,
                 timestamp: at,
                 coherence_score: 1.0,
@@ -143,6 +157,8 @@ fn instant(data: &[u16]) -> u64 {
     u64::from(data[3]) | u64::from(data[4]) << 16
 }
 
+/// The registers have a resolution of one second: the instants of the tests are compared after the
+/// same rounding.
 fn unix(at: SystemTime) -> u64 {
     at.duration_since(UNIX_EPOCH).unwrap().as_secs()
 }
@@ -155,7 +171,10 @@ fn unix(at: SystemTime) -> u64 {
 async fn no_measurement_is_an_error() -> TestResult {
     let a = Analyzer::start(false)?;
     let mut ctx = tcp::connect(a.addr).await?;
-    assert_eq!(ctx.read_input_registers(0, 6).await??, [0, 0, 0, 0, 0, 2]);
+    assert_eq!(
+        ctx.read_input_registers(0, 7).await??,
+        [0, 0, 0, 0, 0, 2, 0]
+    );
     Ok(())
 }
 
@@ -183,6 +202,31 @@ async fn input_registers_follow_the_measurement() -> TestResult {
         assert_eq!(data[..3], registers);
         assert_eq!(instant(&data), unix(at));
         assert_eq!(data[5], if ppm.is_some() { 0 } else { 2 });
+    }
+    Ok(())
+}
+
+/// The signed register covers the levels that register 1 cannot show: a weak signal is negative in
+/// dB, and a strong one exceeds 65.5 dB. Register 1 must keep its historical values.
+#[tokio::test]
+async fn signed_amplitude_covers_every_level() -> TestResult {
+    let a = Analyzer::start(false)?;
+    let mut ctx = tcp::connect(a.addr).await?;
+    let start = SystemTime::now() - Duration::from_secs(10);
+    for (i, (level, unsigned, signed)) in [
+        (54.6, 54_600, 5460),
+        (-12.34, 0, -1234),
+        (80.0, 65_535, 8000),
+        // Out of the signed register too: it stops at its limit instead of changing its sign.
+        (400.0, 65_535, i16::MAX),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let at = start + Duration::from_secs(i as u64);
+        a.measure_level(2000.0, level, Some(1.0), at).await;
+        let data = ctx.read_input_registers(0, 7).await??;
+        assert_eq!((data[1], data[6] as i16), (unsigned, signed), "{level} dB");
     }
     Ok(())
 }

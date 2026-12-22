@@ -545,15 +545,16 @@ Authorization: Bearer <jwt_token>
 
 ### Modbus Registers
 
-Input registers (function code 4, read-only, unsigned 16 bits):
+Input registers (function code 4, read-only, 16 bits, unsigned except address 6):
 
 | Address | Scale | Description |
 |---------|-------|-------------|
 | 0 | ×10 | Resonance frequency (Hz) |
-| 1 | ×1000 | Signal amplitude |
+| 1 | ×1000 | Signal amplitude (dB), limited to 0..65.5: prefer address 6 |
 | 2 | ×10 | Concentration (ppm) |
 | 3, 4 | 1 | Instant of the measurement, low then high word (UNIX seconds) |
 | 5 | - | Status: 0 = normal, 2 = error, do not use the values (no measurement, older than 30 s, or incomplete) |
+| 6 | ×100 | Signal amplitude (dB), signed |
 
 Holding registers (function codes 3, 6 and 16), common to every client:
 

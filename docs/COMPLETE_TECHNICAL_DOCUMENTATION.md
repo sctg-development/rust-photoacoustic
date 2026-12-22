@@ -1247,6 +1247,7 @@ flowchart LR
         IR2["2: Concentration (ppm×10)"]
         IR3["3-4: Measurement instant (low/high)"]
         IR5["5: Status Code"]
+        IR6["6: Amplitude, signed (dB×100)"]
     end
     
     subgraph Holding["Holding Registers (R/W)"]
@@ -3655,11 +3656,12 @@ outside the map gets exception 02 and changes nothing.
 | Register | Type | Scale | Description |
 |----------|------|-------|-------------|
 | 0 | UINT16 | ×10 | Resonance frequency (Hz) |
-| 1 | UINT16 | ×1000 | Signal amplitude |
+| 1 | UINT16 | ×1000 | Signal amplitude (dB), limited to 0..65.5: prefer register 6 |
 | 2 | UINT16 | ×10 | Concentration (ppm) |
 | 3 | UINT16 | - | Instant of the measurement (UNIX seconds), low word |
 | 4 | UINT16 | - | Instant of the measurement, high word |
 | 5 | UINT16 | - | Status code |
+| 6 | INT16 | ×100 | Signal amplitude (dB), signed |
 
 ### Holding Registers (Read/Write)
 

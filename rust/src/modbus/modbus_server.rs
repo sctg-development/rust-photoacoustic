@@ -19,10 +19,11 @@
 //! | Address | Description | Unit | Scaling |
 //! |---------|-------------|------|---------|
 //! | 0 | Resonance frequency | Hz | ×10 |
-//! | 1 | Signal amplitude | - | ×1000 |
+//! | 1 | Signal amplitude, 0..65.5 only: prefer register 6 | dB | ×1000 |
 //! | 2 | Gas concentration | ppm | ×10 |
 //! | 3, 4 | Instant of the measurement, low then high word | UNIX seconds | 1 |
 //! | 5 | Status | - | 0 = normal, 2 = error |
+//! | 6 | Signal amplitude, signed (two's complement) | dB | ×100 |
 //!
 //! The status is 2, and the values must not be used, when nothing was measured yet, when the last
 //! measurement is older than [`MAX_AGE`] or when a value is missing. The last values and their
@@ -216,11 +217,11 @@ impl Publication {
         }
     }
 
-    /// Input registers 0 to 5.
-    fn input_registers(&self) -> [u16; 6] {
+    /// Input registers 0 to 6.
+    fn input_registers(&self) -> [u16; 7] {
         let Some((m, _)) = self.published else {
             // Nothing measured: zeros with an error status, never plausible values.
-            return [0, 0, 0, 0, 0, STATUS_ERROR];
+            return [0, 0, 0, 0, 0, STATUS_ERROR, 0];
         };
         // The age is that of the latest measurement received: with a long interval the published
         // one is old by design.
@@ -244,6 +245,9 @@ impl Publication {
             } else {
                 STATUS_ERROR
             },
+            // Register 1 shows 0 below 0 dB and stops at 65.5 dB, two usual levels. It is kept as
+            // is for the clients already installed.
+            (m.amplitude * 100.0).round() as i16 as u16,
         ]
     }
 }
