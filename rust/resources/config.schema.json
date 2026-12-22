@@ -160,6 +160,11 @@
           "type": "boolean",
           "default": false,
           "description": "Enable Modbus TCP server"
+        },
+        "write_enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Accept writes of the holding registers (Modbus has no authentication)"
         }
       },
       "required": [

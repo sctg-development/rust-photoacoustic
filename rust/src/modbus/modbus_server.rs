@@ -14,27 +14,42 @@
 //!
 //! ## Register Map
 //!
-//! This implementation provides the following Modbus registers:
-//!
 //! ### Input Registers (Read Only)
 //!
-//! | Register Address | Description | Unit | Scaling |
-//! |-----------------|-------------|------|---------|
-//! | 0 | Resonance Frequency | Hz | ×10 (0.1 Hz resolution) |
-//! | 1 | Signal Amplitude | - | ×1000 (0.001 resolution) |
-//! | 2 | Gas Concentration | ppm | ×10 (0.1 ppm resolution) |
-//! | 3 | Measurement Timestamp (Low Word) | epoch seconds | 1 |
-//! | 4 | Measurement Timestamp (High Word) | epoch seconds | 1 |
-//! | 5 | Status Code | - | 0=normal, 1=warning, 2=error |
+//! | Address | Description | Unit | Scaling |
+//! |---------|-------------|------|---------|
+//! | 0 | Resonance frequency | Hz | ×10 |
+//! | 1 | Signal amplitude, 0..65.5 only: prefer register 6 | dB | ×1000 |
+//! | 2 | Gas concentration | ppm | ×10 |
+//! | 3, 4 | Instant of the measurement, low then high word | UNIX seconds | 1 |
+//! | 5 | Status | - | 0 = normal, 2 = error |
+//! | 6 | Signal amplitude, signed (two's complement) | dB | ×100 |
+//!
+//! The status is 2, and the values must not be used, when nothing was measured yet, when the last
+//! measurement is older than [`MAX_AGE`] or when a value is missing. The last values and their
+//! real instant stay readable, for diagnosis. An analyzer that detects no peak at all does not
+//! renew its measurement either: it is reported the same way.
 //!
 //! ### Holding Registers (Read/Write)
 //!
-//! | Register Address | Description | Unit | Default | Range |
-//! |-----------------|-------------|------|---------|-------|
-//! | 0 | Measurement Interval | seconds | 10 | 1-3600 |
-//! | 1 | Averaging Count | samples | 20 | 1-100 |
-//! | 2 | Gain Setting | - | 30 | 0-100 |
-//! | 3 | Filter Strength | - | 40 | 0-100 |
+//! | Address | Description | Range | Default | Acts on |
+//! |---------|-------------|-------|---------|---------|
+//! | 0 | Publication interval (s), 0 = every measurement | 0..3600 | 0 | input registers |
+//! | 1 | Number of measurements averaged | 1..100 | 1 | input registers |
+//! | 2 | Gain (dB, signed) | -60..60 | configuration | nearest `gain` node before the peak finder |
+//! | 3 | Smoothing of the peak frequency (%) | 0..99 | configuration | first `computing_peak_finder` node |
+//!
+//! Writes need `modbus.write_enabled: true`: Modbus has no authentication and these registers
+//! change the measurement. They act on the running application only, not on the configuration
+//! file. Without a gain node before the peak finder, register 2 reads 0 and cannot be changed.
+//! Registers 2 and 3 edit the shared configuration, which the processing graph watches and
+//! applies within about one second.
+//!
+//! ## Protocol
+//!
+//! Framing, limits and exceptions come from the `analyzer-modbus` crate, shared with the other
+//! SCTG analyzers. This module only knows the registers: it implements
+//! [`analyzer_modbus::DataModel`], whatever the transport.
 //!
 //! ## Usage Example
 //!
@@ -42,504 +57,405 @@
 //! this server with a Modbus client.
 
 use std::{
-    collections::HashMap,
-    future,
+    collections::VecDeque,
+    ops::RangeInclusive,
     sync::{Arc, Mutex},
+    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 
-use log::{debug, error};
+use analyzer_modbus::{DataModel, Exception};
+use log::{info, warn};
+use serde_json::json;
+use tokio::sync::RwLock;
 
-use tokio_modbus::prelude::*;
+use crate::config::Config;
+use crate::processing::computing_nodes::{ComputingSharedData, SharedComputingState};
 
-use crate::processing::computing_nodes::SharedComputingState;
-use crate::utility::PhotoacousticDataSource;
+/// Age beyond which a measurement is reported as an error. Same limit as
+/// [`ComputingSharedData::has_recent_peak_data`].
+pub const MAX_AGE: Duration = Duration::from_secs(30);
 
-/// A Modbus TCP server implementation specific to the photoacoustic water vapor analyzer.
+/// Largest value of the averaging register, hence size of the history.
+const MAX_AVERAGING: usize = 100;
+
+/// Longest wait for the configuration lock. Its other users only hold it for a copy.
+const LOCK_LIMIT: Duration = Duration::from_millis(500);
+
+/// Status register values.
+const STATUS_NORMAL: u16 = 0;
+const STATUS_ERROR: u16 = 2;
+
+/// Allowed values of the holding registers, by address. The gain is signed (two's complement).
+/// The smoothing stops at 99 %: at 100 % the frequency would never move again.
+const HOLDING_RANGES: [RangeInclusive<i16>; 4] =
+    [0..=3600, 1..=MAX_AVERAGING as i16, -60..=60, 0..=99];
+
+/// One result of the processing graph.
+#[derive(Debug, Clone, Copy)]
+struct Measurement {
+    frequency: f32,
+    amplitude: f32,
+    /// NaN when no concentration node processes this peak.
+    concentration: f32,
+    /// Instant of the peak detection.
+    at: SystemTime,
+}
+
+/// Measurements received and published, protected together so that a client never reads the
+/// frequency of one measurement with the concentration of another.
+#[derive(Debug)]
+struct Publication {
+    /// Seconds between two publications (holding register 0).
+    interval_s: u16,
+    /// Number of measurements averaged (holding register 1).
+    averaging: u16,
+    /// Latest measurements, newest last.
+    history: VecDeque<Measurement>,
+    /// Average shown by the input registers, and when it was published.
+    published: Option<(Measurement, Instant)>,
+}
+
+/// Registers of the analyzer, served by any transport of `analyzer-modbus`.
 ///
-/// This server exposes input registers for read-only sensor values (like frequency,
-/// amplitude, and concentration) and holding registers for read-write configuration
-/// parameters (like measurement interval and gain).
-///
-/// The server is thread-safe and can handle multiple concurrent client connections.
-///
-/// ### Register Map
-///
-/// ## Input Registers (Read-Only)
-///
-/// These registers contain the latest measurement results:
-///
-/// - Register 0: Resonance frequency (Hz × 10, 0.1 Hz resolution)
-/// - Register 1: Signal amplitude (× 1000, 0.001 resolution)
-/// - Register 2: Water vapor concentration (ppm × 10, 0.1 ppm resolution)
-/// - Register 3: Timestamp low word (UNIX epoch seconds)
-/// - Register 4: Timestamp high word (UNIX epoch seconds)
-/// - Register 5: Status code (0=normal, 1=warning, 2=error)
-///
-/// ## Holding Registers (Read-Write)
-///
-/// These registers contain configurable parameters:
-///
-/// - Register 0: Measurement interval (seconds), default: 10
-/// - Register 1: Averaging count (samples), default: 20
-/// - Register 2: Gain setting, default: 30
-/// - Register 3: Filter strength, default: 40
-///
-/// ### Thread Safety
-///
-/// All registers are protected with `Mutex` within an `Arc` to allow safe
-/// concurrent access from multiple client connections.
+/// One instance is shared by every client. All methods are synchronous and may be called from
+/// any thread: the async locks of the application are only tried, never awaited.
 pub struct PhotoacousticModbusServer {
-    /// Input registers (read-only values like measurements)
-    pub input_registers: Arc<Mutex<HashMap<u16, u16>>>,
-
-    /// Holding registers (read-write configuration values)
-    pub holding_registers: Arc<Mutex<HashMap<u16, u16>>>,
-
-    /// Reference to shared computing state for real-time data updates
-    computing_state: Option<SharedComputingState>,
+    /// Results of the processing graph.
+    computing_state: SharedComputingState,
+    /// Shared configuration, edited by holding registers 2 and 3.
+    config: Arc<RwLock<Config>>,
+    /// `modbus.write_enabled` at start.
+    write_enabled: bool,
+    publication: Mutex<Publication>,
 }
 
-impl tokio_modbus::server::Service for PhotoacousticModbusServer {
-    type Request = Request<'static>;
-    type Response = Response;
-    type Exception = ExceptionCode;
-    type Future = future::Ready<Result<Self::Response, Self::Exception>>;
+/// Age of a measurement. An instant in the future (clock set back) counts as fresh: the next
+/// measurements will be right, and an alarm for a clock adjustment would be a false one.
+fn is_recent(at: SystemTime) -> bool {
+    at.elapsed().map_or(true, |age| age <= MAX_AGE)
+}
 
-    /// Process a Modbus request and provide a response
-    ///
-    /// This method handles different Modbus function codes:
-    /// - 0x04: Read Input Registers
-    /// - 0x03: Read Holding Registers
-    /// - 0x10: Write Multiple Registers
-    /// - 0x06: Write Single Register
-    ///
-    /// Any other function code will return an IllegalFunction exception.
-    fn call(&self, req: Self::Request) -> Self::Future {
-        debug!("Received Modbus request: {:?}", req);
+/// Latest peak of the graph with its concentration.
+fn latest_measurement(state: &ComputingSharedData) -> Option<Measurement> {
+    let Some((id, peak)) = state.peak_results.iter().max_by_key(|(_, r)| r.timestamp) else {
+        // Fields kept for the producers that do not identify their node.
+        return Some(Measurement {
+            frequency: state.peak_frequency?,
+            amplitude: state.peak_amplitude?,
+            concentration: state.concentration_ppm.unwrap_or(f32::NAN),
+            at: state.last_update,
+        });
+    };
+    // A new peak has no concentration for the short time the concentration node takes. The one of
+    // the previous frame avoids a false error; "legacy" is the source name written by a node that
+    // follows the latest peak instead of a given one.
+    let concentration = peak.concentration_ppm.or_else(|| {
+        state
+            .concentration_results
+            .values()
+            .filter(|c| c.source_peak_finder_id == *id || c.source_peak_finder_id == "legacy")
+            .filter(|c| is_recent(c.timestamp))
+            .max_by_key(|c| c.timestamp)
+            .map(|c| c.concentration_ppm as f32)
+    });
+    Some(Measurement {
+        frequency: peak.frequency,
+        amplitude: peak.amplitude,
+        concentration: concentration.unwrap_or(f32::NAN),
+        at: peak.timestamp,
+    })
+}
 
-        // Refresh input registers from computing state before processing read requests
-        if matches!(req, Request::ReadInputRegisters(_, _)) {
-            self.refresh_from_computing_state();
+impl Publication {
+    /// Adds a measurement (ignored if already known) and publishes the average when it is due.
+    fn ingest(&mut self, m: Measurement) {
+        if let Some(last) = self.history.back() {
+            if last.at == m.at {
+                return;
+            }
+            // Values from before an interruption must not be averaged with the new ones.
+            let gap = m.at.duration_since(last.at).unwrap_or_default();
+            if gap > MAX_AGE {
+                self.history.clear();
+                self.published = None;
+            }
         }
+        if self.history.len() == MAX_AVERAGING {
+            self.history.pop_front();
+        }
+        self.history.push_back(m);
 
-        let res = match req {
-            Request::ReadInputRegisters(addr, cnt) => {
-                debug!(
-                    "Reading {} input registers starting from address {}",
-                    cnt, addr
-                );
-                register_read(&self.input_registers.lock().unwrap(), addr, cnt)
-                    .map(Response::ReadInputRegisters)
-            }
-            Request::ReadHoldingRegisters(addr, cnt) => {
-                debug!(
-                    "Reading {} holding registers starting from address {}",
-                    cnt, addr
-                );
-                register_read(&self.holding_registers.lock().unwrap(), addr, cnt)
-                    .map(Response::ReadHoldingRegisters)
-            }
-            Request::WriteMultipleRegisters(addr, values) => {
-                debug!(
-                    "Writing {} values to holding registers starting from address {}",
-                    values.len(),
-                    addr
-                );
-                register_write(&mut self.holding_registers.lock().unwrap(), addr, &values)
-                    .map(|_| Response::WriteMultipleRegisters(addr, values.len() as u16))
-            }
-            Request::WriteSingleRegister(addr, value) => {
-                debug!("Writing value {} to holding register {}", value, addr);
-                register_write(
-                    &mut self.holding_registers.lock().unwrap(),
-                    addr,
-                    std::slice::from_ref(&value),
-                )
-                .map(|_| Response::WriteSingleRegister(addr, value))
-            }
-            _ => {
-                error!(
-                    "Exception::IllegalFunction - Unimplemented function code in request: {req:?}"
-                );
-                Err(ExceptionCode::IllegalFunction)
-            }
+        let interval = Duration::from_secs(self.interval_s.into());
+        // A published error is replaced at once, whatever the interval.
+        let due = self
+            .published
+            .is_none_or(|(p, when)| when.elapsed() >= interval || p.concentration.is_nan());
+        if due {
+            self.published = Some((self.average(m.at), Instant::now()));
+        }
+    }
+
+    /// Mean of the latest `averaging` measurements (fewer just after the start). A missing value
+    /// makes the mean NaN, hence an error status: it is never silently left out.
+    fn average(&self, at: SystemTime) -> Measurement {
+        let n = self.history.len().min(self.averaging.into());
+        let mean = |value: fn(&Measurement) -> f32| {
+            let sum: f64 = self
+                .history
+                .iter()
+                .rev()
+                .take(n)
+                .map(|m| f64::from(value(m)))
+                .sum();
+            (sum / n as f64) as f32
         };
-
-        // Log the result
-        if let Err(e) = &res {
-            error!("Modbus request error: {:?}", e);
+        Measurement {
+            frequency: mean(|m| m.frequency),
+            amplitude: mean(|m| m.amplitude),
+            concentration: mean(|m| m.concentration),
+            at,
         }
+    }
 
-        future::ready(res)
+    /// Input registers 0 to 6.
+    fn input_registers(&self) -> [u16; 7] {
+        let Some((m, _)) = self.published else {
+            // Nothing measured: zeros with an error status, never plausible values.
+            return [0, 0, 0, 0, 0, STATUS_ERROR, 0];
+        };
+        // The age is that of the latest measurement received: with a long interval the published
+        // one is old by design.
+        let alive = self.history.back().is_some_and(|last| is_recent(last.at));
+        let complete = [m.frequency, m.amplitude, m.concentration]
+            .iter()
+            .all(|v| v.is_finite());
+        let at =
+            m.at.duration_since(UNIX_EPOCH)
+                .unwrap_or_default()
+                .as_secs() as u32;
+        // Float to integer conversions saturate, and turn NaN into 0.
+        [
+            (m.frequency * 10.0).round() as u16,
+            (m.amplitude * 1000.0).round() as u16,
+            (m.concentration * 10.0).round() as u16,
+            at as u16,
+            (at >> 16) as u16,
+            if alive && complete {
+                STATUS_NORMAL
+            } else {
+                STATUS_ERROR
+            },
+            // Register 1 shows 0 below 0 dB and stops at 65.5 dB, two usual levels. It is kept as
+            // is for the clients already installed.
+            (m.amplitude * 100.0).round() as i16 as u16,
+        ]
     }
 }
 
-impl Default for PhotoacousticModbusServer {
-    fn default() -> Self {
-        Self::new()
+/// Node of the default graph controlled by holding register 2 or 3.
+///
+/// * 3: the first peak finder;
+/// * 2: the nearest gain node upstream of that peak finder. A gain placed after it (to record or
+///   to stream the signal) would leave the measurement unchanged.
+fn controlled_node(config: &Config, register: usize) -> Option<usize> {
+    let graph = &config.processing.default_graph;
+    let position = |id: &str| graph.nodes.iter().position(|n| n.id == id);
+    let peak_finder = graph
+        .nodes
+        .iter()
+        .position(|n| n.node_type == "computing_peak_finder")?;
+    if register == 3 {
+        return Some(peak_finder);
     }
+    // Breadth first, against the flow. `seen` also ends the search on a (faulty) cyclic graph.
+    let mut seen = vec![peak_finder];
+    let mut next = 0;
+    while let Some(&current) = seen.get(next) {
+        if graph.nodes[current].node_type == "gain" {
+            return Some(current);
+        }
+        for link in graph
+            .connections
+            .iter()
+            .filter(|c| c.to == graph.nodes[current].id)
+        {
+            if let Some(source) = position(&link.from).filter(|i| !seen.contains(i)) {
+                seen.push(source);
+            }
+        }
+        next += 1;
+    }
+    None
+}
+
+/// Tries `lock` until it succeeds or [`LOCK_LIMIT`] elapses.
+///
+/// The blocking variants of the async lock panic inside a runtime, and an endless wait would
+/// freeze every client.
+fn lock_within_limit<T>(mut lock: impl FnMut() -> Option<T>) -> Result<T, Exception> {
+    let start = Instant::now();
+    loop {
+        if let Some(guard) = lock() {
+            return Ok(guard);
+        }
+        if start.elapsed() > LOCK_LIMIT {
+            warn!("Modbus: configuration locked for too long");
+            return Err(Exception::ServerDeviceFailure);
+        }
+        std::thread::sleep(Duration::from_millis(5));
+    }
+}
+
+/// Part `address .. address + count` of a table, or `IllegalDataAddress` if it exceeds it.
+fn slice(table: &[u16], address: u16, count: u16) -> Result<Vec<u16>, Exception> {
+    let start = usize::from(address);
+    table
+        .get(start..start + usize::from(count))
+        .map(<[u16]>::to_vec)
+        .ok_or(Exception::IllegalDataAddress)
 }
 
 impl PhotoacousticModbusServer {
-    /// Create a new Modbus server instance with default register values
+    /// Creates the registers of an analyzer.
     ///
-    /// This initializes the server with predefined test values:
-    ///
-    /// ### Input Registers (Read-Only)
-    /// - 0: 1234 (Resonance frequency in Hz)
-    /// - 1: 5678 (Signal amplitude)
-    /// - 2: 1000 (Water vapor concentration in ppm)
-    /// - 3 & 4: Current UNIX timestamp
-    ///
-    /// ### Holding Registers (Read-Write)
-    /// - 0: 10 (Measurement interval in seconds)
-    /// - 1: 20 (Averaging count in samples)
-    /// - 2: 30 (Gain setting)
-    /// - 3: 40 (Filter strength)
-    ///
-    /// ### Returns
-    ///
-    /// A new `PhotoacousticModbusServer` instance ready to be used with a TCP server.
-    pub fn new() -> Self {
-        // Initialize input registers with measurement values (with proper scaling)
-        let mut input_registers = HashMap::new();
-        input_registers.insert(0, 1234 * 10); // Frequency in Hz × 10
-        input_registers.insert(1, 5678); // Amplitude × 1000
-        input_registers.insert(2, 1000 * 10); // Concentration in ppm × 10
-
-        // Store current timestamp in two 16-bit registers
-        let now = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .unwrap_or_default()
-            .as_secs() as u32;
-
-        input_registers.insert(3, (now & 0xFFFF) as u16); // Low word
-        input_registers.insert(4, ((now >> 16) & 0xFFFF) as u16); // High word
-
-        // Status register - 0 means normal operation
-        input_registers.insert(5, 0);
-
-        // Initialize holding registers with configuration values
-        let mut holding_registers = HashMap::new();
-        holding_registers.insert(0, 10); // Measurement interval (seconds)
-        holding_registers.insert(1, 20); // Averaging count (samples)
-        holding_registers.insert(2, 30); // Gain setting
-        holding_registers.insert(3, 40); // Filter strength
-
+    /// * `computing_state`: results of the processing graph;
+    /// * `config`: shared configuration, watched by the processing graph;
+    /// * `write_enabled`: accept the writes of holding registers.
+    pub fn new(
+        computing_state: SharedComputingState,
+        config: Arc<RwLock<Config>>,
+        write_enabled: bool,
+    ) -> Self {
         Self {
-            input_registers: Arc::new(Mutex::new(input_registers)),
-            holding_registers: Arc::new(Mutex::new(holding_registers)),
-            computing_state: None,
+            computing_state,
+            config,
+            write_enabled,
+            publication: Mutex::new(Publication {
+                interval_s: 0,
+                averaging: 1,
+                history: VecDeque::with_capacity(MAX_AVERAGING),
+                published: None,
+            }),
         }
     }
 
-    /// Create a new Modbus server instance with a computing state
+    /// Takes the latest result of the graph into account.
     ///
-    /// Similar to `new()`, but initializes the server with data from the provided
-    /// computing state instead of static test values.
-    ///
-    /// ### Parameters
-    ///
-    /// * `computing_state` - A shared computing state containing photoacoustic measurements
-    ///
-    /// ### Returns
-    ///
-    /// A new `PhotoacousticModbusServer` instance ready to be used with a TCP server.
-    pub fn with_computing_state(computing_state: &SharedComputingState) -> Self {
-        let mut server = Self::new();
-
-        // Store reference to computing state for live updates
-        server.computing_state = Some(Arc::clone(computing_state));
-
-        // Initialize with data from the computing state if available
-        server.refresh_from_computing_state();
-
-        server
+    /// Called by the daemon more often than the graph produces results, so that the average does
+    /// not depend on how often the clients read, and before every read.
+    pub fn sample(&self) {
+        // Busy for the time of a copy: the next call will see the result.
+        let latest = match self.computing_state.try_read() {
+            Ok(state) => latest_measurement(&state),
+            Err(_) => return,
+        };
+        if let Some(m) = latest {
+            self.publication.lock().unwrap().ingest(m);
+        }
     }
 
-    /// Update the measurement data in the input registers
-    ///
-    /// This method allows updating the sensor measurement values that are
-    /// exposed through the input registers. The floating-point values are
-    /// scaled to fit into 16-bit registers with appropriate precision.
-    ///
-    /// ### Parameters
-    ///
-    /// * `frequency` - The resonance frequency (Hz)
-    /// * `amplitude` - The signal amplitude
-    /// * `concentration` - The water vapor concentration (ppm)
-    ///
-    /// ### Thread Safety
-    ///
-    /// This method acquires a lock on the input registers, ensuring thread-safe updates
-    /// even when the server is handling client connections.
-    ///
-    /// ### Value Scaling
-    ///
-    /// The values are scaled as follows:
-    /// * Frequency: multiplied by 10 (0.1 Hz resolution)
-    /// * Amplitude: multiplied by 1000 (0.001 resolution)
-    /// * Concentration: multiplied by 10 (0.1 ppm resolution)
-    pub fn update_measurement_data(&self, frequency: f32, amplitude: f32, concentration: f32) {
-        let mut input_regs = self.input_registers.lock().unwrap();
+    /// Current values of the holding registers, as really applied.
+    fn holding_registers(&self) -> Result<[u16; 4], Exception> {
+        let (gain_db, smoothing) = {
+            let config = lock_within_limit(|| self.config.try_read().ok())?;
+            let number = |register, key| {
+                let node =
+                    &config.processing.default_graph.nodes[controlled_node(&config, register)?];
+                node.parameters.get(key)?.as_f64()
+            };
+            (
+                // Without a gain node the signal is not amplified: 0 dB.
+                number(2, "gain_db").unwrap_or(0.0),
+                // Default of `PeakFinderNode`.
+                number(3, "smoothing_factor").unwrap_or(0.7),
+            )
+        };
+        let p = self.publication.lock().unwrap();
+        Ok([
+            p.interval_s,
+            p.averaging,
+            gain_db.round() as i16 as u16,
+            (smoothing * 100.0).round() as u16,
+        ])
+    }
+}
 
-        // Scale and update the registers with the new data
-        // For frequency, we want 0.1 Hz resolution, so multiply by 10
-        let freq_scaled = (frequency * 10.0).round() as u16;
-        input_regs.insert(0, freq_scaled);
+/// Register access for the Modbus transports.
+///
+/// Called on the threads of the transport, never on the async runtime. There are no coils and
+/// no discrete inputs: function codes 1, 2, 5 and 15 are answered with "illegal function".
+impl DataModel for PhotoacousticModbusServer {
+    fn read_bits(&self, _address: u16, _count: u16) -> Result<Vec<bool>, Exception> {
+        Err(Exception::IllegalFunction)
+    }
 
-        // For amplitude, we want 0.001 resolution, so multiply by 1000
-        let amp_scaled = (amplitude * 1000.0).round() as u16;
-        input_regs.insert(1, amp_scaled);
+    fn read_registers(&self, address: u16, count: u16) -> Result<Vec<u16>, Exception> {
+        slice(&self.holding_registers()?, address, count)
+    }
 
-        // For concentration, we want 0.1 ppm resolution, so multiply by 10
-        let conc_scaled = (concentration * 10.0).round() as u16;
-        input_regs.insert(2, conc_scaled);
+    fn read_input_registers(&self, address: u16, count: u16) -> Result<Vec<u16>, Exception> {
+        self.sample();
+        let registers = self.publication.lock().unwrap().input_registers();
+        slice(&registers, address, count)
+    }
 
-        // Update the timestamp
-        let now = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .unwrap_or_default()
-            .as_secs() as u32;
+    fn write_bits(&self, _address: u16, _values: &[bool]) -> Result<(), Exception> {
+        Err(Exception::IllegalFunction)
+    }
 
-        input_regs.insert(3, (now & 0xFFFF) as u16); // Low word
-        input_regs.insert(4, ((now >> 16) & 0xFFFF) as u16); // High word
-
-        // Add status register - 0 means normal operation
-        if frequency.is_nan() || amplitude.is_nan() || concentration.is_nan() {
-            input_regs.insert(5, 2); // Error status if any value is NaN
-        } else {
-            input_regs.insert(5, 0); // Normal operation
+    /// Applies a request entirely or not at all.
+    ///
+    /// A value equal to the current one is always accepted, so that a client can write the whole
+    /// block to change one register, even without a gain node or with a configured value out of
+    /// the range of the register.
+    fn write_registers(&self, address: u16, values: &[u16]) -> Result<(), Exception> {
+        if !self.write_enabled {
+            return Err(Exception::IllegalFunction);
+        }
+        let current = self.holding_registers()?;
+        slice(&current, address, values.len() as u16)?;
+        let changes: Vec<(usize, i16)> = values
+            .iter()
+            .enumerate()
+            .map(|(i, &v)| (usize::from(address) + i, v))
+            .filter(|&(register, v)| current[register] != v)
+            .map(|(register, v)| (register, v as i16))
+            .collect();
+        if changes.iter().any(|(r, v)| !HOLDING_RANGES[*r].contains(v)) {
+            return Err(Exception::IllegalDataValue);
         }
 
-        debug!(
-            "Updated Modbus input registers with new measurement data: freq={}, amp={}, conc={}",
-            frequency, amplitude, concentration
-        );
-    }
-
-    /// Update measurement data from a computing state
-    ///
-    /// This method reads the latest values from the shared computing state and
-    /// updates the Modbus input registers accordingly. It supports both the legacy
-    /// single peak finder mode and the new multi-peak finder mode.
-    ///
-    /// ### Parameters
-    ///
-    /// * `computing_state` - The shared computing state to read from
-    /// * `node_id` - Optional node ID to get data from a specific peak finder.
-    ///   If None, uses the most recent result across all nodes.
-    ///
-    /// ### Returns
-    ///
-    /// * `true` if the data was successfully updated
-    /// * `false` if the computing state could not be read or contained no data
-    pub fn update_from_computing_state(&self, computing_state: &SharedComputingState) -> bool {
-        self.update_from_computing_state_with_node(computing_state, None)
-    }
-
-    /// Update measurement data from a computing state with specific node selection
-    ///
-    /// This method allows updating from a specific peak finder node or the most recent one.
-    ///
-    /// ### Parameters
-    ///
-    /// * `computing_state` - The shared computing state to read from
-    /// * `node_id` - Optional node ID to get data from a specific peak finder.
-    ///   If None, uses the most recent result across all nodes.
-    ///
-    /// ### Returns
-    ///
-    /// * `true` if the data was successfully updated
-    /// * `false` if the computing state could not be read or contained no data
-    pub fn update_from_computing_state_with_node(
-        &self,
-        computing_state: &SharedComputingState,
-        node_id: Option<&str>,
-    ) -> bool {
-        if let Ok(state) = computing_state.try_read() {
-            // Try to get data from specific node or most recent
-            if let Some(node_id) = node_id {
-                if let Some(result) = state.get_peak_result(node_id) {
-                    let concentration = result.concentration_ppm.unwrap_or(f32::NAN);
-                    self.update_measurement_data(result.frequency, result.amplitude, concentration);
-                    debug!(
-                        "Updated Modbus registers from computing state (node: {}): freq={:.2} Hz, amp={:.2} dB, conc={:.2} ppm",
-                        node_id, result.frequency, result.amplitude, concentration
-                    );
-                    return true;
-                }
-            } else {
-                // First try the most recent result from HashMap
-                if let Some(result) = state.get_latest_peak_result() {
-                    let concentration = result.concentration_ppm.unwrap_or(f32::NAN);
-                    self.update_measurement_data(result.frequency, result.amplitude, concentration);
-                    debug!(
-                        "Updated Modbus registers from computing state (latest): freq={:.2} Hz, amp={:.2} dB, conc={:.2} ppm",
-                        result.frequency, result.amplitude, concentration
-                    );
-                    return true;
-                } else if let (Some(frequency), Some(amplitude)) =
-                    (state.peak_frequency, state.peak_amplitude)
-                {
-                    // Fallback to legacy fields for backward compatibility
-                    let concentration = state.concentration_ppm.unwrap_or(f32::NAN);
-                    self.update_measurement_data(frequency, amplitude, concentration);
-                    debug!(
-                        "Updated Modbus registers from computing state (legacy): freq={:.2} Hz, amp={:.2} dB, conc={:.2} ppm",
-                        frequency, amplitude, concentration
-                    );
-                    return true;
-                }
+        // The registers of the graph first: they are the ones that can still be refused.
+        if changes.iter().any(|(r, _)| *r >= 2) {
+            let mut config = lock_within_limit(|| self.config.try_write().ok())?;
+            // Every node is found before the first change, so that a refusal changes nothing.
+            let mut edits = Vec::new();
+            for &(register, v) in changes.iter().filter(|(r, _)| *r >= 2) {
+                let node = controlled_node(&config, register).ok_or(Exception::IllegalDataValue)?;
+                edits.push(match register {
+                    2 => (node, "gain_db", f64::from(v)),
+                    _ => (node, "smoothing_factor", f64::from(v) / 100.0),
+                });
             }
-
-            debug!("Computing state does not contain sufficient measurement data (no peak results found)");
-        } else {
-            debug!("Could not read computing state for Modbus update");
+            for (node, key, value) in edits {
+                let parameters = &mut config.processing.default_graph.nodes[node].parameters;
+                // `parameters: null` is valid for a node left with its defaults.
+                if !parameters.is_object() {
+                    *parameters = json!({});
+                }
+                parameters[key] = json!(value);
+            }
         }
-        false
-    }
-
-    /// Get available peak finder node IDs
-    ///
-    /// ### Parameters
-    ///
-    /// * `computing_state` - The shared computing state to read from
-    ///
-    /// ### Returns
-    ///
-    /// A vector of node IDs that have peak results available
-    pub fn get_available_node_ids(&self, computing_state: &SharedComputingState) -> Vec<String> {
-        if let Ok(state) = computing_state.try_read() {
-            state.get_peak_finder_node_ids()
-        } else {
-            Vec::new()
+        let mut p = self.publication.lock().unwrap();
+        for &(register, v) in &changes {
+            match register {
+                0 => p.interval_s = v as u16,
+                1 => p.averaging = v as u16,
+                _ => {}
+            }
+            // Traceability: these registers change what the analyzer reports.
+            info!("Modbus: holding register {register} set to {v}");
         }
+        Ok(())
     }
-
-    /// Refresh input registers from the stored computing state
-    ///
-    /// This method is called automatically before processing read requests
-    /// to ensure the most up-to-date data is served.
-    fn refresh_from_computing_state(&self) {
-        if let Some(ref computing_state) = self.computing_state {
-            self.update_from_computing_state(computing_state);
-        }
-    }
-
-    /// Get the current configuration from holding registers
-    ///
-    /// ### Returns
-    ///
-    /// A tuple with configuration values:
-    /// * Measurement interval (seconds)
-    /// * Averaging count (samples)
-    /// * Gain setting
-    /// * Filter strength
-    pub fn get_configuration(&self) -> (u16, u16, u16, u16) {
-        let regs = self.holding_registers.lock().unwrap();
-
-        let interval = *regs.get(&0).unwrap_or(&10);
-        let averaging = *regs.get(&1).unwrap_or(&20);
-        let gain = *regs.get(&2).unwrap_or(&30);
-        let filter = *regs.get(&3).unwrap_or(&40);
-
-        (interval, averaging, gain, filter)
-    }
-}
-
-/// Helper function for reading Modbus registers from a HashMap
-///
-/// This function handles the process of reading one or more registers
-/// from a HashMap-based register collection. It checks if each requested
-/// register address exists and returns an error if any address is invalid.
-///
-/// ### Parameters
-///
-/// * `registers` - The HashMap containing the register values
-/// * `addr` - The starting register address
-/// * `cnt` - The number of registers to read
-///
-/// ### Returns
-///
-/// * `Result<Vec<u16>, ExceptionCode>` - The register values if successful,
-///   or an error code if any address is invalid
-///
-/// ### Errors
-///
-/// Returns `ExceptionCode::IllegalDataAddress` if any requested register
-/// address does not exist in the HashMap.
-fn register_read(
-    registers: &HashMap<u16, u16>,
-    addr: u16,
-    cnt: u16,
-) -> Result<Vec<u16>, ExceptionCode> {
-    // Preallocate response vector with zeros
-    let mut response_values = vec![0; cnt.into()];
-
-    // Check and copy each register value
-    for i in 0..cnt {
-        let reg_addr = addr + i;
-        if let Some(r) = registers.get(&reg_addr) {
-            response_values[i as usize] = *r;
-        } else {
-            error!(
-                "Exception::IllegalDataAddress - Register {} not found",
-                reg_addr
-            );
-            return Err(ExceptionCode::IllegalDataAddress);
-        }
-    }
-
-    debug!("Successfully read {} registers from address {}", cnt, addr);
-    Ok(response_values)
-}
-
-/// Helper function for writing values to Modbus registers
-///
-/// This function handles the process of writing one or more values
-/// to a HashMap-based register collection. It checks if each target
-/// register address exists and returns an error if any address is invalid.
-///
-/// ### Parameters
-///
-/// * `registers` - The mutable HashMap containing the register values
-/// * `addr` - The starting register address
-/// * `values` - The slice of values to write
-///
-/// ### Returns
-///
-/// * `Result<(), ExceptionCode>` - Success if all values were written,
-///   or an error code if any address is invalid
-///
-/// ### Errors
-///
-/// Returns `ExceptionCode::IllegalDataAddress` if any target register
-/// address does not exist in the HashMap.
-fn register_write(
-    registers: &mut HashMap<u16, u16>,
-    addr: u16,
-    values: &[u16],
-) -> Result<(), ExceptionCode> {
-    // Write each value to its target register
-    for (i, value) in values.iter().enumerate() {
-        let reg_addr = addr + i as u16;
-        if let Some(r) = registers.get_mut(&reg_addr) {
-            *r = *value;
-            debug!("Written value {} to register {}", value, reg_addr);
-        } else {
-            error!(
-                "Exception::IllegalDataAddress - Register {} not found",
-                reg_addr
-            );
-            return Err(ExceptionCode::IllegalDataAddress);
-        }
-    }
-
-    debug!(
-        "Successfully wrote {} values starting at register {}",
-        values.len(),
-        addr
-    );
-    Ok(())
 }

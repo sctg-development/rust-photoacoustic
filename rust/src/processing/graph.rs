@@ -561,6 +561,8 @@ pub struct ProcessingGraph {
     node_parameters: HashMap<NodeId, HashMap<String, serde_json::Value>>,
     /// Shared computing state for all nodes
     shared_computing_state: Option<SharedComputingState>,
+    /// Registry of the audio streams, kept to give the same one to a rebuilt graph
+    streaming_registry: Option<StreamingNodeRegistry>,
 }
 
 /// Version of `sci-rs` whose IIR design routine lacks Chebyshev and elliptic support.
@@ -594,6 +596,7 @@ impl ProcessingGraph {
             statistics: ProcessingGraphStatistics::new(),
             node_parameters: HashMap::new(),
             shared_computing_state: None,
+            streaming_registry: None,
         }
     }
 
@@ -977,8 +980,31 @@ impl ProcessingGraph {
         // The nodes already received the state at creation; remember it on the graph too so
         // that nodes added later (add_node) get it as well and the getter reports it.
         graph.shared_computing_state = computing_state;
+        graph.streaming_registry = streaming_registry;
 
         Ok(graph)
+    }
+
+    /// Builds the graph that replaces this one after a change of configuration.
+    ///
+    /// The new graph writes its measurements and registers its audio streams at the same place as
+    /// this one. Built without them, it would run without any error while Modbus and the web
+    /// interface keep showing the last measurement of the old graph.
+    ///
+    /// ### Errors
+    ///
+    /// The configuration is invalid. This graph is unchanged and can go on running.
+    pub fn rebuild(
+        &self,
+        config: &ProcessingGraphConfig,
+        photoacoustic_config: &crate::config::PhotoacousticConfig,
+    ) -> Result<Self> {
+        Self::from_config_with_all_params(
+            config,
+            self.streaming_registry.clone(),
+            photoacoustic_config,
+            self.shared_computing_state.clone(),
+        )
     }
 
     /// Create a processing node from configuration

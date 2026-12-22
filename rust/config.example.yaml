@@ -104,6 +104,9 @@ modbus:
   address: "127.0.0.1"
   # Enable or disable Modbus server
   enabled: false
+  # Accept writes of the holding registers (gain, smoothing, averaging, publication interval).
+  # They change the measurement and Modbus has no authentication: enable on a trusted network only.
+  write_enabled: false
 
 # =========================
 # Photoacoustic acquisition settings

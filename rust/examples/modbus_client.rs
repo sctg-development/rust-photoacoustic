@@ -31,7 +31,7 @@
 //! - Register 5: Status code (0=normal, 1=warning, 2=error)
 //!
 //! ### Holding Registers (Read-Write - Configuration Data)
-//! - Register 0: Measurement interval (seconds), default: 10
+//! - Register 0: Publication interval (seconds), default: 10
 //! - Register 1: Averaging count (samples), default: 20
 //! - Register 2: Gain setting, default: 30
 //! - Register 3: Filter strength, default: 40
@@ -134,10 +134,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Read holding registers (configuration data)
     match ctx.read_holding_registers(0, 4).await {
         Ok(Ok(data)) => {
-            println!("⏱️  Measurement Interval: {} seconds", data[0]);
-            println!("🔢 Averaging Count: {} samples", data[1]);
-            println!("📈 Gain Setting: {}", data[2]);
-            println!("🎛️  Filter Strength: {}", data[3]);
+            println!("⏱️  Publication Interval: {} seconds", data[0]);
+            println!("🔢 Averaging Count: {} measurements", data[1]);
+            println!("📈 Gain: {} dB", data[2] as i16);
+            println!("🎛️  Frequency Smoothing: {} %", data[3]);
         }
         Ok(Err(e)) => {
             eprintln!(
@@ -153,16 +153,17 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("\n✏️  Testing configuration write (Holding Registers):");
     println!("=====================================================");
 
-    // Example: Change measurement interval to 15 seconds
+    // Writes need `modbus.write_enabled: true` on the server, else "Illegal function".
+    // Example: Change publication interval to 15 seconds
     match ctx.write_single_register(0, 15).await {
-        Ok(_) => {
-            println!("✅ Successfully set measurement interval to 15 seconds");
+        Ok(Ok(())) => {
+            println!("✅ Successfully set publication interval to 15 seconds");
 
             // Read back to confirm
             match ctx.read_holding_registers(0, 1).await {
                 Ok(Ok(data)) => {
                     println!(
-                        "✅ Confirmed: Measurement interval is now {} seconds",
+                        "✅ Confirmed: Publication interval is now {} seconds",
                         data[0]
                     );
                 }
@@ -177,21 +178,23 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 }
             }
         }
+        Ok(Err(e)) => eprintln!("❌ Write refused: {}", e),
         Err(e) => {
             eprintln!("❌ Failed to write configuration: {}", e);
         }
     }
 
     // Example: Write multiple configuration values
-    let new_config = [10, 25, 35, 45]; // interval, averaging, gain, filter
+    let new_config = [10, 25, 0, 45]; // interval (s), averaging, gain (dB), smoothing (%)
     match ctx.write_multiple_registers(0, &new_config).await {
-        Ok(_) => {
+        Ok(Ok(())) => {
             println!("✅ Successfully updated multiple configuration values");
             println!(
                 "   Interval: {} sec, Averaging: {} samples, Gain: {}, Filter: {}",
                 new_config[0], new_config[1], new_config[2], new_config[3]
             );
         }
+        Ok(Err(e)) => eprintln!("❌ Write refused: {}", e),
         Err(e) => {
             eprintln!("❌ Failed to write multiple registers: {}", e);
         }

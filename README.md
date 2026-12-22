@@ -299,6 +299,7 @@ modbus:
   enabled: true
   address: "0.0.0.0"
   port: 5020
+  write_enabled: false  # accept writes of the holding registers
 
 # Thermal regulation (PID control)
 thermal_regulation:
@@ -478,7 +479,7 @@ graph LR
 | Audio | CPAL | 0.17 |
 | FFT | RustFFT | 6.4 |
 | Auth | jsonwebtoken + oxide-auth | 10.2 |
-| Modbus | tokio-modbus | 0.17 |
+| Modbus | analyzer-modbus ([analyzer-core](https://github.com/sctg-development/analyzer-core), shared with SPOTSULF) | 0.1 |
 | Python | PyO3 | 0.27 |
 | Serialization | Serde | 1.0 |
 
@@ -544,13 +545,28 @@ Authorization: Bearer <jwt_token>
 
 ### Modbus Registers
 
-| Address | Type | Description |
-|---------|------|-------------|
-| 0-1 | Float32 | Excitation frequency (Hz) |
-| 2-3 | Float32 | Signal amplitude |
-| 4-5 | Float32 | Phase (degrees) |
-| 6-7 | Float32 | Temperature (°C) |
-| 100+ | Float32[] | Spectrum data |
+Input registers (function code 4, read-only, 16 bits, unsigned except address 6):
+
+| Address | Scale | Description |
+|---------|-------|-------------|
+| 0 | ×10 | Resonance frequency (Hz) |
+| 1 | ×1000 | Signal amplitude (dB), limited to 0..65.5: prefer address 6 |
+| 2 | ×10 | Concentration (ppm) |
+| 3, 4 | 1 | Instant of the measurement, low then high word (UNIX seconds) |
+| 5 | - | Status: 0 = normal, 2 = error, do not use the values (no measurement, older than 30 s, or incomplete) |
+| 6 | ×100 | Signal amplitude (dB), signed |
+
+Holding registers (function codes 3, 6 and 16), common to every client:
+
+| Address | Range | Default | Description |
+|---------|-------|---------|-------------|
+| 0 | 0-3600 | 0 | Publication interval (s), 0 = every measurement |
+| 1 | 1-100 | 1 | Number of measurements averaged |
+| 2 | -60 to 60 | configuration | Gain (dB, signed) of the `gain` node before the peak finder, if any |
+| 3 | 0-99 | configuration | Smoothing of the peak frequency (%) |
+
+Writes need `modbus.write_enabled: true`, because Modbus has no authentication. They are not saved
+in the configuration file.
 
 ### OpenAPI Documentation
 

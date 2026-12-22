@@ -34,21 +34,7 @@
 //!
 //! ## Register Map
 //!
-//! ### Input Registers (Read-Only)
-//!
-//! - Register 0: Resonance frequency (Hz × 10, 0.1 Hz resolution)
-//! - Register 1: Signal amplitude (× 1000, 0.001 resolution)
-//! - Register 2: Water vapor concentration (ppm × 10, 0.1 ppm resolution)
-//! - Register 3: Timestamp low word (UNIX epoch seconds)
-//! - Register 4: Timestamp high word (UNIX epoch seconds)
-//! - Register 5: Status code (0=normal, 1=warning, 2=error)
-//!
-//! ### Holding Registers (Read/Write)
-//!
-//! - Register 0: Measurement interval (seconds), default: 10
-//! - Register 1: Averaging count (samples), default: 20
-//! - Register 2: Gain setting, default: 30
-//! - Register 3: Filter strength, default: 40
+//! See [`modbus_server`].
 
 pub mod modbus_server;
 pub use modbus_server::PhotoacousticModbusServer;

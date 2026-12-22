@@ -94,11 +94,11 @@ tokio = { version = "1.51.1", features = [
     "rt-multi-thread",
     "time",
 ] }
-tokio-modbus = { version = "0.17.0", features = [
-    "tcp",
-    "tcp-server",
-    "server",
-] }
+# Modbus slave (server) shared with the other SCTG analyzers (analyzer-core)
+analyzer-modbus = { git = "https://github.com/sctg-development/analyzer-core", rev = "736b444f5dfe9413f83fdbbfa5f4a645ad82ee40" }
+# Client only: the `modbus_client` tool and the tests, which thus check the server against an
+# independent implementation of the protocol.
+tokio-modbus = { version = "0.17.0", features = ["tcp"] }
 pwhash = "1.0.0" # Add this dependency for password hashing
 handlebars = "6.4.0"
 quote = "1.0.42"
