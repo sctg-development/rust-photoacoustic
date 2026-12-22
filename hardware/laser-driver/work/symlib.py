@@ -36,6 +36,7 @@ STOCK = {
     "L": ("Device", "L"),
     "C_Polarized": ("Device", "C_Polarized"),
     "Fuse": ("Device", "Fuse"),
+    "D_Schottky": ("Device", "D_Schottky"),
     "TVS": ("Device", "D_Zener"),
     "Conn_1": ("Connector_Generic", "Conn_01x01"),
     "GND": ("power", "GND"),
@@ -48,7 +49,7 @@ STOCK = {
 # Power rails drawn with a project power symbol made from the stock "+5V" drawing (arrow up).  The KiCad rule is
 # that a power symbol's net name is its Value; the pin name is set to the same text so that older readers agree.
 # The rail names of the original drawing are kept, so that both drawings can be read side by side.
-CUSTOM_RAILS = ("ALIM_AOP_LASER", "+12V_PUIS_TEC1", "VREF1")
+CUSTOM_RAILS = ("ALIM_AOP_LASER", "+12V_PUIS_TEC1", "VREF1", "+15V_LASER")
 
 _cache = {}
 
@@ -262,6 +263,20 @@ def _tec_symbols():
     ]
 
 
+def _boost_symbols():
+    """Converter of the laser supply.
+
+    Pin numbers of the HTSSOP-14 package.  The datasheet also has a QFN-16 table with other numbers: do not mix them.
+    """
+    grounds = ((6, "SYNC", "input"), (11, "NC", "passive"), (7, "AGND", "power_in"), (12, "PGND", "power_in"),
+               (13, "PGND", "power_in"), (14, "PGND", "power_in"), (15, "PAD", "passive"))
+    pins = [(3, "VIN", -12, -10, "power_in"), (4, "EN", -12, -4, "input"), (5, "SS", -12, 1, "passive"),
+            (10, "FREQ", -12, 6, "passive"), (1, "SW", 12, -10, "passive"), (2, "SW", 12, -8, "passive"),
+            (9, "FB", 12, 2, "input"), (8, "COMP", 12, 8, "passive")]
+    pins += [(number, name, 3 * i - 9, 16, kind) for i, (number, name, kind) in enumerate(grounds)]
+    return [_block("TPS55340_PWP", "Boost converter, 5 A switch, HTSSOP-14 with thermal pad", 10, -14, 14, pins)]
+
+
 def project_symbols():
     """Symbols with no usable stock equivalent, as {name: node}.
 
@@ -280,7 +295,7 @@ def project_symbols():
             for p in find_all(sub, "pin"):
                 find(p, "name")[1] = Str(rail)
         out[rail] = node
-    out.update({node[1]: node for node in _laser_supply_symbols() + _tec_symbols()})
+    out.update({node[1]: node for node in _laser_supply_symbols() + _tec_symbols() + _boost_symbols()})
     return out
 
 

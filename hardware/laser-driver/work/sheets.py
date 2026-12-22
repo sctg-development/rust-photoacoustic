@@ -342,15 +342,15 @@ def laser_supply(sh):
         for pin in pins:
             sh.rail(pin, "GND")
 
-    # The net names are those of the original.  "+12V" is only a name: this input receives 15 V with a QCL, and nothing
-    # on it accepts more than the 15 V of its surge protection.
+    # The net names are those of the original, except +15V_LASER: the original took the laser current from +12V, which is
+    # too low for some QCLs.  It now comes from the converter of its own sheet, and +12V is a true 12 V.
     # Several pieces of one net on the sheet are joined by their label; "#2" tells the router to leave them apart.
     # ---------------------------------------------------------------- laser voltage
     frame("LASER VOLTAGE, SET BY SW1", -18, -12, 130, 75)
     # JP25 feeds U36 with 5 V for the laser diodes: from 15 V, U36 would turn 12 V x 0.2 A into heat for nothing.
     place("JP25", 0, 10, 90, text=((-3.5, -0.8, "right"), (-3.5, 1.6, "right")))
     sh.rail("JP25.3", "VCC")
-    sh.rail("JP25.1", "+12V")
+    sh.rail("JP25.1", "+15V_LASER")
     place("U36", 22, 10, text=((-6, -6.6, "left"), (0, -6.6, "left")))
     path("VIN1", (3, 10), (14, 10))
     sh.wire_net("VIN1", ["JP25.2", "U36.3"])
@@ -399,11 +399,11 @@ def laser_supply(sh):
     sh.wire_net("+VLASER_01#2", ["J9.1"])
     ground("R136.2", "R138.2", "Q13.3", "C90.2", "C91.2")
     sh.note("V = 1.25 V + 174 x 1.25 V x (1/124 + closed switches)\n"
-            "SW1 all open: 3.0 V, laser diodes\n"
+            "SW1 all open: 3.0 V, lowest step.  SW1.1 alone: 3.7 V, laser diodes\n"
             "SW1.1: +0.7 V   SW1.2: +1.4 V   SW1.3: +2.8 V   SW1.4: +5.7 V\n"
-            "SW1 all closed: 13.6 V, needs 15 V on the input\n"
+            "SW1 all closed: 13.6 V, the highest that 15 V allow\n"
             "An open contact always lowers the voltage", *at(-14, 58))
-    sh.note("JP25: 1-2 main input, QCL\n      2-3 5 V, laser diodes", *at(82, 58))
+    sh.note("JP25: 1-2 15 V converter, QCL\n      2-3 5 V, laser diodes", *at(82, 58))
 
     # ---------------------------------------------------------------- safety relays
     frame("SAFETY RELAYS: NO TEC SUPPLY, NO LASER", 134, -12, 250, 75)

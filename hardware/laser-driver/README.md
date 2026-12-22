@@ -3,7 +3,8 @@
 One complete board that replaces the analog driver and its interface boards: used over USB in a laboratory, or with a
 Raspberry Pi in an analyser. The laser stage reproduces the original circuit, which is proven on real lasers.
 
-**Status: draft.** The laser current source, the laser supply and the TEC regulation are drawn. Do not manufacture.
+**Status: draft.** The laser current source, the laser supply with its 15 V converter and the TEC
+regulation are drawn. Do not manufacture.
 
 | Folder | Content |
 |---|---|

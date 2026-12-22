@@ -23,8 +23,11 @@ D1 = {1 = 2, 2 = 1}
 RV1 = "trimmer of the TEC current limit, not fitted on the original board"
 RV2 = "the trimmer that set the laser voltage is replaced by SW1 and R201 to R204"
 
+[moved]
+"JP25.1" = "fed by the new 15 V converter instead of +12V: some QCLs need 12 V across their pins"
+
 [values]
 R137 = {new = "124", reason = "10 mA at any voltage: the minimum load of the LM1084"}
-R136 = {new = "174", reason = "3.0 V with SW1 open, for laser diodes"}
+R136 = {new = "174", reason = "3.0 V with SW1 open: the lowest step, below the 3.5 V used for laser diodes"}
 D1 = {new = "SMBJ15A", reason = "every QCL works above 10 V; asked by the original bill of materials"}
 FU1 = {new = "2A", reason = "some QCLs need 1.32 A"}

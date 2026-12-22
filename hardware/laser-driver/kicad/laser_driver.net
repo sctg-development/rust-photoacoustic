@@ -198,64 +198,58 @@
 				)
 			)
 		)
+		(sheet
+			(number "5")
+			(name "/Laser supply converter/")
+			(tstamps "/00000000-0000-2000-0000-000000000005/")
+			(title_block
+				(title "DTL digital laser / TEC driver")
+				(company "SCTG Development")
+				(rev "A (draft)")
+				(date "2026-12-22")
+				(source "laser_boost.kicad_sch")
+				(comment
+					(number "1")
+					(value "to be assigned")
+				)
+				(comment
+					(number "2")
+					(value "draft - not for manufacturing")
+				)
+				(comment
+					(number "3")
+					(value "")
+				)
+				(comment
+					(number "4")
+					(value "")
+				)
+				(comment
+					(number "5")
+					(value "")
+				)
+				(comment
+					(number "6")
+					(value "")
+				)
+				(comment
+					(number "7")
+					(value "")
+				)
+				(comment
+					(number "8")
+					(value "")
+				)
+				(comment
+					(number "9")
+					(value "")
+				)
+			)
+		)
 	)
 	(components
 		(comp
 			(ref "C6")
-			(value "1n")
-			(footprint "Capacitor_SMD:C_0805_2012Metric")
-			(fields
-				(field
-					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "laser_driver")
-				(part "C")
-				(description "Unpolarized capacitor")
-			)
-			(property
-				(name "Sheetname")
-				(value "Laser current source")
-			)
-			(property
-				(name "Sheetfile")
-				(value "current_source.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "cap capacitor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "C_*")
-			)
-			(sheetpath
-				(names "/Laser current source/")
-				(tstamps "/00000000-0000-2000-0000-000000000002/")
-			)
-			(tstamps "00000000-0000-2000-0000-0000000000a1")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "C8")
 			(value "1n")
 			(footprint "Capacitor_SMD:C_0805_2012Metric")
 			(fields
@@ -309,6 +303,60 @@
 			)
 		)
 		(comp
+			(ref "C8")
+			(value "1n")
+			(footprint "Capacitor_SMD:C_0805_2012Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "laser_driver")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "Sheetname")
+				(value "Laser current source")
+			)
+			(property
+				(name "Sheetfile")
+				(value "current_source.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Laser current source/")
+				(tstamps "/00000000-0000-2000-0000-000000000002/")
+			)
+			(tstamps "00000000-0000-2000-0000-0000000000a3")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "C9")
 			(value "100n")
 			(footprint "Capacitor_SMD:C_0805_2012Metric")
@@ -347,7 +395,7 @@
 				(names "/Laser current source/")
 				(tstamps "/00000000-0000-2000-0000-000000000002/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000000a3")
+			(tstamps "00000000-0000-2000-0000-0000000000a4")
 			(units
 				(unit
 					(name "A")
@@ -401,7 +449,7 @@
 				(names "/Laser current source/")
 				(tstamps "/00000000-0000-2000-0000-000000000002/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000009c")
+			(tstamps "00000000-0000-2000-0000-00000000009d")
 			(units
 				(unit
 					(name "A")
@@ -455,7 +503,7 @@
 				(names "/Laser current source/")
 				(tstamps "/00000000-0000-2000-0000-000000000002/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000009d")
+			(tstamps "00000000-0000-2000-0000-00000000009e")
 			(units
 				(unit
 					(name "A")
@@ -509,7 +557,7 @@
 				(names "/Laser current source/")
 				(tstamps "/00000000-0000-2000-0000-000000000002/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000009f")
+			(tstamps "00000000-0000-2000-0000-0000000000a0")
 			(units
 				(unit
 					(name "A")
@@ -563,7 +611,7 @@
 				(names "/Laser current source/")
 				(tstamps "/00000000-0000-2000-0000-000000000002/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000000a0")
+			(tstamps "00000000-0000-2000-0000-0000000000a1")
 			(units
 				(unit
 					(name "A")
@@ -617,7 +665,7 @@
 				(names "/Laser current source/")
 				(tstamps "/00000000-0000-2000-0000-000000000002/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000009e")
+			(tstamps "00000000-0000-2000-0000-00000000009f")
 			(units
 				(unit
 					(name "A")
@@ -671,7 +719,7 @@
 				(names "/Laser current source/")
 				(tstamps "/00000000-0000-2000-0000-000000000002/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000000a4")
+			(tstamps "00000000-0000-2000-0000-0000000000a5")
 			(units
 				(unit
 					(name "A")
@@ -728,7 +776,7 @@
 				(names "/Laser current source/")
 				(tstamps "/00000000-0000-2000-0000-000000000002/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000000a5")
+			(tstamps "00000000-0000-2000-0000-0000000000a6")
 			(units
 				(unit
 					(name "A")
@@ -787,7 +835,7 @@
 				(names "/Laser current source/")
 				(tstamps "/00000000-0000-2000-0000-000000000002/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000000a6")
+			(tstamps "00000000-0000-2000-0000-0000000000a7")
 			(units
 				(unit
 					(name "A")
@@ -850,7 +898,7 @@
 				(names "/Laser current source/")
 				(tstamps "/00000000-0000-2000-0000-000000000002/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000000a7")
+			(tstamps "00000000-0000-2000-0000-0000000000a8")
 			(units
 				(unit
 					(name "A")
@@ -913,7 +961,7 @@
 				(names "/Laser current source/")
 				(tstamps "/00000000-0000-2000-0000-000000000002/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000000a8")
+			(tstamps "00000000-0000-2000-0000-0000000000a9")
 			(units
 				(unit
 					(name "A")
@@ -973,7 +1021,7 @@
 				(names "/Laser current source/")
 				(tstamps "/00000000-0000-2000-0000-000000000002/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000000ae")
+			(tstamps "00000000-0000-2000-0000-0000000000af")
 			(units
 				(unit
 					(name "A")
@@ -1033,7 +1081,7 @@
 				(names "/Laser current source/")
 				(tstamps "/00000000-0000-2000-0000-000000000002/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000000b4")
+			(tstamps "00000000-0000-2000-0000-0000000000b5")
 			(units
 				(unit
 					(name "A")
@@ -1093,7 +1141,7 @@
 				(names "/Laser current source/")
 				(tstamps "/00000000-0000-2000-0000-000000000002/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000000b5")
+			(tstamps "00000000-0000-2000-0000-0000000000b6")
 			(units
 				(unit
 					(name "A")
@@ -1153,7 +1201,7 @@
 				(names "/Laser current source/")
 				(tstamps "/00000000-0000-2000-0000-000000000002/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000000b6")
+			(tstamps "00000000-0000-2000-0000-0000000000b7")
 			(units
 				(unit
 					(name "A")
@@ -1213,7 +1261,7 @@
 				(names "/Laser current source/")
 				(tstamps "/00000000-0000-2000-0000-000000000002/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000000b7")
+			(tstamps "00000000-0000-2000-0000-0000000000b8")
 			(units
 				(unit
 					(name "A")
@@ -1273,7 +1321,7 @@
 				(names "/Laser current source/")
 				(tstamps "/00000000-0000-2000-0000-000000000002/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000000b8")
+			(tstamps "00000000-0000-2000-0000-0000000000b9")
 			(units
 				(unit
 					(name "A")
@@ -1333,7 +1381,7 @@
 				(names "/Laser current source/")
 				(tstamps "/00000000-0000-2000-0000-000000000002/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000000ad")
+			(tstamps "00000000-0000-2000-0000-0000000000ae")
 			(units
 				(unit
 					(name "A")
@@ -1393,7 +1441,7 @@
 				(names "/Laser current source/")
 				(tstamps "/00000000-0000-2000-0000-000000000002/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000000af")
+			(tstamps "00000000-0000-2000-0000-0000000000b0")
 			(units
 				(unit
 					(name "A")
@@ -1453,7 +1501,7 @@
 				(names "/Laser current source/")
 				(tstamps "/00000000-0000-2000-0000-000000000002/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000000b0")
+			(tstamps "00000000-0000-2000-0000-0000000000b1")
 			(units
 				(unit
 					(name "A")
@@ -1519,7 +1567,7 @@
 				(names "/Laser current source/")
 				(tstamps "/00000000-0000-2000-0000-000000000002/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000000b1")
+			(tstamps "00000000-0000-2000-0000-0000000000b2")
 			(units
 				(unit
 					(name "A")
@@ -1579,7 +1627,7 @@
 				(names "/Laser current source/")
 				(tstamps "/00000000-0000-2000-0000-000000000002/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000000b2")
+			(tstamps "00000000-0000-2000-0000-0000000000b3")
 			(units
 				(unit
 					(name "A")
@@ -1639,7 +1687,7 @@
 				(names "/Laser current source/")
 				(tstamps "/00000000-0000-2000-0000-000000000002/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000000b3")
+			(tstamps "00000000-0000-2000-0000-0000000000b4")
 			(units
 				(unit
 					(name "A")
@@ -1699,7 +1747,7 @@
 				(names "/Laser current source/")
 				(tstamps "/00000000-0000-2000-0000-000000000002/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000000a9")
+			(tstamps "00000000-0000-2000-0000-0000000000aa")
 			(units
 				(unit
 					(name "A")
@@ -1759,7 +1807,7 @@
 				(names "/Laser current source/")
 				(tstamps "/00000000-0000-2000-0000-000000000002/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000000aa")
+			(tstamps "00000000-0000-2000-0000-0000000000ab")
 			(units
 				(unit
 					(name "A")
@@ -1819,7 +1867,7 @@
 				(names "/Laser current source/")
 				(tstamps "/00000000-0000-2000-0000-000000000002/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000000ab")
+			(tstamps "00000000-0000-2000-0000-0000000000ac")
 			(units
 				(unit
 					(name "A")
@@ -1879,7 +1927,7 @@
 				(names "/Laser current source/")
 				(tstamps "/00000000-0000-2000-0000-000000000002/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000000ac")
+			(tstamps "00000000-0000-2000-0000-0000000000ad")
 			(units
 				(unit
 					(name "A")
@@ -1896,75 +1944,6 @@
 		)
 		(comp
 			(ref "U21")
-			(value "OPA237NA")
-			(footprint "Package_TO_SOT_SMD:SOT-23-5")
-			(fields
-				(field
-					(name "MPN") "OPA237NA/250E4")
-				(field
-					(name "Footprint") "Package_TO_SOT_SMD:SOT-23-5")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "laser_driver")
-				(part "OPAMP_SOT23_5")
-				(description "Single op-amp, SOT-23-5: 1 OUT, 2 V-, 3 +IN, 4 -IN, 5 V+")
-			)
-			(property
-				(name "MPN")
-				(value "OPA237NA/250E4")
-			)
-			(property
-				(name "Sheetname")
-				(value "Laser current source")
-			)
-			(property
-				(name "Sheetfile")
-				(value "current_source.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "single opamp")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "SOT?23*")
-			)
-			(sheetpath
-				(names "/Laser current source/")
-				(tstamps "/00000000-0000-2000-0000-000000000002/")
-			)
-			(tstamps "00000000-0000-2000-0000-0000000000b9")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "3")
-						)
-						(pin
-							(num "4")
-						)
-						(pin
-							(num "5")
-						)
-						(pin
-							(num "2")
-						)
-						(pin
-							(num "1")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "U28")
 			(value "OPA237NA")
 			(footprint "Package_TO_SOT_SMD:SOT-23-5")
 			(fields
@@ -2033,12 +2012,12 @@
 			)
 		)
 		(comp
-			(ref "U56")
-			(value "LTC2050HV")
+			(ref "U28")
+			(value "OPA237NA")
 			(footprint "Package_TO_SOT_SMD:SOT-23-5")
 			(fields
 				(field
-					(name "MPN") "LTC2050HVIS5#TRMPBF")
+					(name "MPN") "OPA237NA/250E4")
 				(field
 					(name "Footprint") "Package_TO_SOT_SMD:SOT-23-5")
 				(field
@@ -2055,7 +2034,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "LTC2050HVIS5#TRMPBF")
+				(value "OPA237NA/250E4")
 			)
 			(property
 				(name "Sheetname")
@@ -2102,7 +2081,7 @@
 			)
 		)
 		(comp
-			(ref "U57")
+			(ref "U56")
 			(value "LTC2050HV")
 			(footprint "Package_TO_SOT_SMD:SOT-23-5")
 			(fields
@@ -2171,6 +2150,75 @@
 			)
 		)
 		(comp
+			(ref "U57")
+			(value "LTC2050HV")
+			(footprint "Package_TO_SOT_SMD:SOT-23-5")
+			(fields
+				(field
+					(name "MPN") "LTC2050HVIS5#TRMPBF")
+				(field
+					(name "Footprint") "Package_TO_SOT_SMD:SOT-23-5")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "laser_driver")
+				(part "OPAMP_SOT23_5")
+				(description "Single op-amp, SOT-23-5: 1 OUT, 2 V-, 3 +IN, 4 -IN, 5 V+")
+			)
+			(property
+				(name "MPN")
+				(value "LTC2050HVIS5#TRMPBF")
+			)
+			(property
+				(name "Sheetname")
+				(value "Laser current source")
+			)
+			(property
+				(name "Sheetfile")
+				(value "current_source.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "single opamp")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "SOT?23*")
+			)
+			(sheetpath
+				(names "/Laser current source/")
+				(tstamps "/00000000-0000-2000-0000-000000000002/")
+			)
+			(tstamps "00000000-0000-2000-0000-0000000000bd")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "C1")
 			(value "100n")
 			(footprint "Capacitor_SMD:C_0805_2012Metric")
@@ -2209,7 +2257,7 @@
 				(names "/Laser supply/")
 				(tstamps "/00000000-0000-2000-0000-000000000003/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000184")
+			(tstamps "00000000-0000-2000-0000-000000000185")
 			(units
 				(unit
 					(name "A")
@@ -2263,7 +2311,7 @@
 				(names "/Laser supply/")
 				(tstamps "/00000000-0000-2000-0000-000000000003/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000189")
+			(tstamps "00000000-0000-2000-0000-00000000018a")
 			(units
 				(unit
 					(name "A")
@@ -2317,7 +2365,7 @@
 				(names "/Laser supply/")
 				(tstamps "/00000000-0000-2000-0000-000000000003/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000018c")
+			(tstamps "00000000-0000-2000-0000-00000000018d")
 			(units
 				(unit
 					(name "A")
@@ -2371,7 +2419,7 @@
 				(names "/Laser supply/")
 				(tstamps "/00000000-0000-2000-0000-000000000003/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000018a")
+			(tstamps "00000000-0000-2000-0000-00000000018b")
 			(units
 				(unit
 					(name "A")
@@ -2425,7 +2473,7 @@
 				(names "/Laser supply/")
 				(tstamps "/00000000-0000-2000-0000-000000000003/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000018b")
+			(tstamps "00000000-0000-2000-0000-00000000018c")
 			(units
 				(unit
 					(name "A")
@@ -2479,7 +2527,7 @@
 				(names "/Laser supply/")
 				(tstamps "/00000000-0000-2000-0000-000000000003/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000018d")
+			(tstamps "00000000-0000-2000-0000-00000000018e")
 			(units
 				(unit
 					(name "A")
@@ -2533,7 +2581,7 @@
 				(names "/Laser supply/")
 				(tstamps "/00000000-0000-2000-0000-000000000003/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000018e")
+			(tstamps "00000000-0000-2000-0000-00000000018f")
 			(units
 				(unit
 					(name "A")
@@ -2587,7 +2635,7 @@
 				(names "/Laser supply/")
 				(tstamps "/00000000-0000-2000-0000-000000000003/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000018f")
+			(tstamps "00000000-0000-2000-0000-000000000190")
 			(units
 				(unit
 					(name "A")
@@ -2641,7 +2689,7 @@
 				(names "/Laser supply/")
 				(tstamps "/00000000-0000-2000-0000-000000000003/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000185")
+			(tstamps "00000000-0000-2000-0000-000000000186")
 			(units
 				(unit
 					(name "A")
@@ -2695,7 +2743,7 @@
 				(names "/Laser supply/")
 				(tstamps "/00000000-0000-2000-0000-000000000003/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000186")
+			(tstamps "00000000-0000-2000-0000-000000000187")
 			(units
 				(unit
 					(name "A")
@@ -2749,7 +2797,7 @@
 				(names "/Laser supply/")
 				(tstamps "/00000000-0000-2000-0000-000000000003/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000187")
+			(tstamps "00000000-0000-2000-0000-000000000188")
 			(units
 				(unit
 					(name "A")
@@ -2803,7 +2851,7 @@
 				(names "/Laser supply/")
 				(tstamps "/00000000-0000-2000-0000-000000000003/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000188")
+			(tstamps "00000000-0000-2000-0000-000000000189")
 			(units
 				(unit
 					(name "A")
@@ -2863,7 +2911,7 @@
 				(names "/Laser supply/")
 				(tstamps "/00000000-0000-2000-0000-000000000003/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000190")
+			(tstamps "00000000-0000-2000-0000-000000000191")
 			(units
 				(unit
 					(name "A")
@@ -2917,7 +2965,7 @@
 				(names "/Laser supply/")
 				(tstamps "/00000000-0000-2000-0000-000000000003/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000191")
+			(tstamps "00000000-0000-2000-0000-000000000192")
 			(units
 				(unit
 					(name "A")
@@ -2971,7 +3019,7 @@
 				(names "/Laser supply/")
 				(tstamps "/00000000-0000-2000-0000-000000000003/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000192")
+			(tstamps "00000000-0000-2000-0000-000000000193")
 			(units
 				(unit
 					(name "A")
@@ -3022,7 +3070,7 @@
 				(names "/Laser supply/")
 				(tstamps "/00000000-0000-2000-0000-000000000003/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000193")
+			(tstamps "00000000-0000-2000-0000-000000000194")
 			(units
 				(unit
 					(name "A")
@@ -3079,7 +3127,7 @@
 				(names "/Laser supply/")
 				(tstamps "/00000000-0000-2000-0000-000000000003/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000194")
+			(tstamps "00000000-0000-2000-0000-000000000195")
 			(units
 				(unit
 					(name "A")
@@ -3139,7 +3187,7 @@
 				(names "/Laser supply/")
 				(tstamps "/00000000-0000-2000-0000-000000000003/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000195")
+			(tstamps "00000000-0000-2000-0000-000000000196")
 			(units
 				(unit
 					(name "A")
@@ -3199,7 +3247,7 @@
 				(names "/Laser supply/")
 				(tstamps "/00000000-0000-2000-0000-000000000003/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000197")
+			(tstamps "00000000-0000-2000-0000-000000000198")
 			(units
 				(unit
 					(name "A")
@@ -3262,7 +3310,7 @@
 				(names "/Laser supply/")
 				(tstamps "/00000000-0000-2000-0000-000000000003/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000196")
+			(tstamps "00000000-0000-2000-0000-000000000197")
 			(units
 				(unit
 					(name "A")
@@ -3325,7 +3373,7 @@
 				(names "/Laser supply/")
 				(tstamps "/00000000-0000-2000-0000-000000000003/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000001a5")
+			(tstamps "00000000-0000-2000-0000-0000000001a6")
 			(units
 				(unit
 					(name "A")
@@ -3385,7 +3433,7 @@
 				(names "/Laser supply/")
 				(tstamps "/00000000-0000-2000-0000-000000000003/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000001a6")
+			(tstamps "00000000-0000-2000-0000-0000000001a7")
 			(units
 				(unit
 					(name "A")
@@ -3445,7 +3493,7 @@
 				(names "/Laser supply/")
 				(tstamps "/00000000-0000-2000-0000-000000000003/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000001a7")
+			(tstamps "00000000-0000-2000-0000-0000000001a8")
 			(units
 				(unit
 					(name "A")
@@ -3505,7 +3553,7 @@
 				(names "/Laser supply/")
 				(tstamps "/00000000-0000-2000-0000-000000000003/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000198")
+			(tstamps "00000000-0000-2000-0000-000000000199")
 			(units
 				(unit
 					(name "A")
@@ -3565,7 +3613,7 @@
 				(names "/Laser supply/")
 				(tstamps "/00000000-0000-2000-0000-000000000003/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000199")
+			(tstamps "00000000-0000-2000-0000-00000000019a")
 			(units
 				(unit
 					(name "A")
@@ -3625,7 +3673,7 @@
 				(names "/Laser supply/")
 				(tstamps "/00000000-0000-2000-0000-000000000003/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000019a")
+			(tstamps "00000000-0000-2000-0000-00000000019b")
 			(units
 				(unit
 					(name "A")
@@ -3685,7 +3733,7 @@
 				(names "/Laser supply/")
 				(tstamps "/00000000-0000-2000-0000-000000000003/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000019b")
+			(tstamps "00000000-0000-2000-0000-00000000019c")
 			(units
 				(unit
 					(name "A")
@@ -3745,7 +3793,7 @@
 				(names "/Laser supply/")
 				(tstamps "/00000000-0000-2000-0000-000000000003/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000019c")
+			(tstamps "00000000-0000-2000-0000-00000000019d")
 			(units
 				(unit
 					(name "A")
@@ -3805,7 +3853,7 @@
 				(names "/Laser supply/")
 				(tstamps "/00000000-0000-2000-0000-000000000003/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000019d")
+			(tstamps "00000000-0000-2000-0000-00000000019e")
 			(units
 				(unit
 					(name "A")
@@ -3865,7 +3913,7 @@
 				(names "/Laser supply/")
 				(tstamps "/00000000-0000-2000-0000-000000000003/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000019e")
+			(tstamps "00000000-0000-2000-0000-00000000019f")
 			(units
 				(unit
 					(name "A")
@@ -3925,7 +3973,7 @@
 				(names "/Laser supply/")
 				(tstamps "/00000000-0000-2000-0000-000000000003/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000019f")
+			(tstamps "00000000-0000-2000-0000-0000000001a0")
 			(units
 				(unit
 					(name "A")
@@ -3985,7 +4033,7 @@
 				(names "/Laser supply/")
 				(tstamps "/00000000-0000-2000-0000-000000000003/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000001a0")
+			(tstamps "00000000-0000-2000-0000-0000000001a1")
 			(units
 				(unit
 					(name "A")
@@ -4045,7 +4093,7 @@
 				(names "/Laser supply/")
 				(tstamps "/00000000-0000-2000-0000-000000000003/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000001a1")
+			(tstamps "00000000-0000-2000-0000-0000000001a2")
 			(units
 				(unit
 					(name "A")
@@ -4105,7 +4153,7 @@
 				(names "/Laser supply/")
 				(tstamps "/00000000-0000-2000-0000-000000000003/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000001a2")
+			(tstamps "00000000-0000-2000-0000-0000000001a3")
 			(units
 				(unit
 					(name "A")
@@ -4165,7 +4213,7 @@
 				(names "/Laser supply/")
 				(tstamps "/00000000-0000-2000-0000-000000000003/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000001a3")
+			(tstamps "00000000-0000-2000-0000-0000000001a4")
 			(units
 				(unit
 					(name "A")
@@ -4225,7 +4273,7 @@
 				(names "/Laser supply/")
 				(tstamps "/00000000-0000-2000-0000-000000000003/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000001a4")
+			(tstamps "00000000-0000-2000-0000-0000000001a5")
 			(units
 				(unit
 					(name "A")
@@ -4242,64 +4290,6 @@
 		)
 		(comp
 			(ref "RL2")
-			(value "CN024D05")
-			(fields
-				(field
-					(name "MPN") "CN024D05")
-				(field
-					(name "Footprint")
-				)
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "laser_driver")
-				(part "SSR_DC")
-				(description "DC solid state relay: 1 LED-, 2 LED+, 3 load+, 4 load-")
-			)
-			(property
-				(name "MPN")
-				(value "CN024D05")
-			)
-			(property
-				(name "Sheetname")
-				(value "Laser supply")
-			)
-			(property
-				(name "Sheetfile")
-				(value "laser_supply.kicad_sch")
-			)
-			(sheetpath
-				(names "/Laser supply/")
-				(tstamps "/00000000-0000-2000-0000-000000000003/")
-			)
-			(tstamps "00000000-0000-2000-0000-0000000001a8")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "2")
-						)
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "3")
-						)
-						(pin
-							(num "4")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "RL3")
 			(value "CN024D05")
 			(fields
 				(field
@@ -4357,6 +4347,64 @@
 			)
 		)
 		(comp
+			(ref "RL3")
+			(value "CN024D05")
+			(fields
+				(field
+					(name "MPN") "CN024D05")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "laser_driver")
+				(part "SSR_DC")
+				(description "DC solid state relay: 1 LED-, 2 LED+, 3 load+, 4 load-")
+			)
+			(property
+				(name "MPN")
+				(value "CN024D05")
+			)
+			(property
+				(name "Sheetname")
+				(value "Laser supply")
+			)
+			(property
+				(name "Sheetfile")
+				(value "laser_supply.kicad_sch")
+			)
+			(sheetpath
+				(names "/Laser supply/")
+				(tstamps "/00000000-0000-2000-0000-000000000003/")
+			)
+			(tstamps "00000000-0000-2000-0000-0000000001aa")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "SW1")
 			(value "LASER VOLTAGE")
 			(footprint "Button_Switch_THT:SW_DIP_SPSTx04_Slide_9.78x12.34mm_W7.62mm_P2.54mm")
@@ -4387,7 +4435,7 @@
 				(names "/Laser supply/")
 				(tstamps "/00000000-0000-2000-0000-000000000003/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000001aa")
+			(tstamps "00000000-0000-2000-0000-0000000001ab")
 			(units
 				(unit
 					(name "A")
@@ -4457,7 +4505,7 @@
 				(names "/Laser supply/")
 				(tstamps "/00000000-0000-2000-0000-000000000003/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000001ae")
+			(tstamps "00000000-0000-2000-0000-0000000001af")
 			(units
 				(unit
 					(name "A")
@@ -4527,7 +4575,7 @@
 				(names "/Laser supply/")
 				(tstamps "/00000000-0000-2000-0000-000000000003/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000001ab")
+			(tstamps "00000000-0000-2000-0000-0000000001ac")
 			(units
 				(unit
 					(name "A")
@@ -4600,7 +4648,7 @@
 				(names "/Laser supply/")
 				(tstamps "/00000000-0000-2000-0000-000000000003/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000001ac")
+			(tstamps "00000000-0000-2000-0000-0000000001ad")
 			(units
 				(unit
 					(name "A")
@@ -4655,7 +4703,7 @@
 				(names "/Laser supply/")
 				(tstamps "/00000000-0000-2000-0000-000000000003/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000001ad")
+			(tstamps "00000000-0000-2000-0000-0000000001ae")
 			(units
 				(unit
 					(name "A")
@@ -4727,7 +4775,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000301")
+			(tstamps "00000000-0000-2000-0000-000000000302")
 			(units
 				(unit
 					(name "A")
@@ -4781,7 +4829,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000302")
+			(tstamps "00000000-0000-2000-0000-000000000303")
 			(units
 				(unit
 					(name "A")
@@ -4835,7 +4883,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000303")
+			(tstamps "00000000-0000-2000-0000-000000000304")
 			(units
 				(unit
 					(name "A")
@@ -4889,7 +4937,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000304")
+			(tstamps "00000000-0000-2000-0000-000000000305")
 			(units
 				(unit
 					(name "A")
@@ -4943,7 +4991,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000305")
+			(tstamps "00000000-0000-2000-0000-000000000306")
 			(units
 				(unit
 					(name "A")
@@ -4997,7 +5045,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000306")
+			(tstamps "00000000-0000-2000-0000-000000000307")
 			(units
 				(unit
 					(name "A")
@@ -5051,7 +5099,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000307")
+			(tstamps "00000000-0000-2000-0000-000000000308")
 			(units
 				(unit
 					(name "A")
@@ -5105,7 +5153,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000308")
+			(tstamps "00000000-0000-2000-0000-000000000309")
 			(units
 				(unit
 					(name "A")
@@ -5159,7 +5207,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000309")
+			(tstamps "00000000-0000-2000-0000-00000000030a")
 			(units
 				(unit
 					(name "A")
@@ -5213,7 +5261,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000030a")
+			(tstamps "00000000-0000-2000-0000-00000000030b")
 			(units
 				(unit
 					(name "A")
@@ -5267,7 +5315,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000030b")
+			(tstamps "00000000-0000-2000-0000-00000000030c")
 			(units
 				(unit
 					(name "A")
@@ -5321,7 +5369,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000030c")
+			(tstamps "00000000-0000-2000-0000-00000000030d")
 			(units
 				(unit
 					(name "A")
@@ -5375,7 +5423,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000030d")
+			(tstamps "00000000-0000-2000-0000-00000000030e")
 			(units
 				(unit
 					(name "A")
@@ -5429,7 +5477,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000030e")
+			(tstamps "00000000-0000-2000-0000-00000000030f")
 			(units
 				(unit
 					(name "A")
@@ -5483,7 +5531,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000030f")
+			(tstamps "00000000-0000-2000-0000-000000000310")
 			(units
 				(unit
 					(name "A")
@@ -5537,7 +5585,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000310")
+			(tstamps "00000000-0000-2000-0000-000000000311")
 			(units
 				(unit
 					(name "A")
@@ -5591,7 +5639,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000311")
+			(tstamps "00000000-0000-2000-0000-000000000312")
 			(units
 				(unit
 					(name "A")
@@ -5645,7 +5693,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000312")
+			(tstamps "00000000-0000-2000-0000-000000000313")
 			(units
 				(unit
 					(name "A")
@@ -5699,7 +5747,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000313")
+			(tstamps "00000000-0000-2000-0000-000000000314")
 			(units
 				(unit
 					(name "A")
@@ -5753,7 +5801,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000314")
+			(tstamps "00000000-0000-2000-0000-000000000315")
 			(units
 				(unit
 					(name "A")
@@ -5807,7 +5855,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000315")
+			(tstamps "00000000-0000-2000-0000-000000000316")
 			(units
 				(unit
 					(name "A")
@@ -5861,7 +5909,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000316")
+			(tstamps "00000000-0000-2000-0000-000000000317")
 			(units
 				(unit
 					(name "A")
@@ -5915,7 +5963,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000317")
+			(tstamps "00000000-0000-2000-0000-000000000318")
 			(units
 				(unit
 					(name "A")
@@ -5969,7 +6017,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000318")
+			(tstamps "00000000-0000-2000-0000-000000000319")
 			(units
 				(unit
 					(name "A")
@@ -6023,7 +6071,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000319")
+			(tstamps "00000000-0000-2000-0000-00000000031a")
 			(units
 				(unit
 					(name "A")
@@ -6077,7 +6125,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000031a")
+			(tstamps "00000000-0000-2000-0000-00000000031b")
 			(units
 				(unit
 					(name "A")
@@ -6131,7 +6179,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000031b")
+			(tstamps "00000000-0000-2000-0000-00000000031c")
 			(units
 				(unit
 					(name "A")
@@ -6191,7 +6239,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000335")
+			(tstamps "00000000-0000-2000-0000-000000000336")
 			(units
 				(unit
 					(name "A")
@@ -6251,7 +6299,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000031c")
+			(tstamps "00000000-0000-2000-0000-00000000031d")
 			(units
 				(unit
 					(name "A")
@@ -6311,7 +6359,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000031d")
+			(tstamps "00000000-0000-2000-0000-00000000031e")
 			(units
 				(unit
 					(name "A")
@@ -6371,7 +6419,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000031e")
+			(tstamps "00000000-0000-2000-0000-00000000031f")
 			(units
 				(unit
 					(name "A")
@@ -6431,7 +6479,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000031f")
+			(tstamps "00000000-0000-2000-0000-000000000320")
 			(units
 				(unit
 					(name "A")
@@ -6491,7 +6539,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000320")
+			(tstamps "00000000-0000-2000-0000-000000000321")
 			(units
 				(unit
 					(name "A")
@@ -6551,7 +6599,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000321")
+			(tstamps "00000000-0000-2000-0000-000000000322")
 			(units
 				(unit
 					(name "A")
@@ -6611,7 +6659,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000322")
+			(tstamps "00000000-0000-2000-0000-000000000323")
 			(units
 				(unit
 					(name "A")
@@ -6671,7 +6719,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000323")
+			(tstamps "00000000-0000-2000-0000-000000000324")
 			(units
 				(unit
 					(name "A")
@@ -6731,7 +6779,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000324")
+			(tstamps "00000000-0000-2000-0000-000000000325")
 			(units
 				(unit
 					(name "A")
@@ -6791,7 +6839,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000325")
+			(tstamps "00000000-0000-2000-0000-000000000326")
 			(units
 				(unit
 					(name "A")
@@ -6851,7 +6899,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000326")
+			(tstamps "00000000-0000-2000-0000-000000000327")
 			(units
 				(unit
 					(name "A")
@@ -6911,7 +6959,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000327")
+			(tstamps "00000000-0000-2000-0000-000000000328")
 			(units
 				(unit
 					(name "A")
@@ -6971,7 +7019,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000328")
+			(tstamps "00000000-0000-2000-0000-000000000329")
 			(units
 				(unit
 					(name "A")
@@ -7031,7 +7079,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000329")
+			(tstamps "00000000-0000-2000-0000-00000000032a")
 			(units
 				(unit
 					(name "A")
@@ -7091,7 +7139,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000032a")
+			(tstamps "00000000-0000-2000-0000-00000000032b")
 			(units
 				(unit
 					(name "A")
@@ -7151,7 +7199,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000032b")
+			(tstamps "00000000-0000-2000-0000-00000000032c")
 			(units
 				(unit
 					(name "A")
@@ -7211,7 +7259,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000032c")
+			(tstamps "00000000-0000-2000-0000-00000000032d")
 			(units
 				(unit
 					(name "A")
@@ -7271,7 +7319,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000032d")
+			(tstamps "00000000-0000-2000-0000-00000000032e")
 			(units
 				(unit
 					(name "A")
@@ -7331,7 +7379,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000032e")
+			(tstamps "00000000-0000-2000-0000-00000000032f")
 			(units
 				(unit
 					(name "A")
@@ -7391,7 +7439,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000032f")
+			(tstamps "00000000-0000-2000-0000-000000000330")
 			(units
 				(unit
 					(name "A")
@@ -7451,7 +7499,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000330")
+			(tstamps "00000000-0000-2000-0000-000000000331")
 			(units
 				(unit
 					(name "A")
@@ -7511,7 +7559,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000331")
+			(tstamps "00000000-0000-2000-0000-000000000332")
 			(units
 				(unit
 					(name "A")
@@ -7571,7 +7619,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000332")
+			(tstamps "00000000-0000-2000-0000-000000000333")
 			(units
 				(unit
 					(name "A")
@@ -7631,7 +7679,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000333")
+			(tstamps "00000000-0000-2000-0000-000000000334")
 			(units
 				(unit
 					(name "A")
@@ -7691,7 +7739,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000334")
+			(tstamps "00000000-0000-2000-0000-000000000335")
 			(units
 				(unit
 					(name "A")
@@ -7743,7 +7791,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000336")
+			(tstamps "00000000-0000-2000-0000-000000000337")
 			(units
 				(unit
 					(name "A")
@@ -7813,7 +7861,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000033b")
+			(tstamps "00000000-0000-2000-0000-00000000033c")
 			(units
 				(unit
 					(name "A")
@@ -7883,7 +7931,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000033c")
+			(tstamps "00000000-0000-2000-0000-00000000033d")
 			(units
 				(unit
 					(name "A")
@@ -7944,7 +7992,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000033d")
+			(tstamps "00000000-0000-2000-0000-00000000033e")
 			(units
 				(unit
 					(name "A")
@@ -8005,7 +8053,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000033e")
+			(tstamps "00000000-0000-2000-0000-00000000033f")
 			(units
 				(unit
 					(name "A")
@@ -8075,7 +8123,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000337")
+			(tstamps "00000000-0000-2000-0000-000000000338")
 			(units
 				(unit
 					(name "A")
@@ -8145,7 +8193,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000338")
+			(tstamps "00000000-0000-2000-0000-000000000339")
 			(units
 				(unit
 					(name "A")
@@ -8275,7 +8323,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000339")
+			(tstamps "00000000-0000-2000-0000-00000000033a")
 			(units
 				(unit
 					(name "A")
@@ -8345,7 +8393,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000033a")
+			(tstamps "00000000-0000-2000-0000-00000000033b")
 			(units
 				(unit
 					(name "A")
@@ -8373,6 +8421,1297 @@
 						)
 						(pin
 							(num "6")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C211")
+			(value "10u 50V")
+			(footprint "Capacitor_SMD:C_1210_3225Metric")
+			(fields
+				(field
+					(name "Dielectric") "X7R")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_1210_3225Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "laser_driver")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "Dielectric")
+				(value "X7R")
+			)
+			(property
+				(name "Sheetname")
+				(value "Laser supply converter")
+			)
+			(property
+				(name "Sheetfile")
+				(value "laser_boost.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Laser supply converter/")
+				(tstamps "/00000000-0000-2000-0000-000000000005/")
+			)
+			(tstamps "00000000-0000-2000-0000-00000000039f")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C212")
+			(value "10u 50V")
+			(footprint "Capacitor_SMD:C_1210_3225Metric")
+			(fields
+				(field
+					(name "Dielectric") "X7R")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_1210_3225Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "laser_driver")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "Dielectric")
+				(value "X7R")
+			)
+			(property
+				(name "Sheetname")
+				(value "Laser supply converter")
+			)
+			(property
+				(name "Sheetfile")
+				(value "laser_boost.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Laser supply converter/")
+				(tstamps "/00000000-0000-2000-0000-000000000005/")
+			)
+			(tstamps "00000000-0000-2000-0000-0000000003a0")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C213")
+			(value "100n")
+			(footprint "Capacitor_SMD:C_0805_2012Metric")
+			(fields
+				(field
+					(name "Dielectric") "X7R")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "laser_driver")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "Dielectric")
+				(value "X7R")
+			)
+			(property
+				(name "Sheetname")
+				(value "Laser supply converter")
+			)
+			(property
+				(name "Sheetfile")
+				(value "laser_boost.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Laser supply converter/")
+				(tstamps "/00000000-0000-2000-0000-000000000005/")
+			)
+			(tstamps "00000000-0000-2000-0000-0000000003a1")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C214")
+			(value "47n")
+			(footprint "Capacitor_SMD:C_0805_2012Metric")
+			(fields
+				(field
+					(name "Dielectric") "X7R")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "laser_driver")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "Dielectric")
+				(value "X7R")
+			)
+			(property
+				(name "Sheetname")
+				(value "Laser supply converter")
+			)
+			(property
+				(name "Sheetfile")
+				(value "laser_boost.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Laser supply converter/")
+				(tstamps "/00000000-0000-2000-0000-000000000005/")
+			)
+			(tstamps "00000000-0000-2000-0000-0000000003a2")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C215")
+			(value "10u 50V")
+			(footprint "Capacitor_SMD:C_1210_3225Metric")
+			(fields
+				(field
+					(name "Dielectric") "X7R")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_1210_3225Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "laser_driver")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "Dielectric")
+				(value "X7R")
+			)
+			(property
+				(name "Sheetname")
+				(value "Laser supply converter")
+			)
+			(property
+				(name "Sheetfile")
+				(value "laser_boost.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Laser supply converter/")
+				(tstamps "/00000000-0000-2000-0000-000000000005/")
+			)
+			(tstamps "00000000-0000-2000-0000-0000000003a3")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C216")
+			(value "10u 50V")
+			(footprint "Capacitor_SMD:C_1210_3225Metric")
+			(fields
+				(field
+					(name "Dielectric") "X7R")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_1210_3225Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "laser_driver")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "Dielectric")
+				(value "X7R")
+			)
+			(property
+				(name "Sheetname")
+				(value "Laser supply converter")
+			)
+			(property
+				(name "Sheetfile")
+				(value "laser_boost.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Laser supply converter/")
+				(tstamps "/00000000-0000-2000-0000-000000000005/")
+			)
+			(tstamps "00000000-0000-2000-0000-0000000003a4")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C217")
+			(value "10u 50V")
+			(footprint "Capacitor_SMD:C_1210_3225Metric")
+			(fields
+				(field
+					(name "Dielectric") "X7R")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_1210_3225Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "laser_driver")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "Dielectric")
+				(value "X7R")
+			)
+			(property
+				(name "Sheetname")
+				(value "Laser supply converter")
+			)
+			(property
+				(name "Sheetfile")
+				(value "laser_boost.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Laser supply converter/")
+				(tstamps "/00000000-0000-2000-0000-000000000005/")
+			)
+			(tstamps "00000000-0000-2000-0000-0000000003a5")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C218")
+			(value "220n")
+			(footprint "Capacitor_SMD:C_0805_2012Metric")
+			(fields
+				(field
+					(name "Dielectric") "X7R")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "laser_driver")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "Dielectric")
+				(value "X7R")
+			)
+			(property
+				(name "Sheetname")
+				(value "Laser supply converter")
+			)
+			(property
+				(name "Sheetfile")
+				(value "laser_boost.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Laser supply converter/")
+				(tstamps "/00000000-0000-2000-0000-000000000005/")
+			)
+			(tstamps "00000000-0000-2000-0000-0000000003a6")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C219")
+			(value "100p")
+			(footprint "Capacitor_SMD:C_0805_2012Metric")
+			(fields
+				(field
+					(name "Dielectric") "C0G")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "laser_driver")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "Dielectric")
+				(value "C0G")
+			)
+			(property
+				(name "Sheetname")
+				(value "Laser supply converter")
+			)
+			(property
+				(name "Sheetfile")
+				(value "laser_boost.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Laser supply converter/")
+				(tstamps "/00000000-0000-2000-0000-000000000005/")
+			)
+			(tstamps "00000000-0000-2000-0000-0000000003a7")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C220")
+			(value "10u 50V")
+			(footprint "Capacitor_SMD:C_1210_3225Metric")
+			(fields
+				(field
+					(name "Dielectric") "X7R")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_1210_3225Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "laser_driver")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "Dielectric")
+				(value "X7R")
+			)
+			(property
+				(name "Sheetname")
+				(value "Laser supply converter")
+			)
+			(property
+				(name "Sheetfile")
+				(value "laser_boost.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Laser supply converter/")
+				(tstamps "/00000000-0000-2000-0000-000000000005/")
+			)
+			(tstamps "00000000-0000-2000-0000-0000000003a8")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C221")
+			(value "100u 35V")
+			(footprint "Capacitor_SMD:CP_Elec_8x10")
+			(fields
+				(field
+					(name "MPN") "EEEFK1V101P")
+				(field
+					(name "Footprint") "Capacitor_SMD:CP_Elec_8x10")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "laser_driver")
+				(part "C_Polarized")
+				(description "Polarized capacitor")
+			)
+			(property
+				(name "MPN")
+				(value "EEEFK1V101P")
+			)
+			(property
+				(name "Sheetname")
+				(value "Laser supply converter")
+			)
+			(property
+				(name "Sheetfile")
+				(value "laser_boost.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "CP_*")
+			)
+			(sheetpath
+				(names "/Laser supply converter/")
+				(tstamps "/00000000-0000-2000-0000-000000000005/")
+			)
+			(tstamps "00000000-0000-2000-0000-0000000003a9")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D211")
+			(value "B540C")
+			(footprint "Diode_SMD:D_SMC")
+			(fields
+				(field
+					(name "MPN") "B540C-13-F")
+				(field
+					(name "Footprint") "Diode_SMD:D_SMC")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "laser_driver")
+				(part "D_Schottky")
+				(description "Schottky diode")
+			)
+			(property
+				(name "MPN")
+				(value "B540C-13-F")
+			)
+			(property
+				(name "Sheetname")
+				(value "Laser supply converter")
+			)
+			(property
+				(name "Sheetfile")
+				(value "laser_boost.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "diode Schottky")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "TO-???* *_Diode_* *SingleDiode* D_*")
+			)
+			(sheetpath
+				(names "/Laser supply converter/")
+				(tstamps "/00000000-0000-2000-0000-000000000005/")
+			)
+			(tstamps "00000000-0000-2000-0000-0000000003aa")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "L211")
+			(value "10u 10A")
+			(fields
+				(field
+					(name "MPN") "SRP1265A-100M")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "laser_driver")
+				(part "L")
+				(description "Inductor")
+			)
+			(property
+				(name "MPN")
+				(value "SRP1265A-100M")
+			)
+			(property
+				(name "Sheetname")
+				(value "Laser supply converter")
+			)
+			(property
+				(name "Sheetfile")
+				(value "laser_boost.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "inductor choke coil reactor magnetic")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Choke_* *Coil* Inductor_* L_*")
+			)
+			(sheetpath
+				(names "/Laser supply converter/")
+				(tstamps "/00000000-0000-2000-0000-000000000005/")
+			)
+			(tstamps "00000000-0000-2000-0000-0000000003ab")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "L212")
+			(value "2.2u 4A")
+			(fields
+				(field
+					(name "MPN") "SRP4020TA-2R2M")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "laser_driver")
+				(part "L")
+				(description "Inductor")
+			)
+			(property
+				(name "MPN")
+				(value "SRP4020TA-2R2M")
+			)
+			(property
+				(name "Sheetname")
+				(value "Laser supply converter")
+			)
+			(property
+				(name "Sheetfile")
+				(value "laser_boost.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "inductor choke coil reactor magnetic")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Choke_* *Coil* Inductor_* L_*")
+			)
+			(sheetpath
+				(names "/Laser supply converter/")
+				(tstamps "/00000000-0000-2000-0000-000000000005/")
+			)
+			(tstamps "00000000-0000-2000-0000-0000000003ac")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R211")
+			(value "82k")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
+			(fields
+				(field
+					(name "Tolerance") "1 %")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "laser_driver")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Tolerance")
+				(value "1 %")
+			)
+			(property
+				(name "Sheetname")
+				(value "Laser supply converter")
+			)
+			(property
+				(name "Sheetfile")
+				(value "laser_boost.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Laser supply converter/")
+				(tstamps "/00000000-0000-2000-0000-000000000005/")
+			)
+			(tstamps "00000000-0000-2000-0000-0000000003ad")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R212")
+			(value "10k")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
+			(fields
+				(field
+					(name "Tolerance") "1 %")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "laser_driver")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Tolerance")
+				(value "1 %")
+			)
+			(property
+				(name "Sheetname")
+				(value "Laser supply converter")
+			)
+			(property
+				(name "Sheetfile")
+				(value "laser_boost.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Laser supply converter/")
+				(tstamps "/00000000-0000-2000-0000-000000000005/")
+			)
+			(tstamps "00000000-0000-2000-0000-0000000003ae")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R213")
+			(value "78.7k")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
+			(fields
+				(field
+					(name "Tolerance") "1 %")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "laser_driver")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Tolerance")
+				(value "1 %")
+			)
+			(property
+				(name "Sheetname")
+				(value "Laser supply converter")
+			)
+			(property
+				(name "Sheetfile")
+				(value "laser_boost.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Laser supply converter/")
+				(tstamps "/00000000-0000-2000-0000-000000000005/")
+			)
+			(tstamps "00000000-0000-2000-0000-0000000003af")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R214")
+			(value "113k")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
+			(fields
+				(field
+					(name "Tolerance") "1 %")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "laser_driver")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Tolerance")
+				(value "1 %")
+			)
+			(property
+				(name "Sheetname")
+				(value "Laser supply converter")
+			)
+			(property
+				(name "Sheetfile")
+				(value "laser_boost.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Laser supply converter/")
+				(tstamps "/00000000-0000-2000-0000-000000000005/")
+			)
+			(tstamps "00000000-0000-2000-0000-0000000003b0")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R215")
+			(value "10k")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
+			(fields
+				(field
+					(name "Tolerance") "1 %")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "laser_driver")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Tolerance")
+				(value "1 %")
+			)
+			(property
+				(name "Sheetname")
+				(value "Laser supply converter")
+			)
+			(property
+				(name "Sheetfile")
+				(value "laser_boost.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Laser supply converter/")
+				(tstamps "/00000000-0000-2000-0000-000000000005/")
+			)
+			(tstamps "00000000-0000-2000-0000-0000000003b1")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R216")
+			(value "1k")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
+			(fields
+				(field
+					(name "Tolerance") "1 %")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "laser_driver")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Tolerance")
+				(value "1 %")
+			)
+			(property
+				(name "Sheetname")
+				(value "Laser supply converter")
+			)
+			(property
+				(name "Sheetfile")
+				(value "laser_boost.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/Laser supply converter/")
+				(tstamps "/00000000-0000-2000-0000-000000000005/")
+			)
+			(tstamps "00000000-0000-2000-0000-0000000003b2")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U211")
+			(value "TPS55340")
+			(footprint "Package_SO:Texas_HTSSOP-14-1EP_4.4x5mm_P0.65mm_EP3.4x5mm_Mask3.155x3.255mm_ThermalVias")
+			(fields
+				(field
+					(name "MPN") "TPS55340PWPR")
+				(field
+					(name "Footprint") "Package_SO:Texas_HTSSOP-14-1EP_4.4x5mm_P0.65mm_EP3.4x5mm_Mask3.155x3.255mm_ThermalVias")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "laser_driver")
+				(part "TPS55340_PWP")
+				(description "Boost converter, 5 A switch, HTSSOP-14 with thermal pad")
+			)
+			(property
+				(name "MPN")
+				(value "TPS55340PWPR")
+			)
+			(property
+				(name "Sheetname")
+				(value "Laser supply converter")
+			)
+			(property
+				(name "Sheetfile")
+				(value "laser_boost.kicad_sch")
+			)
+			(sheetpath
+				(names "/Laser supply converter/")
+				(tstamps "/00000000-0000-2000-0000-000000000005/")
+			)
+			(tstamps "00000000-0000-2000-0000-0000000003b3")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "10")
+						)
+						(pin
+							(num "6")
+						)
+						(pin
+							(num "11")
+						)
+						(pin
+							(num "7")
+						)
+						(pin
+							(num "12")
+						)
+						(pin
+							(num "13")
+						)
+						(pin
+							(num "14")
+						)
+						(pin
+							(num "15")
+						)
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "9")
+						)
+						(pin
+							(num "8")
 						)
 					)
 				)
@@ -8513,6 +9852,43 @@
 				(pin
 					(num "1")
 					(name "Pin_1")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "laser_driver")
+			(part "D_Schottky")
+			(description "Schottky diode")
+			(footprints
+				(fp "TO-???*")
+				(fp "*_Diode_*")
+				(fp "*SingleDiode*")
+				(fp "D_*")
+			)
+			(fields
+				(field
+					(name "Reference") "D")
+				(field
+					(name "Value") "D_Schottky")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Schottky diode")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "K")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "A")
 					(type "passive")
 				)
 			)
@@ -9469,6 +10845,102 @@
 		)
 		(libpart
 			(lib "laser_driver")
+			(part "TPS55340_PWP")
+			(description "Boost converter, 5 A switch, HTSSOP-14 with thermal pad")
+			(fields
+				(field
+					(name "Reference") "U")
+				(field
+					(name "Value") "TPS55340_PWP")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Boost converter, 5 A switch, HTSSOP-14 with thermal pad")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "SW")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "SW")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "VIN")
+					(type "power_in")
+				)
+				(pin
+					(num "4")
+					(name "EN")
+					(type "input")
+				)
+				(pin
+					(num "5")
+					(name "SS")
+					(type "passive")
+				)
+				(pin
+					(num "6")
+					(name "SYNC")
+					(type "input")
+				)
+				(pin
+					(num "7")
+					(name "AGND")
+					(type "power_in")
+				)
+				(pin
+					(num "8")
+					(name "COMP")
+					(type "passive")
+				)
+				(pin
+					(num "9")
+					(name "FB")
+					(type "input")
+				)
+				(pin
+					(num "10")
+					(name "FREQ")
+					(type "passive")
+				)
+				(pin
+					(num "11")
+					(name "NC")
+					(type "passive")
+				)
+				(pin
+					(num "12")
+					(name "PGND")
+					(type "power_in")
+				)
+				(pin
+					(num "13")
+					(name "PGND")
+					(type "power_in")
+				)
+				(pin
+					(num "14")
+					(name "PGND")
+					(type "power_in")
+				)
+				(pin
+					(num "15")
+					(name "PAD")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "laser_driver")
 			(part "TVS")
 			(description "Zener diode")
 			(footprints
@@ -9527,6 +10999,21 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "C211")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C212")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C213")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
 				(ref "C3")
 				(pin "1")
 				(pintype "passive")
@@ -9537,15 +11024,26 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "JP25")
+				(ref "L211")
 				(pin "1")
-				(pinfunction "A_1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R211")
+				(pin "1")
 				(pintype "passive")
 			)
 			(node
 				(ref "U14")
 				(pin "7")
 				(pinfunction "~_7")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U211")
+				(pin "3")
+				(pinfunction "VIN_3")
 				(pintype "power_in")
 			)
 			(node
@@ -9662,6 +11160,33 @@
 		)
 		(net
 			(code "3")
+			(name "+15V_LASER")
+			(class "Default")
+			(node
+				(ref "C220")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C221")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "JP25")
+				(pin "1")
+				(pinfunction "A_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "L212")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "4")
 			(name "+VLASER_01")
 			(class "Default")
 			(node
@@ -9693,7 +11218,7 @@
 			)
 		)
 		(net
-			(code "4")
+			(code "5")
 			(name "ALIM_AOP_LASER")
 			(class "Default")
 			(node
@@ -9764,7 +11289,7 @@
 			)
 		)
 		(net
-			(code "5")
+			(code "6")
 			(name "CLK_LAS")
 			(class "Default")
 			(node
@@ -9775,7 +11300,7 @@
 			)
 		)
 		(net
-			(code "6")
+			(code "7")
 			(name "CLK_TEC")
 			(class "Default")
 			(node
@@ -9786,7 +11311,7 @@
 			)
 		)
 		(net
-			(code "7")
+			(code "8")
 			(name "CONSIGNE{slash}CS_LAS")
 			(class "Default")
 			(node
@@ -9797,7 +11322,7 @@
 			)
 		)
 		(net
-			(code "8")
+			(code "9")
 			(name "CONSIGNE{slash}CS_TEC")
 			(class "Default")
 			(node
@@ -9808,7 +11333,7 @@
 			)
 		)
 		(net
-			(code "9")
+			(code "10")
 			(name "COURANT_LASER")
 			(class "Default")
 			(node
@@ -9824,7 +11349,7 @@
 			)
 		)
 		(net
-			(code "10")
+			(code "11")
 			(name "DELTA_T")
 			(class "Default")
 			(node
@@ -9845,7 +11370,7 @@
 			)
 		)
 		(net
-			(code "11")
+			(code "12")
 			(name "DIN_LAS")
 			(class "Default")
 			(node
@@ -9856,7 +11381,7 @@
 			)
 		)
 		(net
-			(code "12")
+			(code "13")
 			(name "DIN_TEC")
 			(class "Default")
 			(node
@@ -9867,7 +11392,7 @@
 			)
 		)
 		(net
-			(code "13")
+			(code "14")
 			(name "FAULT_TEC")
 			(class "Default")
 			(node
@@ -9883,7 +11408,7 @@
 			)
 		)
 		(net
-			(code "14")
+			(code "15")
 			(name "GND")
 			(class "Default")
 			(node
@@ -9957,7 +11482,62 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "C211")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C212")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C213")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C214")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C215")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C216")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C217")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C218")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C219")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
 				(ref "C22")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C220")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C221")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -10120,6 +11700,21 @@
 			)
 			(node
 				(ref "R138")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R212")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R213")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R215")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -10249,6 +11844,48 @@
 				(pintype "power_in")
 			)
 			(node
+				(ref "U211")
+				(pin "11")
+				(pinfunction "NC_11")
+				(pintype "passive")
+			)
+			(node
+				(ref "U211")
+				(pin "12")
+				(pinfunction "PGND_12")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U211")
+				(pin "13")
+				(pinfunction "PGND_13")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U211")
+				(pin "14")
+				(pinfunction "PGND_14")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U211")
+				(pin "15")
+				(pinfunction "PAD_15")
+				(pintype "passive")
+			)
+			(node
+				(ref "U211")
+				(pin "6")
+				(pinfunction "SYNC_6")
+				(pintype "input")
+			)
+			(node
+				(ref "U211")
+				(pin "7")
+				(pinfunction "AGND_7")
+				(pintype "power_in")
+			)
+			(node
 				(ref "U28")
 				(pin "2")
 				(pinfunction "V-_2")
@@ -10298,7 +11935,7 @@
 			)
 		)
 		(net
-			(code "15")
+			(code "16")
 			(name "H{slash}C_TEC")
 			(class "Default")
 			(node
@@ -10314,7 +11951,7 @@
 			)
 		)
 		(net
-			(code "16")
+			(code "17")
 			(name "I_MOY_LASER")
 			(class "Default")
 			(node
@@ -10335,7 +11972,7 @@
 			)
 		)
 		(net
-			(code "17")
+			(code "18")
 			(name "I_READ_LAS")
 			(class "Default")
 			(node
@@ -10350,7 +11987,7 @@
 			)
 		)
 		(net
-			(code "18")
+			(code "19")
 			(name "I_READ_TEC")
 			(class "Default")
 			(node
@@ -10365,7 +12002,7 @@
 			)
 		)
 		(net
-			(code "19")
+			(code "20")
 			(name "LASER1+")
 			(class "Default")
 			(node
@@ -10391,7 +12028,7 @@
 			)
 		)
 		(net
-			(code "20")
+			(code "21")
 			(name "LASER1-")
 			(class "Default")
 			(node
@@ -10417,7 +12054,7 @@
 			)
 		)
 		(net
-			(code "21")
+			(code "22")
 			(name "LASER_OFF")
 			(class "Default")
 			(node
@@ -10427,7 +12064,7 @@
 			)
 		)
 		(net
-			(code "22")
+			(code "23")
 			(name "MODUL_LASER")
 			(class "Default")
 			(node
@@ -10442,7 +12079,7 @@
 			)
 		)
 		(net
-			(code "23")
+			(code "24")
 			(name "Net-(C6-Pad2)")
 			(class "Default")
 			(node
@@ -10467,7 +12104,7 @@
 			)
 		)
 		(net
-			(code "24")
+			(code "25")
 			(name "Net-(C8-Pad1)")
 			(class "Default")
 			(node
@@ -10487,7 +12124,7 @@
 			)
 		)
 		(net
-			(code "25")
+			(code "26")
 			(name "Net-(C17-Pad1)")
 			(class "Default")
 			(node
@@ -10513,7 +12150,7 @@
 			)
 		)
 		(net
-			(code "26")
+			(code "27")
 			(name "Net-(C27-Pad2)")
 			(class "Default")
 			(node
@@ -10528,7 +12165,88 @@
 			)
 		)
 		(net
-			(code "27")
+			(code "28")
+			(name "Net-(C218-Pad1)")
+			(class "Default")
+			(node
+				(ref "C218")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R216")
+				(pin "2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "29")
+			(name "Net-(D211-A)")
+			(class "Default")
+			(node
+				(ref "D211")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "L211")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U211")
+				(pin "1")
+				(pinfunction "SW_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U211")
+				(pin "2")
+				(pinfunction "SW_2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "30")
+			(name "Net-(D211-K)")
+			(class "Default")
+			(node
+				(ref "C215")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C216")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C217")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "D211")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "L212")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R214")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "31")
 			(name "Net-(FU1-Pad1)")
 			(class "Default")
 			(node
@@ -10543,7 +12261,7 @@
 			)
 		)
 		(net
-			(code "28")
+			(code "32")
 			(name "Net-(JP2-A)")
 			(class "Default")
 			(node
@@ -10559,7 +12277,7 @@
 			)
 		)
 		(net
-			(code "29")
+			(code "33")
 			(name "Net-(JP2-B)")
 			(class "Default")
 			(node
@@ -10575,7 +12293,7 @@
 			)
 		)
 		(net
-			(code "30")
+			(code "34")
 			(name "Net-(JP2-C)")
 			(class "Default")
 			(node
@@ -10602,7 +12320,7 @@
 			)
 		)
 		(net
-			(code "31")
+			(code "35")
 			(name "Net-(JP4-A)")
 			(class "Default")
 			(node
@@ -10618,7 +12336,7 @@
 			)
 		)
 		(net
-			(code "32")
+			(code "36")
 			(name "Net-(JP4-B)")
 			(class "Default")
 			(node
@@ -10634,7 +12352,7 @@
 			)
 		)
 		(net
-			(code "33")
+			(code "37")
 			(name "Net-(JP4-C)")
 			(class "Default")
 			(node
@@ -10656,7 +12374,7 @@
 			)
 		)
 		(net
-			(code "34")
+			(code "38")
 			(name "Net-(JP25-C)")
 			(class "Default")
 			(node
@@ -10673,7 +12391,7 @@
 			)
 		)
 		(net
-			(code "35")
+			(code "39")
 			(name "Net-(L4-Pad1)")
 			(class "Default")
 			(node
@@ -10713,7 +12431,7 @@
 			)
 		)
 		(net
-			(code "36")
+			(code "40")
 			(name "Net-(Q2-G)")
 			(class "Default")
 			(node
@@ -10729,7 +12447,7 @@
 			)
 		)
 		(net
-			(code "37")
+			(code "41")
 			(name "Net-(Q2-S)")
 			(class "Default")
 			(node
@@ -10761,7 +12479,7 @@
 			)
 		)
 		(net
-			(code "38")
+			(code "42")
 			(name "Net-(Q3-G)")
 			(class "Default")
 			(node
@@ -10782,7 +12500,7 @@
 			)
 		)
 		(net
-			(code "39")
+			(code "43")
 			(name "Net-(Q3-S)")
 			(class "Default")
 			(node
@@ -10809,7 +12527,7 @@
 			)
 		)
 		(net
-			(code "40")
+			(code "44")
 			(name "Net-(Q9-D)")
 			(class "Default")
 			(node
@@ -10830,7 +12548,7 @@
 			)
 		)
 		(net
-			(code "41")
+			(code "45")
 			(name "Net-(Q9-G)")
 			(class "Default")
 			(node
@@ -10851,7 +12569,7 @@
 			)
 		)
 		(net
-			(code "42")
+			(code "46")
 			(name "Net-(Q13-D)")
 			(class "Default")
 			(node
@@ -10898,7 +12616,7 @@
 			)
 		)
 		(net
-			(code "43")
+			(code "47")
 			(name "Net-(Q13-G)")
 			(class "Default")
 			(node
@@ -10919,7 +12637,7 @@
 			)
 		)
 		(net
-			(code "44")
+			(code "48")
 			(name "Net-(R11-Pad2)")
 			(class "Default")
 			(node
@@ -10940,7 +12658,7 @@
 			)
 		)
 		(net
-			(code "45")
+			(code "49")
 			(name "Net-(R81-Pad2)")
 			(class "Default")
 			(node
@@ -10960,7 +12678,7 @@
 			)
 		)
 		(net
-			(code "46")
+			(code "50")
 			(name "Net-(R122-Pad1)")
 			(class "Default")
 			(node
@@ -10975,7 +12693,7 @@
 			)
 		)
 		(net
-			(code "47")
+			(code "51")
 			(name "Net-(R123-Pad1)")
 			(class "Default")
 			(node
@@ -10990,7 +12708,7 @@
 			)
 		)
 		(net
-			(code "48")
+			(code "52")
 			(name "Net-(R201-Pad2)")
 			(class "Default")
 			(node
@@ -11005,7 +12723,7 @@
 			)
 		)
 		(net
-			(code "49")
+			(code "53")
 			(name "Net-(R202-Pad2)")
 			(class "Default")
 			(node
@@ -11020,7 +12738,7 @@
 			)
 		)
 		(net
-			(code "50")
+			(code "54")
 			(name "Net-(R203-Pad2)")
 			(class "Default")
 			(node
@@ -11035,7 +12753,7 @@
 			)
 		)
 		(net
-			(code "51")
+			(code "55")
 			(name "Net-(R204-Pad2)")
 			(class "Default")
 			(node
@@ -11050,7 +12768,7 @@
 			)
 		)
 		(net
-			(code "52")
+			(code "56")
 			(name "Net-(U1-VOUT)")
 			(class "Default")
 			(node
@@ -11066,7 +12784,7 @@
 			)
 		)
 		(net
-			(code "53")
+			(code "57")
 			(name "Net-(U6--)")
 			(class "Default")
 			(node
@@ -11087,7 +12805,7 @@
 			)
 		)
 		(net
-			(code "54")
+			(code "58")
 			(name "Net-(U7-D)")
 			(class "Default")
 			(node
@@ -11104,7 +12822,7 @@
 			)
 		)
 		(net
-			(code "55")
+			(code "59")
 			(name "Net-(U7-G_P)")
 			(class "Default")
 			(node
@@ -11121,7 +12839,7 @@
 			)
 		)
 		(net
-			(code "56")
+			(code "60")
 			(name "Net-(U8-D)")
 			(class "Default")
 			(node
@@ -11138,7 +12856,7 @@
 			)
 		)
 		(net
-			(code "57")
+			(code "61")
 			(name "Net-(U8-G_N)")
 			(class "Default")
 			(node
@@ -11155,7 +12873,7 @@
 			)
 		)
 		(net
-			(code "58")
+			(code "62")
 			(name "Net-(U10-INA)")
 			(class "Default")
 			(node
@@ -11172,7 +12890,7 @@
 			)
 		)
 		(net
-			(code "59")
+			(code "63")
 			(name "Net-(U10-INB)")
 			(class "Default")
 			(node
@@ -11189,7 +12907,7 @@
 			)
 		)
 		(net
-			(code "60")
+			(code "64")
 			(name "Net-(U10-OUTA)")
 			(class "Default")
 			(node
@@ -11206,7 +12924,7 @@
 			)
 		)
 		(net
-			(code "61")
+			(code "65")
 			(name "Net-(U10-OUTB)")
 			(class "Default")
 			(node
@@ -11223,7 +12941,7 @@
 			)
 		)
 		(net
-			(code "62")
+			(code "66")
 			(name "Net-(U11-CNTRL)")
 			(class "Default")
 			(node
@@ -11255,7 +12973,7 @@
 			)
 		)
 		(net
-			(code "63")
+			(code "67")
 			(name "Net-(U11-CS+)")
 			(class "Default")
 			(node
@@ -11288,7 +13006,7 @@
 			)
 		)
 		(net
-			(code "64")
+			(code "68")
 			(name "Net-(U11-CT)")
 			(class "Default")
 			(node
@@ -11304,7 +13022,7 @@
 			)
 		)
 		(net
-			(code "65")
+			(code "69")
 			(name "Net-(U11-EAOUT)")
 			(class "Default")
 			(node
@@ -11330,7 +13048,7 @@
 			)
 		)
 		(net
-			(code "66")
+			(code "70")
 			(name "Net-(U11-FB)")
 			(class "Default")
 			(node
@@ -11361,7 +13079,7 @@
 			)
 		)
 		(net
-			(code "67")
+			(code "71")
 			(name "Net-(U11-ILIM)")
 			(class "Default")
 			(node
@@ -11382,7 +13100,7 @@
 			)
 		)
 		(net
-			(code "68")
+			(code "72")
 			(name "Net-(U11-ITEC)")
 			(class "Default")
 			(node
@@ -11399,7 +13117,7 @@
 			)
 		)
 		(net
-			(code "69")
+			(code "73")
 			(name "Net-(U11-NDRVB)")
 			(class "Default")
 			(node
@@ -11416,7 +13134,7 @@
 			)
 		)
 		(net
-			(code "70")
+			(code "74")
 			(name "Net-(U11-PDRVB)")
 			(class "Default")
 			(node
@@ -11433,7 +13151,7 @@
 			)
 		)
 		(net
-			(code "71")
+			(code "75")
 			(name "Net-(U11-PLLPF)")
 			(class "Default")
 			(node
@@ -11449,7 +13167,7 @@
 			)
 		)
 		(net
-			(code "72")
+			(code "76")
 			(name "Net-(U11-RSLEW)")
 			(class "Default")
 			(node
@@ -11465,7 +13183,7 @@
 			)
 		)
 		(net
-			(code "73")
+			(code "77")
 			(name "Net-(U11-RT)")
 			(class "Default")
 			(node
@@ -11481,7 +13199,7 @@
 			)
 		)
 		(net
-			(code "74")
+			(code "78")
 			(name "Net-(U11-SS)")
 			(class "Default")
 			(node
@@ -11497,7 +13215,7 @@
 			)
 		)
 		(net
-			(code "75")
+			(code "79")
 			(name "Net-(U11-TEC+)")
 			(class "Default")
 			(node
@@ -11518,7 +13236,7 @@
 			)
 		)
 		(net
-			(code "76")
+			(code "80")
 			(name "Net-(U11-TEC-)")
 			(class "Default")
 			(node
@@ -11539,7 +13257,7 @@
 			)
 		)
 		(net
-			(code "77")
+			(code "81")
 			(name "Net-(U11-VTHRM)")
 			(class "Default")
 			(node
@@ -11566,7 +13284,7 @@
 			)
 		)
 		(net
-			(code "78")
+			(code "82")
 			(name "Net-(U12--IN)")
 			(class "Default")
 			(node
@@ -11587,7 +13305,7 @@
 			)
 		)
 		(net
-			(code "79")
+			(code "83")
 			(name "Net-(U12-RG)")
 			(class "Default")
 			(node
@@ -11613,7 +13331,7 @@
 			)
 		)
 		(net
-			(code "80")
+			(code "84")
 			(name "Net-(U14-+)")
 			(class "Default")
 			(node
@@ -11629,7 +13347,7 @@
 			)
 		)
 		(net
-			(code "81")
+			(code "85")
 			(name "Net-(U14--)")
 			(class "Default")
 			(node
@@ -11650,7 +13368,7 @@
 			)
 		)
 		(net
-			(code "82")
+			(code "86")
 			(name "Net-(U21--)")
 			(class "Default")
 			(node
@@ -11671,7 +13389,7 @@
 			)
 		)
 		(net
-			(code "83")
+			(code "87")
 			(name "Net-(U23-SET)")
 			(class "Default")
 			(node
@@ -11687,7 +13405,7 @@
 			)
 		)
 		(net
-			(code "84")
+			(code "88")
 			(name "Net-(U28-+)")
 			(class "Default")
 			(node
@@ -11708,7 +13426,7 @@
 			)
 		)
 		(net
-			(code "85")
+			(code "89")
 			(name "Net-(U36-VO)")
 			(class "Default")
 			(node
@@ -11750,7 +13468,7 @@
 			)
 		)
 		(net
-			(code "86")
+			(code "90")
 			(name "Net-(U41-NR)")
 			(class "Default")
 			(node
@@ -11766,7 +13484,7 @@
 			)
 		)
 		(net
-			(code "87")
+			(code "91")
 			(name "Net-(U41-VOUT)")
 			(class "Default")
 			(node
@@ -11793,7 +13511,7 @@
 			)
 		)
 		(net
-			(code "88")
+			(code "92")
 			(name "Net-(U56-+)")
 			(class "Default")
 			(node
@@ -11809,7 +13527,7 @@
 			)
 		)
 		(net
-			(code "89")
+			(code "93")
 			(name "Net-(U56--)")
 			(class "Default")
 			(node
@@ -11830,7 +13548,102 @@
 			)
 		)
 		(net
-			(code "90")
+			(code "94")
+			(name "Net-(U211-COMP)")
+			(class "Default")
+			(node
+				(ref "C219")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R216")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U211")
+				(pin "8")
+				(pinfunction "COMP_8")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "95")
+			(name "Net-(U211-EN)")
+			(class "Default")
+			(node
+				(ref "R211")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R212")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U211")
+				(pin "4")
+				(pinfunction "EN_4")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "96")
+			(name "Net-(U211-FB)")
+			(class "Default")
+			(node
+				(ref "R214")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R215")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U211")
+				(pin "9")
+				(pinfunction "FB_9")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "97")
+			(name "Net-(U211-FREQ)")
+			(class "Default")
+			(node
+				(ref "R213")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U211")
+				(pin "10")
+				(pinfunction "FREQ_10")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "98")
+			(name "Net-(U211-SS)")
+			(class "Default")
+			(node
+				(ref "C214")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U211")
+				(pin "5")
+				(pinfunction "SS_5")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "99")
 			(name "ON{slash}OFF_LAS")
 			(class "Default")
 			(node
@@ -11846,7 +13659,7 @@
 			)
 		)
 		(net
-			(code "91")
+			(code "100")
 			(name "ON{slash}OFF_REG")
 			(class "Default")
 			(node
@@ -11856,7 +13669,7 @@
 			)
 		)
 		(net
-			(code "92")
+			(code "101")
 			(name "ON{slash}OFF_TEC")
 			(class "Default")
 			(node
@@ -11867,7 +13680,7 @@
 			)
 		)
 		(net
-			(code "93")
+			(code "102")
 			(name "TEC+")
 			(class "Default")
 			(node
@@ -11877,7 +13690,7 @@
 			)
 		)
 		(net
-			(code "94")
+			(code "103")
 			(name "TEC-")
 			(class "Default")
 			(node
@@ -11898,7 +13711,7 @@
 			)
 		)
 		(net
-			(code "95")
+			(code "104")
 			(name "THERMISTOR")
 			(class "Default")
 			(node
@@ -11918,7 +13731,7 @@
 			)
 		)
 		(net
-			(code "96")
+			(code "105")
 			(name "VCC")
 			(class "Default")
 			(node
@@ -11989,7 +13802,7 @@
 			)
 		)
 		(net
-			(code "97")
+			(code "106")
 			(name "VREF1")
 			(class "Default")
 			(node
@@ -12048,7 +13861,7 @@
 			)
 		)
 		(net
-			(code "98")
+			(code "107")
 			(name "unconnected-(U6-NC-Pad1)")
 			(class "Default")
 			(node
@@ -12059,7 +13872,7 @@
 			)
 		)
 		(net
-			(code "99")
+			(code "108")
 			(name "unconnected-(U6-NC-Pad5)")
 			(class "Default")
 			(node
@@ -12070,7 +13883,7 @@
 			)
 		)
 		(net
-			(code "100")
+			(code "109")
 			(name "unconnected-(U6-NC-Pad8)")
 			(class "Default")
 			(node
@@ -12081,7 +13894,7 @@
 			)
 		)
 		(net
-			(code "101")
+			(code "110")
 			(name "unconnected-(U11-VTEC-Pad14)")
 			(class "Default")
 			(node
@@ -12092,7 +13905,7 @@
 			)
 		)
 		(net
-			(code "102")
+			(code "111")
 			(name "unconnected-(U14-NC-Pad1)")
 			(class "Default")
 			(node
@@ -12103,7 +13916,7 @@
 			)
 		)
 		(net
-			(code "103")
+			(code "112")
 			(name "unconnected-(U14-NC-Pad5)")
 			(class "Default")
 			(node
@@ -12114,7 +13927,7 @@
 			)
 		)
 		(net
-			(code "104")
+			(code "113")
 			(name "unconnected-(U14-NC-Pad8)")
 			(class "Default")
 			(node
@@ -12125,7 +13938,7 @@
 			)
 		)
 		(net
-			(code "105")
+			(code "114")
 			(name "unconnected-(U23-NC-Pad6)")
 			(class "Default")
 			(node
@@ -12136,7 +13949,7 @@
 			)
 		)
 		(net
-			(code "106")
+			(code "115")
 			(name "unconnected-(U41-NC-Pad1)")
 			(class "Default")
 			(node
@@ -12147,7 +13960,7 @@
 			)
 		)
 		(net
-			(code "107")
+			(code "116")
 			(name "unconnected-(U41-NC-Pad7)")
 			(class "Default")
 			(node
@@ -12158,7 +13971,7 @@
 			)
 		)
 		(net
-			(code "108")
+			(code "117")
 			(name "unconnected-(U41-NC-Pad8)")
 			(class "Default")
 			(node
@@ -12169,7 +13982,7 @@
 			)
 		)
 		(net
-			(code "109")
+			(code "118")
 			(name "unconnected-(U41-TRIM-Pad5)")
 			(class "Default")
 			(node
