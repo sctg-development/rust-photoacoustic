@@ -6,10 +6,10 @@
   (paper "A1")
   (title_block
     (title "Page 2: TEC regulation")
-    (date "2026-12-17")
+    (date "2026-12-22")
     (rev "0.1")
     (company "SCTG Development")
-    (comment 1 "Port of PCB_QCNOSE-DTL100-A03 (4 pages)")
+    (comment 1 "Port of the original DTL100-A03 (4 pages)")
     (comment 2 "Sheet: Page 2: TEC regulation"))
   (lib_symbols
     (symbol "DTL100:AD820"

@@ -6,10 +6,10 @@
   (paper "A3")
   (title_block
     (title "DTL100-A03 TEC / laser driver (port)")
-    (date "2026-12-17")
+    (date "2026-12-22")
     (rev "0.1")
     (company "SCTG Development")
-    (comment 1 "Port of PCB_QCNOSE-DTL100-A03 (4 pages)")
+    (comment 1 "Port of the original DTL100-A03 (4 pages)")
     (comment 2 "Top level"))
   (lib_symbols)
   (sheet
@@ -132,7 +132,7 @@
       (project "dtl100-a03"
         (path "/7b3553cf-5015-5bc1-9641-ecc254300125"
           (page "5")))))
-  (text "KiCad port of the DTL100-A03 schematic (original: Aerovia, 2015-2016, revision A03).\nHand transcription, verified by ERC and netlist comparison. Footprints are approximations."
+  (text "KiCad port of the DTL100-A03 schematic (original: 2015-2016, revision A03).\nHand transcription, verified by ERC and netlist comparison. Footprints are approximations."
     (exclude_from_sim no)
     (at 30.48 200.66 0)
     (effects

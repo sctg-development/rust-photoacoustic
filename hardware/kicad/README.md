@@ -44,7 +44,7 @@ Interface description (connectors, scaling, interlocks, SPI word format, open qu
 ## DTL100-A03 port
 
 `designs/dtl100_a03.py` is a hand transcription of the 4-page original schematic
-(`../doc/resources/SCH_QCNOSE-DTL100-A03.PDF`, Aerovia 2015-2016, revision A03; the project
+(2015-2016, revision A03, kept outside this repository; the project
 owners hold the IP). Build with `sh tools/build.sh dtl100-a03`: 166 components, 101 nets, ERC
 clean. One KiCad sheet per original page; original reference designators and net names are kept
 (slashes replaced by underscores).
