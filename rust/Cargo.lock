@@ -129,6 +129,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "analyzer-modbus"
+version = "0.1.0"
+source = "git+https://github.com/sctg-development/analyzer-core?rev=736b444f5dfe9413f83fdbbfa5f4a645ad82ee40#736b444f5dfe9413f83fdbbfa5f4a645ad82ee40"
+dependencies = [
+ "log",
+]
+
+[[package]]
 name = "android_system_properties"
 version = "0.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4719,6 +4727,7 @@ name = "rust_photoacoustic"
 version = "0.1.0"
 dependencies = [
  "analyzer-hal",
+ "analyzer-modbus",
  "anyhow",
  "approx",
  "async-trait",
@@ -5718,7 +5727,6 @@ dependencies = [
  "futures-util",
  "log",
  "smallvec",
- "socket2 0.6.3",
  "thiserror 2.0.18",
  "tokio",
  "tokio-util",

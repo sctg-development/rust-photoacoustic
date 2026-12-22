@@ -166,7 +166,7 @@ flowchart TB
 - **Framework**: Rocket 0.5.1 with async TLS
 - **Audio**: CPAL 0.17 + RustFFT 6.4
 - **Auth**: jsonwebtoken + oxide-auth (OAuth2)
-- **Communication**: tokio-modbus, redis-rs, rdkafka
+- **Communication**: analyzer-modbus (shared SCTG crate), redis-rs, rdkafka
 - **Python**: PyO3 0.27 (optional)
 
 ### Frontend (TypeScript/React)
@@ -3639,8 +3639,13 @@ data: {"frequencies":[0,11.7,23.4,...],"magnitudes":[0.001,0.002,...],"timestamp
 ### Connection
 
 - **Port:** 5020 (configurable)
-- **Protocol:** Modbus TCP
-- **Unit ID:** 1
+- **Protocol:** Modbus TCP, function codes 3, 4, 6 and 16
+- **Unit ID:** any
+- **Clients:** 8 at the same time; the next ones are refused
+
+The protocol is implemented by `analyzer-modbus`, the crate shared with the other SCTG analyzers
+(repository `analyzer-core`). `PhotoacousticModbusServer` only provides the registers. A request
+outside the map gets exception 02 and changes nothing.
 
 ### Input Registers (Read-Only)
 
@@ -3655,22 +3660,22 @@ data: {"frequencies":[0,11.7,23.4,...],"magnitudes":[0.001,0.002,...],"timestamp
 
 ### Holding Registers (Read/Write)
 
+One table for every client. The values are kept until the application stops.
+
 | Register | Type | Default | Description |
 |----------|------|---------|-------------|
 | 0 | UINT16 | 10 | Measurement interval (s) |
 | 1 | UINT16 | 20 | Averaging count |
-| 2 | UINT16 | 100 | Gain (%) |
-| 3 | UINT16 | 50 | Filter strength (%) |
+| 2 | UINT16 | 30 | Gain |
+| 3 | UINT16 | 40 | Filter strength |
 
 ### Status Codes
 
 | Code | Meaning |
 |------|---------|
-| 0 | OK - Normal operation |
-| 1 | Warning - Low signal |
-| 2 | Warning - High noise |
-| 3 | Error - Acquisition failed |
-| 4 | Error - Processing failed |
+| 0 | Normal operation |
+| 1 | Warning (reserved, not used yet) |
+| 2 | Error: a value is missing |
 
 ---
 

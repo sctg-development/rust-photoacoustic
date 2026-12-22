@@ -5,14 +5,11 @@
 use anyhow::Result;
 use log::{debug, error, info, warn};
 use std::path::PathBuf;
-use std::time::{Duration, SystemTime};
-use std::{
-    net::SocketAddr,
-    sync::{
-        atomic::{AtomicBool, Ordering},
-        Arc,
-    },
+use std::sync::{
+    atomic::{AtomicBool, Ordering},
+    Arc,
 };
+use std::time::{Duration, SystemTime};
 use tokio::sync::RwLock;
 use tokio::task::JoinHandle;
 use tokio::time;
@@ -39,8 +36,6 @@ use rocket::{
     config::LogLevel,
     data::{Limits, ToByteUnit},
 };
-use tokio::net::TcpListener;
-use tokio_modbus::server::tcp::{accept_tcp_connection, Server};
 
 /// Represents a daemon task manager that coordinates multiple background services
 ///
@@ -662,88 +657,45 @@ impl Daemon {
             config_read.modbus.address, config_read.modbus.port
         );
 
-        let socket_addr_str = format!("{}:{}", config_read.modbus.address, config_read.modbus.port);
+        let address = config_read.modbus.address.clone();
+        let port = config_read.modbus.port;
         drop(config_read); // Release the read lock
 
+        // An IPv6 address needs brackets before the port.
+        let bind = match address.parse::<std::net::Ipv6Addr>() {
+            Ok(v6) => format!("[{v6}]:{port}"),
+            Err(_) => format!("{address}:{port}"),
+        };
+
         let running = self.running.clone();
-        // Get a reference to the shared computing state
-        let computing_state = Arc::clone(&self.computing_state);
+        // One register table for every client: a value written by one of them is seen by the
+        // others and is still there at the next connection.
+        let model = Arc::new(PhotoacousticModbusServer::with_computing_state(
+            &self.computing_state,
+        ));
+        self.modbus_server = Some(Arc::clone(&model));
 
         let task = tokio::spawn(async move {
-            let socket_addr: SocketAddr = socket_addr_str.parse().expect("Invalid socket address");
-            let listener = TcpListener::bind(socket_addr).await?;
+            // The shared server is synchronous: it runs on its own threads, stopped by a flag of
+            // the opposite sense of `running`.
+            let stop = Arc::new(AtomicBool::new(false));
+            let (_, listener) = analyzer_modbus::tcp::start(&bind, model, Arc::clone(&stop))
+                .map_err(|e| {
+                    // The analyzer keeps measuring, but its supervision is blind.
+                    error!("Modbus server cannot listen on {bind}: {e}");
+                    e
+                })?;
 
-            let server = Server::new(listener);
-
-            // Use a single shared service instance for all connections
-            // This might be sufficient because on modbus specifications only one
-            // Modbus master can connect to a Modbus slave at a time
-
-            // Create a new Modbus server instance
-            let on_connected = move |stream, socket_addr| {
-                // Clone the Arc to avoid moving the original
-                let computing_state_clone = computing_state.clone();
-
-                // Log current data from computing state
-                if let Ok(state) = computing_state_clone.try_read() {
-                    if let (Some(freq), Some(amp), Some(conc)) = (
-                        state.peak_frequency,
-                        state.peak_amplitude,
-                        state.concentration_ppm,
-                    ) {
-                        debug!(
-                            "Computing state contains - frequency:{} amplitude:{} concentration:{}",
-                            freq, amp, conc
-                        );
-                    } else {
-                        debug!("Computing state contains no measurement data yet");
-                    }
-                } else {
-                    debug!("Could not read computing state");
-                }
-
-                async move {
-                    accept_tcp_connection(stream, socket_addr, move |_socket_addr| {
-                        // Use the cloned Arc in this inner closure
-                        Ok(Some(PhotoacousticModbusServer::with_computing_state(
-                            &computing_state_clone,
-                        )))
-                    })
-                }
-            };
-
-            let on_process_error = |err| {
-                error!("Modbus server error: {err}");
-            };
-
-            // Start the server in a separate task
-            let server_handle = tokio::spawn(async move {
-                if let Err(e) = server.serve(&on_connected, on_process_error).await {
-                    error!("Modbus server error: {}", e);
-                }
-            });
-
-            // Monitor the running flag and shutdown when requested
             while running.load(Ordering::SeqCst) {
-                // Check every second if we should continue running
                 time::sleep(Duration::from_secs(1)).await;
             }
 
-            // The running flag is now false, which means we need to shut down
             info!("Shutting down Modbus server...");
-
-            // Explicitly abort the server task if it's still running
-            server_handle.abort();
-
-            // Wait for the server to shut down with a timeout
-            match tokio::time::timeout(Duration::from_secs(5), server_handle).await {
-                Ok(_) => info!("Modbus server shut down successfully"),
-                Err(_) => {
-                    // If it times out, just log and continue - we don't want to block shutdown
-                    warn!("Modbus server shutdown timed out, forcing termination");
-                }
+            stop.store(true, Ordering::Relaxed);
+            // The listener thread sees the flag within 50 ms; joined off the async runtime.
+            if tokio::task::spawn_blocking(move || listener.join().is_err()).await? {
+                warn!("Modbus server thread ended with a panic");
             }
-
             Ok(())
         });
 

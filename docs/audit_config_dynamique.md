@@ -664,21 +664,23 @@ if self.config.read().await.modbus.enabled {
 // launch_daemon.rs::start_modbus_server()
 async fn start_modbus_server(&mut self) -> Result<()> {
     let config_read = self.config.read().await;
-    let socket_addr_str = format!("{}:{}", config_read.modbus.address, config_read.modbus.port);
+    let bind = format!("{}:{}", config_read.modbus.address, config_read.modbus.port);
     drop(config_read); // Le lock est relâché immédiatement
 
     let running = self.running.clone();
     let computing_state = Arc::clone(&self.computing_state);
 
+    let model = Arc::new(PhotoacousticModbusServer::with_computing_state(&computing_state));
+
     let task = tokio::spawn(async move {
-        let socket_addr: SocketAddr = socket_addr_str.parse().unwrap();
-        let listener = TcpListener::bind(socket_addr).await?;  // ← bind unique
-        let server = Server::new(listener);
-        // ...
+        let stop = Arc::new(AtomicBool::new(false));
+        // Serveur synchrone partagé (analyzer-modbus), sur ses propres threads
+        let (_, listener) = analyzer_modbus::tcp::start(&bind, model, stop.clone())?;  // ← bind unique
         while running.load(Ordering::SeqCst) {
             time::sleep(Duration::from_secs(1)).await;          // ← boucle de monitoring
         }
-        server_handle.abort(); // arrêt sur signal
+        stop.store(true, Ordering::Relaxed); // arrêt sur signal
+        // ... attente de la fin du thread d'écoute
     });
     self.tasks.push(task);
 }
@@ -686,7 +688,7 @@ async fn start_modbus_server(&mut self) -> Result<()> {
 
 **Points clés** :
 1. `address` et `port` sont extraits en `String` et le lock est relâché **immédiatement**
-2. `TcpListener::bind()` est appelé **une seule fois** dans le `tokio::spawn` — il n'y a aucune possibilité de re-bind sans arrêter le task
+2. `analyzer_modbus::tcp::start()` est appelé **une seule fois** dans le `tokio::spawn` — il n'y a aucune possibilité de re-bind sans arrêter le task
 3. La boucle de monitoring contrôle l'arrêt via `Arc<AtomicBool>` — pas de relecture de config
 4. Le serveur lui-même (`PhotoacousticModbusServer`) ne lit jamais `Config` pendant les requêtes Modbus — il n'accède qu'à `SharedComputingState`
 
@@ -705,8 +707,8 @@ Le handler dans `launch_daemon.rs` (section monitoring) reconnaît déjà explic
 | Paramètre | Hot-reload possible ? | Raison |
 |---|---|---|
 | `enabled` | ❌ Non | Vérifié une seule fois dans `launch()` au démarrage |
-| `port` | ❌ Non | Le `TcpListener::bind()` est appelé une seule fois dans `tokio::spawn` |
-| `address` | ❌ Non | Idem — socket_addr_str extrait et figé avant le spawn |
+| `port` | ❌ Non | `analyzer_modbus::tcp::start()` est appelé une seule fois dans `tokio::spawn` |
+| `address` | ❌ Non | Idem — `bind` extrait et figé avant le spawn |
 
 #### Amélioration possible : Redémarrage partiel du serveur Modbus
 
@@ -733,7 +735,7 @@ pub async fn restart_modbus_server(&mut self) -> Result<()> {
 
 ⚠️ **Caveat** : Le flag `running` est partagé avec tous les autres services. Il faudrait en pratique utiliser un `AtomicBool` dédié au serveur Modbus pour éviter d'interférer avec les autres démons.
 
-**Latence de redémarrage estimée** : 5–7 secondes (timeout de shutdown gracieux déjà implémenté dans `start_modbus_server`).
+**Latence de redémarrage estimée** : 1 à 2 secondes (période de la boucle de monitoring, puis arrêt du thread d'écoute en 50 ms).
 
 ---
 

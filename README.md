@@ -478,7 +478,7 @@ graph LR
 | Audio | CPAL | 0.17 |
 | FFT | RustFFT | 6.4 |
 | Auth | jsonwebtoken + oxide-auth | 10.2 |
-| Modbus | tokio-modbus | 0.17 |
+| Modbus | analyzer-modbus ([analyzer-core](https://github.com/sctg-development/analyzer-core), shared with SPOTSULF) | 0.1 |
 | Python | PyO3 | 0.27 |
 | Serialization | Serde | 1.0 |
 
@@ -544,13 +544,19 @@ Authorization: Bearer <jwt_token>
 
 ### Modbus Registers
 
-| Address | Type | Description |
-|---------|------|-------------|
-| 0-1 | Float32 | Excitation frequency (Hz) |
-| 2-3 | Float32 | Signal amplitude |
-| 4-5 | Float32 | Phase (degrees) |
-| 6-7 | Float32 | Temperature (°C) |
-| 100+ | Float32[] | Spectrum data |
+Input registers (function code 4, read-only, unsigned 16 bits):
+
+| Address | Scale | Description |
+|---------|-------|-------------|
+| 0 | ×10 | Resonance frequency (Hz) |
+| 1 | ×1000 | Signal amplitude |
+| 2 | ×10 | Concentration (ppm) |
+| 3, 4 | 1 | Timestamp, low then high word (UNIX seconds) |
+| 5 | - | Status: 0 = normal, 2 = a value is missing |
+
+Holding registers (function codes 3, 6 and 16): 0 = measurement interval (s), 1 = averaging
+count, 2 = gain, 3 = filter strength. They are common to every client and return to their
+defaults when the application restarts.
 
 ### OpenAPI Documentation
 

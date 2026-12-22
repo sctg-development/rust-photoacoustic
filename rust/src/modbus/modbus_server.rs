@@ -36,6 +36,12 @@
 //! | 2 | Gain Setting | - | 30 | 0-100 |
 //! | 3 | Filter Strength | - | 40 | 0-100 |
 //!
+//! ## Protocol
+//!
+//! Framing, limits and exceptions come from the `analyzer-modbus` crate, shared with the other
+//! SCTG analyzers. This module only knows the registers: it implements
+//! [`analyzer_modbus::DataModel`], whatever the transport.
+//!
 //! ## Usage Example
 //!
 //! See the `examples/modbus_client.rs` file for a complete example of how to use
@@ -43,13 +49,11 @@
 
 use std::{
     collections::HashMap,
-    future,
     sync::{Arc, Mutex},
 };
 
-use log::{debug, error};
-
-use tokio_modbus::prelude::*;
+use analyzer_modbus::{DataModel, Exception};
+use log::debug;
 
 use crate::processing::computing_nodes::SharedComputingState;
 use crate::utility::PhotoacousticDataSource;
@@ -99,78 +103,33 @@ pub struct PhotoacousticModbusServer {
     computing_state: Option<SharedComputingState>,
 }
 
-impl tokio_modbus::server::Service for PhotoacousticModbusServer {
-    type Request = Request<'static>;
-    type Response = Response;
-    type Exception = ExceptionCode;
-    type Future = future::Ready<Result<Self::Response, Self::Exception>>;
+/// Register access for the Modbus transports.
+///
+/// Called on the threads of the transport, never on the async runtime. There are no coils and
+/// no discrete inputs: function codes 1, 2, 5 and 15 are answered with "illegal function".
+impl DataModel for PhotoacousticModbusServer {
+    fn read_bits(&self, _address: u16, _count: u16) -> Result<Vec<bool>, Exception> {
+        Err(Exception::IllegalFunction)
+    }
 
-    /// Process a Modbus request and provide a response
-    ///
-    /// This method handles different Modbus function codes:
-    /// - 0x04: Read Input Registers
-    /// - 0x03: Read Holding Registers
-    /// - 0x10: Write Multiple Registers
-    /// - 0x06: Write Single Register
-    ///
-    /// Any other function code will return an IllegalFunction exception.
-    fn call(&self, req: Self::Request) -> Self::Future {
-        debug!("Received Modbus request: {:?}", req);
+    /// Holding registers (configuration values).
+    fn read_registers(&self, address: u16, count: u16) -> Result<Vec<u16>, Exception> {
+        register_read(&self.holding_registers.lock().unwrap(), address, count)
+    }
 
-        // Refresh input registers from computing state before processing read requests
-        if matches!(req, Request::ReadInputRegisters(_, _)) {
-            self.refresh_from_computing_state();
-        }
+    /// Input registers (measurements), refreshed from the computing state at every request.
+    fn read_input_registers(&self, address: u16, count: u16) -> Result<Vec<u16>, Exception> {
+        self.refresh_from_computing_state();
+        register_read(&self.input_registers.lock().unwrap(), address, count)
+    }
 
-        let res = match req {
-            Request::ReadInputRegisters(addr, cnt) => {
-                debug!(
-                    "Reading {} input registers starting from address {}",
-                    cnt, addr
-                );
-                register_read(&self.input_registers.lock().unwrap(), addr, cnt)
-                    .map(Response::ReadInputRegisters)
-            }
-            Request::ReadHoldingRegisters(addr, cnt) => {
-                debug!(
-                    "Reading {} holding registers starting from address {}",
-                    cnt, addr
-                );
-                register_read(&self.holding_registers.lock().unwrap(), addr, cnt)
-                    .map(Response::ReadHoldingRegisters)
-            }
-            Request::WriteMultipleRegisters(addr, values) => {
-                debug!(
-                    "Writing {} values to holding registers starting from address {}",
-                    values.len(),
-                    addr
-                );
-                register_write(&mut self.holding_registers.lock().unwrap(), addr, &values)
-                    .map(|_| Response::WriteMultipleRegisters(addr, values.len() as u16))
-            }
-            Request::WriteSingleRegister(addr, value) => {
-                debug!("Writing value {} to holding register {}", value, addr);
-                register_write(
-                    &mut self.holding_registers.lock().unwrap(),
-                    addr,
-                    std::slice::from_ref(&value),
-                )
-                .map(|_| Response::WriteSingleRegister(addr, value))
-            }
-            _ => {
-                error!(
-                    "Exception::IllegalFunction - Unimplemented function code in request: {req:?}"
-                );
-                Err(ExceptionCode::IllegalFunction)
-            }
-        };
+    fn write_bits(&self, _address: u16, _values: &[bool]) -> Result<(), Exception> {
+        Err(Exception::IllegalFunction)
+    }
 
-        // Log the result
-        if let Err(e) = &res {
-            error!("Modbus request error: {:?}", e);
-        }
-
-        future::ready(res)
+    /// Holding registers. A request is applied entirely or not at all.
+    fn write_registers(&self, address: u16, values: &[u16]) -> Result<(), Exception> {
+        register_write(&mut self.holding_registers.lock().unwrap(), address, values)
     }
 }
 
@@ -448,98 +407,52 @@ impl PhotoacousticModbusServer {
     }
 }
 
-/// Helper function for reading Modbus registers from a HashMap
+/// Addresses of a request, or `IllegalDataAddress` if one of them does not exist.
 ///
-/// This function handles the process of reading one or more registers
-/// from a HashMap-based register collection. It checks if each requested
-/// register address exists and returns an error if any address is invalid.
+/// Computed on 32 bits: a request close to 65535 must be refused, not wrap to register 0.
+fn checked_addresses(
+    registers: &HashMap<u16, u16>,
+    addr: u16,
+    count: usize,
+) -> Result<Vec<u16>, Exception> {
+    (0..count)
+        .map(|i| {
+            u16::try_from(addr as usize + i)
+                .ok()
+                .filter(|a| registers.contains_key(a))
+                .ok_or_else(|| {
+                    // Not an error of the analyzer: a scanning client would flood the log.
+                    debug!("Modbus: register {} not found", addr as usize + i);
+                    Exception::IllegalDataAddress
+                })
+        })
+        .collect()
+}
+
+/// Reads `cnt` consecutive registers from `addr`.
 ///
-/// ### Parameters
-///
-/// * `registers` - The HashMap containing the register values
-/// * `addr` - The starting register address
-/// * `cnt` - The number of registers to read
-///
-/// ### Returns
-///
-/// * `Result<Vec<u16>, ExceptionCode>` - The register values if successful,
-///   or an error code if any address is invalid
-///
-/// ### Errors
-///
-/// Returns `ExceptionCode::IllegalDataAddress` if any requested register
-/// address does not exist in the HashMap.
+/// Returns [`Exception::IllegalDataAddress`] if any of them does not exist.
 fn register_read(
     registers: &HashMap<u16, u16>,
     addr: u16,
     cnt: u16,
-) -> Result<Vec<u16>, ExceptionCode> {
-    // Preallocate response vector with zeros
-    let mut response_values = vec![0; cnt.into()];
-
-    // Check and copy each register value
-    for i in 0..cnt {
-        let reg_addr = addr + i;
-        if let Some(r) = registers.get(&reg_addr) {
-            response_values[i as usize] = *r;
-        } else {
-            error!(
-                "Exception::IllegalDataAddress - Register {} not found",
-                reg_addr
-            );
-            return Err(ExceptionCode::IllegalDataAddress);
-        }
-    }
-
-    debug!("Successfully read {} registers from address {}", cnt, addr);
-    Ok(response_values)
+) -> Result<Vec<u16>, Exception> {
+    let addresses = checked_addresses(registers, addr, cnt.into())?;
+    Ok(addresses.iter().map(|a| registers[a]).collect())
 }
 
-/// Helper function for writing values to Modbus registers
+/// Writes consecutive registers from `addr`.
 ///
-/// This function handles the process of writing one or more values
-/// to a HashMap-based register collection. It checks if each target
-/// register address exists and returns an error if any address is invalid.
-///
-/// ### Parameters
-///
-/// * `registers` - The mutable HashMap containing the register values
-/// * `addr` - The starting register address
-/// * `values` - The slice of values to write
-///
-/// ### Returns
-///
-/// * `Result<(), ExceptionCode>` - Success if all values were written,
-///   or an error code if any address is invalid
-///
-/// ### Errors
-///
-/// Returns `ExceptionCode::IllegalDataAddress` if any target register
-/// address does not exist in the HashMap.
+/// Returns [`Exception::IllegalDataAddress`] if any of them does not exist. Every address is
+/// checked before the first write: a refused request must not leave half of its values behind.
 fn register_write(
     registers: &mut HashMap<u16, u16>,
     addr: u16,
     values: &[u16],
-) -> Result<(), ExceptionCode> {
-    // Write each value to its target register
-    for (i, value) in values.iter().enumerate() {
-        let reg_addr = addr + i as u16;
-        if let Some(r) = registers.get_mut(&reg_addr) {
-            *r = *value;
-            debug!("Written value {} to register {}", value, reg_addr);
-        } else {
-            error!(
-                "Exception::IllegalDataAddress - Register {} not found",
-                reg_addr
-            );
-            return Err(ExceptionCode::IllegalDataAddress);
-        }
+) -> Result<(), Exception> {
+    let addresses = checked_addresses(registers, addr, values.len())?;
+    for (a, value) in addresses.into_iter().zip(values) {
+        registers.insert(a, *value);
     }
-
-    debug!(
-        "Successfully wrote {} values starting at register {}",
-        values.len(),
-        addr
-    );
     Ok(())
 }

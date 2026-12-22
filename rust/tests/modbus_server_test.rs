@@ -10,53 +10,114 @@
 //! writing to holding registers, and testing error conditions.
 
 use std::net::SocketAddr;
-use std::str::FromStr;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
 use std::time::Duration;
-use tokio::net::TcpListener;
-use tokio::time;
-use tokio_modbus::{
-    prelude::*,
-    server::tcp::{accept_tcp_connection, Server},
-};
+
+use tokio_modbus::prelude::*;
 
 use rust_photoacoustic::modbus::PhotoacousticModbusServer;
+use rust_photoacoustic::processing::computing_nodes::{ComputingSharedData, PeakResult};
 
-// This allows us to use #[tokio::test]
-extern crate tokio;
+/// Stops the server at the end of a test, even a failed one.
+struct ServerGuard(Arc<AtomicBool>);
 
-/// Test utility function to start a Modbus server in the background
-async fn start_test_server(
-) -> Result<(SocketAddr, tokio::task::JoinHandle<()>), Box<dyn std::error::Error>> {
-    // Use port 0 to let the OS assign an available port
-    let socket_addr = SocketAddr::from_str("127.0.0.1:0").unwrap();
-    let listener = TcpListener::bind(socket_addr).await?;
+impl Drop for ServerGuard {
+    fn drop(&mut self) {
+        self.0.store(true, Ordering::Relaxed);
+    }
+}
 
-    // Get the assigned port
-    let socket_addr = listener.local_addr()?;
-    println!("Test server started on: {}", socket_addr);
+/// Serves `model` on a free port through the shared `analyzer-modbus` transport, as the daemon
+/// does. The client of the tests is `tokio-modbus`, an independent implementation.
+fn serve(model: PhotoacousticModbusServer) -> std::io::Result<(SocketAddr, ServerGuard)> {
+    let stop = Arc::new(AtomicBool::new(false));
+    let guard = ServerGuard(stop.clone());
+    // The listener is bound on return: no delay is needed before connecting.
+    let (addr, _thread) = analyzer_modbus::tcp::start("127.0.0.1:0", Arc::new(model), stop)?;
+    Ok((addr, guard))
+}
 
-    let server = Server::new(listener);
-    let photoacoustic_modbus_service = |_socket_addr| Ok(Some(PhotoacousticModbusServer::new()));
+/// Server with the default register values.
+async fn start_test_server() -> Result<(SocketAddr, ServerGuard), Box<dyn std::error::Error>> {
+    Ok(serve(PhotoacousticModbusServer::new())?)
+}
 
-    let on_connected = move |stream, socket_addr| async move {
-        accept_tcp_connection(stream, socket_addr, photoacoustic_modbus_service)
-    };
+/// The register table belongs to the analyzer, not to a connection: a value written by one
+/// client is read by another, also after the first one has left.
+#[tokio::test]
+async fn written_values_outlive_the_connection() -> Result<(), Box<dyn std::error::Error>> {
+    let (addr, _guard) = start_test_server().await?;
+    let mut writer = tcp::connect(addr).await?;
+    let mut other = tcp::connect(addr).await?;
+    writer.write_single_register(0, 60).await??;
+    assert_eq!(other.read_holding_registers(0, 1).await??, [60]);
+    writer.disconnect().await?;
+    let mut later = tcp::connect(addr).await?;
+    assert_eq!(later.read_holding_registers(0, 1).await??, [60]);
+    Ok(())
+}
 
-    let on_process_error = |err| {
-        eprintln!("Server error: {}", err);
-    };
+/// Requests outside the map are refused as a whole: no value of a refused write is applied, and
+/// an address near 65535 neither wraps to register 0 nor stops the server.
+#[tokio::test]
+async fn refused_requests_change_nothing() -> Result<(), Box<dyn std::error::Error>> {
+    let (addr, _guard) = start_test_server().await?;
+    let mut ctx = tcp::connect(addr).await?;
+    // Registers 2 and 3 exist, 4 does not.
+    let res = ctx.write_multiple_registers(2, &[7, 8, 9]).await?;
+    assert_eq!(res, Err(ExceptionCode::IllegalDataAddress));
+    assert_eq!(ctx.read_holding_registers(0, 4).await??, [10, 20, 30, 40]);
+    let res = ctx.read_holding_registers(65535, 3).await?;
+    assert_eq!(res, Err(ExceptionCode::IllegalDataAddress));
+    // Coils do not exist, neither for reading nor for writing.
+    let res = ctx.write_single_coil(0, true).await?;
+    assert_eq!(res, Err(ExceptionCode::IllegalFunction));
+    assert_eq!(ctx.read_input_registers(5, 1).await??, [0], "still serving");
+    Ok(())
+}
 
-    // Start the server in a background task
-    let handle = tokio::spawn(async move {
-        if let Err(e) = server.serve(&on_connected, on_process_error).await {
-            eprintln!("Server error: {}", e);
-        }
-    });
+/// Every read of the input registers shows the latest measurement, on an open connection.
+#[tokio::test]
+async fn input_registers_follow_the_measurement() -> Result<(), Box<dyn std::error::Error>> {
+    let state = Arc::new(tokio::sync::RwLock::new(ComputingSharedData::default()));
+    let (addr, _guard) = serve(PhotoacousticModbusServer::with_computing_state(&state))?;
+    let mut ctx = tcp::connect(addr).await?;
+    for (frequency, ppm, registers) in [
+        (2100.5, Some(12.3), [21005, 500, 123]),
+        (2000.0, Some(45.6), [20000, 500, 456]),
+        // No concentration: status 2 (error) tells the client not to use the zero.
+        (2000.0, None, [20000, 500, 0]),
+    ] {
+        state.write().await.update_peak_result(
+            "peak".into(),
+            PeakResult {
+                frequency,
+                amplitude: 0.5,
+                concentration_ppm: ppm,
+                timestamp: std::time::SystemTime::now(),
+                coherence_score: 1.0,
+                processing_metadata: Default::default(),
+            },
+        );
+        let data = ctx.read_input_registers(0, 6).await??;
+        assert_eq!(data[..3], registers);
+        assert_eq!(data[5], if ppm.is_some() { 0 } else { 2 });
+    }
+    Ok(())
+}
 
-    // Give the server a moment to start
-    time::sleep(Duration::from_millis(100)).await;
-
-    Ok((socket_addr, handle))
+/// The daemon joins the listener thread at shutdown: it must end quickly and free the port.
+#[tokio::test]
+async fn server_stops_on_request() -> Result<(), Box<dyn std::error::Error>> {
+    let stop = Arc::new(AtomicBool::new(false));
+    let model = Arc::new(PhotoacousticModbusServer::new());
+    let (addr, thread) = analyzer_modbus::tcp::start("127.0.0.1:0", model, stop.clone())?;
+    stop.store(true, Ordering::Relaxed);
+    let joined = tokio::task::spawn_blocking(move || thread.join().is_ok());
+    assert!(tokio::time::timeout(Duration::from_secs(2), joined).await??);
+    assert!(tcp::connect(addr).await.is_err(), "port still open");
+    Ok(())
 }
 
 #[tokio::test]
