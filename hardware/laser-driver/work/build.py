@@ -12,8 +12,10 @@ import subprocess
 import sys
 
 import sheet_boost
+import sheet_converters
 import sheet_key
 import sheet_power
+import sheet_processor
 import sheet_tec
 import sheets
 import symlib
@@ -35,7 +37,10 @@ SHEETS = [("current_source.kicad_sch", "Laser current source", 2, sheets.current
           ("tec.kicad_sch", "Laser temperature (TEC)", 4, sheet_tec.tec_parts, sheet_tec.tec),
           ("laser_boost.kicad_sch", "Laser supply converter", 5, sheet_boost.boost_parts, sheet_boost.boost),
           ("power.kicad_sch", "Power input and laser connector", 6, sheet_power.power_parts, sheet_power.power),
-          ("laser_key.kicad_sch", "Laser key and hardware limits", 7, sheet_key.key_parts, sheet_key.key)]
+          ("laser_key.kicad_sch", "Laser key and hardware limits", 7, sheet_key.key_parts, sheet_key.key),
+          ("processor.kicad_sch", "Processor and USB", 8, sheet_processor.processor_parts, sheet_processor.processor),
+          ("converters.kicad_sch", "Measurements, modulation and commands", 9, sheet_converters.converter_parts,
+           sheet_converters.converters)]
 
 
 def write(name, text):
@@ -102,11 +107,15 @@ def build():
 def export():
     """Writes the net list, the PDF and the ERC report with KiCad itself, so the drawn wires are what is checked."""
     source = os.path.join(KICAD, f"{PROJECT}.kicad_sch")
+    running = []
     for command, output in ((["netlist", "--format", "kicadsexpr"], f"{PROJECT}.net"), (["pdf"], f"{PROJECT}.pdf"),
                             (["erc", "--format", "json", "--severity-all"], "erc.json")):
         verb = ["sch", "erc"] if command[0] == "erc" else ["sch", "export", command[0]]
-        subprocess.run([KICAD_CLI, *verb, *command[1:], "-o", os.path.join(KICAD, output), source], check=True,
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        running.append(subprocess.Popen([KICAD_CLI, *verb, *command[1:], "-o", os.path.join(KICAD, output), source],
+                                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+    # The three only read the drawing and write different files: together they take the time of the slowest one.
+    if any([process.wait() for process in running]):
+        raise RuntimeError("KiCad could not export the drawing")
     # KiCad writes the full path of the project and the time in the net list: the path is private, and both would change
     # the file at each build.
     netlist = f"{PROJECT}.net"
@@ -116,8 +125,22 @@ def export():
     write(netlist, re.sub(r'\(date "[^"]*"\)', '(date "")', text, count=1))
 
 
+def wiring_faults():
+    """Returns the faults that KiCad found in its own reading of the drawing, as sentences.
+
+    The checks of `build` trust our own idea of what is connected; KiCad decides in the end.  Example: a pin in the
+    middle of a wire looks connected on the paper, and KiCad ignores it.
+    """
+    with open(os.path.join(KICAD, "erc.json"), encoding="utf-8") as file:
+        report = json.load(file)
+    # Only this one is accepted: KiCad does not know that a fuse or a coil lets the supply through.
+    return [f"{sheet['path']} {fault['type']}: " + ", ".join(item["description"] for item in fault["items"])
+            for sheet in report["sheets"] for fault in sheet["violations"] if fault["type"] != "power_pin_not_driven"]
+
+
 if __name__ == "__main__":
     problems = build()
-    print("\n".join(problems) or "drawing complete")
     export()
+    problems += wiring_faults()
+    print("\n".join(problems) or "drawing complete")
     sys.exit(1 if problems else 0)

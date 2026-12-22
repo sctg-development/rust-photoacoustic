@@ -335,14 +335,16 @@ class GridRouter:
         return out
 
     def junctions(self, net):
-        """Cells where 3 or more unit edges of the net meet (junction dots are needed there)."""
+        """Cells where a junction dot is needed: 3 or more wires meet, or a pin touches the middle of a wire."""
         # Degree >= 3 = a real T or cross: KiCad needs an explicit junction dot there, otherwise the
         # wires only look connected on screen but are not.
         deg = defaultdict(int)
         for a, b in self.edges[net]:
             deg[a] += 1
             deg[b] += 1
-        return [c for c, k in deg.items() if k >= 3]
+        # KiCad ignores a pin in the middle of a wire: it only sees the two ends of the wire.  Nothing shows on the
+        # drawing except the missing dot, so the dot is added for every pin that a wire goes through.
+        return [c for c, k in deg.items() if k >= 3 or (k == 2 and c in self.pin_out)]
 
     def committed_cells(self, net):
         """Cells that carry a wire of the net (pins that are still unrouted are not included)."""

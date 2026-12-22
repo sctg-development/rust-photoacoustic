@@ -42,6 +42,10 @@ STOCK = {
     "L7805": ("Regulator_Linear", "L7805"),
     # 1 common, 3 closed when the coil is fed, 4 closed at rest, 2 and 5 coil.
     "G5LE": ("Relay", "G5LE-1"),
+    "SW_Push": ("Switch", "SW_Push"),
+    "FerriteBead": ("Device", "FerriteBead"),
+    "AP2112K": ("Regulator_Linear", "AP2112K-3.3"),
+    "Conn_3": ("Connector_Generic", "Conn_01x03"),
     "Jumper_2": ("Jumper", "Jumper_2_Open"),
     "Conn_4": ("Connector_Generic", "Conn_01x04"),
     "Conn_10": ("Connector_Generic", "Conn_01x10"),
@@ -57,7 +61,7 @@ STOCK = {
 # Power rails drawn with a project power symbol made from the stock "+5V" drawing (arrow up).  The KiCad rule is
 # that a power symbol's net name is its Value; the pin name is set to the same text so that older readers agree.
 # The rail names of the original drawing are kept, so that both drawings can be read side by side.
-CUSTOM_RAILS = ("ALIM_AOP_LASER", "+12V_PUIS_TEC1", "VREF1", "+15V_LASER")
+CUSTOM_RAILS = ("ALIM_AOP_LASER", "+12V_PUIS_TEC1", "VREF1", "+15V_LASER", "+3V3", "+3V3A")
 
 _cache = {}
 
@@ -320,6 +324,84 @@ def _key_symbols():
     ]
 
 
+def _processor_symbols():
+    """RP2040 and the parts around it.  Supply pins are all visible, so that a missing wire can be seen."""
+    passive, supply, logic, both = "passive", "power_in", "input", "bidirectional"
+    # Signals on the right in the order of their names, not of the package: a person looks for "GPIO18", not for pin 29.
+    # The numbers were copied from the stock symbol of KiCad, whose compact form leaves no room for the labels.
+    gpio = (2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 18, 27, 28, 29, 30, 31, 32, 34, 35, 36, 37, 38, 39, 40, 41)
+    cpu = [(pin, f"GPIO{i}", 22, -45 + 3 * i, both) for i, pin in enumerate(gpio)]
+    cpu += [(pin, "IOVDD", -18 + 3 * i, -52, supply) for i, pin in enumerate((1, 10, 22, 33, 42, 49))]
+    cpu += [(48, "USB_VDD", 0, -52, supply), (43, "ADC_AVDD", 3, -52, supply), (44, "VREG_VIN", 6, -52, supply),
+            (45, "VREG_VOUT", 10, -52, "power_out"), (23, "DVDD", 13, -52, supply), (50, "DVDD", 16, -52, supply),
+            (57, "GND", 0, 50, supply), (26, "RUN", -22, -45, logic), (24, "SWCLK", -22, -40, logic),
+            (25, "SWDIO", -22, -31, both), (19, "TESTEN", -22, -27, logic), (56, "~{QSPI_SS}", -22, -16, both),
+            (52, "QSPI_SCLK", -22, -13, "output"), (53, "QSPI_SD0", -22, -10, both), (55, "QSPI_SD1", -22, -7, both),
+            (54, "QSPI_SD2", -22, -4, both), (51, "QSPI_SD3", -22, -1, both), (20, "XIN", -22, 10, logic),
+            (21, "XOUT", -22, 18, "output"), (47, "USB_DP", -22, 33, both), (46, "USB_DM", -22, 37, both)]
+    # A USB-C plug fits both ways up: each signal has two contacts, A and B, joined on the sheet.
+    contacts = [("A4", "VBUS", -16), ("A9", "VBUS", -14), ("B4", "VBUS", -12), ("B9", "VBUS", -10), ("A5", "CC1", -6),
+                ("B5", "CC2", -2), ("A6", "D+", 2), ("B6", "D+", 4), ("A7", "D-", 6), ("B7", "D-", 8), ("A8", "SBU1", 12),
+                ("B8", "SBU2", 14)]
+    usb = [(pin, name, 10, y, passive) for pin, name, y in contacts]
+    usb += [(pin, name, -7 + 2 * i, 18, passive)
+            for i, (pin, name) in enumerate((("A1", "GND"), ("A12", "GND"), ("B1", "GND"), ("B12", "GND"), ("SH", "SHIELD")))]
+    # Crystal between its two electrodes; pins 2 and 4 are the metal case.
+    # The case is on ground: it is a shield, and the 12 MHz must not reach the amplifiers.
+    # Swapping 1 and 3 changes nothing, but a crystal turned by a quarter would put its case on the clock.
+    # The dot of the package shows pin 1; the footprint of KiCad has the same order.
+    # Another crystal of the same size may have another order: check its datasheet before a replacement.
+    plates = [_poly([(-2.0, 1.27), (2.0, 1.27)]), _poly([(-2.0, -1.27), (2.0, -1.27)]),
+              _poly([(0, 1.27), (0, 2.54)]), _poly([(0, -1.27), (0, -2.54)])]
+    # Pin 57 is the pad under the package, the only ground of the chip: without solder there, it does not work.
+    return [
+        _block("RP2040_QFN56", "Dual core microcontroller, QFN-56", 20, -50, 48, cpu),
+        # Wires straight to the processor: IO0 to IO3 are in the order of its pins.
+        _block("W25Q16_SO8", "16 Mbit serial flash memory, SO-8 208 mil", 8, -10, 11,
+               [(1, "~{CS}", 10, -7, logic), (6, "CLK", 10, -4, logic), (5, "IO0", 10, -1, both), (2, "IO1", 10, 2, both),
+                (3, "IO2", 10, 5, both), (7, "IO3", 10, 8, both), (8, "VCC", 0, -12, supply), (4, "GND", 0, 13, supply)]),
+        # IO1 and IO2 go through the package: 1 and 6 are the same point, 3 and 4 as well.
+        _block("USBLC6_SOT23_6", "USB protection against electrostatic discharges, SOT-23-6", 6, -6, 6,
+               [(1, "IO1", -8, -2, passive), (3, "IO2", -8, 2, passive), (6, "IO1", 8, -2, passive),
+                (4, "IO2", 8, 2, passive), (5, "VBUS", 0, -8, passive), (2, "GND", 0, 8, passive)]),
+        _block("CRYSTAL_3225", "Crystal, 3.2 x 2.5 mm: 1 and 3 crystal, 2 and 4 case", 3, -2, 2,
+               [(1, "", 0, -4, passive), (3, "", 0, 4, passive), (2, "", -5, -1, passive), (4, "", -5, 1, passive)],
+               ref="Y", graphics=plates),
+        _block("USB_C_16P", "USB-C receptacle, USB 2.0, 16 contacts", 8, -18, 16, usb, ref="J"),
+    ]
+
+
+def _converter_symbols():
+    """ADC, audio DAC and level shifter, with the inputs far apart to leave room for the filters."""
+    passive, supply, logic, out = "passive", "power_in", "input", "output"
+    # The first four channels are used: they are 13 cells apart, the height of a resistor to ground.  The outputs are
+    # numbered backwards, 18 to 11, because the package has each output in front of its input.
+    buffers = []
+    for i, y in enumerate((-32, -19, -6, 7, 17, 20, 23, 26)):
+        buffers += [(2 + i, f"A{i + 1}", -12, y, logic), (18 - i, f"Y{i + 1}", 12, y, out)]
+    return [
+        # Its RDY output only pulls down: the pull-up of the processor input is needed.
+        _block("ADS1115_MSOP10", "16-bit ADC, 4 inputs, I2C, MSOP-10", 8, -24, 23,
+               [(4, "AIN0", -10, -20, passive), (5, "AIN1", -10, -7, passive), (6, "AIN2", -10, 6, passive),
+                (7, "AIN3", -10, 19, passive), (2, "RDY", 10, -22, "open_collector"), (10, "SCL", 10, -4, logic),
+                (9, "SDA", 10, 0, "bidirectional"), (1, "ADDR", 10, 12, logic), (8, "VDD", 0, -26, supply),
+                (3, "GND", 0, 25, supply)]),
+        # CAPP, CAPM and VNEG belong to an internal charge pump.  VNEG is about -3.3 V: never join it to ground.
+        _block("PCM5102_TSSOP20", "Stereo audio DAC, I2S, TSSOP-20", 12, -18, 17,
+               [(13, "BCK", -14, -14, logic), (14, "DIN", -14, -10, logic), (15, "LRCK", -14, -6, logic),
+                (17, "XSMT", -14, -2, logic), (12, "SCK", -14, 4, logic), (16, "FMT", -14, 7, logic),
+                (11, "FLT", -14, 10, logic), (10, "DEMP", -14, 13, logic), (6, "OUTL", 14, -14, out),
+                (7, "OUTR", 14, -8, out), (2, "CAPP", 14, -2, passive), (4, "CAPM", 14, 4, passive),
+                (5, "VNEG", 14, 9, passive), (18, "LDOO", 14, 14, passive), (1, "CPVDD", -5, -20, supply),
+                (8, "AVDD", 0, -20, supply), (20, "DVDD", 5, -20, supply), (3, "CPGND", -5, 19, supply),
+                (9, "AGND", 0, 19, supply), (19, "DGND", 5, 19, supply)]),
+        # The T of AHCT matters: a plain 74AHC541 at 5 V would not accept 3.3 V as a high level.
+        _block("74AHCT541_TSSOP20", "8 buffers, 3.3 V inputs, 5 V outputs, TSSOP-20", 10, -36, 36,
+               buffers + [(1, "~{OE1}", -12, 30, logic), (19, "~{OE2}", -12, 33, logic), (20, "VCC", 0, -38, supply),
+                          (10, "GND", 0, 38, supply)]),
+    ]
+
+
 def project_symbols():
     """Symbols with no usable stock equivalent, as {name: node}.
 
@@ -339,7 +421,8 @@ def project_symbols():
                 find(p, "name")[1] = Str(rail)
         out[rail] = node
     out.update({node[1]: node for node in _laser_supply_symbols() + _tec_symbols() + _boost_symbols()
-                + _key_symbols() + [_led_symbol()]})
+                + _key_symbols() + [_led_symbol()]
+                + _processor_symbols() + _converter_symbols()})
     return out
 
 

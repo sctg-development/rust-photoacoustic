@@ -112,7 +112,8 @@ def power(sh):
     # ---------------------------------------------------------------- 5 V
     frame("5 V", -18, 73, 90, 118)
     # A linear regulator on purpose, although it wastes 7 V: this 5 V feeds the DACs and the analog circuits, and the
-    # laser itself when it is a diode (up to 0.3 A, so 2 W in U4: it needs the heat sink).  The Raspberry Pi must have
+    # laser itself when it is a diode (up to 0.3 A, so 2 W in U4, plus 0.7 W for
+    # the processor and the converters: it needs the heat sink).  The Raspberry Pi must have
     # another supply, its current would overheat U4 and its noise would reach the laser.
     place("C12", 4, 95)
     place("U4", 22, 88, text=((-6, -7.6, "left"), (0, -7.6, "left")))
