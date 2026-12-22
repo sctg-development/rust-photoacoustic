@@ -1,0 +1,115 @@
+"""Builds the KiCad project of the laser driver from sheets.py and exports what is needed to check it.
+
+    python3 build.py
+
+Outputs in ../kicad: project, sheets, symbol library, net list (for ../parity) and a PDF.  The KiCad files are
+generated: edit the scripts, not the files.  The build fails when a pin is forgotten or when two nets would touch.
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+
+import sheet_tec
+import sheets
+import symlib
+from schematic import PROJECT, Sheet, reset_uid, uid
+from sexp import dump
+
+KICAD = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "kicad")
+KICAD_CLI = os.environ.get("KICAD_CLI", "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli")
+TITLE = "DTL digital laser / TEC driver"
+# Printed by the worksheet.  The drawing number is not given yet.
+TITLE_BLOCK = (f'\t(title_block (title "{TITLE}") (date "2026-12-22") (rev "A (draft)") (company "SCTG Development")\n'
+               '\t\t(comment 1 "to be assigned") (comment 2 "draft - not for manufacturing"))')
+
+# File, name shown on the sheet, page number, parts, layout.
+SHEETS = [("current_source.kicad_sch", "Laser current source", 2, sheets.current_source_parts, sheets.current_source),
+          ("laser_supply.kicad_sch", "Laser supply", 3, sheets.laser_supply_parts, sheets.laser_supply),
+          ("tec.kicad_sch", "Laser temperature (TEC)", 4, sheet_tec.tec_parts, sheet_tec.tec)]
+
+
+def write(name, text):
+    """Writes one file of the project."""
+    with open(os.path.join(KICAD, name), "w", encoding="utf-8") as file:
+        file.write(text)
+
+
+def root(root_uuid, uuids):
+    """Text of the root sheet: one box per functional sheet.
+
+    The boxes have no pins: the sheets are joined by global labels only, as on the original drawing, so that a net has
+    one single name everywhere.
+    """
+    out = [f'(kicad_sch (version 20260306) (generator "laser_driver_build") (generator_version "1.0") '
+           f'(uuid "{root_uuid}") (paper "A3")', TITLE_BLOCK, "\t(lib_symbols)"]
+    for i, ((file, name, page, *_), sheet_uuid) in enumerate(zip(SHEETS, uuids)):
+        x, y = 40 + (i % 3) * 110, 50 + (i // 3) * 80
+        out.append(f'\t(sheet (at {x} {y}) (size 90 50) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) '
+                   f'(stroke (width 0.1524) (type solid)) (fill (color 0 0 0 0)) (uuid "{sheet_uuid}")\n'
+                   f'\t\t(property "Sheetname" "{name}" (at {x} {y - 1} 0) '
+                   f'(effects (font (size 1.8 1.8)) (justify left bottom)))\n'
+                   f'\t\t(property "Sheetfile" "{file}" (at {x} {y + 51} 0) '
+                   f'(effects (font (size 1.27 1.27)) (justify left top)))\n'
+                   f'\t\t(instances (project "{PROJECT}" (path "/{root_uuid}" (page "{page}")))))')
+    out.append('\t(sheet_instances (path "/" (page "1")))\n\t(embedded_fonts no)\n)\n')
+    return "\n".join(out)
+
+
+def build():
+    """Writes the project and returns the list of drawing errors.
+
+    The files are written even when there are errors: the drawing is the easiest way to see where they are.
+    """
+    # The counter is reset and the sheets are named first, so that two builds give the same files.
+    reset_uid()
+    symbols = symlib.all_symbols()
+    texts = {name: dump(node) for name, node in symbols.items()}
+    shapes = {name: symlib.geometry(node) for name, node in symbols.items()}
+    root_uuid = uid()
+    uuids = [uid() for _ in SHEETS]
+    errors = []
+    for (file, name, page, parts, layout), sheet_uuid in zip(SHEETS, uuids):
+        contents = parts()
+        sheet = Sheet(contents, shapes, texts, name, file, page, sheet_uuid, root_uuid)
+        layout(sheet)
+        errors += [f"{file}: {error}" for error in sheet.build()]
+        placed = {ref for ref, _ in sheet.units}
+        errors += [f"{file}: {ref} is not placed" for ref in sorted(set(contents) - placed)]
+        write(file, sheet.text(TITLE_BLOCK))
+    write(f"{PROJECT}.kicad_sch", root(root_uuid, uuids))
+    write(f"{PROJECT}.kicad_sym", symlib.library_text())
+    # KiCad reads the title block from the board section for the PCB and from the other one for the schematic.
+    worksheet = {"page_layout_descr_file": f"{PROJECT}.kicad_wks"}
+    write(f"{PROJECT}.kicad_pro", json.dumps({
+        "board": {"design_settings": {}, **worksheet}, "meta": {"filename": f"{PROJECT}.kicad_pro", "version": 3},
+        "schematic": {**worksheet, "meta": {"version": 1}}, "sheets": [],
+        "text_variables": {"AUTHOR": "SCTG Development"}}, indent=2) + "\n")
+    write("sym-lib-table", f'(sym_lib_table (version 7)\n  (lib (name "{PROJECT}")(type "KiCad")'
+          f'(uri "${{KIPRJMOD}}/{PROJECT}.kicad_sym")(options "")(descr "Project symbols"))\n)\n')
+    return errors
+
+
+def export():
+    """Writes the net list, the PDF and the ERC report with KiCad itself, so the drawn wires are what is checked."""
+    source = os.path.join(KICAD, f"{PROJECT}.kicad_sch")
+    for command, output in ((["netlist", "--format", "kicadsexpr"], f"{PROJECT}.net"), (["pdf"], f"{PROJECT}.pdf"),
+                            (["erc", "--format", "json", "--severity-all"], "erc.json")):
+        verb = ["sch", "erc"] if command[0] == "erc" else ["sch", "export", command[0]]
+        subprocess.run([KICAD_CLI, *verb, *command[1:], "-o", os.path.join(KICAD, output), source], check=True,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    # KiCad writes the full path of the project and the time in the net list: the path is private, and both would change
+    # the file at each build.
+    netlist = f"{PROJECT}.net"
+    with open(os.path.join(KICAD, netlist), encoding="utf-8") as file:
+        text = file.read()
+    text = re.sub(r'\(source "[^"]*"\)', f'(source "{PROJECT}.kicad_sch")', text, count=1)
+    write(netlist, re.sub(r'\(date "[^"]*"\)', '(date "")', text, count=1))
+
+
+if __name__ == "__main__":
+    problems = build()
+    print("\n".join(problems) or "drawing complete")
+    export()
+    sys.exit(1 if problems else 0)

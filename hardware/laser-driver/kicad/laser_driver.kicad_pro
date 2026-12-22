@@ -1,0 +1,20 @@
+{
+  "board": {
+    "design_settings": {},
+    "page_layout_descr_file": "laser_driver.kicad_wks"
+  },
+  "meta": {
+    "filename": "laser_driver.kicad_pro",
+    "version": 3
+  },
+  "schematic": {
+    "page_layout_descr_file": "laser_driver.kicad_wks",
+    "meta": {
+      "version": 1
+    }
+  },
+  "sheets": [],
+  "text_variables": {
+    "AUTHOR": "SCTG Development"
+  }
+}

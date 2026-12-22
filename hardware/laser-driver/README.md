@@ -1,0 +1,48 @@
+# Digital laser / TEC driver
+
+One complete board that replaces the analog driver and its interface boards: used over USB in a laboratory, or with a
+Raspberry Pi in an analyser. The laser stage reproduces the original circuit, which is proven on real lasers.
+
+**Status: draft.** The laser current source, the laser supply and the TEC regulation are drawn. Do not manufacture.
+
+| Folder | Content |
+|---|---|
+| `work/` | the scripts that draw the schematic: `sheets.py` holds the parts, their place and their wires |
+| `kicad/` | the generated KiCad project, its net list and a PDF; never edit these files by hand |
+| `parity/` | the check against the original board |
+
+## Drawing
+
+```sh
+python3 work/build.py     # needs KiCad 10 and numpy
+```
+
+The sheets keep the arrangement, the references and the net names of the original drawing, with real wires, so that a
+person can check them side by side. The build stops when a pin is forgotten or when two nets would touch.
+
+## Check against the original board
+
+```sh
+python3 parity/check_parity.py ORIGINAL_DIR kicad/laser_driver.net --rules parity/rules.toml
+(cd parity && python3 -m unittest discover -s tests)
+```
+
+`ORIGINAL_DIR` holds the private files of the original board. They must stay outside this repository, and so must the
+report, which quotes them.
+
+1. The original net list is compared with the copper computed from the original gerbers and drill file.
+2. The connections of the new board are compared with this net list, pin by pin.
+3. The values are compared with the original drawing and bill of materials.
+
+Every wanted difference is written in `parity/rules.toml` with its reason:
+
+| Section | Meaning |
+|---|---|
+| `[only]` | compare these parts only, while the drawing is not complete |
+| `[pins]` | the new package numbers its pins differently: `RL1 = {1 = 2, 2 = 5}` |
+| `[dropped]` | an original part that the new board does not have |
+| `[moved]` | a pin that is connected elsewhere on purpose: `"JP2.1" = "reason"` |
+| `[values]` | another value: `R101 = {new = "15k", reason = "..."}` |
+
+What this check does not prove: that the pins of a symbol match the real package when the original part is replaced,
+and that the added parts are right. Both need the datasheets, then a test on a dummy laser.

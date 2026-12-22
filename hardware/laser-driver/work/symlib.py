@@ -1,0 +1,363 @@
+"""Symbol library of the laser driver: stock KiCad symbols copied into the project library, plus project symbols.
+
+Why every symbol lives in the project library (kicad/laser_driver.kicad_sym), stock ones included:
+* the schematic embeds a copy of each symbol anyway; if the embedded copy and the library copy differ, ERC reports
+  "lib_symbol_mismatch".  Copying the stock symbol of the installed KiCad (10.0.9) once and referencing it as
+  ``laser_driver:<name>`` makes both copies identical by construction;
+* a later KiCad release that edits a stock symbol cannot silently change this schematic.
+
+Stock symbols that are *derived* (``(extends "parent")``) are flattened: the parent's drawing and pins are copied under
+the child's name with the child's properties.  Project symbols (no stock equivalent, or a stock symbol whose pin names are
+missing) are built here from primitives, on the 1.27 mm grid, pins numbered from the datasheets listed in
+doc/choices.md (section "Pin verification").
+
+Geometry helpers (`geometry`) return, per unit, the pin connection points and the body bounding box in symbol space
+(mm, y axis UP, KiCad symbol-editor convention).  `schematic.py` converts them to sheet space (y DOWN).
+"""
+import copy
+import os
+
+from sexp import Str, dump, find, find_all, parse
+
+STOCK_DIR = "/Applications/KiCad/KiCad.app/Contents/SharedSupport/symbols"
+LIB = "laser_driver"          # library nickname used in every lib_id of the schematic
+
+# Stock symbols used on the board: project name -> (stock library, stock symbol).
+STOCK = {
+    "R": ("Device", "R"),
+    "C": ("Device", "C"),
+    # The stock library has no LTC2050HV nor OPA237NA.  Both use the common SOT-23-5 pinout of this symbol: 1 OUT,
+    # 2 V-, 3 +IN, 4 -IN, 5 V+, which is also what the original layout connects.
+    "OPAMP_SOT23_5": ("Amplifier_Operational", "OPA376xxDBV"),
+    # TO-220 power MOSFET: 1 gate, 2 drain (and tab), 3 source.
+    "NMOS_GDS": ("Transistor_FET", "Q_NMOS_GDS"),
+    "BS170": ("Transistor_FET", "BS170"),
+    "Jumper_3": ("Jumper", "Jumper_3_Open"),
+    "L": ("Device", "L"),
+    "C_Polarized": ("Device", "C_Polarized"),
+    "Fuse": ("Device", "Fuse"),
+    "TVS": ("Device", "D_Zener"),
+    "Conn_1": ("Connector_Generic", "Conn_01x01"),
+    "GND": ("power", "GND"),
+    "+12V": ("power", "+12V"),
+    "VCC": ("power", "VCC"),
+    "+5V": ("power", "+5V"),
+    "PWR_FLAG": ("power", "PWR_FLAG"),
+}
+
+# Power rails drawn with a project power symbol made from the stock "+5V" drawing (arrow up).  The KiCad rule is
+# that a power symbol's net name is its Value; the pin name is set to the same text so that older readers agree.
+# The rail names of the original drawing are kept, so that both drawings can be read side by side.
+CUSTOM_RAILS = ("ALIM_AOP_LASER", "+12V_PUIS_TEC1", "VREF1")
+
+_cache = {}
+
+
+def _stock_lib(lib):
+    """Parsed stock library `lib` (cached: Device.kicad_sym alone is several MB).
+
+    Returns {symbol name: node}.  Raises FileNotFoundError if KiCad is not installed at STOCK_DIR.
+    """
+    if lib not in _cache:
+        with open(os.path.join(STOCK_DIR, lib + ".kicad_sym"), encoding="utf-8") as f:
+            _cache[lib] = {s[1]: s for s in find_all(parse(f.read()), "symbol")}
+    return _cache[lib]
+
+
+def _rename_units(node, old, new):
+    """Rename the unit sub-symbols '<old>_u_s' of a symbol node to '<new>_u_s' (in place)."""
+    for sub in find_all(node, "symbol"):
+        if sub[1].startswith(old + "_"):
+            sub[1] = Str(new + sub[1][len(old):])
+
+
+def _set_prop(node, name, value, hide=True):
+    """Set (or create) property `name` of a library symbol node; new properties are hidden at the origin."""
+    for p in find_all(node, "property"):
+        if p[1] == name:
+            p[2] = Str(value)
+            return
+    eff = ["effects", ["font", ["size", "1.27", "1.27"]]] + ([["hide", "yes"]] if hide else [])
+    idx = max(i for i, x in enumerate(node) if isinstance(x, list) and x[0] == "property") + 1
+    node.insert(idx, ["property", Str(name), Str(value), ["at", "0", "0", "0"], eff])
+
+
+def stock_symbol(name):
+    """Flattened copy of the stock symbol behind project symbol `name` (see STOCK), renamed to `name`."""
+    lib, sname = STOCK[name]
+    syms = _stock_lib(lib)
+    node = copy.deepcopy(syms[sname])
+    ext = find(node, "extends")
+    if ext is not None:
+        # Derived symbol: start from the parent (recursively flattened) and keep the child's own properties.
+        parent = copy.deepcopy(syms[ext[1]])
+        while find(parent, "extends") is not None:
+            parent = copy.deepcopy(syms[find(parent, "extends")[1]])
+        _rename_units(parent, parent[1], sname)
+        props = find_all(node, "property")
+        body = [x for x in parent if not (isinstance(x, list) and x[0] == "property")]
+        # Insert the child's properties where the parent's were (after the flags, before the units).
+        first_unit = next(i for i, x in enumerate(body) if isinstance(x, list) and x[0] == "symbol")
+        node = body[:first_unit] + props + body[first_unit:]
+        node[1] = Str(sname)
+    _rename_units(node, sname, name)
+    node[1] = Str(name)
+    if name == "OPAMP_SOT23_5":
+        _set_prop(node, "Value", "OPAMP_SOT23_5")
+        _set_prop(node, "Description", "Single op-amp, SOT-23-5: 1 OUT, 2 V-, 3 +IN, 4 -IN, 5 V+")
+        # The value of each part names the real component; a datasheet of the stock one would mislead.
+        _set_prop(node, "Datasheet", "")
+    return node
+
+
+# ----------------------------------------------------------------------------------------------- project symbols
+def _font():
+    return ["effects", ["font", ["size", "1.27", "1.27"]]]
+
+
+def _prop(name, value, x=0.0, y=0.0, hide=False):
+    eff = _font() + ([["hide", "yes"]] if hide else [])
+    return ["property", Str(name), Str(value), ["at", f"{x:g}", f"{y:g}", "0"], eff]
+
+
+def _pin(num, name, x, y, ang, length=2.54, etype="passive", hidden=False):
+    """Pin whose connection point is (x, y); `ang` points from that point into the body (KiCad convention)."""
+    n = ["pin", etype, "line", ["at", f"{x:g}", f"{y:g}", str(ang)], ["length", f"{length:g}"]]
+    if hidden:
+        n.append(["hide", "yes"])
+    n += [["name", Str(name), _font()], ["number", Str(str(num)), _font()]]
+    return n
+
+
+def _rect(x0, y0, x1, y1, fill="background", dash=False):
+    return ["rectangle", ["start", f"{x0:g}", f"{y0:g}"], ["end", f"{x1:g}", f"{y1:g}"],
+            ["stroke", ["width", "0.254"], ["type", "dash" if dash else "default"]], ["fill", ["type", fill]]]
+
+
+def _poly(pts, fill="none"):
+    return ["polyline", ["pts"] + [["xy", f"{x:g}", f"{y:g}"] for x, y in pts],
+            ["stroke", ["width", "0.254"], ["type", "default"]], ["fill", ["type", fill]]]
+
+
+def _text(s, x, y):
+    return ["text", Str(s), ["at", f"{x:g}", f"{y:g}", "0"], _font()]
+
+
+def _symbol(name, ref, desc, units, footprint="", datasheet="", pin_names=True, in_bom=True, power=False,
+            value=None):
+    """Assemble a library symbol node.  `units` = list of (graphics, pins) per unit, plus optional common graphics
+    given as unit 0 when the list starts with ('common', graphics)."""
+    node = ["symbol", Str(name)]
+    if power:
+        node.append(["power", "global"])
+    if not pin_names:
+        node += [["pin_numbers", ["hide", "yes"]], ["pin_names", ["offset", "0"], ["hide", "yes"]]]
+    else:
+        node.append(["pin_names", ["offset", "0.508"]])
+    node += [["exclude_from_sim", "no"], ["in_bom", "yes" if in_bom else "no"], ["on_board", "no" if power else "yes"]]
+    node += [_prop("Reference", ref, 0, 2.54, hide=power), _prop("Value", value or name, 0, -2.54),
+             _prop("Footprint", footprint, hide=True), _prop("Datasheet", datasheet, hide=True),
+             _prop("Description", desc, hide=True)]
+    start = 1
+    if units and units[0][0] == "common":
+        node.append(["symbol", Str(f"{name}_0_1")] + units[0][1])
+        units = units[1:]
+    for i, (gfx, pins) in enumerate(units, start=start):
+        node.append(["symbol", Str(f"{name}_{i}_1")] + gfx + pins)
+    node.append(["embedded_fonts", "no"])
+    return node
+
+
+def _block(name, desc, half_width, top, bottom, pins, ref="U", graphics=()):
+    """Rectangular symbol drawn like on the original sheets, so that both can be compared at a glance.
+
+    Dimensions and pin positions are in grid cells, y down as on the sheet.  `pins` is a list of
+    (number, name, x, y, electrical type); a pin at (0, 0) is hidden: it exists in the package only.  The side of a pin is found from its position.
+    """
+    drawn = []
+    for number, label, x, y, etype in pins:
+        # KiCad angles point from the connection point into the body.
+        angle = 0 if x < -half_width else 180 if x > half_width else 270 if y < top else 90
+        drawn.append(_pin(number, label, x * 1.27, -y * 1.27, angle, etype=etype,
+                          hidden=(x, y) == (0, 0)))
+    body = _rect(-half_width * 1.27, -top * 1.27, half_width * 1.27, -bottom * 1.27)
+    return _symbol(name, ref, desc, [([body, *graphics], drawn)])
+
+
+def _laser_supply_symbols():
+    """Symbols of the laser supply sheet; the numbers are those of the original net list and of the datasheets."""
+    supply, passive, logic, out = "power_in", "passive", "input", "output"
+    # A closed switch joins the pins that face each other: 1-8, 2-7, 3-6, 4-5.  The wide pitch leaves room for one
+    # resistor and its value above each switch, which the narrow stock symbol does not.
+    levers, contacts = [], []
+    for i, (upper, lower) in enumerate(((1, 8), (2, 7), (3, 6), (4, 5))):
+        x = -12 + 8 * i
+        levers.append(_poly([(x * 1.27, -1.27), ((x + 1.2) * 1.27, 1.6)]))
+        contacts += [(upper, "", x, -4, passive), (lower, "", x, 4, passive)]
+    # Photo-MOS relay: LED on the left, switch on the right.  Numbers 1 to 4 follow the pads of the original board.
+    led = [_poly([(-7.62, 1.27), (-5.08, 1.27), (-6.35, -1.27), (-7.62, 1.27)]), _poly([(-7.62, -1.27), (-5.08, -1.27)]),
+           _poly([(-3.81, 0.6), (-1.27, 0.6), (-2.0, 1.1)])]
+    return [
+        _block("LM1084_ADJ", "Adjustable regulator 5 A, TO-220: 1 ADJ, 2 OUT, 3 IN", 6, -4, 5,
+               [(3, "VI", -8, 0, supply), (2, "VO", 8, 0, "power_out"), (1, "ADJ", 0, 7, passive)]),
+        # The four outputs are one node in the package: passive, or the ERC would report outputs tied together.
+        _block("LT3080_MS8E", "Low noise regulator 1.1 A, MSOP-8E; pad 9 is the output", 8, -9, 8,
+               [(8, "IN", -10, -6, supply), (7, "IN", -10, -2, supply), (5, "VCTRL", -10, 2, supply),
+                (6, "NC", -10, 6, "no_connect"), (1, "OUT", 10, -6, "power_out"), (2, "OUT", 10, -2, passive),
+                (3, "OUT", 10, 2, passive), (9, "OUT", 10, 6, passive), (4, "SET", 0, 10, passive)]),
+        _block("MAX6350", "5 V reference, 1 ppm/K, SO-8; pins 1, 7 and 8 are not connected inside", 8, -7, 5,
+               [(2, "VIN", -10, -4, supply), (3, "NR", -10, 2, passive), (6, "VOUT", 10, -4, out),
+                (5, "TRIM", 10, 2, passive), (4, "GND", 0, 7, supply), (1, "NC", 0, 0, "no_connect"),
+                (7, "NC", 0, 0, "no_connect"), (8, "NC", 0, 0, "no_connect")]),
+        _block("LTC2641_MS8", "16-bit DAC, MSOP-8: 7 VDD, 8 GND", 8, -7, 7,
+               [(4, "DIN", -10, -4, logic), (3, "CLK", -10, 0, logic), (2, "~{CS}", -10, 4, logic),
+                (6, "VOUT", 10, -4, out), (1, "REF", 10, 0, passive), (5, "~{CLR}", 10, 4, logic),
+                (7, "VDD", 0, -9, supply), (8, "GND", 0, 9, supply)]),
+        _block("SSR_DC", "DC solid state relay: 1 LED-, 2 LED+, 3 load+, 4 load-", 8, -6, 6,
+               [(2, "", -10, -4, passive), (1, "", -10, 4, passive), (3, "", 10, -4, passive),
+                (4, "", 10, 4, passive)], ref="RL",
+               graphics=led + [_poly([(10.16, 5.08), (3.81, 5.08), (3.81, 1.9)]),
+                               _poly([(10.16, -5.08), (3.81, -5.08), (3.81, -1.9), (1.9, 1.27)]),
+                               _poly([(-10.16, 5.08), (-6.35, 5.08), (-6.35, 1.27)]),
+                               _poly([(-10.16, -5.08), (-6.35, -5.08), (-6.35, -1.27)])]),
+        _block("SW_DIP_4", "4 switches: 1-8, 2-7, 3-6, 4-5", 15, -2, 2, contacts, ref="SW", graphics=levers),
+    ]
+
+
+def _tec_symbols():
+    """Symbols of the TEC sheet, with the pin numbers of the datasheets and of the original net list."""
+    supply, passive, logic, out = "power_in", "passive", "input", "output"
+    # Input pins are "input" and supply pins "power_in": the ERC of KiCad then reports a command or a supply that nothing
+    # drives, which the parity check cannot see on a part that the original board does not have.
+    # The controller keeps the pin order of the package, as on the original sheet: 1 to 14 down the left side, 28 to 15
+    # down the right side.  It makes the check pin by pin easy.
+    left = (("PLLPF", passive), ("RSLEW", passive), ("~{SDSYNC}", logic), ("CNTRL", logic), ("EAOUT", out),
+            ("FB", passive), ("AGND", supply), ("SS", passive), ("ILIM", passive), ("VSET", logic),
+            ("~{FAULT}", "open_collector"), ("VTHRM", logic), ("H/~{C}", "open_collector"), ("VTEC", out))
+    right = (("RT", passive), ("CT", passive), ("VREF", "power_out"), ("PDRVB", out), ("NDRVB", out), ("VDD", supply),
+             ("PGND", supply), ("NDRVA", out), ("PDRVA", out), ("CS+", passive), ("CS-", passive), ("ITEC", out),
+             ("TEC+", passive), ("TEC-", passive))
+    pins = [(i + 1, name, -14, 4 * i - 26, kind) for i, (name, kind) in enumerate(left)]
+    pins += [(28 - i, name, 14, 4 * i - 26, kind) for i, (name, kind) in enumerate(right)]
+    triangle = _poly([(-5.08, 5.08), (-5.08, -5.08), (5.08, 0), (-5.08, 5.08)], fill="background")
+    opamp = [_pin(3, "+", -7.62, 2.54, 0, etype=logic), _pin(2, "-", -7.62, -2.54, 0, etype=logic),
+             _pin(6, "~", 7.62, 0, 180, etype=out), _pin(7, "~", -2.54, 7.62, 270, length=3.81, etype=supply),
+             _pin(4, "~", -2.54, -7.62, 90, length=3.81, etype=supply)]
+    # Pins 1, 5 and 8 (offset trimming) are unused: hidden, but present so that the parity check finds them.
+    opamp += [_pin(n, "NC", 0, 0, 0, etype="no_connect", hidden=True) for n in (1, 5, 8)]
+    return [
+        _block("LTC1923_GN", "TEC controller, full bridge, SSOP-28 narrow", 12, -28, 28, pins),
+        _symbol("OPAMP_SO8", "U", "Single op-amp, SO-8: 2 -IN, 3 +IN, 4 V-, 6 OUT, 7 V+", [([triangle], opamp)]),
+        _block("LTC2053_MS8", "Instrumentation amplifier, MSOP-8; low EN enables it", 8, -7, 7,
+               [(3, "+IN", -10, -4, logic), (2, "-IN", -10, 4, logic), (7, "OUT", 10, 0, out),
+                (8, "V+", -4, -9, supply), (1, "EN", 4, -9, logic), (4, "V-", -4, 9, supply),
+                (5, "REF", 0, 9, logic), (6, "RG", 4, 9, passive)]),
+        _block("LTC1693_1", "Dual MOSFET driver, SO-8, 13.2 V maximum", 8, -8, 8,
+               [(1, "INA", -10, -6, logic), (2, "GNDA", -10, -2, supply), (3, "INB", -10, 2, logic),
+                (4, "GNDB", -10, 6, supply), (8, "VCCA", 10, -6, supply), (7, "OUTA", 10, -2, out),
+                (6, "VCCB", 10, 2, supply), (5, "OUTB", 10, 6, out)]),
+        _block("FDD8424H", "Half bridge, TO-252-4L: 1 S N, 2 G N, 3 S P, 4 G P, 5 common drain", 8, -8, 8,
+               [(3, "S P", -10, -6, passive), (4, "G P", -10, -2, logic), (2, "G N", -10, 2, logic),
+                (1, "S N", -10, 6, passive), (5, "D", 10, 0, passive)]),
+    ]
+
+
+def project_symbols():
+    """Symbols with no usable stock equivalent, as {name: node}.
+
+    Pin numbers are package pins from the datasheets cited in each comment; electrical types follow the KiCad ERC
+    conventions (power_in for supply pins, input for logic inputs, passive otherwise) so the ERC stays meaningful.
+    """
+    out = {}
+    # Rails without a stock power symbol: copy of the stock "+5V" drawing renamed (net name = Value = pin name).
+    for rail in CUSTOM_RAILS:
+        node = stock_symbol("+5V")
+        _rename_units(node, "+5V", rail)
+        node[1] = Str(rail)
+        _set_prop(node, "Value", rail)
+        _set_prop(node, "Description", f"Power symbol creates a global label with name \"{rail}\"")
+        for sub in find_all(node, "symbol"):
+            for p in find_all(sub, "pin"):
+                find(p, "name")[1] = Str(rail)
+        out[rail] = node
+    out.update({node[1]: node for node in _laser_supply_symbols() + _tec_symbols()})
+    return out
+
+
+def all_symbols():
+    """Every symbol of the project library as {name: node} (stock copies + project symbols), sorted by name."""
+    out = {name: stock_symbol(name) for name in STOCK}
+    out.update(project_symbols())
+    return dict(sorted(out.items()))
+
+
+def library_text():
+    """Full text of kicad/laser_driver.kicad_sym.
+
+    The version number is the KiCad 10 library format; the symbols are sorted by name so the file is stable from
+    one build to the next (clean git diff).
+    """
+    root = ["kicad_symbol_lib", ["version", "20251024"], ["generator", Str("laser_driver_build")],
+            ["generator_version", Str("1.0")]] + list(all_symbols().values())
+    return dump(root) + "\n"
+
+
+# ----------------------------------------------------------------------------------------------- geometry
+def geometry(node):
+    """Per-unit geometry of a library symbol node.
+
+    Returns {unit: {"pins": {number: (x, y, angle, name, etype, hidden)}, "bbox": (x0, y0, x1, y1)}} in symbol
+    space (mm, y up).  Unit 0 graphics (common to all units) are merged into every unit's bounding box.  The bbox
+    covers the drawing only (not the pin lines), because wires legitimately run up to the pin ends.
+    """
+    units, common, common_pins = {}, [], {}
+    name = node[1]
+    for sub in find_all(node, "symbol"):
+        tail = sub[1][len(name) + 1:].split("_")
+        unit, style = int(tail[0]), int(tail[1])
+        if style not in (0, 1):
+            continue          # De Morgan alternate body: not used on this board
+        pts, pins = [], {}
+        for g in sub[2:]:
+            if not isinstance(g, list):
+                continue
+            if g[0] == "pin":
+                at = find(g, "at")
+                pins[str(find(g, "number")[1])] = (float(at[1]), float(at[2]), int(float(at[3])), str(find(g, "name")[1]),
+                                                   g[1], find(g, "hide") is not None)
+            elif g[0] in ("rectangle",):
+                pts += [(float(find(g, "start")[1]), float(find(g, "start")[2])), (float(find(g, "end")[1]), float(find(g, "end")[2]))]
+            elif g[0] in ("polyline", "bezier"):
+                pts += [(float(p[1]), float(p[2])) for p in find(g, "pts")[1:]]
+            elif g[0] == "circle":
+                c, r = find(g, "center"), float(find(g, "radius")[1])
+                pts += [(float(c[1]) - r, float(c[2]) - r), (float(c[1]) + r, float(c[2]) + r)]
+            elif g[0] == "arc":
+                pts += [(float(find(g, k)[1]), float(find(g, k)[2])) for k in ("start", "mid", "end")]
+        if unit == 0:
+            common += pts
+            common_pins.update(pins)
+            continue
+        u = units.setdefault(unit, {"pins": {}, "pts": []})
+        u["pins"].update(pins)
+        u["pts"] += pts
+    out = {}
+    for unit, u in units.items():
+        pts = u["pts"] + common
+        if not pts:   # pin-only units (e.g. power symbol drawing in unit 0 only)
+            pts = [(p[0], p[1]) for p in u["pins"].values()]
+        xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+        out[unit] = {"pins": u["pins"], "bbox": (min(xs), min(ys), max(xs), max(ys))}
+    if not out and common:
+        xs, ys = [p[0] for p in common], [p[1] for p in common]
+        out[1] = {"pins": {}, "bbox": (min(xs), min(ys), max(xs), max(ys))}
+    for u in out.values():          # pins drawn in unit 0 belong to every unit (e.g. PWR_FLAG)
+        u["pins"].update(common_pins)
+    return out
+
+
+if __name__ == "__main__":
+    # Smoke test: print every symbol with its units and pins (useful when a stock symbol changes).
+    for n, s in all_symbols().items():
+        g = geometry(s)
+        print(n, {u: sorted(v["pins"]) for u, v in g.items()})
