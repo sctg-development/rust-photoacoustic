@@ -11,6 +11,7 @@ import re
 import subprocess
 import sys
 
+import footprints
 import sheet_boost
 import sheet_cell
 import sheet_converters
@@ -25,6 +26,7 @@ from schematic import PROJECT, Sheet, reset_uid, uid
 from sexp import dump
 
 KICAD = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "kicad")
+FOOTPRINTS = "/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints"
 KICAD_CLI = os.environ.get("KICAD_CLI", "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli")
 TITLE = "DTL digital laser / TEC driver"
 # Printed by the worksheet.  The drawing number is not given yet.
@@ -105,6 +107,11 @@ def build():
         "text_variables": {"AUTHOR": "SCTG Development"}}, indent=2) + "\n")
     write("sym-lib-table", f'(sym_lib_table (version 7)\n  (lib (name "{PROJECT}")(type "KiCad")'
           f'(uri "${{KIPRJMOD}}/{PROJECT}.kicad_sym")(options "")(descr "Project symbols"))\n)\n')
+    os.makedirs(os.path.join(KICAD, f"{PROJECT}.pretty"), exist_ok=True)
+    for name, text in footprints.all_texts().items():
+        write(os.path.join(f"{PROJECT}.pretty", f"{name}.kicad_mod"), text)
+    write("fp-lib-table", f'(fp_lib_table (version 7)\n  (lib (name "{PROJECT}")(type "KiCad")'
+          f'(uri "${{KIPRJMOD}}/{PROJECT}.pretty")(options "")(descr "Project footprints"))\n)\n')
     return errors
 
 
@@ -129,6 +136,33 @@ def export():
     write(netlist, re.sub(r'\(date "[^"]*"\)', '(date "")', text, count=1))
 
 
+def footprint_faults():
+    """Compares the pins of each symbol with the pads of its footprint, by number, and returns the faults as sentences.
+
+    A thermal pad without a pin, or a pin without a pad, is not seen by the ERC and would only show on the board.  Equal
+    numbers do not prove that the functions are the same: that needs the datasheet.
+    """
+    pins = {name: set(re.findall(r'\(number "([^"]+)"', dump(node))) for name, node in symlib.all_symbols().items()}
+    faults = []
+    for _, _, _, parts, _ in SHEETS:
+        for ref, part in parts().items():
+            if not part.footprint:
+                faults.append(f"{ref} has no footprint")
+                continue
+            library, name = part.footprint.split(":")
+            folder = KICAD if library == PROJECT else FOOTPRINTS
+            path = os.path.join(folder, f"{library}.pretty", f"{name}.kicad_mod")
+            if not os.path.exists(path):
+                faults.append(f"{ref}: unknown footprint {part.footprint}")
+                continue
+            with open(path, encoding="utf-8") as file:
+                # Pads without a number only hold the part or carry solder paste.
+                pads = set(re.findall(r'\(pad "([^"]+)"', file.read()))
+            if pins[part.sym] != pads:
+                faults.append(f"{ref}: pins and pads differ: {', '.join(sorted(pins[part.sym] ^ pads))}")
+    return faults
+
+
 def wiring_faults():
     """Returns the faults that KiCad found in its own reading of the drawing, as sentences.
 
@@ -145,6 +179,6 @@ def wiring_faults():
 if __name__ == "__main__":
     problems = build()
     export()
-    problems += wiring_faults()
+    problems += wiring_faults() + footprint_faults()
     print("\n".join(problems) or "drawing complete")
     sys.exit(1 if problems else 0)

@@ -21,7 +21,9 @@ python3 work/build.py     # needs KiCad 10 and numpy
 
 The sheets keep the arrangement, the references and the net names of the original drawing, with real wires, so that a
 person can check them side by side. The build stops when a pin is forgotten or when two nets would touch,
-and fails when KiCad itself reports a wiring fault.
+and fails when KiCad itself reports a wiring fault or when the pins of a symbol are not the pads of its footprint.
+
+The footprints missing from KiCad are drawn by `work/footprints.py` from the layout recommended by the manufacturer.
 
 ## Laser key
 

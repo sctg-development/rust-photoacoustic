@@ -2434,7 +2434,7 @@
 			(footprint "Package_TO_SOT_SMD:SOT-23-5")
 			(fields
 				(field
-					(name "MPN") "LTC2050HVIS5#TRMPBF")
+					(name "MPN") "LTC2050HVCS5#TRPBF")
 				(field
 					(name "Footprint") "Package_TO_SOT_SMD:SOT-23-5")
 				(field
@@ -2451,7 +2451,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "LTC2050HVIS5#TRMPBF")
+				(value "LTC2050HVCS5#TRPBF")
 			)
 			(property
 				(name "Sheetname")
@@ -2503,7 +2503,7 @@
 			(footprint "Package_TO_SOT_SMD:SOT-23-5")
 			(fields
 				(field
-					(name "MPN") "LTC2050HVIS5#TRMPBF")
+					(name "MPN") "LTC2050HVCS5#TRPBF")
 				(field
 					(name "Footprint") "Package_TO_SOT_SMD:SOT-23-5")
 				(field
@@ -2520,7 +2520,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "LTC2050HVIS5#TRMPBF")
+				(value "LTC2050HVCS5#TRPBF")
 			)
 			(property
 				(name "Sheetname")
@@ -4698,12 +4698,12 @@
 		(comp
 			(ref "RL2")
 			(value "CN024D05")
+			(footprint "laser_driver:Relay_SSR_Crydom_CN")
 			(fields
 				(field
 					(name "MPN") "CN024D05")
 				(field
-					(name "Footprint")
-				)
+					(name "Footprint") "laser_driver:Relay_SSR_Crydom_CN")
 				(field
 					(name "Datasheet")
 				)
@@ -4756,12 +4756,12 @@
 		(comp
 			(ref "RL3")
 			(value "CN024D05")
+			(footprint "laser_driver:Relay_SSR_Crydom_CN")
 			(fields
 				(field
 					(name "MPN") "CN024D05")
 				(field
-					(name "Footprint")
-				)
+					(name "Footprint") "laser_driver:Relay_SSR_Crydom_CN")
 				(field
 					(name "Datasheet")
 				)
@@ -9556,12 +9556,12 @@
 		(comp
 			(ref "L211")
 			(value "10u 10A")
+			(footprint "laser_driver:L_Bourns_SRP1265A")
 			(fields
 				(field
 					(name "MPN") "SRP1265A-100M")
 				(field
-					(name "Footprint")
-				)
+					(name "Footprint") "laser_driver:L_Bourns_SRP1265A")
 				(field
 					(name "Datasheet")
 				)
@@ -9616,12 +9616,12 @@
 		(comp
 			(ref "L212")
 			(value "2.2u 4A")
+			(footprint "laser_driver:L_Bourns_SRP4020TA")
 			(fields
 				(field
 					(name "MPN") "SRP4020TA-2R2M")
 				(field
-					(name "Footprint")
-				)
+					(name "Footprint") "laser_driver:L_Bourns_SRP4020TA")
 				(field
 					(name "Datasheet")
 				)
@@ -10716,11 +10716,13 @@
 		)
 		(comp
 			(ref "F211")
-			(value "10A slow")
+			(value "10A")
+			(footprint "Fuse:Fuseholder_Blade_Mini_Keystone_3568")
 			(fields
 				(field
-					(name "Footprint")
-				)
+					(name "MPN") "3568 + mini blade fuse 10 A")
+				(field
+					(name "Footprint") "Fuse:Fuseholder_Blade_Mini_Keystone_3568")
 				(field
 					(name "Datasheet")
 				)
@@ -10732,6 +10734,10 @@
 				(lib "laser_driver")
 				(part "Fuse")
 				(description "Fuse")
+			)
+			(property
+				(name "MPN")
+				(value "3568 + mini blade fuse 10 A")
 			)
 			(property
 				(name "Sheetname")
@@ -11023,10 +11029,12 @@
 		(comp
 			(ref "L6")
 			(value "100u")
+			(footprint "Inductor_SMD:L_Bourns_SRP1770TA_16.9x16.9mm")
 			(fields
 				(field
-					(name "Footprint")
-				)
+					(name "MPN") "SRP1770TA-101M")
+				(field
+					(name "Footprint") "Inductor_SMD:L_Bourns_SRP1770TA_16.9x16.9mm")
 				(field
 					(name "Datasheet")
 				)
@@ -11038,6 +11046,10 @@
 				(lib "laser_driver")
 				(part "L")
 				(description "Inductor")
+			)
+			(property
+				(name "MPN")
+				(value "SRP1770TA-101M")
 			)
 			(property
 				(name "Sheetname")
@@ -18159,11 +18171,11 @@
 		)
 		(comp
 			(ref "U333")
-			(value "PCM5102A")
+			(value "PCM5100A")
 			(footprint "Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm")
 			(fields
 				(field
-					(name "MPN") "PCM5102APWR")
+					(name "MPN") "PCM5100APWR")
 				(field
 					(name "Footprint") "Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm")
 				(field
@@ -18180,7 +18192,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "PCM5102APWR")
+				(value "PCM5100APWR")
 			)
 			(property
 				(name "Sheetname")
@@ -19264,12 +19276,12 @@
 		(comp
 			(ref "L401")
 			(value "2.2u 4A")
+			(footprint "laser_driver:L_Bourns_SRP4020TA")
 			(fields
 				(field
 					(name "MPN") "SRP4020TA-2R2M")
 				(field
-					(name "Footprint")
-				)
+					(name "Footprint") "laser_driver:L_Bourns_SRP4020TA")
 				(field
 					(name "Datasheet")
 				)
@@ -19324,12 +19336,12 @@
 		(comp
 			(ref "L402")
 			(value "4.7u 13A")
+			(footprint "laser_driver:L_Bourns_SRP1265A")
 			(fields
 				(field
 					(name "MPN") "SRP1265A-4R7M")
 				(field
-					(name "Footprint")
-				)
+					(name "Footprint") "laser_driver:L_Bourns_SRP1265A")
 				(field
 					(name "Datasheet")
 				)
@@ -21080,12 +21092,12 @@
 		(comp
 			(ref "L431")
 			(value "2.2u 4A")
+			(footprint "laser_driver:L_Bourns_SRP4020TA")
 			(fields
 				(field
 					(name "MPN") "SRP4020TA-2R2M")
 				(field
-					(name "Footprint")
-				)
+					(name "Footprint") "laser_driver:L_Bourns_SRP4020TA")
 				(field
 					(name "Datasheet")
 				)
@@ -21140,12 +21152,12 @@
 		(comp
 			(ref "L432")
 			(value "47u 6.5A")
+			(footprint "laser_driver:L_Bourns_SRP1265A")
 			(fields
 				(field
 					(name "MPN") "SRP1265A-470M")
 				(field
-					(name "Footprint")
-				)
+					(name "Footprint") "laser_driver:L_Bourns_SRP1265A")
 				(field
 					(name "Datasheet")
 				)

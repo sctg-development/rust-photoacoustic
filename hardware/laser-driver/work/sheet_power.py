@@ -26,8 +26,9 @@ def power_parts():
     add("J7", "Conn_4", "12 V INPUT", MPC4)
     add("J8", "Conn_4", "12 V OUTPUT", MPC4)
     # Everything at its maximum takes 8.6 A: laser 1.7, its TEC 1.5, gas cell 2.5, Raspberry Pi 2.4, the rest 0.5.  In normal
-    # use it is about 6 A.  Slow, because of the 2200 uF.
-    add("F211", "Fuse", "10A slow", "")
+    # use it is about 6 A.  The current that fills the 2200 uF is not checked: look at it at first power-up.
+    # A mini car fuse in its holder: found everywhere, and changed without a soldering iron.
+    add("F211", "Fuse", "10A", "Fuse:Fuseholder_Blade_Mini_Keystone_3568", MPN="3568 + mini blade fuse 10 A")
     add("D5", "TVS", "SMBJ15A", "Diode_SMD:D_SMB", MPN="SMBJ15A")
     add("D2", "D_Schottky", "1N5819", "Diode_SMD:D_SOD-123", MPN="1N5819HW-7-F")
     for ref in ("D3", "D4"):
@@ -37,7 +38,8 @@ def power_parts():
     for ref in ("C5", "C12", "C57", "C60"):
         add(ref, "C", "100n", C0805)
     # Keeps the current pulses of the TEC bridge out of the 12 V of the laser and of the amplifiers.
-    add("L6", "L", "100u", "")
+    # Same value as the original toroid (100 uH, 5 A), but surface mounted and shielded.
+    add("L6", "L", "100u", "Inductor_SMD:L_Bourns_SRP1770TA_16.9x16.9mm", MPN="SRP1770TA-101M")
     add("RL1", "G5LE", "G5LE-1 DC12", "Relay_THT:Relay_SPDT_Omron-G5LE-1", MPN="G5LE-1 DC12")
     add("Q1", "BS170", "BS170", "Package_TO_SOT_THT:TO-92_Inline", MPN="BS170")
     # Its tab is on ground, so it can be screwed to the housing without insulation, unlike U36 and Q2.

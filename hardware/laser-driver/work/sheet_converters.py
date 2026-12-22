@@ -59,7 +59,8 @@ def converter_parts():
             add(upper, "R", upper_value, R0805, Tolerance="0.1 %")
             add(lower, "R", lower_value, R0805, Tolerance="0.1 %")
             add(capacitor, "C", "100n", C0603)
-    add("U333", "PCM5102_TSSOP20", "PCM5102A", "Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm", MPN="PCM5102APWR")
+    # The PCM5102A has the same pins and less noise (112 dB, not 100): fit it instead if the modulation is too noisy.
+    add("U333", "PCM5102_TSSOP20", "PCM5100A", "Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm", MPN="PCM5100APWR")
     add("U334", "74AHCT541_TSSOP20", "74AHCT541", "Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm", MPN="SN74AHCT541PWR")
     for ref, value in (("R345", "3.9k"), ("R346", "2.2k"), ("R347", "10k"), ("R348", "10k"), ("R349", "10k"),
                        ("R350", "10k"), ("R353", "4.7k"), ("R354", "4.7k"), ("R355", "10k"), ("R356", "20k")):

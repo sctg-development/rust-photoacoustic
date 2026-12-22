@@ -40,10 +40,9 @@ def boost_parts():
     # The package with visible leads, not the QFN: it can be inspected and replaced by hand.
     add("U211", "TPS55340_PWP", "TPS55340",
         "Package_SO:Texas_HTSSOP-14-1EP_4.4x5mm_P0.65mm_EP3.4x5mm_Mask3.155x3.255mm_ThermalVias", MPN="TPS55340PWPR")
-    # The library has no footprint for these two coils: to be drawn from their datasheets, not replaced by a close one.
     # Its saturation current is above the highest current limit of U211 (7.75 A): it survives a short circuit.
-    add("L211", "L", "10u 10A", "", MPN="SRP1265A-100M")
-    add("L212", "L", "2.2u 4A", "", MPN="SRP4020TA-2R2M")
+    add("L211", "L", "10u 10A", "laser_driver:L_Bourns_SRP1265A", MPN="SRP1265A-100M")
+    add("L212", "L", "2.2u 4A", "laser_driver:L_Bourns_SRP4020TA", MPN="SRP4020TA-2R2M")
     # 40 V for 15 V: the ringing of the switch node adds several volts.
     add("D211", "D_Schottky", "B540C", "Diode_SMD:D_SMC", MPN="B540C-13-F")
     # 50 V parts on purpose: a ceramic capacitor loses a large part of its value close to its rated voltage.

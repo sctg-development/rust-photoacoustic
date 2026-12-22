@@ -64,8 +64,9 @@ def current_source_parts():
     for ref, value in (("C9", "100n"), ("C11", "100n"), ("C127", "100n"), ("C10", "100n"), ("C6", "1n"), ("C8", "1n"),
                        ("C40", "1u"), ("C13", "10n")):
         add(ref, "C", value, C0805)
-    add("U56", "OPAMP_SOT23_5", "LTC2050HV", SOT23_5, "LTC2050HVIS5#TRMPBF")
-    add("U57", "OPAMP_SOT23_5", "LTC2050HV", SOT23_5, "LTC2050HVIS5#TRMPBF")
+    # The 0 to 70 C version is enough inside the instrument, and easy to find.
+    add("U56", "OPAMP_SOT23_5", "LTC2050HV", SOT23_5, "LTC2050HVCS5#TRPBF")
+    add("U57", "OPAMP_SOT23_5", "LTC2050HV", SOT23_5, "LTC2050HVCS5#TRPBF")
     add("U21", "OPAMP_SOT23_5", "OPA237NA", SOT23_5, "OPA237NA/250E4")
     add("U28", "OPAMP_SOT23_5", "OPA237NA", SOT23_5, "OPA237NA/250E4")
     add("Q2", "NMOS_GDS", "IRLB3034", TO220, "IRLB3034PBF")
@@ -298,10 +299,9 @@ def laser_supply_parts():
         add(ref, "BS170", "BS170", "Package_TO_SOT_THT:TO-92_Inline", "BS170")
     # Low threshold: it must close fully with the 5 V of the logic, less the drop of the key.
     add("Q212", "NMOS_GSD", "AO3400A", "Package_TO_SOT_SMD:SOT-23", "AO3400A")
-    # In-line package with its own pad spacing: the footprint must be drawn from the datasheet, none is given so that a
-    # wrong one cannot be used by mistake.
+    # Their control input accepts 3 to 12 V: R122 and R123 take about half of the 12 V supply, which leaves about 6 V.
     for ref in ("RL2", "RL3"):
-        add(ref, "SSR_DC", "CN024D05", "", "CN024D05")
+        add(ref, "SSR_DC", "CN024D05", "laser_driver:Relay_SSR_Crydom_CN", "CN024D05")
     # Protects the board and the cable, not the laser: a fuse is far slower than the time that destroys a laser.
     add("FU1", "Fuse", "2A", "Fuse:Fuse_1812_4532Metric")
     # Its stand-off voltage must be above the laser voltage, or it would take a part of the laser current unseen.

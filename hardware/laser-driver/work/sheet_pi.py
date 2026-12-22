@@ -43,9 +43,8 @@ def pi_parts():
 
     add("U401", "TPS54531_DDA", "TPS54531",
         "Package_SO:Texas_HTSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.4x3.1mm_ThermalVias", MPN="TPS54531DDAR")
-    # No footprint in the library for these two coils, as for L211 and L212.
-    add("L401", "L", "2.2u 4A", "", MPN="SRP4020TA-2R2M")
-    add("L402", "L", "4.7u 13A", "", MPN="SRP1265A-4R7M")
+    add("L401", "L", "2.2u 4A", "laser_driver:L_Bourns_SRP4020TA", MPN="SRP4020TA-2R2M")
+    add("L402", "L", "4.7u 13A", "laser_driver:L_Bourns_SRP1265A", MPN="SRP1265A-4R7M")
     add("D401", "D_Schottky", "B540C", "Diode_SMD:D_SMC", MPN="B540C-13-F")
     for ref in ("C401", "C402", "C403"):
         add(ref, "C", "10u 50V", C1210, Dielectric="X7R")

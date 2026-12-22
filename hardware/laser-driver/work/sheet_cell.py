@@ -47,9 +47,8 @@ def cell_parts():
     add("Q433", "NMOS_GSD", "AO3400A", "Package_TO_SOT_SMD:SOT-23", MPN="AO3400A")
     for ref in ("D431", "D432"):
         add(ref, "D_Schottky", "B540C", "Diode_SMD:D_SMC", MPN="B540C-13-F")
-    # No footprint in the library for these two coils, as for L401 and L402.
-    add("L431", "L", "2.2u 4A", "", MPN="SRP4020TA-2R2M")
-    add("L432", "L", "47u 6.5A", "", MPN="SRP1265A-470M")
+    add("L431", "L", "2.2u 4A", "laser_driver:L_Bourns_SRP4020TA", MPN="SRP4020TA-2R2M")
+    add("L432", "L", "47u 6.5A", "laser_driver:L_Bourns_SRP1265A", MPN="SRP1265A-470M")
     for ref in ("C431", "C432", "C434", "C435"):
         add(ref, "C", "10u 50V", C1210, Dielectric="X7R")
     # Its series resistance damps L431, like C404 on the page of the Raspberry Pi.
