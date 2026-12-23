@@ -4,56 +4,7 @@
  */
 
 export interface paths {
-    "/{_path}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        /** Answers to OPTIONS requests */
-        options: operations["options"];
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/login": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * User Login
-         * @description This function is an API endpoint that allows a user to log in without oauth. It is tagged with "login" for OpenAPI documentation. <br>
-         *
-         *     ## Parameters
-         *
-         *     - `request`: The request data, which includes the user's username and password.  <br>
-         *
-         *     ## Returns
-         *
-         *     If successful, this function returns a `Json<LoginReply>` object, which includes the user's information and access token.  <br> If the user is not authorized, this function returns a `status::Unauthorized` error.  <br>
-         *
-         *     ## Errors
-         *
-         *     This function will return an error if the user is not authorized or if the system is in maintenance mode.
-         */
-        post: operations["login"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/login-options": {
+    "/api/config": {
         parameters: {
             query?: never;
             header?: never;
@@ -61,32 +12,37 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Login Options
-         * @description This is called by the client for knowing the Oauth2 provider(s) available You must provide a list of Oauth2 providers in the `oauth2.toml` config file The config file can be overridden by the `OAUTH2_CONFIG_FILE` environment variable
+         * @description Get the current application configuration
          *
-         *     This function is an API endpoint that is called by the client to get the list of available OAuth2 providers. The list of providers is defined in the `oauth2.toml` config file, which can be overridden by the `OAUTH2_CONFIG_FILE` environment variable. It is tagged with "login" for OpenAPI documentation.
+         *     **Endpoint:** `GET /api/config`
          *
-         *     ## Limitations
+         *     Returns the complete application configuration as JSON, including all sections: - Visualization server settings - Data acquisition configuration - Modbus TCP server settings - Photoacoustic measurement parameters - User access and permissions - Processing pipeline configuration - OAuth2/OIDC provider settings
          *
-         *     It needs to be completed for mapping the username and email from the OAuth2 provider to the SCTGDesk user.
+         *     This endpoint is useful for: - Administrative configuration review - Configuration validation and debugging - Dynamic configuration discovery by client applications - Configuration backup and documentation
          *
-         *     ## Parameters
+         *     ### Authentication
          *
-         *     - none
+         *     This endpoint requires a valid JWT bearer token in the Authorization header with administrative privileges. The token must have the `admin:api` scope.
          *
-         *     ## Returns
+         *     ### Security Considerations
          *
-         *     If successful, this function returns a `Json<Vec<String>>` object, which includes the list of available OAuth2 providers.  <br> If the config file is not found or cannot be read, this function returns a `status::Unauthorized` error.  <br>
+         *     **⚠️ WARNING:** This endpoint exposes sensitive configuration data including: - HMAC secrets and cryptographic keys - Database connection strings - Internal service URLs and credentials - User password hashes
          *
-         *     ## Errors
+         *     Access should be restricted to trusted administrators only.
          *
-         *     This function will return an error if the system is in maintenance mode, or if the config file is not found or cannot be read.
+         *     ### Returns
          *
-         *     # Example
+         *     Returns a JSON response containing the complete `Config` structure with all configuration sections populated according to the current application state.
          *
-         *     GET /api/login-options
+         *     ### Response Structure
+         *
+         *     ```json { "visualization": { "enabled": true, "port": 8080, "address": "127.0.0.1", "hmac_secret": "...", "rs256_public_key_path": null }, "acquisition": { "enabled": true, "interval_ms": 1000 }, "modbus": { "enabled": false, "port": 502, "address": "127.0.0.1" }, "photoacoustic": { "input_device": null, "input_file": null, "frequency": 1000.0, "bandwidth": 100.0, "frame_size": 1024, "averages": 10 }, "access": { "users": [...], "clients": [...], "duration": 86400, "iss": "LaserSmartServer" }, "processing": { "enabled": true, "result_buffer_size": 1000, "default_graph": {...}, "performance": {...} }, "generix": { "provider": "generix", "api_base_url": "https://localhost:8080", "client_id": "LaserSmartClient", "scope": "openid email profile read:api write:api", ... } } ```
+         *
+         *     ### Error Responses
+         *
+         *     - `401 Unauthorized`: Missing or invalid JWT token - `403 Forbidden`: Token lacks required `admin:api` scope - `500 Internal Server Error`: Server error accessing configuration
          */
-        get: operations["login_options"];
+        get: operations["get_config"];
         put?: never;
         post?: never;
         delete?: never;
@@ -95,7 +51,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/ab": {
+    "/api/config.schema.json": {
         parameters: {
             query?: never;
             header?: never;
@@ -103,242 +59,15 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Get the User's Legacy Address Book
-         * @description This function is an API endpoint that allows an authenticated user to retrieve their legacy address book. <br> The Legacy Address Book is the address book that was used in the previous version of SCTGDesk. <br> Rustdesk client uses the legacy address book if it cannot find the new one <br> It is tagged with "address book legacy" for OpenAPI documentation.
+         * @description Get the configuration schema
          *
-         *     ## Parameters
+         *     **Endpoint:** `GET /api/config.schema.json`
          *
-         *     - none
+         *     Returns the JSON schema for the application configuration, which defines the structure and validation rules for the configuration data.
          *
-         *     ## Returns
-         *
-         *     If successful, this function returns a `Json<AbGetResponse>` object, which includes the legacy address book information.  <br> If the user is not authorized, this function returns a `status::Unauthorized` error.  <br>
-         *
-         *     ## Errors
-         *
-         *     This function will return an error if the user is not authorized.
+         *     This endpoint is useful for: - Client applications to validate configuration data - Documentation of configuration structure
          */
-        get: operations["ab_get"];
-        put?: never;
-        /** @description Set the user's address book */
-        post: operations["ab"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/ab/get": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Get the User's Address Book
-         * @description This function is an API endpoint that allows an authenticated user to retrieve their address book. It is tagged with "address book" for OpenAPI documentation.
-         *
-         *     ## Parameters
-         *
-         *     - none
-         *
-         *     ## Returns
-         *
-         *     If successful, this function returns a `Json<AbGetResponse>` object, which includes the address book information.  <br> If the user is not authorized, this function returns a `status::Unauthorized` error.  <br>
-         *
-         *     ## Errors
-         *
-         *     This function will return an error if the user is not authorized.
-         *
-         *     # Example
-         *
-         *     POST /api/ab/get
-         */
-        post: operations["ab_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/currentUser": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Get the Current User
-         * @description This function is an API endpoint that allows an authenticated user to retrieve their current user information. It is tagged with "user" for OpenAPI documentation.
-         *
-         *     ## Parameters
-         *
-         *     - `request`: The request data, which includes the current user information.  <br>
-         *
-         *     ## Returns
-         *
-         *     If successful, this function returns a `Json<CurrentUserResponse>` object, which includes the current user information.  <br> If the user is not authorized, this function returns a `status::Unauthorized` error.  <br>
-         *
-         *     ## Errors
-         *
-         *     This function will return an error if the system is in maintenance mode, or if the user is not authorized.
-         */
-        post: operations["current_user"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/audit": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** @description Audit */
-        post: operations["audit"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/logout": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Log the User Out
-         * @description This function is an API endpoint that allows an authenticated user to log out. It is tagged with "login" for OpenAPI documentation.
-         *
-         *     ## Parameters
-         *
-         *     - `request`: The request data, which includes the current user information.  <br>
-         *
-         *     ## Returns
-         *
-         *     If successful, this function returns a `Json<LogoutReply>` object, which includes a success message.  <br> If the user is not authorized, this function returns a `status::Unauthorized` error.  <br>
-         *
-         *     ## Errors
-         *
-         *     This function will return an error if the system is in maintenance mode, or if the user is not authorized.
-         */
-        post: operations["logout"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/heartbeat": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Heartbeat
-         * @description This function is an API endpoint that is frequently hit by the client at the /api/heartbeat endpoint. It updates the `last_online` field of the peer. It is tagged with "peer" for OpenAPI documentation.
-         *
-         *     ## Parameters
-         *
-         *     - `request`: The request data, which includes the heartbeat information.
-         *
-         *     ## Returns
-         *
-         *     This function always returns a `String` with the message "OK".  <br>
-         *
-         *     ## Errors
-         *
-         *     This function will return an error if the system is in maintenance mode.
-         */
-        post: operations["heartbeat"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/sysinfo": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Set the System Info
-         * @description This function is an API endpoint that allows a connected client to update its system information. It is tagged with "peer" for OpenAPI documentation.
-         *
-         *     ## Parameters
-         *
-         *     - `request`: The request data, which includes the system information.
-         *
-         *     ## Returns
-         *
-         *     If successful, this function returns a `String` with the message "SYSINFO_UPDATED".  <br> If the system info is not found, this function returns a `String` with the message "ID_NOT_FOUND".  <br>
-         *
-         *     ## Errors
-         *
-         *     This function will return an error if the system is in maintenance mode, or if the system info is not found.
-         */
-        post: operations["sysinfo"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/groups": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get the List of Groups
-         * @description This function is an API endpoint that allows an authenticated admin to retrieve a paginated list of groups. It is tagged with "group" for OpenAPI documentation.
-         *
-         *     ## Parameters
-         *
-         *     - `current`: The current page number.
-         *
-         *     - `pageSize`: The number of groups per page.
-         *
-         *     ## Returns
-         *
-         *     If successful, this function returns a `Json<GroupsResponse>` object, which includes a success message, the total number of groups, and the list of groups.  <br> If no groups are found, this function returns a `status::NotFound` error.  <br>
-         *
-         *     ## Errors
-         *
-         *     This function will return an error if the system is in maintenance mode, or if no groups are found.
-         *
-         *     # Example
-         *
-         *     GET /api/groups?current=1&pageSize=10
-         */
-        get: operations["groups"];
+        get: operations["get_config_schema"];
         put?: never;
         post?: never;
         delete?: never;
@@ -347,7 +76,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/group/{guid}": {
+    "/api/config/visualization/output": {
         parameters: {
             query?: never;
             header?: never;
@@ -355,118 +84,13 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Get a Group
-         * @description This function is an API endpoint that allows an authenticated admin to retrieve a group. It is tagged with "group" for OpenAPI documentation.
+         * @description Get the visualization.output configuration
          *
-         *     ## Parameters
+         *     **Endpoint:** `GET /api/config/visualization/output`
          *
-         *     - `guid`: The GUID of the group to retrieve.
-         *
-         *     ## Returns
-         *
-         *     If successful, this function returns a `Json<Group>` object If the group is not found, this function returns a `status::NotFound` error.
+         *     Returns the current visualization output configuration
          */
-        get: operations["group_get"];
-        put?: never;
-        post?: never;
-        /**
-         * Delete a group
-         * @description This function is an API endpoint that allows an authenticated admin to delete a group. It is tagged with "group" for OpenAPI documentation.
-         *
-         *     ## Parameters
-         *
-         *     - `guid`: The GUID of the group to retrieve.
-         *
-         *     ## Returns
-         */
-        delete: operations["group_delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/group": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Update a group
-         * @description This function is an API endpoint that allows an authenticated admin to update a group.<br> Todo allow to use different team
-         *
-         *     ## Parameters
-         *
-         *     - `guid`: The request data, which includes the details of the group to be updated.  <br>
-         *
-         *     ## Returns
-         *
-         *     If successful, this function returns a `Json<UsersResponse>` object, which includes a success message, the total number of groups, and the list of groups.  <br>
-         */
-        put: operations["group_update"];
-        /**
-         * Add a Group
-         * @description This function is an API endpoint that allows an authenticated admin to add a new group. It is tagged with "group" for OpenAPI documentation..<br> Todo allow to use different team
-         *
-         *     ## Parameters
-         *
-         *     - `request`: The request data, which includes the details of the group to be added.  <br>
-         *
-         *     ## Returns
-         *
-         *     If successful, this function returns a `Json<UsersResponse>` object, which includes a success message, the total number of groups, and the list of groups.  <br> If the admin is not authorized, this function returns a `status::Unauthorized` error.  <br>
-         *
-         *     ## Errors
-         *
-         *     This function will return an error if the system is in maintenance mode, or if the admin is not authorized.
-         *
-         *     # Example
-         *
-         *     POST /api/group {"name":"new group","password":"string","confirm-password":"string","email":"string","is_admin":false,"group_name":"string"}
-         */
-        post: operations["group_add"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/user-list": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get the List of Users
-         * @description This function is an API endpoint that allows an authenticated admin to retrieve a paginated list of users. It is tagged with "user" for OpenAPI documentation.
-         *
-         *     ## Parameters
-         *
-         *     - `current`: The current page number.
-         *
-         *     - `pageSize`: The number of users per page.
-         *
-         *     - `email`: The email to filter the users by.
-         *
-         *     - `name`: The name to filter the users by.
-         *
-         *     ## Returns
-         *
-         *     If successful, this function returns a `Json<UserList>` object, which includes a success message, the total number of users, and the list of users.  <br> If no users are found, this function returns a `status::NotFound` error.  <br>
-         *
-         *     ## Errors
-         *
-         *     This function will return an error if the system is in maintenance mode, or if no users are found.
-         *
-         *     # Example
-         *
-         *     GET /api/user-list?current=1&pageSize=10&email=test@test.com&name=Test
-         */
-        get: operations["users"];
+        get: operations["get_visualization_output"];
         put?: never;
         post?: never;
         delete?: never;
@@ -475,7 +99,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/users": {
+    "/api/graph-statistics": {
         parameters: {
             query?: never;
             header?: never;
@@ -483,24 +107,29 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Get Users for client
-         * @description This function is an API endpoint that retrieves all users.
+         * @description Get processing graph statistics
          *
-         *     ## Parameters
+         *     **Endpoint:** `GET /api/graph-statistics`
          *
-         *     - `current`: The current page number for pagination. This parameter is currently unused.
+         *     Returns comprehensive statistics about the processing graph including: - Overall graph performance metrics - Individual node statistics - Execution timing information - Graph structure details
          *
-         *     - `pageSize`: The number of items per page for pagination. This parameter is currently unused.
+         *     ### Authentication
          *
-         *     - `accessible`: A boolean value indicating whether the user is accessible. This parameter is currently unused.
+         *     This endpoint requires a valid JWT bearer token in the Authorization header. The token must have the appropriate scope for API access.
          *
-         *     - `status`: The status of the user. This parameter is currently unused.
+         *     ### Returns
          *
-         *     ## Returns
+         *     Returns a JSON response containing `ProcessingGraphStatistics` with: - `node_statistics`: HashMap of node ID to performance statistics - `total_executions`: Total number of graph executions - `total_graph_processing_time`: Cumulative processing time - `average_graph_processing_time`: Average time per execution - `fastest_graph_execution`: Fastest recorded execution - `worst_graph_execution`: Slowest recorded execution - `active_nodes`: Number of active nodes in the graph - `connections_count`: Number of connections between nodes
          *
-         *     If successful, this function returns a `Json<UserList>` object containing the users.
+         *     ### Example Response
+         *
+         *     ```json { "node_statistics": { "input": { "node_id": "input", "node_type": "input", "frames_processed": 1000, "total_processing_time": "PT1.234S", "average_processing_time": "PT0.001234S", "fastest_processing_time": "PT0.0008S", "worst_processing_time": "PT0.002S" } }, "total_executions": 1000, "total_graph_processing_time": "PT5.678S", "average_graph_processing_time": "PT0.005678S", "fastest_graph_execution": "PT0.003S", "worst_graph_execution": "PT0.012S", "active_nodes": 4, "connections_count": 3 } ```
+         *
+         *     ### Error Responses
+         *
+         *     - `401 Unauthorized`: Missing or invalid JWT token - `403 Forbidden`: Token lacks required scope - `404 Not Found`: No processing is currently active - `500 Internal Server Error`: Server error accessing statistics
          */
-        get: operations["users_client"];
+        get: operations["get_graph_statistics"];
         put?: never;
         post?: never;
         delete?: never;
@@ -509,59 +138,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/user": {
+    "/api/graph": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get?: never;
         /**
-         * Update user
-         * @description This function is an API endpoint that updates a user.<br> Normal user can only update themselves, admin can update any user.<br>
+         * @description Get processing graph information
          *
-         *     ## Parameters
+         *     **Endpoint:** `GET /api/graph`
          *
-         *     - `request`: A JSON object containing the updated user information.
+         *     Returns a JSON object representing the current processing graph structure including nodes, connections, execution order, and topology information.
          *
-         *     ## Returns
+         *     ### Authentication
          *
-         *     If successful, this function returns a `Json<UsersResponse>` object containing the updated user information.
+         *     This endpoint requires a valid JWT bearer token in the Authorization header. The token must have the appropriate scope for API access.
+         *
+         *     ### Returns
+         *
+         *     Returns a JSON response containing `SerializableProcessingGraph` with: - `nodes`: Array of all processing nodes with their configurations - `connections`: Array of connections between nodes - `execution_order`: Topological order of node execution - `input_node`: ID of the designated input node - `output_node`: ID of the designated output node - `statistics`: Current performance statistics for the graph
+         *
+         *     ### Error Responses
+         *
+         *     - `401 Unauthorized`: Missing or invalid JWT token - `403 Forbidden`: Token lacks required scope - `404 Not Found`: No processing graph is currently available - `500 Internal Server Error`: Server error accessing graph data
          */
-        put: operations["user_update"];
-        /**
-         * Add user
-         * @description This function is an API endpoint that adds a new user.
-         *
-         *     ## Parameters
-         *
-         *     - `request`: A JSON object containing the new user information.
-         *
-         *     ## Returns
-         *
-         *     If successful, this function returns a `Json<UsersResponse>` object containing the updated user information.
-         */
-        post: operations["user_add"];
-        /**
-         * Delete user
-         * @description This function is an API endpoint that deletes a user.
-         *
-         *     ## Parameters
-         *
-         *     - `request`: A JSON object containing the list of users to delete.
-         *
-         *     ## Returns
-         *
-         *     If successful, this function returns a `Json<UsersResponse>` object containing the number of users deleted.
-         */
-        delete: operations["user_delete"];
+        get: operations["get_graph"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/enable-users": {
+    "/api/graph/config": {
         parameters: {
             query?: never;
             header?: never;
@@ -571,25 +183,50 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Enable users
-         * @description This function is an API endpoint that enables or disables users.
+         * @description Post new node configuration
          *
-         *     ## Parameters
+         *     **Endpoint:** `POST /api/graph/config`
          *
-         *     - `request`: A JSON object containing the list of users to enable or disable.
+         *     This endpoint allows updating the configuration of processing nodes that support hot-reloading. The configuration changes are applied to the shared configuration state and will be automatically detected by the background monitoring thread for hot-reload without requiring a restart.
          *
-         *     ## Returns
+         *     ### Request Body
          *
-         *     If successful, this function returns a `Json<UsersResponse>` object containing the updated user information.
+         *     The request body must be a valid JSON object conforming to the `NodeConfig` schema:
+         *
+         *     ```json { "id": "node_id", "node_type": "filter", "parameters": { "cutoff_frequency": 1000.0, "filter_type": "lowpass" } } ```
+         *
+         *     ### Validation Process
+         *
+         *     The endpoint performs the following validation steps in order:
+         *
+         *     1. **Processing graph availability**: Verifies that a processing graph is currently loaded 2. **Node existence**: Confirms the specified `node_id` exists in the active processing graph 3. **Hot-reload support**: Validates that the target node supports hot-reloading via `supports_hot_reload` flag 4. **Configuration presence**: Ensures the node exists in the shared configuration state 5. **Parameter merging**: Intelligently merges new parameters with existing configuration: - If both existing and new parameters are JSON objects: performs key-by-key merging - If existing parameters are not an object: replaces entirely with new parameters - If new parameters are not an object: replaces existing parameters entirely
+         *
+         *     ### Configuration Update Behavior
+         *
+         *     - **Merge strategy**: New parameter values overwrite existing ones with the same key - **Preservation**: Existing parameters not specified in the request are preserved - **Atomic update**: Configuration changes are applied atomically within a write lock - **Hot-reload trigger**: Changes are automatically detected by the monitoring thread
+         *
+         *     ### Authentication
+         *
+         *     This endpoint requires a valid JWT bearer token in the Authorization header. The token must have the `admin:api` scope for API access.
+         *
+         *     ### Returns
+         *
+         *     Returns a JSON response containing the complete updated node parameters after merging:
+         *
+         *     ```json { "cutoff_frequency": 1000.0, "filter_type": "lowpass", "existing_param": "preserved_value" } ```
+         *
+         *     ### Error Responses
+         *
+         *     - `400 Bad Request`: - No processing graph is currently available - Node with the specified ID does not exist in the processing graph - Node does not support hot reloading - Node not found in configuration state - Invalid JSON structure in request body - `401 Unauthorized`: Missing or invalid JWT token - `403 Forbidden`: Token lacks required `admin:api` scope - `500 Internal Server Error`: Server error processing the request or configuration lock failure
          */
-        post: operations["user_enable"];
+        post: operations["post_node_config"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/peers": {
+    "/api/system/stats": {
         parameters: {
             query?: never;
             header?: never;
@@ -597,26 +234,25 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Get Peers
-         * @description This function is an API endpoint that retrieves the list of all peers in the network. It is tagged with "peer" for OpenAPI documentation.
+         * @description Get current system statistics
          *
-         *     ## Parameters
+         *     **Endpoint:** `GET /api/system/stats`
          *
-         *     - none
+         *     Returns current system resource usage including: - CPU usage percentage - Memory consumption (physical and virtual) - Thread count - System uptime information
          *
-         *     ## Returns
+         *     ### Authentication
          *
-         *     If successful, this function returns a `Json<PeersResponse>` object, which includes a success message, the total number of peers, and the list of peers.  <br> If no peers are found, this function returns a `status::NotFound` error.  <br>
+         *     This endpoint requires a valid JWT bearer token in the Authorization header.
          *
-         *     ## Errors
+         *     ### Returns
          *
-         *     This function will return an error if the system is in maintenance mode, or if no peers are found.
+         *     Returns JSON response containing `SystemStats` with current system metrics.
          *
-         *     # Example
+         *     ### Example Response
          *
-         *     GET /api/peers
+         *     ```json { "cpu_usage_percent": 25.4, "memory_usage_mb": 512, "virtual_memory_mb": 1024, "thread_count": 8, "total_cpu_cores": 4, "available_memory_mb": 3584, "uptime_seconds": 86400, "process_uptime_seconds": 3600, "timestamp": 1640995200 } ```
          */
-        get: operations["peers"];
+        get: operations["get_system_stats"];
         put?: never;
         post?: never;
         delete?: never;
@@ -625,7 +261,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/peers/count/{platform}": {
+    "/api/system/health": {
         parameters: {
             query?: never;
             header?: never;
@@ -633,18 +269,29 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Count Peers per platform
-         * @description This function is an API endpoint that retrieves the count of peers per platform. It is tagged with "peer" for OpenAPI documentation.
+         * @description Get comprehensive system health report
          *
-         *     ## Parameters
+         *     **Endpoint:** `GET /api/system/health`
          *
-         *     - `platform`: The platform to filter the peers by (windows, macos, linux, android or all). <br>
+         *     Returns a comprehensive health assessment combining: - System resource statistics - Processing pipeline performance - Health status evaluation - Optimization recommendations
          *
-         *     ## Returns
+         *     ### Authentication
          *
-         *     If successful, this function returns a `Json<PeersCountResponse>` object, which includes the total number of peers for the specified platform.  <br>
+         *     This endpoint requires a valid JWT bearer token in the Authorization header.
+         *
+         *     ### Returns
+         *
+         *     Returns JSON response containing `SystemHealthReport` with complete system assessment.
+         *
+         *     ### Health Status Levels
+         *
+         *     - **Healthy**: All systems operating within normal parameters - **Warning**: Minor performance issues detected but system functional - **Critical**: Significant performance degradation requiring attention
+         *
+         *     ### Example Response
+         *
+         *     ```json { "system_stats": { /* SystemStats object *\/ }, "processing_summary": { "avg_execution_time_ms": 5.2, "efficiency_percentage": 98.5, "active_nodes": 4, "total_executions": 15420, "slowest_node": "bandpass_filter" }, "health_status": { "Healthy": null }, "recommendations": [ "System operating optimally" ] } ```
          */
-        get: operations["peers_count"];
+        get: operations["get_system_health"];
         put?: never;
         post?: never;
         delete?: never;
@@ -653,7 +300,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/peers/cpus": {
+    "/api/action/{node_id}/history": {
         parameters: {
             query?: never;
             header?: never;
@@ -661,16 +308,19 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Get the List of cpus used by the peers
-         * @description This function is an API endpoint that retrieves the count of cpus used by the peers. It is tagged with "peer" for OpenAPI documentation.
+         * @description Get historical measurement data from a specific action node
          *
-         *     ## Parameters
+         *     Returns measurement data stored in the action node's history buffer. The data is returned in chronological order (newest first).
          *
-         *     ## Returns
+         *     ### Path Parameters - `node_id`: The ID of the action node to query
          *
-         *     If successful, this function returns a `Json<Vec<CpuCount>>` object, which includes the total number of cpus used by the peers.  <br>
+         *     ### Query Parameters - `limit`: Maximum number of entries to return (optional)
+         *
+         *     ### Returns - `200 OK`: Array of measurement data - `404 Not Found`: Action node with the specified ID not found - `500 Internal Server Error`: Failed to access processing graph
+         *
+         *     ### Example Response ```json [ { "concentration_ppm": 456.78, "source_node_id": "concentration_calculator", "peak_amplitude": 0.85, "peak_frequency": 2000.5, "timestamp": 1640995200, "metadata": { "trigger_type": "concentration_threshold", "alert_message": "High concentration detected" } } ] ```
          */
-        get: operations["peers_cpus"];
+        get: operations["get_action_history"];
         put?: never;
         post?: never;
         delete?: never;
@@ -679,7 +329,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/stategies": {
+    "/api/action/{node_id}/history/stats": {
         parameters: {
             query?: never;
             header?: never;
@@ -687,10 +337,17 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * List strategies
-         * @description This function is an API endpoint that retrieves the list of all strategies. <br> TODO: This function is currently unused.
+         * @description Get statistics about an action node's history buffer
+         *
+         *     Returns metadata about the action node including buffer statistics, configuration, and performance metrics.
+         *
+         *     ### Path Parameters - `node_id`: The ID of the action node to query
+         *
+         *     ### Returns - `200 OK`: Statistics object - `404 Not Found`: Action node with the specified ID not found - `500 Internal Server Error`: Failed to access processing graph
+         *
+         *     ### Example Response ```json { "node_id": "redis_stream_action", "node_type": "action_universal", "history_buffer": { "capacity": 100, "current_size": 85, "is_full": false, "oldest_entry_timestamp": 1640995000, "newest_entry_timestamp": 1640995200 }, "configuration": { "monitored_nodes": ["concentration_calculator"], "concentration_threshold": 100.0, "amplitude_threshold": 0.65, "update_interval_ms": 5000 }, "driver_info": { "has_driver": true, "driver_type": "configured" }, "performance": { "processing_count": 1250, "actions_triggered": 15, "last_update_time": 1640995200, "last_action_update": 1640995195 } } ```
          */
-        get: operations["strategies"];
+        get: operations["get_action_history_stats"];
         put?: never;
         post?: never;
         delete?: never;
@@ -699,46 +356,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/oidc/auth": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** @description OIDC Auth request
-         *
-         *     This entrypoint is called by the client for getting the authorization url for the Oauth2 provider he chooses
-         *
-         *     For testing you can generate a valid uuid field with the following command: `uuidgen | base64` # OIDC Auth Request
-         *
-         *     This function is an API endpoint that is called by the client to get the authorization URL for the chosen OAuth2 provider. It is tagged with "login" for OpenAPI documentation.
-         *
-         *     ## Parameters
-         *
-         *     - `request`: The request data, which includes the chosen OAuth2 provider and a UUID.  <br> For testing you can generate a valid uuid field with the following command: `uuidgen | base64`
-         *
-         *     ## Returns
-         *
-         *     If successful, this function returns a `Json<OidcAuthUrl>` object, which includes the authorization URL and a session code.  <br> If the UUID is invalid or the OAuth2 provider is not found, this function returns an `OidcAuthUrl` object with an empty URL and an error code.  <br>
-         *
-         *     ## Errors
-         *
-         *     This function will return an error if the system is in maintenance mode, or if the UUID is invalid or the OAuth2 provider is not found.
-         *
-         *     # Example
-         *
-         *     POST /api/oidc/auth { "op": "github", "uuid": "generated_uuid_base64_encoded" } */
-        post: operations["oidc_auth"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/oidc/auth-query": {
+    "/api/action": {
         parameters: {
             query?: never;
             header?: never;
@@ -746,30 +364,15 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * OIDC State
-         * @description This function is an API endpoint that checks the state of an OpenID Connect (OIDC) session. It is tagged with "login" for OpenAPI documentation.
+         * @description List all available action nodes
          *
-         *     ## Parameters
+         *     Returns a summary of all UniversalActionNode instances in the processing graph, including their basic configuration and status information.
          *
-         *     - `code`: The authorization code received from the OIDC provider.
+         *     ### Returns - `200 OK`: Array of action node information - `500 Internal Server Error`: Failed to access processing graph
          *
-         *     - `id`: The identifier of the OIDC session.
-         *
-         *     - `uuid`: The UUID of the OIDC session.
-         *
-         *     ## Returns
-         *
-         *     If successful, this function returns a `Json<Option<OidcResponse>>` object.  <br> If the session does not exist, this function returns `Json(None)`.  <br>
-         *
-         *     ## Errors
-         *
-         *     This function will return an error if the system is in maintenance mode, or if the session does not exist.
-         *
-         *     # Example
-         *
-         *     GET /api/oidc/auth-query?code=authorization_code&id=session_id&uuid=session_uuid
+         *     ### Example Response ```json [ { "id": "redis_stream_action", "node_type": "action_universal", "has_driver": true, "monitored_nodes_count": 1, "buffer_size": 85, "buffer_capacity": 100 }, { "id": "web_dashboard_action", "node_type": "action_universal", "has_driver": true, "monitored_nodes_count": 1, "buffer_size": 200, "buffer_capacity": 300 } ] ```
          */
-        get: operations["oidc_state"];
+        get: operations["list_action_nodes"];
         put?: never;
         post?: never;
         delete?: never;
@@ -778,73 +381,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/oidc/callback": {
+    "/api/test/{path}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /**
-         * OIDC Auth Callback
-         * @description This function is an API endpoint that serves as the OAuth2 callback. It exchanges the authorization code for an access token and stores it in the state. It is tagged with "login" for OpenAPI documentation.
-         *
-         *     ## Parameters
-         *
-         *     - `code`: The authorization code received from the OIDC provider.
-         *
-         *     - `state`: The state parameter received from the OIDC provider. This is the session code.
-         *
-         *     ## Returns
-         *
-         *     If successful, this function returns "OK".  <br> If the session does not exist or the code exchange fails, this function returns "ERROR".  <br>
-         *
-         *     ## Errors
-         *
-         *     This function will return an error if the system is in maintenance mode, or if the session does not exist or the code exchange fails.
-         *
-         *     # Example
-         *
-         *     GET /api/oidc/callback?code=authorization_code&state=session_code
-         */
-        get: operations["oidc_callback"];
+        get: operations["test_api"];
         put?: never;
-        post?: never;
+        post: operations["test_post_api"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/oidc/settings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get OIDC Providers
-         * @description This function is an API endpoint that retrieves all OIDC providers.
-         *
-         *     TODO: This function is currently unused.
-         */
-        get: operations["oidc_get"];
-        /**
-         * Add OIDC Provider
-         * @description This function is an API endpoint that adds an OIDC provider.
-         *
-         *     TODO: This function is currently unused.
-         */
-        put: operations["oidc_add"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/ab/peer/add/{ab}": {
+    "/api/test/web_dashboard_action": {
         parameters: {
             query?: never;
             header?: never;
@@ -854,701 +407,11 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Add peer
-         * @description This function is an API endpoint that adds a peer to an address book.
+         * @description Test API endpoint for web dashboard display
          *
-         *     ## Parameters
-         *
-         *     - `ab`: The identifier of the address book.
-         *
-         *     - `request`: A JSON object containing the new peer information.
-         *
-         *     ## Returns
-         *
-         *     If successful, this function returns an `ActionResponse::Empty` object.
+         *     This endpoint is used to test the API functionality for the web dashboard display. It returns a JSON response containing the request path, user information, and an optional message. It logs the concentration, amplitude, frequency, and timestamp from the display update data.
          */
-        post: operations["ab_peer_add"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/ab/peer/update/{ab}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Update peer
-         * @description This function is an API endpoint that updates a peer in an address book.
-         *
-         *     ## Parameters
-         *
-         *     - `ab`: The identifier of the address book.
-         *
-         *     - `request`: A JSON object containing the updated peer information.
-         *
-         *     ## Returns
-         *
-         *     If successful, this function returns an `ActionResponse::Empty` object.
-         */
-        put: operations["ab_peer_update"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/ab/peer/{ab}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /**
-         * Delete peer
-         * @description This function is an API endpoint that deletes a peer from an address book.
-         *
-         *     ## Parameters
-         *
-         *     - `ab`: The identifier of the address book.
-         *
-         *     - `request`: A JSON object containing an array of peer IDs to be deleted.
-         *
-         *     ## Returns
-         *
-         *     If successful, this function returns an `ActionResponse::Empty` object.
-         */
-        delete: operations["ab_peer_delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/ab/peers": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * List peers
-         * @description This function is an API endpoint that lists the peers in an address book. It is tagged with "address book" for OpenAPI documentation.
-         *
-         *     ## Parameters
-         *
-         *     - `current`: The current page number for pagination. This parameter is currently unused.
-         *
-         *     - `pageSize`: The number of items per page for pagination. This parameter is currently unused.
-         *
-         *     - `ab`: The identifier of the address book.
-         *
-         *     ## Returns
-         *
-         *     If successful, this function returns a `Json<AbPeersResponse>` object containing the peers in the address book.  <br> If the address book does not exist or the user is not authorized to access it, this function returns a `status::Unauthorized` error.  <br>
-         *
-         *     ## Errors
-         *
-         *     This function will return an error if the system is in maintenance mode, or if the address book does not exist or the user is not authorized to access it.
-         */
-        post: operations["ab_peers"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/ab/personal": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Get Personal Address Book
-         * @description This function is an API endpoint that retrieves the personal address book of the authenticated user. It is tagged with "address book" for OpenAPI documentation.
-         *
-         *     ## Parameters
-         *
-         *     - none
-         *
-         *     ## Returns
-         *
-         *     If successful, this function returns a `Json<AbPersonal>` object.  <br> If the user is not authorized to access their personal address book, this function returns a `status::Unauthorized` error.  <br>
-         *
-         *     ## Errors
-         *
-         *     This function will return an error if the system is in maintenance mode, or if the user is not authorized to access their personal address book.
-         *
-         *     # Example
-         *
-         *     POST /api/ab/personal
-         */
-        post: operations["ab_personal"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/ab/tags/{ab}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Get the Tags
-         * @description This function is an API endpoint that retrieves all tags from an address book. It is tagged with "address book" for OpenAPI documentation.
-         *
-         *     ## Parameters
-         *
-         *     - `ab`: The identifier of the address book.
-         *
-         *     ## Returns
-         *
-         *     If successful, this function returns a JSON array of `AbTag` objects.  <br> If the address book does not exist or the user is not authorized to access it, this function returns a `status::NotFound` error.  <br>
-         *
-         *     ## Errors
-         *
-         *     This function will return an error if the system is in maintenance mode, or if the address book does not exist or the user is not authorized to access it.
-         *
-         *     # Example
-         *
-         *     POST /api/ab/tags/018fab24-0ae5-731c-be23-88aa4518ea26
-         */
-        post: operations["ab_tags"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/ab/tag/add/{ab}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Add a Tag
-         * @description This function is an API endpoint that adds a new tag to an address book. It is tagged with "address book" for OpenAPI documentation.
-         *
-         *     ## Parameters
-         *
-         *     - `ab`: The identifier of the address book.
-         *
-         *     - `request`: A JSON object containing the new tag to be added.
-         *
-         *     ## Returns
-         *
-         *     If successful, this function returns an `ActionResponse::Empty` object.  <br> If the tag already exists or the user is not authorized to add it, this function returns a `status::Unauthorized` error.  <br>
-         *
-         *     ## Errors
-         *
-         *     This function will return an error if the system is in maintenance mode, or if the tag already exists or the user is not authorized to add it.
-         *
-         *     # Example
-         *
-         *     POST /api/ab/tag/add/018fab24-0ae5-731c-be23-88aa4518ea26 Content-Type: application/json
-         *
-         *     {"name": "tag1", "color": "#FF0000"}
-         */
-        post: operations["ab_tag_add"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/ab/tag/update/{ab}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Update a Tag
-         * @description This function is an API endpoint that updates a tag in an address book. It is tagged with "address book" for OpenAPI documentation.
-         *
-         *     ## Parameters
-         *
-         *     - `ab`: The identifier of the address book.
-         *
-         *     - `request`: A JSON object containing the updated tag.
-         *
-         *     ## Returns
-         *
-         *     If successful, this function returns an `ActionResponse::Empty` object.  <br> If the tag does not exist or the user is not authorized to update it, this function returns a `status::Unauthorized` error.  <br>
-         *
-         *     ## Errors
-         *
-         *     This function will return an error if the system is in maintenance mode, or if the tag does not exist or the user is not authorized to update it.
-         *
-         *     # Example
-         *
-         *     PUT /api/ab/tag/update/018fab24-0ae5-731c-be23-88aa4518ea26 Content-Type: application/json
-         *
-         *     {"name": "tag1", "color": "#FF0000"}
-         */
-        put: operations["ab_tag_update"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/ab/tag/rename/{ab}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Rename a Tag
-         * @description This function is an API endpoint that renames a tag in an address book. It is tagged with "address book" for OpenAPI documentation.
-         *
-         *     ## Parameters
-         *
-         *     - `ab`: The identifier of the address book.
-         *
-         *     - `request`: A JSON object containing the old and new names of the tag.
-         *
-         *     ## Returns
-         *
-         *     If successful, this function returns an `ActionResponse::Empty` object.  <br> If the tag does not exist or the user is not authorized to access it, this function returns a `status::Unauthorized` error.  <br>
-         *
-         *     ## Errors
-         *
-         *     This function will return an error if the system is in maintenance mode, or if the tag does not exist or the user is not authorized to access it.
-         *
-         *     # Example
-         *
-         *     PUT /api/ab/tag/rename/018fab24-0ae5-731c-be23-88aa4518ea26 Content-Type: application/json
-         *
-         *     {"old": "tag1", "new": "tag2"}
-         */
-        put: operations["ab_tag_rename"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/ab/tag/{ab}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /**
-         * Delete a Tag
-         * @description This function is an API endpoint that deletes a tag from an address book. It is tagged with "address book" for OpenAPI documentation.
-         *
-         *     ## Parameters
-         *
-         *     - `ab`: The identifier of the address book.
-         *
-         *     - `request`: A JSON object containing an array of tag names to be deleted.
-         *
-         *     ## Returns
-         *
-         *     If successful, this function returns an `ActionResponse::Empty` object.  <br> If the request is empty or the user is not authorized to access it, this function returns a `status::Unauthorized` error.  <br>
-         *
-         *     ## Errors
-         *
-         *     This function will return an error if the system is in maintenance mode, or if the request is empty or the user is not authorized to access it.
-         *
-         *     # Example
-         *
-         *     DELETE /api/ab/tag/018fab24-0ae5-731c-be23-88aa4518ea26 Content-Type: application/json
-         *
-         *     ["tag1", "tag2"]
-         */
-        delete: operations["ab_tag_delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/ab/shared/profiles": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Get Shared Profiles
-         * @description This function is an API endpoint that retrieves the shared profiles from an address book. It is tagged with "address book" for OpenAPI documentation.
-         *
-         *     ## Parameters
-         *
-         *     - none
-         *
-         *     ## Returns
-         *
-         *     If successful, this function returns a `Json<AbSharedProfilesResponse>` object containing the shared profiles in the address book.  <br> rule: 1: read, 2: write, 3: full control  <br> If the address book does not exist or the user is not authorized to access it, this function returns a `status::Unauthorized` error.  <br>
-         *
-         *     ## Errors
-         *
-         *     This function will return an error if the system is in maintenance mode, or if the address book does not exist or the user is not authorized to access it.
-         *
-         *     # Example
-         *
-         *     {"data":[{"guid":"018fab24-0ae5-731c-be23-88aa4518ea26","name":"shared profile","owner":"admin","rule":3}],"total":2}
-         */
-        post: operations["ab_shared"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/ab/shared/add": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Add shared profile
-         * @description This function is an API endpoint that adds a shared profile to an address book. It is tagged with "address book" for OpenAPI documentation.
-         *
-         *     ## Parameters
-         *
-         *     - `request`: A JSON object containing the shared profile to be added.
-         *
-         *     ## Returns
-         *
-         *     If successful, this function returns a `Json<AbSharedProfilesResponse>` object containing the shared profiles in the address book.  <br>
-         */
-        post: operations["ab_shared_add"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/ab/shared": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /**
-         * Delete shared profiles
-         * @description This function is an API endpoint that deletes shared profiles from an address book. It is tagged with "address book" for OpenAPI documentation.
-         *
-         *     ## Parameters
-         *
-         *     - `request`: A JSON object containing an array of shared profile GUIDs to be deleted.
-         *
-         *     ## Returns
-         *
-         *     If successful, this function returns an `ActionResponse::Empty` object.
-         */
-        delete: operations["ab_shared_delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/ab/shared/update/profile": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Update shared profile name
-         * @description This function is an API endpoint that updates the name of a shared profile in an address book. It is tagged with "address book" for OpenAPI documentation.
-         *
-         *     ## Parameters
-         *
-         *     - `request`: A JSON object containing the updated shared profile information.
-         *
-         *     ## Returns
-         *
-         *     If successful, this function returns a `Json<AbSharedProfilesResponse>` object containing the updated shared profile information.
-         */
-        put: operations["ab_shared_name"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/ab/settings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Settings
-         * @description This function is an API endpoint that retrieves the settings for an address book.<br> TODO: Implement the settings for an address book.
-         */
-        post: operations["ab_settings"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/ab/rules": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List the rules
-         * @description This function is an API endpoint that lists the rules attached to a shared address book. It is tagged with "address book" for OpenAPI documentation.
-         *
-         *     ## Parameters
-         *
-         *     - `current`: The current page number for pagination. This parameter is currently unused.
-         *
-         *     - `pageSize`: The number of items per page for pagination. This parameter is currently unused.
-         *
-         *     - `ab`: The identifier of the shared address book.
-         *
-         *     ## Returns
-         *
-         *     If successful, this function returns a `Json<AbRulesResponse>` object containing the rules for the address book.  <br> If the address book does not exist or the user is not authorized to access it, this function returns a `status::Unauthorized` error.  <br>
-         *
-         *     ## Errors
-         *
-         *     This function will return an error if the system is in maintenance mode, or if the address book does not exist or the user is not authorized to access it.
-         */
-        get: operations["ab_rules"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/ab/rule": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Add a Rule
-         * @description This function is an API endpoint that adds a new rule to a shared address book. It is tagged with "address book" for OpenAPI documentation.
-         *
-         *     ## Parameters
-         *
-         *     - `request`: The request containing the details of the rule to be added.
-         *
-         *     ## Returns
-         *
-         *     If successful, this function returns an `ActionResponse::Empty` indicating that the rule was successfully added. <br> If the system is in maintenance mode, this function returns a `status::Unauthorized` error.
-         *
-         *     ## Errors
-         *
-         *     This function will return an error if the system is in maintenance mode.
-         */
-        post: operations["ab_rule_add"];
-        /**
-         * Delete a Rule
-         * @description This function is an API endpoint that deletes a rule from a shared address book. It is tagged with "address book" for OpenAPI documentation.
-         *
-         *     ## Parameters
-         *
-         *     - `request`: The request containing the GUID of the rule to be deleted.
-         *
-         *     ## Returns
-         *
-         *     If successful, this function returns an `ActionResponse::Empty` indicating that the rule was successfully deleted. <br> If the system is in maintenance mode, this function returns a `status::Unauthorized` error.
-         *
-         *     ## Errors
-         *
-         *     This function will return an error if the system is in maintenance mode.
-         */
-        delete: operations["ab_rule_delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/software/client-download-link/{key}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** @description Get the software download url
-         *
-         *     # Arguments
-         *
-         *     * `key` - The key to the software download link, it can be `osx`, `w64` or `ios`
-         *
-         *     # Usage
-         *
-         *     * it needs a valid S3 configuration file defined with the `S3_CONFIG_FILE` environment variable
-         *
-         *     <pre> [s3config]<br> Page = "https://github.com/rustdesk/rustdesk/releases/latest"<br> Endpoint = "https://compat.objectstorage.eu-london-1.oraclecloud.com"<br> Region = "eu-london-1"<br> AccessKey = "c324ead11faa0d87337c07ddc4a1129fab76188d"<br> SecretKey = "GJurV55f/LD36kjZFpchZMj/uvgTqxHyFkBchUUa8KA="<br> Bucket = "aezoz24elapn"<br> Windows64Key = "master/sctgdesk-releases/sctgdesk-1.2.4-x86_64.exe"<br> Windows32Key = "master/sctgdesk-releases/sctgdesk-1.2.4-i686.exe"<br> OSXKey = "master/sctgdesk-releases/sctgdesk-1.2.4.dmg"<br> OSXArm64Key = "master/sctgdesk-releases/sctgdesk-1.2.4.dmg"<br> IOSKey = "master/sctgdesk-releases/sctgdesk-1.2.4.ipa"<br> </pre> */
-        get: operations["software"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/software/version/server": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Retrieve the server version
-         * @description This function is an API endpoint that retrieves the version of the server. It is tagged with "software" for OpenAPI documentation.
-         *
-         *     ## Returns
-         *
-         *     If successful, this function returns a `Json<SoftwareVersionResponse>` object containing the version of the server.
-         */
-        get: operations["software_version"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/software/releases/latest": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Retrieve the client version
-         * @description This function is an API endpoint that retrieves the version of the client. It copies the GitHub method of retrieving the latest release version. It is tagged with "software" for OpenAPI documentation.
-         *
-         *     It can be used by replacing the check_software_update() from the client. You can find the client code at rustdesk/src/common.rs ## Returns
-         *
-         *     Returns in the location header the URL of the latest release. something like https://api-server/api/releases/tag/1.2.6
-         *
-         *     ## Example
-         *
-         *     It is easy to modify the client code to use this API endpoint. this is how we can modify the client code to use this API endpoint.
-         *
-         *     <pre> // see <a href='https://github.com/sctg-development/sctgdesk/blob/481d3516fef1daa145d8044594187cb11959f8be/src/common.rs#L953L972'>Sample modification on github</a><br> let url=format!("{}/api/software/releases/latest",get_api_server("".to_owned(), "".to_owned())).to_owned();<br> log::info!("URL for checking software updates: {}", url);<br> </pre>
-         */
-        get: operations["software_releases_latest"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/software/download": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Redirect to the software download page
-         * @description This function is an API endpoint that redirects to the software download page. You must set the `Page` key in the `s3config` of the S3 configuration file.
-         */
-        get: operations["software_download"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/software/releases/tag/{version}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Simulate GitHub API for releases
-         * @description This function is an API endpoint that simulates the GitHub API for releases.
-         *
-         *     ## Parameters
-         *
-         *     - `version`: The version of the release.
-         *
-         *     ## Returns
-         *
-         *     Returns a `Json<SoftwareVersionResponse>` object containing the version of the release.
-         */
-        get: operations["software_releases_tag"];
-        put?: never;
-        post?: never;
+        post: operations["test_api_post_web_dashboard_display"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1562,7 +425,16 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["webconsole_index"];
+        /**
+         * @description Redirect the root path to the web client
+         *
+         *     This route handler redirects requests for the root path (`/`) to the web client's index.html file. This allows users to access the web interface by navigating to the server's root URL.
+         *
+         *     ### Returns
+         *
+         *     A redirect response pointing to `/client/index.html`
+         */
+        get: operations["webclient_index"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1578,7 +450,521 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["webconsole_index_html"];
+        /**
+         * @description Redirect `/index.html` to the web client
+         *
+         *     This route handler redirects requests for `/index.html` to the web client's index.html file at `/client/index.html`. This provides a convenient shorthand URL for accessing the web interface.
+         *
+         *     ### Returns
+         *
+         *     A redirect response pointing to `/client/index.html`
+         */
+        get: operations["webclient_index_html"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/{_path}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        /**
+         * @description Handler for HTTP OPTIONS requests required for CORS preflight
+         *
+         *     This handler responds to OPTIONS requests with a 200 OK response, which is necessary for CORS preflight requests. The CORS fairing will add the appropriate headers to the response.
+         *
+         *     ### Parameters
+         *
+         *     * `_path` - The path requested (ignored in this implementation)
+         *
+         *     ### Returns
+         *
+         *     An empty success result to indicate that the preflight request is accepted
+         */
+        options: operations["options"];
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/computing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Computing API endpoint that returns live data from SharedComputingState */
+        get: operations["computing_api"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/thermal/regulators": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Get the list of available thermal regulators
+         *
+         *     **Endpoint:** `GET /api/thermal/regulators`
+         *
+         *     Returns a list of all thermal regulator identifiers that are currently configured in the system. This list can be used to filter thermal data requests to specific regulators.
+         *
+         *     ### Authentication
+         *
+         *     This endpoint requires a valid JWT bearer token in the Authorization header with read access privileges. The token must have the `read:api` scope.
+         *
+         *     ### Returns
+         *
+         *     Returns a JSON array containing the string identifiers of all available thermal regulators in the system.
+         *
+         *     ### Response Structure
+         *
+         *     ```json [ "regulator_1", "regulator_2", "main_chamber_heater", "coolant_system" ] ```
+         *
+         *     ### Error Responses
+         *
+         *     - `401 Unauthorized`: Missing or invalid JWT token - `403 Forbidden`: Token lacks required `read:api` scope - `500 Internal Server Error`: Server error accessing thermal regulation state
+         */
+        get: operations["get_thermal_regulators"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/thermal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Get thermal regulation data with filtering and pagination
+         *
+         *     **Endpoint:** `GET /api/thermal`
+         *
+         *     Returns historical thermal regulation data with optional filtering by time range, regulators, and data sampling. The response includes pagination support for efficient handling of large datasets.
+         *
+         *     This endpoint provides access to: - Historical temperature measurements from all thermal regulators - PID controller output values and setpoints - Individual PID component values (P, I, D terms) for control analysis - Configurable data sampling intervals to reduce response size - Time-range filtering for specific analysis periods - Regulator-specific data filtering
+         *
+         *     ### Query Parameters
+         *
+         *     All query parameters are optional and can be combined to customize the response:
+         *
+         *     - `steps` - Time interval in seconds between returned data points - Default: 60 seconds (1 minute intervals) - Set to 0 to return all available data points - Higher values reduce response size by sampling data
+         *
+         *     - `regulators` - Array of regulator IDs to include in response - Default: All regulators included - Use `/api/thermal/regulators` to get available regulator IDs - Example: `?regulators=main_heater&regulators=coolant_pump`
+         *
+         *     - `from` - Start timestamp for data range (Unix seconds or ISO 8601) - Default: Beginning of available data - Example: `?from=1672531200` or `?from=2023-01-01T00:00:00Z`
+         *
+         *     - `to` - End timestamp for data range (Unix seconds or ISO 8601) - Default: Most recent data - Example: `?to=1672617600` or `?to=2023-01-02T00:00:00Z`
+         *
+         *     - `page` - Page number for pagination (1-indexed) - Default: 1 - Used with `limit` parameter for result pagination
+         *
+         *     - `limit` - Maximum number of data points per regulator per page - Default: 1000 - Maximum: 10000 to prevent excessive response sizes
+         *
+         *     ### Authentication
+         *
+         *     This endpoint requires a valid JWT bearer token in the Authorization header with read access privileges. The token must have the `read:api` scope.
+         *
+         *     ### Response Structure
+         *
+         *     Returns a JSON response with the following structure:
+         *
+         *     ```json { "data": { "regulator_1": [ { "timestamp": 1672531260, "temperature_celsius": 23.5, "control_output_percent": 15.2, "setpoint_celsius": 25.0, "pid_components": { "proportional": 1.5, "integral": 0.3, "derivative": -0.1, "error": 1.5 } } ] }, "pagination": { "page": 1, "limit": 1000, "total_items": 2500, "total_pages": 3, "has_next": true, "has_previous": false }, "filters": { "step_seconds": 60, "included_regulators": ["regulator_1", "regulator_2"], "from_timestamp": 1672531200, "to_timestamp": 1672617600 } } ```
+         *
+         *     ### Data Sampling and Performance
+         *
+         *     For optimal performance with large datasets: - Use the `steps` parameter to reduce data density - Apply time range filtering with `from` and `to` parameters - Use pagination for datasets exceeding 1000 points per regulator - Consider filtering to specific regulators when only subset analysis is needed
+         *
+         *     ### Error Responses
+         *
+         *     - `400 Bad Request`: Invalid query parameters (e.g., invalid timestamp format) - `401 Unauthorized`: Missing or invalid JWT token - `403 Forbidden`: Token lacks required `read:api` scope - `422 Unprocessable Entity`: Invalid parameter values (e.g., page < 1, limit > 10000) - `500 Internal Server Error`: Server error accessing thermal regulation data
+         *
+         *     ### Examples
+         *
+         *     Get last hour of data with 5-minute intervals: ```text GET /api/thermal?steps=300&from=1672531200&to=1672534800 ```
+         *
+         *     Get specific regulator data with pagination: ```text GET /api/thermal?regulators=main_heater&page=2&limit=500 ```
+         *
+         *     Get all available data for analysis: ```text GET /api/thermal?steps=0 ```
+         */
+        get: operations["get_thermal_data"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/thermal/temperatures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Get the last recorded temperatures for all thermal regulators
+         *
+         *     **Endpoint:** `GET /api/thermal/temperatures`
+         *
+         *     Returns the most recent temperature reading for each thermal regulator in the system. This provides a quick snapshot of the current thermal state without historical data.
+         *
+         *     ### Authentication
+         *
+         *     This endpoint requires a valid JWT bearer token in the Authorization header with read access privileges. The token must have the `read:api` scope.
+         *
+         *     ### Returns
+         *
+         *     Returns a JSON object containing the regulator ID as the key and current temperature information as the value. Each regulator entry includes: - Current temperature in degrees Celsius - Timestamp of the last reading (Unix seconds) - Current setpoint temperature - Regulator status
+         *
+         *     ### Response Structure
+         *
+         *     ```json { "regulator_1": { "temperature_celsius": 23.5, "timestamp": 1672531260, "setpoint_celsius": 25.0, "status": "Running" }, "main_chamber_heater": { "temperature_celsius": 45.2, "timestamp": 1672531265, "setpoint_celsius": 50.0, "status": "Running" } } ```
+         *
+         *     ### Error Responses
+         *
+         *     - `401 Unauthorized`: Missing or invalid JWT token - `403 Forbidden`: Token lacks required `read:api` scope - `500 Internal Server Error`: Server error accessing thermal regulation state
+         *
+         *     ### Notes
+         *
+         *     - If a regulator has no temperature readings, it will not appear in the response - The timestamp indicates when the temperature reading was taken - Status values include: "Uninitialized", "Initializing", "Running", "Error", "Stopped"
+         */
+        get: operations["get_last_temperatures"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/stream/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Get realtime source stream statistics
+         *
+         *     Returns information about the audio stream including frame rates, subscriber count, and other metrics.
+         */
+        get: operations["get_stream_stats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/stream/audio/fast/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Get realtime source stream statistics
+         *
+         *     Returns information about the audio stream including frame rates, subscriber count, and other metrics.
+         */
+        get: operations["get_stream_fast_stats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/stream/latest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Get the latest audio frame from realtime source
+         *
+         *     Returns the most recent audio frame without subscribing to the stream. Useful for getting current state or testing connectivity.
+         */
+        get: operations["get_latest_frame"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/stream/audio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Stream audio frames via Server-Sent Events
+         *
+         *     Provides a continuous stream of audio frames to web clients using Server-Sent Events. Each event contains a complete audio frame with both channels of data. Source is the realtime source
+         *
+         *     ### Authentication Requires a valid JWT token with appropriate read permissions. The token is transmitted via "Authorization: Bearer <token>" .
+         *
+         *     ### Response Format The stream sends JSON-encoded audio frames as SSE events: ```json data: {"channel_a": [...], "channel_b": [...], ...}
+         *
+         *     ```
+         */
+        get: operations["stream_audio"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/stream/audio/fast": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Stream realtime source frames via Server-Sent Events using fast binary format
+         *
+         *     Similar to stream_audio but uses base64-encoded binary data for reduced bandwidth. This can reduce data size by approximately 1.9x compared to JSON arrays.
+         */
+        get: operations["stream_audio_fast"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/stream/audio/{node_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Stream audio frames via Server-Sent Events for a specific streaming node (JSON format)
+         *
+         *     **DEPRECATED:** Use [`/api/stream/audio/fast/<node_id>`] for more efficient binary streaming with node routing.
+         *
+         *     This endpoint streams real-time audio frames from a specific `StreamingNode` identified by its UUID or string ID. Each event contains a JSON-encoded audio frame with both channels of data. The endpoint is primarily intended for backward compatibility and debugging, as the fast binary endpoint is recommended for production use.
+         *
+         *     ### Route Pattern `/api/stream/audio/<node_id>` where `node_id` can be: - A UUID string: `123e4567-e89b-12d3-a456-426614174000` - A string ID from node configuration: `my_streaming_node`
+         *
+         *     ### Parameters - `node_id`: The UUID or string ID of the streaming node to subscribe to (as a path parameter) - `stream_state`: Rocket-managed state containing the streaming registry
+         *
+         *     ### Authentication Requires a valid JWT token with `read:api` permission.
+         *
+         *     ### Response Format Streams Server-Sent Events (SSE) with JSON-encoded audio frames:
+         *
+         *     ```json data:{"channel_a": [...], "channel_b": [...], "sample_rate": 44100, ...} ```
+         *
+         *     If the node ID is invalid or not found, an error event is sent:
+         *
+         *     ```json data:{"type": "error", "message": "No streaming node found"} ```
+         *
+         *     Heartbeat events are sent every 5 seconds if no frame is available:
+         *
+         *     ```json data:{"type": "heartbeat"} ```
+         *
+         *     ### Deprecation This endpoint is deprecated in favor of [`/stream/audio/fast/<node_id>`], which uses a more efficient binary format for audio data. New clients should use the fast endpoint for lower bandwidth and better performance.
+         *
+         *     ### Examples
+         *
+         *     ```text GET /api/stream/audio/123e4567-e89b-12d3-a456-426614174000 GET /api/stream/audio/my_streaming_node ```
+         *
+         *     ### See Also - [`/stream/audio/fast/<node_id>`]: Fast binary streaming for a specific node - [`/stream/nodes`]: List all available streaming nodes and their UUIDs
+         */
+        get: operations["stream_audio_with_node_id"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/stream/audio/fast/{node_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Stream audio frames via Server-Sent Events using fast binary format with dynamic node ID routing
+         *
+         *     This endpoint supports routing to specific streaming nodes using their UUID. When a node_id is provided, it queries the StreamingNodeRegistry for the appropriate stream. If no matching node is found, returns a 404 error.
+         *
+         *     ### Route Pattern `/api/stream/audio/fast/<node_id>` where `node_id` is a UUID string
+         *
+         *     ### Examples - `/stream/audio/fast/123e4567-e89b-12d3-a456-426614174000` - Stream from specific node
+         *
+         *     ### Authentication Requires a valid JWT token with `read:api` permission.
+         */
+        get: operations["stream_audio_fast_with_node_id"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/stream/spectral": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Stream spectral analysis data via Server-Sent Events
+         *
+         *     Provides real-time spectral analysis data computed from the audio frames. The analysis includes FFT magnitude and optionally phase information for both audio channels.
+         *
+         *     ### Authentication Requires a valid JWT token with appropriate read permissions.
+         *
+         *     ### Response Format The stream sends JSON-encoded spectral data as SSE events: ```json data: {"frequencies": [...], "magnitude_a": [...], "magnitude_b": [...], ...}
+         *
+         *     ```
+         */
+        get: operations["stream_spectral_analysis"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/stream/nodes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description List all available streaming nodes
+         *
+         *     Returns information about all registered streaming nodes in the system. This endpoint is useful for discovering available streams and their status.
+         *
+         *     ### Authentication Requires a valid JWT token with `read:api` permission.
+         *
+         *     ### Response Format Returns a JSON array of streaming node information: ```json [ { "id": "my_streaming_node", "uuid": "123e4567-e89b-12d3-a456-426614174000", "name": "Recording Node 1", "is_active": true, "subscriber_count": 2 } ] ```
+         */
+        get: operations["list_streaming_nodes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/stream/nodes/{node_id}/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Get statistics for a specific streaming node
+         *
+         *     Returns detailed statistics for a specific streaming node identified by its UUID or string ID. The endpoint supports both formats: - UUID format: `123e4567-e89b-12d3-a456-426614174000` - String ID format: `my_streaming_node`
+         *
+         *     ### Authentication Requires a valid JWT token with `read:api` permission.
+         */
+        get: operations["get_node_stats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/stream/audio/fast/{node_id}/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Get statistics for a specific fast streaming node
+         *
+         *     Returns detailed statistics for a specific streaming node identified by its UUID or string ID. The endpoint supports both formats: - UUID format: `123e4567-e89b-12d3-a456-426614174000` - String ID format: `my_streaming_node`
+         *
+         *     ### Authentication Requires a valid JWT token with `read:api` permission.
+         */
+        get: operations["get_node_fast_stats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/stream/audio/get-all-streams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Retrieve all available audio streams
+         *
+         *     This endpoint lists all currently active audio streams in the system. Includes streams from nodes (by id) as well as the realtime source stream.
+         *
+         *     ### Authentication Requires a valid JWT token with `read:api` permission.
+         *
+         *     ### Response Format Returns a JSON array of audio stream information objects: ```json [ { "id": "realtime_source", "stream_url": "/api/stream/audio/fast", "stats_url": "/api/stream/audio/fast/stats" }, { "id": "streaming_output", "stream_url": "/api/stream/audio/fast/streaming_output", "stats_url": "/api/stream/audio/fast/streaming_output/stats" } ] ```
+         */
+        get: operations["get_all_available_fast_audio_streams"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1591,339 +977,2223 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        LoginReply: {
-            type: string;
-            user: components["schemas"]["UserInfo"];
-            access_token: components["schemas"]["Token"];
+        /**
+         * @description Root configuration structure for the photoacoustic application.
+         *
+         *     This structure serves as the main container for all configuration sections
+         *     of the application. Currently, it only contains visualization settings, but
+         *     it can be expanded to include other sections as the application grows.
+         *
+         *     ### Structure
+         *
+         *     The configuration is designed to be deserialized from and serialized to YAML
+         *     using the serde framework. The structure is validated against a JSON schema
+         *     to ensure all required fields are present and have valid values.
+         *
+         *     ### Default Values
+         *
+         *     Each section uses default values when not explicitly specified in the configuration
+         *     file, allowing for minimal configuration when custom settings are not required.
+         */
+        Config: {
+            /**
+             * @description Settings for the visualization web server component.
+             *
+             *     These settings control how the visualization server behaves, including
+             *     network binding, security, and authentication mechanisms.
+             *     If not specified in the configuration file, default values are used.
+             * @default {
+             *       "port": 8080,
+             *       "address": "127.0.0.1",
+             *       "name": "LaserSmartApiServer/0.1.0",
+             *       "cert": "LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJvekNDQVVtZ0F3SUJBZ0lVVmsvWDVLNVpaZVlxQkhhSXBIc1BqNzZWRjFJd0NnWUlLb1pJemowRUF3SXcKSXpFaE1COEdBMVVFQXd3WWNuVnpkQzF3YUc5MGIyRmpiM1Z6ZEdsakxteHZZMkZzTUI0WERUSTFNRFV5T0RBMQpNalF3T0ZvWERUSTJNRFV5T0RBMU1qUXdPRm93SXpFaE1COEdBMVVFQXd3WWNuVnpkQzF3YUc5MGIyRmpiM1Z6CmRHbGpMbXh2WTJGc01Ga3dFd1lIS29aSXpqMENBUVlJS29aSXpqMERBUWNEUWdBRXZuTUpBSzN5OUtodlBQR20KRmN6U1NsTHJxZFJxWURERW1OUllITFNXVnpFU2VkVC9wRWtIN2hHanpHcHBuNGhaRERsOWd4VmtEYzRYeWlKYQpGcHBCYktOYk1Ga3dSZ1lEVlIwUkJEOHdQWUlZY25WemRDMXdhRzkwYjJGamIzVnpkR2xqTG14dlkyRnNnZ2xzCmIyTmhiR2h2YzNTSEJIOEFBQUdIRUFBQUFBQUFBQUFBQUFBQUFBQUFBQUV3RHdZRFZSMFBBUUgvQkFVREF3ZWcKQURBS0JnZ3Foa2pPUFFRREFnTklBREJGQWlCK1NmdmlNNk1Vc0s3SWkxdWZuZmUwTldQelo4OExvc2Y4bHlBVQpHbTNHVXdJaEFNQWFNQmszdWpJSU8yWjNLejlSNmlrenNnT1Q4aGxSRzgxOERPV09KSUMvCi0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K",
+             *       "key": "LS0tLS1CRUdJTiBQUklWQVRFIEtFWS0tLS0tCk1JR0hBZ0VBTUJNR0J5cUdTTTQ5QWdFR0NDcUdTTTQ5QXdFSEJHMHdhd0lCQVFRZ2c0cUNhWFowVTJWeWpjL0gKek1TSE94dnJpbU1TcEpjYlYzdnpPWWszTUQ2aFJBTkNBQVMrY3drQXJmTDBxRzg4OGFZVnpOSktVdXVwMUdwZwpNTVNZMUZnY3RKWlhNUko1MVAra1NRZnVFYVBNYW1tZmlGa01PWDJERldRTnpoZktJbG9XbWtGcwotLS0tLUVORCBQUklWQVRFIEtFWS0tLS0tCg==",
+             *       "hmac_secret": "my-super-secret-jwt-key-for-photoacoustic-app",
+             *       "rs256_private_key": "LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVktLS0tLQpNSUlKS0FJQkFBS0NBZ0VBdjBxWi9WOFhJNVlaald6MUZzTkpHS0E5Q095TXl4RzkxSVFzT2FycmVBNTZTTGQrCmYwNUZyN3hhQkJyaThDa1JNN0NpNDY1b0dmM3VScXVLYmhMRjg1d1ovV2RWYjBpMFg4RzJvRnpnMTFsZkpKcjIKN0lWSkIxTlZIRjJKYmp1SGFHQmlGenNUTG1QMTNWRno2ZW44K2lqREpYTXd2d3hsZnhPRWdzTmtGSHBkTHo4UgpDM3FGaGFEV2M1aDAyQXlzRTFKc0p1Y3ZxMDYxMmV1cjcrb3RkUVR1eE9uMXVJa3Z5N2FxRmJpWlJnNHZMdzVHClFFVDJuT3I5LzJTdEJxSDI4UUk4emNVS3VwZi9Kd3hmbDFrMTNnZWNwOWkvRWZZR3JYdHJxYm9xYmluRkRVYUcKQzVaZWFsQU4zTTBCeXpmU09adjdJUWx6ZXllUW1CNTNwN25jSEFNV01Ic1JMT2tvUUtLM3gxekpCSUUyU3FzTQovdUdudkg3YkZqR21GN3JCWnpUWHd6NGNmaVVxbjdlNzU2eXJDeFNnZlhDdy9OTVlNcnBXSk9wZ3JtV0xndi9ICkZjV0JOWU1KeEhoOWFGOHovQm1LVTlrNFZSaC8yNWRkOEF0MHgxNnExTU4xbXloRGJNYWJtVVhwMTNDTzQrVnUKb1c5SElKWDFJZHBIUkRGeVlHVHFZYy9PMUJNc1NKOWJYNm9haXl4UE0yaVFGZElPRkIrcGpEUnNDUUdOT1YxSgpmREx6dEI4emtOaWorMXhPRGZRKzkxbCticnA0b0F4ckVERFBZcFBrd1N3ODI2MmRNblgvZWZIVlBuUXA0aEtOCnRKa3g2WHByK281bUFJdG1jRG1ZcWlndTRGVGc4T25yd1FPcytQMGg4OSszNXlJRk1mVEl6OUJWWlFrQ0F3RUEKQVFLQ0FnQk9SdmJRcWRMTUt5WDFxM3AzZ0I0dlI1THlUZW9uUnZGSlAzVGhmRUd5OVNteEMvVmxudUFCVTYvNgpNZzVmZkU2ZnVrNU5vUmJVWEFiZlFGNzdRQTlrNnFId0FoTUI0TngrdXNSQ3h2N3k0STJBYXpGVUJBNm9RcjkzClJnZHc1a2M0dlFnbXZYUFI3ZkcwU1JxSHc4cFRpODZmU28zT0FBS2doNW9YOEdESnlIRE5YcDlZOVNBaVdIaXAKQU4vL2NPQVJZQThGdEdEYlZ2QXZack1MRCtiZUZkQ25INTMvajVQUlpzUWU4MVUxUjZTak90SWdocGZzQ25VNQp4emJPbWdSMUJ4ZGVsSjBaVWcyRkt4a0swK1NwSUxCSU52ZXBIK1lIbzVPZzlwOWFTUmxybjBwRy81ZFBKY2NtCmJYV29kUVUvc2NhSDlGZ2ZNMGVHR0NHYXJ3R1VkMGRPRnV5cThxZzQxZkZHLzIwTzR4Vmh2MEVyNEhnSXFNSXUKdW9hQjJMbXlURVYyKys1U0o2YlFqVnhFQ3YwTW04Y2h3SVlrV2RMUzkwUVkrQzBvWldiZFdKNnNSVUtpdmhSTAorODk4ejViSWNQWk5acVdXTWlhMTBGRUIzUVdQRVBKNEwwZ3I3VTNSSlpRSlg3dnVwd25FS1E5bHV4UW5uWGw0CklaTUplT2Q0OXd4Qk1MNVJ1Sjg1UGZwZXBCa05CWVRWTHRFNDFDME9YVUpLWHhmVC9JeERwb1dNdVp2SURuZFAKYy8rblMxd2pDNmN4MkJvSVJXaGtJU25JbzdqNjlmWS9xSVFQTFpWc2hET3BYZzh2MXhWQlJ5RkVNaFA1SW5xeQpNZlRHQk9oNndEQksrM0VKTkhZNTh5WlFxZ2tPd3BjZy93cUtEUmJPM1pIVXU5WFppUUtDQVFFQTdwVFMvRVlsCnJMZEo1TmVzTExOb1BGTXFyL2xDcHhuYzF0bnA5Mlp6eUtiSlZHeFhoVy83THhaQkVFU2x0WUFQNDg3T3lNTk0KT1FCcU12dUNjK0o2dTFEVU42emhNZVU3Q1VaeEsweHk4a3hYUGROV1loVWZXSnRpWEZ6VkVNZExYK0lyQlQrbwpaMlM1Q3Azc3dxVlFKVDlWS2h1N0hNSlYrL1VqeWYvcHFlNXNGSm45VHp6RjN4U3Fpc3Exd245UmdMUFZ1aHJOCjIybTFjZnNkWWRLQUtmaWNndnVCL3dja3FBaXY3c3RvaGVocmhmb21ITFZvV0lGRnJzMGwxMW80RkhYVzhaeWkKK3ZJQ2tMUy8xQkptRmpZUnBBZVFLaDBxZFRjOXNIUzVMUGUvN3laVG56bHlUeCs1YWlsU0o2REx6VU9mL0dRSQovbk5Cak5Ba2NwVXVLd0tDQVFFQXpVSHBIRUQ2VEdRR1I5NXF5eGJLaHQyS3o4UzVJNm9GNkl1aFhmN1cvQ3R0Ck96MnFTbDV4NmFSQytEYzYzdHFTTGI5dlk3Y0tpd1MwQmY5NFA2UTFOTDhKdlQweEh5UThTLzJKQmtCdm85RDcKWFc5OUJ0bWZaOEc2SWQ4eVo0WlRsNnliU3dJZk9RM3BWSlJIWXU3Y1ROQ2sxUHk3UkIvc2IzM1pNQWs5RFdwUQp4UWRkWHh1SHNaeGgxYTVPbjRBSEw4Syt6ZGRJTGVBVldDbmlFTll0clFYWDZqSk5PS3hORk5uODdYR1psaFVvCng5MFk0RVN0a3RxSGJSNi9iNlZUNWdvVGt3RDdISlZkUjdVcXgxMjN0N3JoSWgwdXpwTnRRL3NodmJUZmZvVkwKNGFSLzdhRDdNT05qRFpiQXpDOWZ1ZGhNZGJCTWtaRm5xd2lnaTEvVG13S0NBUUVBNWRrWEV0ZjV2OVd0S1B6bQo4UUcrc0M5bmRyVnJFMVdGUHJBZUNhejRheHpUNWJPaTlma1dReHpyZmVMRXlvRWZ6ZGNWdkxENkpBaFVSOTJxCnBqNVJBMWt4dXBtaE10S205NTZYdEtFb05HcDd1aUo2bkcvQkRUcFZucW9JMHV0Tm9JaGg3ZUtRT1Z2K01VNUkKSkpYakNwOWpTdmdBWWdxUGovZHhqVkF4S3ZkNXhMYytKVEpsWnkrZnhhclpSUkluMFJod0ZhVnhJYXRMbFEzYQpGcjRYbjFmV1lSSXhBU00rbTJ3VElybHdiMkdsQlNRang1QzFnRjY2WlZkYTE0Z2hjd1M4R1hWUVJ2Y1VwWmlkCkhwRERMUzdWKy9NVlhwMU9wREtlQ2Z2SjBwcTBuSStPREYzcDFIUzV5cDhZZVBrZW54aEJiNFJvYmN0WUlYTDkKU2k2U2xRS0NBUUJ1YUNtdjNQUEY2M2ZGYU1vZys5MXN0ZlpZMUFTU1BuNTNHOFJzL3dzOUVVN3NNcnRLellxUQpscDYvVFZZSlVhQ1hvd1dUcVgydVVaVlVOSnJHQU5udHlXUy91ZzZXSmJPWlhJTThMYVRmaFNYd21HdTBKNU1yCkNIWEtpbmhlWDA3UG96VFZJQXNUY1h3MDFwMmZoY1JTUFZpc2lGVml5NWt1VDQ5bjIxQlB5d1F2TjBydVFheTMKeU5xSFNmOVlwRkU1UzVPK3ZUSkNHdXJnUlljb2IweWFhUzQrOTFlNlNGUWVCek9adFNWY0tYMktKRStoTXMvNgowamxPWk4rc2VrMnF5M2pEOWg4Y3ZPczBDeXM3bWhtY1pwVjYrQitaVm92THFXWDQyVFh1cEZ5d3Z2OWhIdHArCjdaRDJXa1RTa0JqNXFuTldTc0trK29XODVpTVZWVEpKQW9JQkFCVEpmRG1wNUhCSDJ2YlFaK3FMN0ZnT0hJckMKZ1JjUllkVGVYdEhOQVhEZDJBNXpJMUdqRG4vQnYvZ1lKbEo4M0pBRXd1OHVCdUZuVDk4K1JFRXhkQ0k5Yk5rRQppZFZacjh4VDRsSUhxemFLNUIraTFBaUlNZStFeFJQd254ZExhT0NLVUsxYWViOU5yWE1zRGM4YlloT1Baa2dOCm9iMkpQVUs5azBwaWdHV1Z1SzBaTHJuQWN3RzZaZ1c1NTZPOTY2cXFUdWtRMlJoZlhLU0cyMzdZZmhmWmdoUk4KOFl3RnB4dnNNcGJVQndtdjI1Y1Z2S2ptYWhOZThheWxOc2FvZjZ2ZVc1TnhZdlgzTHUrNWtycHZ4RnY0ZVUvSwpNcnY4ZUtadStHVFBOU2ZsTTdjWHQ3WGxKclBPL3JaSG1JTHExQ0poNmRHNGt4dHcrRHgxTGFpTi9Zbz0KLS0tLS1FTkQgUlNBIFBSSVZBVEUgS0VZLS0tLS0K",
+             *       "rs256_public_key": "LS0tLS1CRUdJTiBSU0EgUFVCTElDIEtFWS0tLS0tCk1JSUNDZ0tDQWdFQXYwcVovVjhYSTVZWmpXejFGc05KR0tBOUNPeU15eEc5MUlRc09hcnJlQTU2U0xkK2YwNUYKcjd4YUJCcmk4Q2tSTTdDaTQ2NW9HZjN1UnF1S2JoTEY4NXdaL1dkVmIwaTBYOEcyb0Z6ZzExbGZKSnIyN0lWSgpCMU5WSEYySmJqdUhhR0JpRnpzVExtUDEzVkZ6NmVuOCtpakRKWE13dnd4bGZ4T0Vnc05rRkhwZEx6OFJDM3FGCmhhRFdjNWgwMkF5c0UxSnNKdWN2cTA2MTJldXI3K290ZFFUdXhPbjF1SWt2eTdhcUZiaVpSZzR2THc1R1FFVDIKbk9yOS8yU3RCcUgyOFFJOHpjVUt1cGYvSnd4ZmwxazEzZ2VjcDlpL0VmWUdyWHRycWJvcWJpbkZEVWFHQzVaZQphbEFOM00wQnl6ZlNPWnY3SVFsemV5ZVFtQjUzcDduY0hBTVdNSHNSTE9rb1FLSzN4MXpKQklFMlNxc00vdUduCnZIN2JGakdtRjdyQlp6VFh3ejRjZmlVcW43ZTc1NnlyQ3hTZ2ZYQ3cvTk1ZTXJwV0pPcGdybVdMZ3YvSEZjV0IKTllNSnhIaDlhRjh6L0JtS1U5azRWUmgvMjVkZDhBdDB4MTZxMU1OMW15aERiTWFibVVYcDEzQ080K1Z1b1c5SApJSlgxSWRwSFJERnlZR1RxWWMvTzFCTXNTSjliWDZvYWl5eFBNMmlRRmRJT0ZCK3BqRFJzQ1FHTk9WMUpmREx6CnRCOHprTmlqKzF4T0RmUSs5MWwrYnJwNG9BeHJFRERQWXBQa3dTdzgyNjJkTW5YL2VmSFZQblFwNGhLTnRKa3gKNlhwcitvNW1BSXRtY0RtWXFpZ3U0RlRnOE9ucndRT3MrUDBoODkrMzV5SUZNZlRJejlCVlpRa0NBd0VBQVE9PQotLS0tLUVORCBSU0EgUFVCTElDIEtFWS0tLS0tCg==",
+             *       "enabled": true,
+             *       "session_secret": "r11Eq5kJzR4wpSZPCyJjVvaq8rWmiB7h9lDrbZaaG6Y=",
+             *       "enable_compression": true,
+             *       "output": []
+             *     }
+             */
+            visualization: components["schemas"]["VisualizationConfig"];
+            /**
+             * @description Acquisition settings for the photoacoustic application.
+             *
+             *     This section controls parameters related to the data acquisition process,
+             *     such as enabling/disabling acquisition, and the interval between acquisitions.
+             *     If not specified, default values will be used.
+             * @default {
+             *       "enabled": true,
+             *       "interval_ms": 1000
+             *     }
+             */
+            acquisition: components["schemas"]["AcquisitionConfig"];
+            /**
+             * @description Modbus settings for the photoacoustic application.
+             *
+             *     This section controls parameters related to the Modbus communication,
+             *     such as enabling/disabling Modbus, the port to use, and the address.
+             *     If not specified, default values will be used.
+             * @default {
+             *       "enabled": false,
+             *       "port": 502,
+             *       "address": "127.0.0.1"
+             *     }
+             */
+            modbus: components["schemas"]["ModbusConfig"];
+            /**
+             * @description Photoacoustic settings for the photoacoustic application.
+             *
+             *     This section controls parameters related to the photoacoustic
+             *     acquisition, such as the input device, input file, frequency,
+             *     bandwidth, window size, and number of spectra to average.
+             *     If not specified, default values will be used.
+             * @default {
+             *       "input_device": "first",
+             *       "frequency": 1000,
+             *       "bandwidth": 50,
+             *       "frame_size": 4096,
+             *       "averages": 10,
+             *       "sample_rate": 44100,
+             *       "precision": 16,
+             *       "record_consumer": false,
+             *       "record_file": "recorded_audio.wav"
+             *     }
+             */
+            photoacoustic: components["schemas"]["PhotoacousticConfig"];
+            /**
+             * @description User access and permissions settings for the photoacoustic application.
+             *
+             *     This section controls parameters related to user authentication and
+             *     authorization, such as the list of users, their credentials, and
+             *     associated permissions. If not specified, default values will be used.
+             * @default {
+             *       "users": [
+             *         {
+             *           "user": "admin",
+             *           "pass": "JDUkM2E2OUZwQW0xejZBbWV2QSRvMlhhN0lxcVdVU1VPTUh6UVJiM3JjRlRhZy9WYjdpSWJtZUJFaXA3Y1ZECg==",
+             *           "permissions": [
+             *             "read:api",
+             *             "write:api",
+             *             "admin:api",
+             *             "openid",
+             *             "profile",
+             *             "email"
+             *           ],
+             *           "email": "email@example.org",
+             *           "name": "Admin User"
+             *         }
+             *       ],
+             *       "clients": [
+             *         {
+             *           "client_id": "LaserSmartClient",
+             *           "allowed_callbacks": [
+             *             "http://localhost:8080/client/",
+             *             "https://localhost:8080/client/"
+             *           ],
+             *           "default_scope": "openid profile email read:api write:api"
+             *         }
+             *       ],
+             *       "duration": 86400,
+             *       "iss": "LaserSmartServer"
+             *     }
+             */
+            access: components["schemas"]["AccessConfig"];
+            /**
+             * @description Processing settings for the photoacoustic application.
+             *
+             *     This section controls parameters related to the audio processing pipeline,
+             *     such as processing graphs, nodes configuration, and performance settings.
+             *     If not specified, default values will be used.
+             * @default {
+             *       "enabled": true,
+             *       "result_buffer_size": 1000,
+             *       "default_graph": {
+             *         "id": "default",
+             *         "nodes": [
+             *           {
+             *             "id": "input",
+             *             "node_type": "input",
+             *             "parameters": null
+             *           },
+             *           {
+             *             "id": "channel_selector",
+             *             "node_type": "channel_selector",
+             *             "parameters": {
+             *               "target_channel": "ChannelA"
+             *             }
+             *           }
+             *         ],
+             *         "connections": [
+             *           {
+             *             "from": "input",
+             *             "to": "channel_selector"
+             *           }
+             *         ],
+             *         "output_node": "channel_selector"
+             *       },
+             *       "performance": {
+             *         "max_processing_time_us": 10000,
+             *         "enable_stats": true,
+             *         "stats_interval_ms": 1000
+             *       }
+             *     }
+             */
+            processing: components["schemas"]["ProcessingConfig"];
+            /**
+             * @description Thermal regulation settings for the photoacoustic application.
+             *
+             *     This section controls parameters related to thermal regulation system,
+             *     including I2C controllers, PID regulators, and thermal actuators.
+             *     If not specified, default values will be used.
+             * @default {
+             *       "enabled": false,
+             *       "i2c_buses": {},
+             *       "regulators": [],
+             *       "global_settings": {
+             *         "global_sampling_rate_hz": 10,
+             *         "max_concurrent_regulators": 32,
+             *         "resource_sharing": {
+             *           "i2c_arbitration_timeout_ms": 100,
+             *           "max_operation_queue_size": 100,
+             *           "priority_scheduling": false
+             *         },
+             *         "monitoring": {
+             *           "enable_performance_monitoring": true,
+             *           "metrics_interval_s": 1,
+             *           "enable_thermal_history": false,
+             *           "history_buffer_size": 1000
+             *         }
+             *       }
+             *     }
+             */
+            thermal_regulation: components["schemas"]["ThermalRegulationConfig"];
+            /**
+             * @default {
+             *       "provider": "generix",
+             *       "api_base_url": "https://localhost:8080",
+             *       "authority": "https://localhost:8080",
+             *       "client_id": "LaserSmartClient",
+             *       "scope": "openid email profile read:api write:api",
+             *       "redirect_uri": "https://localhost:8080/client/",
+             *       "audience": "LaserSmartClient",
+             *       "token_issuer": "https://localhost:8080",
+             *       "jwks_endpoint": "https://localhost:8080/.well-known/jwks.json",
+             *       "domain": "localhost",
+             *       "issuer": "LaserSmartServer"
+             *     }
+             */
+            generix: components["schemas"]["GenerixConfig"];
         };
-        UserInfo: {
+        /**
+         * @description Configuration for the visualization web server.
+         *
+         *     This structure contains all settings required for the visualization server component,
+         *     including network binding parameters, TLS certificate settings, and authentication
+         *     configuration with both HMAC and RSA key-based JWT options.
+         *
+         *     ### Security Options
+         *
+         *     The structure supports two JWT authentication mechanisms:
+         *
+         *     1. **HMAC-based JWT**: A simple secret key used for both signing and verification
+         *     2. **RS256-based JWT**: More secure public/private key pair where:
+         *        - Private key is used for signing tokens
+         *        - Public key is used for verifying tokens
+         *
+         *     The RS256 keys can be generated using the included `rs256keygen` binary.
+         *
+         *     ### TLS Configuration
+         *
+         *     For secure HTTPS connections, both `cert` and `key` fields must be provided as
+         *     Base64-encoded PEM files. If either is missing, the server will operate in non-TLS mode.
+         */
+        VisualizationConfig: {
+            /**
+             * Format: uint16
+             * @description The TCP port the visualization server will listen on.
+             *
+             *     Valid range is 1-65534. Default value is 8080.
+             * @default 8080
+             */
+            port: number;
+            /**
+             * @description The network address the server will bind to.
+             *
+             *     Can be an IPv4/IPv6 address or a hostname. Default is "127.0.0.1".
+             *     Use "0.0.0.0" to bind to all IPv4 interfaces.
+             * @default 127.0.0.1
+             */
+            address: string;
+            /**
+             * @description The server name reported in HTTP headers and logs.
+             *
+             *     Default is "LaserSmartApiServer/" followed by the package version.
+             * @default LaserSmartApiServer/0.1.0
+             */
             name: string;
-            email?: string | null;
-            admin: boolean;
+            /**
+             * @description SSL/TLS certificate in PEM format, Base64 encoded.
+             *
+             *     If provided, `key` must also be supplied. For development,
+             *     defaults to the certificate in the resources directory.
+             * @default LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJvekNDQVVtZ0F3SUJBZ0lVVmsvWDVLNVpaZVlxQkhhSXBIc1BqNzZWRjFJd0NnWUlLb1pJemowRUF3SXcKSXpFaE1COEdBMVVFQXd3WWNuVnpkQzF3YUc5MGIyRmpiM1Z6ZEdsakxteHZZMkZzTUI0WERUSTFNRFV5T0RBMQpNalF3T0ZvWERUSTJNRFV5T0RBMU1qUXdPRm93SXpFaE1COEdBMVVFQXd3WWNuVnpkQzF3YUc5MGIyRmpiM1Z6CmRHbGpMbXh2WTJGc01Ga3dFd1lIS29aSXpqMENBUVlJS29aSXpqMERBUWNEUWdBRXZuTUpBSzN5OUtodlBQR20KRmN6U1NsTHJxZFJxWURERW1OUllITFNXVnpFU2VkVC9wRWtIN2hHanpHcHBuNGhaRERsOWd4VmtEYzRYeWlKYQpGcHBCYktOYk1Ga3dSZ1lEVlIwUkJEOHdQWUlZY25WemRDMXdhRzkwYjJGamIzVnpkR2xqTG14dlkyRnNnZ2xzCmIyTmhiR2h2YzNTSEJIOEFBQUdIRUFBQUFBQUFBQUFBQUFBQUFBQUFBQUV3RHdZRFZSMFBBUUgvQkFVREF3ZWcKQURBS0JnZ3Foa2pPUFFRREFnTklBREJGQWlCK1NmdmlNNk1Vc0s3SWkxdWZuZmUwTldQelo4OExvc2Y4bHlBVQpHbTNHVXdJaEFNQWFNQmszdWpJSU8yWjNLejlSNmlrenNnT1Q4aGxSRzgxOERPV09KSUMvCi0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K
+             */
+            cert: string | null;
+            /**
+             * @description SSL/TLS private key in PEM format, Base64 encoded.
+             *
+             *     If provided, `cert` must also be supplied. For development,
+             *     defaults to the key in the resources directory.
+             * @default LS0tLS1CRUdJTiBQUklWQVRFIEtFWS0tLS0tCk1JR0hBZ0VBTUJNR0J5cUdTTTQ5QWdFR0NDcUdTTTQ5QXdFSEJHMHdhd0lCQVFRZ2c0cUNhWFowVTJWeWpjL0gKek1TSE94dnJpbU1TcEpjYlYzdnpPWWszTUQ2aFJBTkNBQVMrY3drQXJmTDBxRzg4OGFZVnpOSktVdXVwMUdwZwpNTVNZMUZnY3RKWlhNUko1MVAra1NRZnVFYVBNYW1tZmlGa01PWDJERldRTnpoZktJbG9XbWtGcwotLS0tLUVORCBQUklWQVRFIEtFWS0tLS0tCg==
+             */
+            key: string | null;
+            /**
+             * @description Secret key for HMAC-based JWT token signing and verification.
+             *
+             *     Used when RS256 keys are not available or for simpler deployments.
+             *     Not recommended for production environments.
+             * @default my-super-secret-jwt-key-for-photoacoustic-app
+             */
+            hmac_secret: string;
+            /**
+             * @description RS256 private key in PEM format, Base64 encoded.
+             *
+             *     Used for signing JWT tokens with the RS256 algorithm.
+             *     Can be generated with the `rs256keygen` binary.
+             * @default LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVktLS0tLQpNSUlKS0FJQkFBS0NBZ0VBdjBxWi9WOFhJNVlaald6MUZzTkpHS0E5Q095TXl4RzkxSVFzT2FycmVBNTZTTGQrCmYwNUZyN3hhQkJyaThDa1JNN0NpNDY1b0dmM3VScXVLYmhMRjg1d1ovV2RWYjBpMFg4RzJvRnpnMTFsZkpKcjIKN0lWSkIxTlZIRjJKYmp1SGFHQmlGenNUTG1QMTNWRno2ZW44K2lqREpYTXd2d3hsZnhPRWdzTmtGSHBkTHo4UgpDM3FGaGFEV2M1aDAyQXlzRTFKc0p1Y3ZxMDYxMmV1cjcrb3RkUVR1eE9uMXVJa3Z5N2FxRmJpWlJnNHZMdzVHClFFVDJuT3I5LzJTdEJxSDI4UUk4emNVS3VwZi9Kd3hmbDFrMTNnZWNwOWkvRWZZR3JYdHJxYm9xYmluRkRVYUcKQzVaZWFsQU4zTTBCeXpmU09adjdJUWx6ZXllUW1CNTNwN25jSEFNV01Ic1JMT2tvUUtLM3gxekpCSUUyU3FzTQovdUdudkg3YkZqR21GN3JCWnpUWHd6NGNmaVVxbjdlNzU2eXJDeFNnZlhDdy9OTVlNcnBXSk9wZ3JtV0xndi9ICkZjV0JOWU1KeEhoOWFGOHovQm1LVTlrNFZSaC8yNWRkOEF0MHgxNnExTU4xbXloRGJNYWJtVVhwMTNDTzQrVnUKb1c5SElKWDFJZHBIUkRGeVlHVHFZYy9PMUJNc1NKOWJYNm9haXl4UE0yaVFGZElPRkIrcGpEUnNDUUdOT1YxSgpmREx6dEI4emtOaWorMXhPRGZRKzkxbCticnA0b0F4ckVERFBZcFBrd1N3ODI2MmRNblgvZWZIVlBuUXA0aEtOCnRKa3g2WHByK281bUFJdG1jRG1ZcWlndTRGVGc4T25yd1FPcytQMGg4OSszNXlJRk1mVEl6OUJWWlFrQ0F3RUEKQVFLQ0FnQk9SdmJRcWRMTUt5WDFxM3AzZ0I0dlI1THlUZW9uUnZGSlAzVGhmRUd5OVNteEMvVmxudUFCVTYvNgpNZzVmZkU2ZnVrNU5vUmJVWEFiZlFGNzdRQTlrNnFId0FoTUI0TngrdXNSQ3h2N3k0STJBYXpGVUJBNm9RcjkzClJnZHc1a2M0dlFnbXZYUFI3ZkcwU1JxSHc4cFRpODZmU28zT0FBS2doNW9YOEdESnlIRE5YcDlZOVNBaVdIaXAKQU4vL2NPQVJZQThGdEdEYlZ2QXZack1MRCtiZUZkQ25INTMvajVQUlpzUWU4MVUxUjZTak90SWdocGZzQ25VNQp4emJPbWdSMUJ4ZGVsSjBaVWcyRkt4a0swK1NwSUxCSU52ZXBIK1lIbzVPZzlwOWFTUmxybjBwRy81ZFBKY2NtCmJYV29kUVUvc2NhSDlGZ2ZNMGVHR0NHYXJ3R1VkMGRPRnV5cThxZzQxZkZHLzIwTzR4Vmh2MEVyNEhnSXFNSXUKdW9hQjJMbXlURVYyKys1U0o2YlFqVnhFQ3YwTW04Y2h3SVlrV2RMUzkwUVkrQzBvWldiZFdKNnNSVUtpdmhSTAorODk4ejViSWNQWk5acVdXTWlhMTBGRUIzUVdQRVBKNEwwZ3I3VTNSSlpRSlg3dnVwd25FS1E5bHV4UW5uWGw0CklaTUplT2Q0OXd4Qk1MNVJ1Sjg1UGZwZXBCa05CWVRWTHRFNDFDME9YVUpLWHhmVC9JeERwb1dNdVp2SURuZFAKYy8rblMxd2pDNmN4MkJvSVJXaGtJU25JbzdqNjlmWS9xSVFQTFpWc2hET3BYZzh2MXhWQlJ5RkVNaFA1SW5xeQpNZlRHQk9oNndEQksrM0VKTkhZNTh5WlFxZ2tPd3BjZy93cUtEUmJPM1pIVXU5WFppUUtDQVFFQTdwVFMvRVlsCnJMZEo1TmVzTExOb1BGTXFyL2xDcHhuYzF0bnA5Mlp6eUtiSlZHeFhoVy83THhaQkVFU2x0WUFQNDg3T3lNTk0KT1FCcU12dUNjK0o2dTFEVU42emhNZVU3Q1VaeEsweHk4a3hYUGROV1loVWZXSnRpWEZ6VkVNZExYK0lyQlQrbwpaMlM1Q3Azc3dxVlFKVDlWS2h1N0hNSlYrL1VqeWYvcHFlNXNGSm45VHp6RjN4U3Fpc3Exd245UmdMUFZ1aHJOCjIybTFjZnNkWWRLQUtmaWNndnVCL3dja3FBaXY3c3RvaGVocmhmb21ITFZvV0lGRnJzMGwxMW80RkhYVzhaeWkKK3ZJQ2tMUy8xQkptRmpZUnBBZVFLaDBxZFRjOXNIUzVMUGUvN3laVG56bHlUeCs1YWlsU0o2REx6VU9mL0dRSQovbk5Cak5Ba2NwVXVLd0tDQVFFQXpVSHBIRUQ2VEdRR1I5NXF5eGJLaHQyS3o4UzVJNm9GNkl1aFhmN1cvQ3R0Ck96MnFTbDV4NmFSQytEYzYzdHFTTGI5dlk3Y0tpd1MwQmY5NFA2UTFOTDhKdlQweEh5UThTLzJKQmtCdm85RDcKWFc5OUJ0bWZaOEc2SWQ4eVo0WlRsNnliU3dJZk9RM3BWSlJIWXU3Y1ROQ2sxUHk3UkIvc2IzM1pNQWs5RFdwUQp4UWRkWHh1SHNaeGgxYTVPbjRBSEw4Syt6ZGRJTGVBVldDbmlFTll0clFYWDZqSk5PS3hORk5uODdYR1psaFVvCng5MFk0RVN0a3RxSGJSNi9iNlZUNWdvVGt3RDdISlZkUjdVcXgxMjN0N3JoSWgwdXpwTnRRL3NodmJUZmZvVkwKNGFSLzdhRDdNT05qRFpiQXpDOWZ1ZGhNZGJCTWtaRm5xd2lnaTEvVG13S0NBUUVBNWRrWEV0ZjV2OVd0S1B6bQo4UUcrc0M5bmRyVnJFMVdGUHJBZUNhejRheHpUNWJPaTlma1dReHpyZmVMRXlvRWZ6ZGNWdkxENkpBaFVSOTJxCnBqNVJBMWt4dXBtaE10S205NTZYdEtFb05HcDd1aUo2bkcvQkRUcFZucW9JMHV0Tm9JaGg3ZUtRT1Z2K01VNUkKSkpYakNwOWpTdmdBWWdxUGovZHhqVkF4S3ZkNXhMYytKVEpsWnkrZnhhclpSUkluMFJod0ZhVnhJYXRMbFEzYQpGcjRYbjFmV1lSSXhBU00rbTJ3VElybHdiMkdsQlNRang1QzFnRjY2WlZkYTE0Z2hjd1M4R1hWUVJ2Y1VwWmlkCkhwRERMUzdWKy9NVlhwMU9wREtlQ2Z2SjBwcTBuSStPREYzcDFIUzV5cDhZZVBrZW54aEJiNFJvYmN0WUlYTDkKU2k2U2xRS0NBUUJ1YUNtdjNQUEY2M2ZGYU1vZys5MXN0ZlpZMUFTU1BuNTNHOFJzL3dzOUVVN3NNcnRLellxUQpscDYvVFZZSlVhQ1hvd1dUcVgydVVaVlVOSnJHQU5udHlXUy91ZzZXSmJPWlhJTThMYVRmaFNYd21HdTBKNU1yCkNIWEtpbmhlWDA3UG96VFZJQXNUY1h3MDFwMmZoY1JTUFZpc2lGVml5NWt1VDQ5bjIxQlB5d1F2TjBydVFheTMKeU5xSFNmOVlwRkU1UzVPK3ZUSkNHdXJnUlljb2IweWFhUzQrOTFlNlNGUWVCek9adFNWY0tYMktKRStoTXMvNgowamxPWk4rc2VrMnF5M2pEOWg4Y3ZPczBDeXM3bWhtY1pwVjYrQitaVm92THFXWDQyVFh1cEZ5d3Z2OWhIdHArCjdaRDJXa1RTa0JqNXFuTldTc0trK29XODVpTVZWVEpKQW9JQkFCVEpmRG1wNUhCSDJ2YlFaK3FMN0ZnT0hJckMKZ1JjUllkVGVYdEhOQVhEZDJBNXpJMUdqRG4vQnYvZ1lKbEo4M0pBRXd1OHVCdUZuVDk4K1JFRXhkQ0k5Yk5rRQppZFZacjh4VDRsSUhxemFLNUIraTFBaUlNZStFeFJQd254ZExhT0NLVUsxYWViOU5yWE1zRGM4YlloT1Baa2dOCm9iMkpQVUs5azBwaWdHV1Z1SzBaTHJuQWN3RzZaZ1c1NTZPOTY2cXFUdWtRMlJoZlhLU0cyMzdZZmhmWmdoUk4KOFl3RnB4dnNNcGJVQndtdjI1Y1Z2S2ptYWhOZThheWxOc2FvZjZ2ZVc1TnhZdlgzTHUrNWtycHZ4RnY0ZVUvSwpNcnY4ZUtadStHVFBOU2ZsTTdjWHQ3WGxKclBPL3JaSG1JTHExQ0poNmRHNGt4dHcrRHgxTGFpTi9Zbz0KLS0tLS1FTkQgUlNBIFBSSVZBVEUgS0VZLS0tLS0K
+             */
+            rs256_private_key: string;
+            /**
+             * @description RS256 public key in PEM format, Base64 encoded.
+             *
+             *     Used for verifying JWT tokens signed with the RS256 algorithm.
+             *     Can be generated with the `rs256keygen` binary.
+             * @default LS0tLS1CRUdJTiBSU0EgUFVCTElDIEtFWS0tLS0tCk1JSUNDZ0tDQWdFQXYwcVovVjhYSTVZWmpXejFGc05KR0tBOUNPeU15eEc5MUlRc09hcnJlQTU2U0xkK2YwNUYKcjd4YUJCcmk4Q2tSTTdDaTQ2NW9HZjN1UnF1S2JoTEY4NXdaL1dkVmIwaTBYOEcyb0Z6ZzExbGZKSnIyN0lWSgpCMU5WSEYySmJqdUhhR0JpRnpzVExtUDEzVkZ6NmVuOCtpakRKWE13dnd4bGZ4T0Vnc05rRkhwZEx6OFJDM3FGCmhhRFdjNWgwMkF5c0UxSnNKdWN2cTA2MTJldXI3K290ZFFUdXhPbjF1SWt2eTdhcUZiaVpSZzR2THc1R1FFVDIKbk9yOS8yU3RCcUgyOFFJOHpjVUt1cGYvSnd4ZmwxazEzZ2VjcDlpL0VmWUdyWHRycWJvcWJpbkZEVWFHQzVaZQphbEFOM00wQnl6ZlNPWnY3SVFsemV5ZVFtQjUzcDduY0hBTVdNSHNSTE9rb1FLSzN4MXpKQklFMlNxc00vdUduCnZIN2JGakdtRjdyQlp6VFh3ejRjZmlVcW43ZTc1NnlyQ3hTZ2ZYQ3cvTk1ZTXJwV0pPcGdybVdMZ3YvSEZjV0IKTllNSnhIaDlhRjh6L0JtS1U5azRWUmgvMjVkZDhBdDB4MTZxMU1OMW15aERiTWFibVVYcDEzQ080K1Z1b1c5SApJSlgxSWRwSFJERnlZR1RxWWMvTzFCTXNTSjliWDZvYWl5eFBNMmlRRmRJT0ZCK3BqRFJzQ1FHTk9WMUpmREx6CnRCOHprTmlqKzF4T0RmUSs5MWwrYnJwNG9BeHJFRERQWXBQa3dTdzgyNjJkTW5YL2VmSFZQblFwNGhLTnRKa3gKNlhwcitvNW1BSXRtY0RtWXFpZ3U0RlRnOE9ucndRT3MrUDBoODkrMzV5SUZNZlRJejlCVlpRa0NBd0VBQVE9PQotLS0tLUVORCBSU0EgUFVCTElDIEtFWS0tLS0tCg==
+             */
+            rs256_public_key: string;
+            /**
+             * @description Enable or disable the visualization server.
+             *
+             *     This flag can be used to easily enable or disable the server
+             *     without removing the configuration. Default is `true`.
+             * @default true
+             */
+            enabled: boolean;
+            /**
+             * @description Session secret key for cookie-based authentication.
+             * @default LsVHHRWynGuH7+1z7cNlo8RmmxpWG3Nc1/YYZOVhKTM=
+             */
+            session_secret: string;
+            /**
+             * @description Optional enable compression for the server responses.
+             *     This can help reduce the size of the data sent over the network,
+             *     improving performance for large responses.
+             *     Default is `true`, meaning compression is enabled.
+             * @default true
+             */
+            enable_compression: boolean;
+            /**
+             * @description List of output items to be displayed in the visualization interface.
+             *
+             *     Each item represents a specific measurement with customizable display properties.
+             *     The order of items in this list determines their display order in the interface.
+             *     Items with negative display order values will be hidden.
+             * @default []
+             */
+            output: components["schemas"]["VisualizationOutputItem"][];
         };
-        Token: number[];
-        LoginRequest: {
-            username: string;
-            password: string;
+        /**
+         * @description Configuration item for visualization output display
+         *
+         *     Each item represents a specific measurement that will be displayed
+         *     in the visualization interface, with customizable properties.
+         */
+        VisualizationOutputItem: {
+            /** @description Unique identifier for this output configuration */
             id: string;
-            uuid: string;
+            /** @description ID of the action node providing the measurement data */
+            action_node_id: string;
+            /** @description Name of the molecule being measured (e.g., "H₂S", "CO₂", "CH₄") */
+            molecule: string;
+            /** @description Unit of measurement (e.g., "ppm", "mg/m³", "%") */
+            unit: string;
+            /**
+             * Format: int32
+             * @description Display order in the interface (negative values hide the item)
+             */
+            display_order: number;
+            /** @description Description of the measurement (e.g., "Spectral ray 3963nm") */
+            description: string;
+            /**
+             * Format: double
+             * @description Minimal concentration value to display (below this value, the item is hidden)
+             */
+            concentration_min: number;
+            /**
+             * Format: double
+             * @description Maximum concentration value to display (above this value, the item is hidden)
+             */
+            concentration_max: number;
         };
-        AbGetResponse: {
-            error?: boolean | null;
-            updated_at?: string | null;
-            data: string;
+        /**
+         * @description Configuration for the data acquisition process.
+         *
+         *     This structure contains settings that control how data is acquired
+         *     from the photoacoustic sensor, including timing parameters and
+         *     whether the acquisition system is enabled.
+         */
+        AcquisitionConfig: {
+            /**
+             * @description Flag to enable or disable data acquisition.
+             *
+             *     When enabled, the system will acquire data from the configured source
+             *     at the specified interval. When disabled, no data is acquired.
+             */
+            enabled: boolean;
+            /**
+             * Format: uint64
+             * @description Time interval in milliseconds between acquisitions.
+             *
+             *     This parameter controls how frequently the system will acquire new data.
+             *     Lower values provide more frequent updates but may increase system load.
+             *     Must be greater than zero.
+             */
+            interval_ms: number;
         };
-        AbRequest: {
-            data: string;
+        /**
+         * @description Configuration for the Modbus TCP server component.
+         *
+         *     This structure contains settings that control the Modbus TCP server functionality,
+         *     including network binding parameters and whether the server is enabled.
+         *
+         *     ### Fields
+         *
+         *     * `enabled` - Flag to enable or disable the Modbus server
+         *     * `port` - TCP port number for the Modbus server (default: 502)
+         *     * `address` - Network address for the Modbus server to bind to (default: 127.0.0.1)
+         *
+         *     ### Example
+         *
+         *     ```
+         *     use rust_photoacoustic::config::ModbusConfig;
+         *
+         *     let modbus_config = ModbusConfig {
+         *         enabled: true,
+         *         port: 503,
+         *         address: "0.0.0.0".to_string(),
+         *     };
+         *     ```
+         */
+        ModbusConfig: {
+            /**
+             * @description Flag to enable or disable the Modbus server.
+             *
+             *     When enabled, the server will start and respond to Modbus TCP requests.
+             *     When disabled, no server will be started and no resources will be used.
+             */
+            enabled: boolean;
+            /**
+             * Format: uint16
+             * @description The TCP port the Modbus server will listen on.
+             *
+             *     Valid range is 1-65534. Default value is 502, which is the standard Modbus TCP port.
+             */
+            port: number;
+            /**
+             * @description The network address the Modbus server will bind to.
+             *
+             *     Can be an IPv4/IPv6 address or a hostname. Default is "127.0.0.1".
+             *     Use "0.0.0.0" to bind to all IPv4 interfaces.
+             */
+            address: string;
         };
-        CurrentUserResponse: {
-            error: boolean;
-            name: string;
+        /**
+         * @description Configuration for the photoacoustic measurement system.
+         *
+         *     This structure contains settings that control the photoacoustic measurement process,
+         *     including input sources, signal processing parameters, and analysis settings.
+         *
+         *     ### Input Sources
+         *
+         *     The configuration supports two mutually exclusive input sources:
+         *     * `input_device` - A hardware audio device (e.g., "hw:0,0" for ALSA) "first" for the first available device
+         *     * `input_file` - A path to a WAV file for offline analysis
+         *
+         *     One of these must be specified, but not both simultaneously.
+         *
+         *     ### Signal Processing Parameters
+         *
+         *     * `frequency` - The primary excitation frequency in Hz
+         *     * `bandwidth` - Filter bandwidth in Hz around the excitation frequency
+         *     * `frame_size` - FFT window size (power of 2 recommended)
+         *     * `averages` - Number of spectra to average for noise reduction
+         *
+         *     ### Example
+         *
+         *     ```no_run
+         *     use rust_photoacoustic::config::{PhotoacousticConfig, SimulatedSourceConfig};
+         *
+         *     let pa_config = PhotoacousticConfig {
+         *         input_device: Some("first".to_string()),
+         *         input_file: None,
+         *         frequency: 1000.0,
+         *         sample_rate: 48000,
+         *         bandwidth: 50.0,
+         *         frame_size: 4096,
+         *         averages: 10,
+         *         precision: 16,
+         *         simulated_source: Some(SimulatedSourceConfig::default()),
+         *         record_consumer: false,
+         *         record_file: "recorded_audio.wav".to_string(),
+         *     };
+         *     ```
+         */
+        PhotoacousticConfig: {
+            /** @description The input device to use for data acquisition */
+            input_device?: string | null;
+            /** @description The input file to use for data acquisition mutually exclusive with input_device */
+            input_file?: string | null;
+            /**
+             * @description Configuration for simulated photoacoustic sources
+             *
+             *     When present, enables simulation mode using either the simple mock source
+             *     or the comprehensive universal photoacoustic generator. This replaces the
+             *     deprecated `mock_source` and `mock_correlation` parameters.
+             *
+             *     **For Physics PhD Specialists:**
+             *     The simulated source can model realistic photoacoustic phenomena including
+             *     Helmholtz resonance, gas flow noise, thermal effects, and dual-microphone
+             *     differential configurations.
+             *
+             *     **For Developers:**
+             *     When `simulated_source` is `Some(config)`, the acquisition system will use
+             *     synthetic data instead of hardware input. When `None`, real hardware sources
+             *     are used.
+             */
+            simulated_source?: components["schemas"]["SimulatedSourceConfig"] | (null);
+            /**
+             * Format: float
+             * @description The excitation frequency in Hz
+             */
+            frequency: number;
+            /**
+             * Format: float
+             * @description Filter bandwidth in Hz
+             */
+            bandwidth: number;
+            /**
+             * Format: uint16
+             * @description Window size for FFT analysis and frame sharing
+             */
+            frame_size: number;
+            /**
+             * Format: uint16
+             * @description Number of spectra to average
+             */
+            averages: number;
+            /**
+             * Format: uint16
+             * @description Sample rate of the input data (default is 48000 Hz)
+             * @default 44100
+             */
+            sample_rate: number;
+            /**
+             * Format: uint8
+             * @description Sampling precision in bits (16 bits for standard PCM)
+             * @default 16
+             */
+            precision: number;
+            /**
+             * @description Flag to enable or disable the record consumer daemon.
+             *
+             *     When enabled, a record consumer will be started to validate the producer/consumer
+             *     system by consuming audio frames and saving them to a WAV file.
+             * @default false
+             */
+            record_consumer: boolean;
+            /**
+             * @description Optional output file for recording audio frames
+             * @default
+             */
+            record_file: string;
+        };
+        /**
+         * @description Configuration for simulated photoacoustic sources
+         *
+         *     This structure configures all parameters for generating synthetic photoacoustic signals
+         *     using either the simple mock approach or the comprehensive universal photoacoustic
+         *     simulation. It supports both the existing `MockSource` and the new
+         *     `SimulatedPhotoacousticRealtimeAudioSource`.
+         *
+         *     ### Physics Parameters
+         *
+         *     **For Physics PhD Specialists:**
+         *     The configuration models a Helmholtz resonance cell photoacoustic analyzer with:
+         *     - Resonance frequency typically around 2 kHz for optimal acoustic coupling
+         *     - Dual microphone differential configuration for noise rejection
+         *     - Laser modulation creating photoacoustic waves through molecular absorption
+         *     - Gas flow introducing 1/f noise characteristics
+         *     - Temperature effects causing frequency and phase drift
+         *     - SNR control for signal quality assessment
+         *
+         *     **For Rust Developers:**
+         *     This structure provides all parameters needed to configure the `generate_universal_photoacoustic_stereo`
+         *     function, with sensible defaults for typical photoacoustic measurement scenarios.
+         *
+         *     ### Examples
+         *
+         *     ```no_run
+         *     use rust_photoacoustic::config::SimulatedSourceConfig;
+         *
+         *     // Configuration for simple mock source
+         *     let mock_config = SimulatedSourceConfig {
+         *         source_type: "mock".to_string(),
+         *         correlation: 0.8,
+         *         ..Default::default()
+         *     };
+         *
+         *     // Configuration for comprehensive physics simulation
+         *     let universal_config = SimulatedSourceConfig {
+         *         source_type: "universal".to_string(),
+         *         background_noise_amplitude: 0.1,
+         *         resonance_frequency: 2100.0,
+         *         laser_modulation_depth: 0.9,
+         *         signal_amplitude: 0.7,
+         *         phase_opposition_degrees: 175.0,
+         *         temperature_drift_factor: 0.02,
+         *         gas_flow_noise_factor: 0.3,
+         *         snr_factor: 25.0,
+         *         modulation_mode: "amplitude".to_string(),
+         *         pulse_width_seconds: 0.005,
+         *         pulse_frequency_hz: 100.0,
+         *         ..Default::default()
+         *     };
+         *     ```
+         */
+        SimulatedSourceConfig: {
+            /**
+             * @description Source type: "mock" for simple MockSource or "universal" for full physics simulation
+             *
+             *     **Source Options:**
+             *     - "mock": Uses the existing `MockSource` with simple correlation-based signal generation
+             *     - "universal": Uses the new `SimulatedPhotoacousticRealtimeAudioSource` with comprehensive
+             *       physics simulation including Helmholtz resonance, gas flow noise, and thermal drift
+             *
+             *     **For Physics PhD Specialists:**
+             *     Use "mock" for quick testing and "universal" for realistic photoacoustic physics modeling.
+             *
+             *     **For Rust Developers:**
+             *     "mock" provides lightweight simulation, "universal" provides full feature simulation.
+             * @default mock
+             */
+            source_type: string;
+            /**
+             * Format: float
+             * @description Correlation coefficient between channels for simple mock mode (0.0 to 1.0)
+             *
+             *     This parameter is used by the existing `MockSource` for backward compatibility.
+             *     It controls the statistical correlation between left and right channels:
+             *     - 1.0: Perfectly correlated (identical channels)
+             *     - 0.0: Uncorrelated (independent channels)
+             *     Only used when source_type is "mock".
+             * @default 0.699999988079071
+             */
+            correlation: number;
+            /**
+             * Format: float
+             * @description Background noise amplitude for gas flow and environmental noise (0.0 to 1.0)
+             *
+             *     Controls the amplitude of background noise including:
+             *     - Gas flow turbulence (1/f characteristics)
+             *     - Environmental acoustic interference
+             *     - Electronic noise in the measurement system
+             * @default 0.15000000596046448
+             */
+            background_noise_amplitude: number;
+            /**
+             * Format: float
+             * @description Resonance frequency of the Helmholtz cell in Hz
+             *
+             *     **Physics Background:**
+             *     The Helmholtz resonance frequency is determined by the cell geometry and gas properties.
+             *     Typical values range from 1.5 to 3 kHz for optimal photoacoustic coupling.
+             *     The resonance enhances the photoacoustic signal at this frequency.
+             * @default 2100
+             */
+            resonance_frequency: number;
+            /**
+             * Format: float
+             * @description Laser modulation depth (0.0 to 1.0)
+             *
+             *     Controls the depth of laser intensity modulation creating the photoacoustic effect.
+             *     Higher values produce stronger photoacoustic signals but may introduce nonlinearities.
+             * @default 0.800000011920929
+             */
+            laser_modulation_depth: number;
+            /**
+             * Format: float
+             * @description Photoacoustic signal amplitude (0.0 to 1.0)
+             *
+             *     Sets the overall amplitude of the photoacoustic signal relative to background noise.
+             *     This represents the signal strength that would be observed with a given analyte concentration.
+             * @default 0.6000000238418579
+             */
+            signal_amplitude: number;
+            /**
+             * Format: float
+             * @description Phase opposition between microphones in degrees
+             *
+             *     **Physics Background:**
+             *     In a differential photoacoustic cell, microphones are positioned to be in approximate
+             *     phase opposition (180°). Small deviations (170-185°) are realistic due to:
+             *     - Manufacturing tolerances in microphone positioning
+             *     - Temperature-induced changes in gas properties
+             *     - Cell geometry variations
+             * @default 175
+             */
+            phase_opposition_degrees: number;
+            /**
+             * Format: float
+             * @description Temperature drift factor affecting phase and frequency stability (0.0 to 0.1)
+             *
+             *     **Physics Background:**
+             *     Temperature variations affect:
+             *     - Gas density and sound velocity (frequency drift)
+             *     - Thermal expansion of cell components (phase drift)
+             *     - Molecular absorption characteristics
+             *     Typical values: 0.01-0.05 for laboratory conditions
+             * @default 0.019999999552965164
+             */
+            temperature_drift_factor: number;
+            /**
+             * Format: float
+             * @description Gas flow noise factor for 1/f characteristics (0.0 to 1.0)
+             *
+             *     **Physics Background:**
+             *     Gas circulation in photoacoustic cells introduces characteristic 1/f noise due to:
+             *     - Turbulent flow patterns
+             *     - Pressure fluctuations
+             *     - Flow-induced vibrations
+             *     Higher values simulate more turbulent conditions.
+             * @default 0.30000001192092896
+             */
+            gas_flow_noise_factor: number;
+            /**
+             * Format: float
+             * @description Signal-to-noise ratio factor in dB
+             *
+             *     Controls the overall signal quality by setting the ratio between the
+             *     photoacoustic signal and background noise. Typical values:
+             *     - 10-20 dB: Poor conditions (high noise environment)
+             *     - 20-30 dB: Normal operation
+             *     - 30+ dB: Excellent conditions (low noise, high concentration)
+             * @default 25
+             */
+            snr_factor: number;
+            /**
+             * @description Laser modulation mode: "amplitude" or "pulsed"
+             *
+             *     **Physics Background:**
+             *     - "amplitude": Continuous amplitude modulation at resonance frequency
+             *     - "pulsed": Periodic pulsed operation with configurable pulse width and frequency
+             *
+             *     Pulsed mode allows for different measurement techniques and can provide
+             *     better temporal resolution for concentration measurements.
+             * @default amplitude
+             */
+            modulation_mode: string;
+            /**
+             * Format: float
+             * @description Pulse width in seconds (for pulsed mode)
+             *
+             *     Duration of each laser pulse when using pulsed modulation mode.
+             *     Typical values: 0.001-0.01 seconds (1-10 ms)
+             * @default 0.004999999888241291
+             */
+            pulse_width_seconds: number;
+            /**
+             * Format: float
+             * @description Pulse frequency in Hz (for pulsed mode)
+             *
+             *     Repetition rate of laser pulses when using pulsed modulation mode.
+             *     Should be much lower than the resonance frequency.
+             *     Typical values: 10-1000 Hz
+             * @default 100
+             */
+            pulse_frequency_hz: number;
+        };
+        /**
+         * @description Configuration for user access and permissions
+         *
+         *     This structure defines both users who can access the application directly
+         *     and OAuth2 clients that can use the authorization flow. Users have usernames,
+         *     password hashes, and permissions, while clients have identifiers and allowed
+         *     callback URLs.
+         *
+         *     ### Example
+         *
+         *     ```rust
+         *     use rust_photoacoustic::config::access::{AccessConfig, User, Client};
+         *
+         *     let access_config = AccessConfig {
+         *         duration: Some(86400), // Token duration in seconds
+         *         iss: Some("LaserSmartServer".to_string()),
+         *         users: vec![
+         *              User {
+         *                  user: "admin".to_string(),
+         *                  pass: "JDEkYTRuMy5jZmUkRU93djlOYXBKYjFNTXRTMHA1UzN1MQo=".to_string(),
+         *                  permissions: vec!["read:api".to_string(), "write:api".to_string(), "admin:api".to_string()],
+         *                  email: None,
+         *                  name: None,
+         *              },
+         *              User {
+         *                  user: "reader".to_string(),
+         *                  pass: "JDEkUTJoSGZWU3ckT3NIVTUzamhCY3pYVmRHTGlTazg4Lwo=".to_string(),
+         *                  permissions: vec!["read:api".to_string()],
+         *                  email: None,
+         *                  name: None,
+         *              }],
+         *          clients: vec![
+         *              Client {
+         *                  client_id: "LaserSmartClient".to_string(),
+         *                  default_scope: "openid profile email read:api write:api".to_string(),
+         *                  allowed_callbacks: vec![
+         *                      "http://localhost:8080/client/".to_string(),
+         *                      "https://localhost:8080/client/".to_string(),
+         *                  ],
+         *              }],
+         *         };
+         *     ```
+         */
+        AccessConfig: {
+            /** @description List of users with their credentials and permissions */
+            users: components["schemas"]["User"][];
+            /** @description List of OAuth2 clients with their identifiers and allowed callback URLs */
+            clients: components["schemas"]["Client"][];
+            /**
+             * Format: int64
+             * @description Duration of the issued token
+             * @default 86400
+             */
+            duration: number | null;
+            /**
+             * @description Issuer for the access tokens
+             * @default LaserSmartServer
+             */
+            iss: string | null;
+        };
+        /**
+         * @description User definition for authentication and authorization
+         *
+         *     This structure represents a user with authentication credentials and
+         *     associated permissions for controlling access to API endpoints.
+         *
+         *     ### Fields
+         *
+         *     * `user` - The username used for authentication
+         *     * `pass` - Base64-encoded password hash (created with openssl passwd -5 | base64 -w0)
+         *     * `permissions` - List of permission strings that define what actions the user can perform
+         *
+         *     ### Example
+         *
+         *     ```
+         *     use rust_photoacoustic::config::User;
+         *
+         *     let user = User {
+         *         user: "admin".to_string(),
+         *         pass: "JDEkYTRuMy5jZmUkRU93djlOYXBKYjFNTXRTMHA1UzN1MQo=".to_string(),
+         *         email: None,
+         *         name: None,
+         *         permissions: vec!["read:api".to_string(), "write:api".to_string(), "admin:api".to_string()],
+         *     };
+         *     ```
+         */
+        User: {
+            /** @description The username used for authentication */
+            user: string;
+            /**
+             * @description Base64-encoded password hash
+             *
+             *     This should be created using: `openssl passwd -5 <password> | base64 -w0`
+             */
+            pass: string;
+            /**
+             * @description List of permission strings that define what actions the user can perform
+             *
+             *     Common permissions include:
+             *     * "read:api" - Allows read-only access to API endpoints
+             *     * "write:api" - Allows modification operations on API endpoints
+             *     * "admin:api" - Allows administrative operations
+             */
+            permissions: string[];
             email?: string | null;
-            admin: boolean;
+            name?: string | null;
         };
-        CurrentUserRequest: {
-            id: string;
-            uuid: string;
+        /**
+         * @description OAuth2 client configuration for authorization code flow
+         *
+         *     This structure represents an OAuth2 client that is allowed to use
+         *     the authorization code flow with this server.
+         *
+         *     ### Fields
+         *
+         *     * `client_id` - The unique identifier for the OAuth2 client
+         *     * `allowed_callbacks` - List of URLs that this client is allowed to redirect to
+         *
+         *     ### Example
+         *
+         *     ```
+         *     use rust_photoacoustic::config::access::Client;
+         *
+         *     let client = Client {
+         *         client_id: "LaserSmartClient".to_string(),
+         *         default_scope: "openid profile email read:api write:api".to_string(),
+         *         allowed_callbacks: vec![
+         *             "http://localhost:8080/client/".to_string(),
+         *             "https://localhost:8080/client/".to_string(),
+         *         ],
+         *     };
+         *     ```
+         */
+        Client: {
+            /** @description The unique identifier for the OAuth2 client */
+            client_id: string;
+            /**
+             * @description List of URLs that this client is allowed to redirect to after authorization
+             *
+             *     These URLs must match exactly during the OAuth2 flow for security.
+             *     Both HTTP and HTTPS URLs are supported, but HTTPS is recommended for production.
+             */
+            allowed_callbacks: string[];
+            /**
+             * @description Default scope for the client
+             *
+             *     This is a space-separated list of scopes that the client can request.
+             *     The default scope is used if the client does not specify a scope during the authorization request.
+             */
+            default_scope: string;
         };
-        AuditRequest: {
+        /** @description Configuration for the processing system */
+        ProcessingConfig: {
+            /**
+             * @description Enable or disable the processing consumer
+             * @default true
+             */
+            enabled: boolean;
             /**
              * Format: uint
+             * @description Buffer size for processing results broadcasting
+             * @default 1000
+             */
+            result_buffer_size: number;
+            /**
+             * @description Default processing graph configuration
+             * @default {
+             *       "id": "default",
+             *       "nodes": [
+             *         {
+             *           "id": "input",
+             *           "node_type": "input",
+             *           "parameters": null
+             *         },
+             *         {
+             *           "id": "channel_selector",
+             *           "node_type": "channel_selector",
+             *           "parameters": {
+             *             "target_channel": "ChannelA"
+             *           }
+             *         }
+             *       ],
+             *       "connections": [
+             *         {
+             *           "from": "input",
+             *           "to": "channel_selector"
+             *         }
+             *       ],
+             *       "output_node": "channel_selector"
+             *     }
+             */
+            default_graph: components["schemas"]["ProcessingGraphConfig"];
+            /**
+             * @description Processing performance settings
+             * @default {
+             *       "max_processing_time_us": 10000,
+             *       "enable_stats": true,
+             *       "stats_interval_ms": 1000
+             *     }
+             */
+            performance: components["schemas"]["ProcessingPerformanceConfig"];
+        };
+        /** @description Configuration for a processing graph */
+        ProcessingGraphConfig: {
+            /**
+             * @description Graph identifier
+             * @default default
+             */
+            id: string;
+            /**
+             * @description List of nodes in the graph
+             * @default []
+             */
+            nodes: components["schemas"]["NodeConfig"][];
+            /**
+             * @description List of connections between nodes
+             * @default []
+             */
+            connections: components["schemas"]["ConnectionConfig"][];
+            /**
+             * @description Output node identifier
+             * @default null
+             */
+            output_node: string | null;
+        };
+        /** @description Configuration for a processing node */
+        NodeConfig: {
+            /** @description Node identifier */
+            id: string;
+            /** @description Node type (filter, differential, channel_selector, etc.) */
+            node_type: string;
+            /**
+             * @description Node-specific parameters
+             * @default null
+             */
+            parameters: unknown;
+        };
+        /** @description Configuration for a connection between nodes */
+        ConnectionConfig: {
+            /** @description Source node identifier */
+            from: string;
+            /** @description Target node identifier */
+            to: string;
+        };
+        /** @description Performance configuration for processing */
+        ProcessingPerformanceConfig: {
+            /**
+             * Format: uint64
+             * @description Maximum processing time per frame (microseconds)
+             * @default 10000
+             */
+            max_processing_time_us: number;
+            /**
+             * @description Enable detailed processing statistics
+             * @default true
+             */
+            enable_stats: boolean;
+            /**
+             * Format: uint64
+             * @description Statistics update interval (milliseconds)
+             * @default 1000
+             */
+            stats_interval_ms: number;
+        };
+        /** @description Main thermal regulation configuration */
+        ThermalRegulationConfig: {
+            /**
+             * @description Enable or disable thermal regulation system
+             * @default false
+             */
+            enabled: boolean;
+            /** @description I2C bus configurations (primary and optional secondary buses) */
+            i2c_buses: {
+                [key: string]: components["schemas"]["I2CBusConfig"];
+            };
+            /**
+             * @description Individual thermal regulators configuration
+             * @default []
+             */
+            regulators: components["schemas"]["ThermalRegulatorConfig"][];
+            /**
+             * @description Global thermal regulation parameters
+             * @default {
+             *       "global_sampling_rate_hz": 10,
+             *       "max_concurrent_regulators": 32,
+             *       "resource_sharing": {
+             *         "i2c_arbitration_timeout_ms": 100,
+             *         "max_operation_queue_size": 100,
+             *         "priority_scheduling": false
+             *       },
+             *       "monitoring": {
+             *         "enable_performance_monitoring": true,
+             *         "metrics_interval_s": 1,
+             *         "enable_thermal_history": false,
+             *         "history_buffer_size": 1000
+             *       }
+             *     }
+             */
+            global_settings: components["schemas"]["GlobalThermalSettings"];
+        };
+        /** @description I2C bus configuration for hardware controllers */
+        I2CBusConfig: {
+            /** @description Bus type: "native" for Raspberry Pi I2C or "cp2112" for USB-HID bridge */
+            type: components["schemas"]["I2CBusType"];
+            /** @description Device path for native I2C (e.g., "/dev/i2c-1") or USB identifier for CP2112 */
+            device: string;
+            /**
+             * Format: uint16
+             * @description USB vendor ID for CP2112 (only used when bus_type is "cp2112")
+             */
+            usb_vendor_id?: number | null;
+            /**
+             * Format: uint16
+             * @description USB product ID for CP2112 (only used when bus_type is "cp2112")
+             */
+            usb_product_id?: number | null;
+            /**
+             * @description PWM controllers on this bus (up to 32 PCA9685)
+             * @default []
+             */
+            pwm_controllers: components["schemas"]["PwmControllerConfig"][];
+            /**
+             * @description ADC controllers on this bus (up to 4 ADS1115)
+             * @default []
+             */
+            adc_controllers: components["schemas"]["AdcControllerConfig"][];
+            /**
+             * @description GPIO controllers on this bus (up to 8 CAT9555)
+             * @default []
+             */
+            gpio_controllers: components["schemas"]["GpioControllerConfig"][];
+            /**
+             * @description Bus-specific settings
+             * @default {
+             *       "frequency_hz": 100000,
+             *       "timeout_ms": 1000,
+             *       "max_retries": 3
+             *     }
+             */
+            bus_settings: components["schemas"]["I2CBusSettings"];
+        };
+        /** @description I2C bus type enumeration */
+        I2CBusType: "native" | "cp2112" | "mock";
+        /** @description PWM controller configuration (PCA9685) */
+        PwmControllerConfig: {
+            /**
+             * Format: uint8
+             * @description I2C address of the PCA9685 controller (0x40-0x7F)
+             */
+            address: number;
+            /**
+             * Format: uint8
+             * @description Number of PWM channels (always 16 for PCA9685)
+             * @default 16
+             */
+            channels: number;
+            /**
+             * Format: uint16
+             * @description PWM frequency in Hz (24-1526 Hz for PCA9685)
+             * @default 1000
+             */
+            frequency_hz: number;
+            /**
+             * @description Controller-specific settings
+             * @default {
+             *       "auto_increment": false,
+             *       "sleep_mode": false,
+             *       "restart_mode": false
+             *     }
+             */
+            settings: components["schemas"]["PwmControllerSettings"];
+        };
+        /** @description PWM controller settings */
+        PwmControllerSettings: {
+            /**
+             * @description Enable auto-increment mode
+             * @default false
+             */
+            auto_increment: boolean;
+            /**
+             * @description Sleep mode configuration
+             * @default false
+             */
+            sleep_mode: boolean;
+            /**
+             * @description Restart mode configuration
+             * @default false
+             */
+            restart_mode: boolean;
+        };
+        /** @description ADC controller configuration (ADS1115) */
+        AdcControllerConfig: {
+            /**
+             * Format: uint8
+             * @description I2C address of the ADS1115 controller (0x48-0x4B)
+             */
+            address: number;
+            /**
+             * Format: uint8
+             * @description Number of ADC channels (always 4 for ADS1115)
+             * @default 4
+             */
+            channels: number;
+            /**
+             * Format: uint8
+             * @description ADC resolution in bits (always 16 for ADS1115)
+             * @default 16
+             */
+            resolution: number;
+            /**
+             * Format: float
+             * @description Voltage reference in volts
+             * @default 3.299999952316284
+             */
+            voltage_ref: number;
+            /**
+             * @description ADC gain setting
+             * @default GAIN_TWO
+             */
+            gain: components["schemas"]["AdcGain"];
+            /**
+             * @description Data rate in samples per second
+             * @default Sps128
+             */
+            data_rate: components["schemas"]["AdcDataRate"];
+        };
+        /** @description ADC gain settings for ADS1115 */
+        AdcGain: "GAIN_TWOTHIRDS" | "GAIN_ONE" | "GAIN_TWO" | "GAIN_FOUR" | "GAIN_EIGHT" | "GAIN_SIXTEEN";
+        /** @description ADC data rate settings for ADS1115 */
+        AdcDataRate: "Sps8" | "Sps16" | "Sps32" | "Sps64" | "Sps128" | "Sps250" | "Sps475" | "Sps860";
+        /** @description GPIO controller configuration (CAT9555) */
+        GpioControllerConfig: {
+            /**
+             * Format: uint8
+             * @description I2C address of the CAT9555 controller (0x20-0x27)
+             */
+            address: number;
+            /**
+             * Format: uint8
+             * @description Number of GPIO channels (always 16 for CAT9555)
+             * @default 16
+             */
+            channels: number;
+            /**
+             * @description Controller type identifier
+             * @default CAT9555
+             */
+            type: string;
+            /**
+             * @description Primary function of this GPIO controller
+             * @default h_bridge_control
+             */
+            function: components["schemas"]["GpioFunction"];
+            /**
+             * @description GPIO controller settings
+             * @default {
+             *       "polarity_inversion": 0,
+             *       "interrupt_config": {
+             *         "enabled": false,
+             *         "pin_config": 0
+             *       }
+             *     }
+             */
+            settings: components["schemas"]["GpioControllerSettings"];
+        };
+        /** @description GPIO controller function */
+        GpioFunction: "h_bridge_control" | "general_purpose" | "status_indication";
+        /** @description GPIO controller settings */
+        GpioControllerSettings: {
+            /**
+             * Format: uint16
+             * @description Input polarity inversion
              * @default 0
              */
-            Id: number;
-            /** @default  */
-            action: string;
-            /** @default  */
-            id: string;
-            /** @default  */
-            ip: string;
-            /** @default  */
-            uuid: string;
+            polarity_inversion: number;
+            /**
+             * @description Interrupt configuration
+             * @default {
+             *       "enabled": false,
+             *       "pin_config": 0
+             *     }
+             */
+            interrupt_config: components["schemas"]["InterruptConfig"];
         };
-        LogoutReply: {
-            data: string;
+        /** @description Interrupt configuration for GPIO controllers */
+        InterruptConfig: {
+            /**
+             * @description Enable interrupts
+             * @default false
+             */
+            enabled: boolean;
+            /**
+             * Format: uint16
+             * @description Interrupt pin configuration
+             * @default 0
+             */
+            pin_config: number;
         };
-        HeartbeatRequest: {
+        /** @description I2C bus settings */
+        I2CBusSettings: {
+            /**
+             * Format: uint32
+             * @description I2C clock frequency in Hz
+             * @default 100000
+             */
+            frequency_hz: number;
+            /**
+             * Format: uint32
+             * @description Bus timeout in milliseconds
+             * @default 1000
+             */
+            timeout_ms: number;
+            /**
+             * Format: uint8
+             * @description Maximum retry attempts for failed operations
+             * @default 3
+             */
+            max_retries: number;
+        };
+        /** @description Individual thermal regulator configuration */
+        ThermalRegulatorConfig: {
+            /** @description Unique identifier for this regulator */
             id: string;
+            /** @description Human-readable name for this regulator */
+            name: string;
+            /**
+             * @description Enable or disable this specific regulator
+             * @default true
+             */
+            enabled: boolean;
+            /** @description I2C bus identifier (reference to i2c_buses key) */
+            i2c_bus: string;
+            /** @description Temperature sensor configuration */
+            temperature_sensor: components["schemas"]["TemperatureSensorConfig"];
+            /** @description Thermal actuators configuration */
+            actuators: components["schemas"]["ThermalActuatorsConfig"];
+            /** @description Temperature conversion parameters */
+            temperature_conversion: components["schemas"]["TemperatureConversionConfig"];
+            /** @description PID controller parameters */
+            pid_parameters: components["schemas"]["PidParameters"];
+            /** @description Control system parameters */
+            control_parameters: components["schemas"]["ControlParameters"];
+            /** @description Safety limits and protections */
+            safety_limits: components["schemas"]["SafetyLimits"];
+        };
+        /** @description Temperature sensor configuration */
+        TemperatureSensorConfig: {
+            /**
+             * Format: uint8
+             * @description ADC controller I2C address
+             */
+            adc_address: number;
+            /**
+             * Format: uint8
+             * @description ADC channel number (0-3)
+             */
+            adc_channel: number;
+            /**
+             * @description Sensor type for calibration
+             * @default generic
+             */
+            sensor_type: components["schemas"]["TemperatureSensorType"];
+        };
+        /** @description Temperature sensor types */
+        TemperatureSensorType: "thermocouple_k" | "thermocouple_j" | "rtd_pt100" | "rtd_pt1000" | "thermistor_ntc" | "generic";
+        /** @description Thermal actuators configuration with H-Bridge control */
+        ThermalActuatorsConfig: {
+            /** @description Main thermal control configuration */
+            thermal_control: components["schemas"]["ThermalControlConfig"];
+        };
+        /** @description Thermal control configuration for bidirectional control */
+        ThermalControlConfig: {
+            /** @description PWM controller configuration */
+            pwm_controller: components["schemas"]["PwmChannelConfig"];
+            /** @description Direction controller (GPIO) configuration */
+            direction_controller: components["schemas"]["DirectionControllerConfig"];
+            /** @description Available thermal modes */
+            thermal_modes: components["schemas"]["ThermalModesConfig"];
+        };
+        /** @description PWM channel configuration */
+        PwmChannelConfig: {
+            /**
+             * Format: uint8
+             * @description PCA9685 I2C address
+             */
+            address: number;
+            /**
+             * Format: uint8
+             * @description PWM channel number (0-15)
+             */
+            channel: number;
+        };
+        /** @description Direction controller configuration for H-Bridge control */
+        DirectionControllerConfig: {
+            /**
+             * Format: uint8
+             * @description CAT9555 I2C address
+             */
+            address: number;
+            /** @description GPIO pins mapping for H-Bridge control */
+            gpio_pins: components["schemas"]["HBridgeGpioPins"];
+        };
+        /** @description H-Bridge GPIO pins configuration */
+        HBridgeGpioPins: {
+            /**
+             * Format: uint8
+             * @description GPIO pin for H-Bridge IN1 (direction bit 1)
+             */
+            h_bridge_in1: number;
+            /**
+             * Format: uint8
+             * @description GPIO pin for H-Bridge IN2 (direction bit 2)
+             */
+            h_bridge_in2: number;
+            /**
+             * Format: uint8
+             * @description GPIO pin for H-Bridge enable
+             */
+            h_bridge_enable: number;
+        };
+        /** @description Thermal modes configuration */
+        ThermalModesConfig: {
+            /** @description Heating via TEC (Peltier) mode */
+            heating_tec: components["schemas"]["ThermalModeConfig"];
+            /** @description Cooling via TEC (Peltier) mode */
+            cooling_tec: components["schemas"]["ThermalModeConfig"];
+            /** @description Heating via resistive element mode */
+            heating_resistive: components["schemas"]["ThermalModeConfig"];
+        };
+        /** @description Individual thermal mode configuration */
+        ThermalModeConfig: {
+            /** @description Human-readable description */
+            description: string;
+            /** @description H-Bridge direction ("forward" or "reverse") */
+            h_bridge_direction: components["schemas"]["HBridgeDirection"];
+            /** @description Power range as string (e.g., "0-80%") */
+            power_range: string;
+            /**
+             * Format: float
+             * @description Maximum power percentage for this mode
+             * @default 100
+             */
+            max_power_percent: number;
+        };
+        /** @description H-Bridge direction */
+        HBridgeDirection: "forward" | "reverse";
+        /** @description Temperature conversion configuration */
+        TemperatureConversionConfig: {
+            /** @description Conversion formula (polynomial or lookup table) */
+            formula: string;
+            /**
+             * Format: uint8
+             * @description ADC resolution in bits
+             */
+            adc_resolution: number;
+            /**
+             * Format: float
+             * @description Voltage reference in volts
+             */
+            voltage_reference: number;
+            /**
+             * @description Conversion type
+             * @default polynomial
+             */
+            conversion_type: components["schemas"]["ConversionType"];
+        };
+        /** @description Temperature conversion type */
+        ConversionType: "polynomial" | "linear" | "lookup_table" | "ntc_thermistor";
+        /** @description PID controller parameters */
+        PidParameters: {
+            /**
+             * Format: float
+             * @description Proportional gain
+             */
+            kp: number;
+            /**
+             * Format: float
+             * @description Integral gain
+             */
+            ki: number;
+            /**
+             * Format: float
+             * @description Derivative gain
+             */
+            kd: number;
+            /**
+             * Format: float
+             * @description Target temperature setpoint in Kelvin
+             */
+            setpoint: number;
+            /**
+             * Format: float
+             * @description Minimum output value
+             */
+            output_min: number;
+            /**
+             * Format: float
+             * @description Maximum output value
+             */
+            output_max: number;
+            /**
+             * Format: float
+             * @description Maximum integral value (anti-windup)
+             */
+            integral_max: number;
+            /**
+             * @description PID controller settings
+             * @default {
+             *       "derivative_on_measurement": false,
+             *       "integral_clamping": true,
+             *       "output_rate_limit": null
+             *     }
+             */
+            settings: components["schemas"]["PidSettings"];
+        };
+        /** @description PID controller settings */
+        PidSettings: {
+            /**
+             * @description Derivative on measurement (instead of error)
+             * @default false
+             */
+            derivative_on_measurement: boolean;
+            /**
+             * @description Integral clamping enabled
+             * @default true
+             */
+            integral_clamping: boolean;
+            /**
+             * Format: float
+             * @description Output rate limiting
+             * @default null
+             */
+            output_rate_limit: number | null;
+        };
+        /** @description Control system parameters */
+        ControlParameters: {
+            /**
+             * Format: float
+             * @description Sampling frequency in Hz
+             */
+            sampling_frequency_hz: number;
+            /**
+             * Format: float
+             * @description PWM frequency in Hz
+             */
+            pwm_frequency_hz: number;
+            /**
+             * @description Control loop settings
+             * @default {
+             *       "adaptive_control": false,
+             *       "deadband_k": 0.10000000149011612,
+             *       "min_control_action": 0.10000000149011612
+             *     }
+             */
+            settings: components["schemas"]["ControlSettings"];
+        };
+        /** @description Control loop settings */
+        ControlSettings: {
+            /**
+             * @description Enable adaptive control
+             * @default false
+             */
+            adaptive_control: boolean;
+            /**
+             * Format: float
+             * @description Deadband around setpoint
+             * @default 0
+             */
+            deadband_k: number;
+            /**
+             * Format: float
+             * @description Minimum control action
+             * @default 0
+             */
+            min_control_action: number;
+        };
+        /** @description Safety limits and protections */
+        SafetyLimits: {
+            /**
+             * Format: float
+             * @description Minimum allowed temperature in Kelvin
+             */
+            min_temperature_k: number;
+            /**
+             * Format: float
+             * @description Maximum allowed temperature in Kelvin
+             */
+            max_temperature_k: number;
+            /**
+             * Format: float
+             * @description Maximum heating duty cycle percentage
+             */
+            max_heating_duty: number;
+            /**
+             * Format: float
+             * @description Maximum cooling duty cycle percentage
+             */
+            max_cooling_duty: number;
+            /**
+             * @description Emergency shutdown settings
+             * @default {
+             *       "enabled": true,
+             *       "emergency_temp_k": 373.1499938964844,
+             *       "response_timeout_s": 5
+             *     }
+             */
+            emergency_settings: components["schemas"]["EmergencySettings"];
+        };
+        /** @description Emergency settings */
+        EmergencySettings: {
+            /**
+             * @description Enable emergency shutdown
+             * @default true
+             */
+            enabled: boolean;
+            /**
+             * Format: float
+             * @description Temperature threshold for emergency shutdown
+             * @default 373.1499938964844
+             */
+            emergency_temp_k: number;
+            /**
+             * Format: float
+             * @description Timeout for emergency response in seconds
+             * @default 5
+             */
+            response_timeout_s: number;
+        };
+        /** @description Global thermal regulation settings */
+        GlobalThermalSettings: {
+            /**
+             * Format: float
+             * @description Global sampling rate for all regulators
+             * @default 10
+             */
+            global_sampling_rate_hz: number;
+            /**
+             * Format: uint8
+             * @description Maximum number of concurrent regulators
+             * @default 32
+             */
+            max_concurrent_regulators: number;
+            /**
+             * @description Resource sharing settings
+             * @default {
+             *       "i2c_arbitration_timeout_ms": 100,
+             *       "max_operation_queue_size": 100,
+             *       "priority_scheduling": false
+             *     }
+             */
+            resource_sharing: components["schemas"]["ResourceSharingSettings"];
+            /**
+             * @description Logging and monitoring settings
+             * @default {
+             *       "enable_performance_monitoring": true,
+             *       "metrics_interval_s": 1,
+             *       "enable_thermal_history": false,
+             *       "history_buffer_size": 1000
+             *     }
+             */
+            monitoring: components["schemas"]["MonitoringSettings"];
+        };
+        /** @description Resource sharing settings */
+        ResourceSharingSettings: {
+            /**
+             * Format: uint32
+             * @description I2C bus arbitration timeout in milliseconds
+             * @default 100
+             */
+            i2c_arbitration_timeout_ms: number;
+            /**
+             * Format: uint
+             * @description Maximum queue size for pending operations
+             * @default 100
+             */
+            max_operation_queue_size: number;
+            /**
+             * @description Enable priority-based scheduling
+             * @default false
+             */
+            priority_scheduling: boolean;
+        };
+        /** @description Monitoring settings */
+        MonitoringSettings: {
+            /**
+             * @description Enable performance monitoring
+             * @default true
+             */
+            enable_performance_monitoring: boolean;
+            /**
+             * Format: float
+             * @description Metrics collection interval in seconds
+             * @default 1
+             */
+            metrics_interval_s: number;
+            /**
+             * @description Enable thermal history logging
+             * @default false
+             */
+            enable_thermal_history: boolean;
+            /**
+             * Format: uint
+             * @description History buffer size
+             * @default 1000
+             */
+            history_buffer_size: number;
+        };
+        /**
+         * @description Configuration for a Generix-compatible OAuth2/OIDC provider.
+         *
+         *     This struct contains all parameters required to interact with the provider for authentication and token validation.
+         *     It is typically loaded from a YAML file and injected into Rocket state for use throughout the application.
+         */
+        GenerixConfig: {
+            /** @description Name of the OAuth2 provider (e.g., "generix"). */
+            provider: string;
+            /** @description Base URL for the provider's API. */
+            api_base_url: string;
+            /** @description Authority URL for the OAuth2 provider, used for token validation. */
+            authority: string;
+            /** @description OAuth2 client ID registered with the provider. */
+            client_id: string;
+            /** @description Space-separated list of OAuth2 scopes to request. */
+            scope: string;
+            /** @description Redirect URI registered for OAuth2 callbacks. */
+            redirect_uri: string;
+            /** @description Expected audience claim in JWTs. */
+            audience: string;
+            /** @description Expected issuer claim in JWTs. */
+            token_issuer: string;
+            /** @description URL to the provider's JWKS (JSON Web Key Set) endpoint. */
+            jwks_endpoint: string;
+            /** @description Domain name for the provider or application. */
+            domain: string;
+            /** @description Issuer for the OpenID Connect discovery document. */
+            issuer: string;
+        };
+        /**
+         * Processing Graph Statistics
+         * @description Overall performance statistics for the entire processing graph
+         */
+        ProcessingGraphStatistics: {
+            node_statistics: {
+                [key: string]: components["schemas"]["NodeStatistics"];
+            };
             /** Format: uint64 */
-            modified_at: number;
-            uuid: string;
-            /** Format: uint32 */
-            ver: number;
+            total_executions: number;
+            /**
+             * Duration in nanoseconds
+             * Format: int64
+             */
+            total_graph_processing_time: number;
+            /**
+             * Duration in nanoseconds
+             * Format: int64
+             */
+            average_graph_processing_time: number;
+            /**
+             * Duration in nanoseconds
+             * Format: int64
+             */
+            fastest_graph_execution: number;
+            /**
+             * Duration in nanoseconds
+             * Format: int64
+             */
+            worst_graph_execution: number;
+            /** Format: uint */
+            active_nodes: number;
+            /** Format: uint */
+            connections_count: number;
         };
-        SystemInfo: {
-            cpu?: string | null;
-            hostname?: string | null;
-            id?: string | null;
-            memory?: string | null;
-            os?: string | null;
-            username?: string | null;
-            uuid?: string | null;
-            version?: string | null;
-            ip?: string | null;
+        NodeStatistics: {
+            node_id: string;
+            node_type: string;
+            /** Format: uint64 */
+            frames_processed: number;
+            /**
+             * Duration in nanoseconds
+             * Format: int64
+             */
+            total_processing_time: number;
+            /**
+             * Duration in nanoseconds
+             * Format: int64
+             */
+            average_processing_time: number;
+            /**
+             * Duration in nanoseconds
+             * Format: int64
+             */
+            fastest_processing_time: number;
+            /**
+             * Duration in nanoseconds
+             * Format: int64
+             */
+            worst_processing_time: number;
         };
-        GroupsResponse: {
-            msg: string;
-            /** Format: uint32 */
-            total: number;
-            data: components["schemas"]["Group"][];
+        /**
+         * Serializable Processing Graph
+         * @description Complete serializable representation of a processing graph with nodes, connections and statistics
+         */
+        SerializableProcessingGraph: {
+            /** @description List of processing nodes in the graph */
+            nodes: unknown[];
+            /** @description List of connections between nodes */
+            connections: unknown[];
+            /** @description Topological execution order of nodes */
+            execution_order: unknown[];
+            /** @description ID of the input node */
+            input_node?: string;
+            /** @description List of output node IDs */
+            output_nodes?: unknown[];
+            /** @description Whether the graph is valid */
+            is_valid?: boolean;
+            /** @description List of validation errors if any */
+            validation_errors?: unknown[];
         };
-        Group: {
-            guid: string;
-            name: string;
-            team: string;
-            created_at: string;
-            access_to: string[];
-            accessed_from: string[];
-            note?: string | null;
-            info: string;
+        /** @description Comprehensive system statistics for the current process */
+        SystemStats: {
+            /**
+             * Format: float
+             * @description CPU usage percentage (0.0 to 100.0)
+             */
+            cpu_usage_percent: number;
+            /**
+             * Format: uint64
+             * @description Physical memory usage in megabytes
+             */
+            memory_usage_mb: number;
+            /**
+             * Format: uint64
+             * @description Virtual memory usage in megabytes
+             */
+            virtual_memory_mb: number;
+            /**
+             * Format: uint
+             * @description Number of threads in the current process
+             */
+            thread_count: number;
+            /**
+             * Format: uint
+             * @description Total number of CPU cores in the system
+             */
+            total_cpu_cores: number;
+            /**
+             * Format: uint64
+             * @description Available system memory in megabytes
+             */
+            available_memory_mb: number;
+            /**
+             * Format: uint64
+             * @description System uptime in seconds
+             */
+            uptime_seconds: number;
+            /**
+             * Format: uint64
+             * @description Process uptime in seconds
+             */
+            process_uptime_seconds: number;
+            /**
+             * Format: uint64
+             * @description Timestamp when these statistics were collected
+             */
+            timestamp: number;
         };
-        UsersResponse: {
-            msg: string;
-            /** Format: uint32 */
-            total: number;
-            data: string;
+        /** @description Combined system and processing health report */
+        SystemHealthReport: {
+            /** @description Current system resource statistics */
+            system_stats: components["schemas"]["SystemStats"];
+            /** @description Processing pipeline performance summary */
+            processing_summary?: components["schemas"]["ProcessingPerformanceSummary"] | (null);
+            /** @description Overall system health assessment */
+            health_status: components["schemas"]["HealthStatus"];
+            /** @description Recommendations for system optimization */
+            recommendations: string[];
         };
-        AddGoupRequest: {
-            name: string;
-            note: string;
-            allowed_outgoings: string[];
-            allowed_incomings: string[];
+        /** @description Processing performance summary for health monitoring */
+        ProcessingPerformanceSummary: {
+            /**
+             * Format: double
+             * @description Average processing time per frame in milliseconds
+             */
+            avg_execution_time_ms: number;
+            /**
+             * Format: double
+             * @description Processing efficiency percentage (0-100)
+             */
+            efficiency_percentage: number;
+            /**
+             * Format: uint
+             * @description Number of active processing nodes
+             */
+            active_nodes: number;
+            /**
+             * Format: uint64
+             * @description Total number of completed executions
+             */
+            total_executions: number;
+            /** @description ID of the slowest node (bottleneck) */
+            slowest_node?: string | null;
         };
-        UpdateGoupRequest: {
-            guid: string;
-            name: string;
-            note: string;
-            allowed_outgoings: string[];
-            allowed_incomings: string[];
-        };
-        UserList: {
-            msg: string;
-            /** Format: uint32 */
-            total: number;
-            data: components["schemas"]["UserListResponse"][];
-        };
-        UserListResponse: {
-            guid: string;
-            name: string;
-            email: string;
-            note?: string | null;
-            /** Format: int32 */
-            status: number;
-            group_name: string;
-            is_admin: boolean;
-        };
-        AddUserRequest: {
-            name: string;
-            password: string;
-            "confirm-password": string;
-            email: string;
-            is_admin: boolean;
-            group_name: string;
-        };
-        DeleteUserRequest: {
-            rows: string[];
-        };
-        EnableUserRequest: {
-            rows: string[];
-            disable: boolean;
-        };
-        UpdateUserRequest: {
-            uuid: string;
-            name?: string | null;
-            password?: string | null;
-            "confirm-password"?: string | null;
-            email?: string | null;
-            is_admin?: boolean | null;
-            group_name?: string | null;
-            note?: string | null;
-            /** Format: int32 */
-            status?: number | null;
-        };
-        PeersResponse: {
-            msg: string;
-            /** Format: uint32 */
-            total: number;
-            data: components["schemas"]["Peer"][];
-        };
-        Peer: {
-            guid: string;
-            id: string;
-            /** Format: int32 */
-            status: number;
-            strategy_name: string;
-            last_online: string;
-            info: components["schemas"]["PeerInfo"];
-        };
-        PeerInfo: {
-            cpu?: string | null;
-            hostname?: string | null;
-            id?: string | null;
-            memory?: string | null;
-            os?: string | null;
-            username?: string | null;
-            uuid?: string | null;
-            version?: string | null;
-            ip?: string | null;
-        };
-        PeersCountResponse: {
-            /** Format: uint32 */
-            total: number;
-        };
-        CpuCount: {
-            cpu: string;
-            /** Format: uint32 */
-            total: number;
-        };
-        OidcAuthUrl: {
-            code: string;
-            url: string;
-        };
-        OidcAuthRequest: {
-            deviceInfo: components["schemas"]["OidcDeviceInfo"];
-            id: string;
-            op: string;
-            uuid: string;
-        };
-        OidcDeviceInfo: {
-            name: string;
-            os: string;
-            type: string;
-        };
-        OidcResponse: {
-            access_token: string;
-            type: string;
-            tfa_type: string;
-            secret: string;
-            user: components["schemas"]["OidcUser"];
-        };
-        OidcUser: {
-            name: string;
-            email: string;
-            note: string;
-            /** Format: int64 */
-            status: number;
-            info: components["schemas"]["OidcUserInfo"];
-            is_admin: boolean;
-            third_auth_type: string;
-        };
-        OidcUserInfo: {
-            email_verification: boolean;
-            email_alarm_notification: boolean;
-            login_device_whitelist: string[];
-            other: {
-                [key: string]: string;
+        /** @description System health status assessment */
+        HealthStatus: "Healthy" | {
+            Warning: {
+                issues: string[];
+            };
+        } | {
+            Critical: {
+                issues: string[];
             };
         };
-        OidcSettingsResponse: {
-            /** Format: uint32 */
-            max_auth_count: number;
-            callback_url: string;
-            providers: components["schemas"]["Provider"][];
+        /** @description Core action data passed to drivers */
+        MeasurementData: {
+            /**
+             * Format: double
+             * @description Current concentration value in ppm
+             */
+            concentration_ppm: number;
+            /** @description Source node ID that generated this data */
+            source_node_id: string;
+            /**
+             * Format: float
+             * @description Peak amplitude value (0.0-1.0)
+             */
+            peak_amplitude: number;
+            /**
+             * Format: float
+             * @description Peak frequency in Hz
+             */
+            peak_frequency: number;
+            /** @description Timestamp of the measurement */
+            timestamp: components["schemas"]["SystemTime"];
+            /** @description Additional metadata for the action */
+            metadata: {
+                [key: string]: unknown;
+            };
         };
-        Provider: {
-            name: string;
+        SystemTime: {
+            /** Format: uint64 */
+            secs_since_epoch: number;
             /** Format: uint32 */
-            order_index: number;
-            enabled: boolean;
-            client_id: string;
-            client_secret: string;
-            authorization_endpoint: string;
-            token_endpoint: string;
-            userinfo_endpoint: string;
+            nanos_since_epoch: number;
         };
-        AbPeer: {
+        /** @description Response structure for action node list */
+        ActionNodeInfo: {
+            /** @description Node ID */
             id: string;
-            hash?: string | null;
-            password?: string | null;
-            username?: string | null;
-            hostname?: string | null;
-            platform?: string | null;
-            alias?: string | null;
-            tags?: string[] | null;
-            forceAlwaysRelay?: boolean | null;
-            rdpPort?: string | null;
-            rdpUsername?: string | null;
-            loginName?: string | null;
-            same_server?: boolean | null;
+            /** @description Node type */
+            node_type: string;
+            /** @description Whether the node has a configured driver */
+            has_driver: boolean;
+            /**
+             * Format: uint
+             * @description Number of monitored computing nodes
+             */
+            monitored_nodes_count: number;
+            /**
+             * Format: uint
+             * @description Current buffer size
+             */
+            buffer_size: number;
+            /**
+             * Format: uint
+             * @description Buffer capacity
+             */
+            buffer_capacity: number;
         };
-        AbPeersResponse: {
-            error?: string | null;
-            /** Format: uint32 */
-            total: number;
-            data: components["schemas"]["AbPeer"][];
+        TestResponse: {
+            description: string;
+            token: string;
+            user: string;
+            message?: string | null;
         };
-        AbPersonal: {
-            guid: string;
-            error?: string | null;
+        TestData: {
+            message: string;
         };
-        AbTag: {
-            name: string;
-            /** Format: uint32 */
-            color: number;
+        DisplayUpdateData: {
+            type: string;
+            /**
+             * Format: double
+             * @default null
+             */
+            concentration_ppm: number | null;
+            /** @default null */
+            source_node_id: string | null;
+            /**
+             * Format: float
+             * @default null
+             */
+            peak_amplitude: number | null;
+            /**
+             * Format: float
+             * @default null
+             */
+            peak_frequency: number | null;
+            /** Format: uint64 */
+            timestamp: number;
+            /** @default null */
+            metadata: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Format: uint32
+             * @default null
+             */
+            retry_attempt: number | null;
+            /** @default null */
+            alert_type: string | null;
+            /** @default null */
+            severity: string | null;
+            /** @default null */
+            message: string | null;
+            /** @default null */
+            data: {
+                [key: string]: unknown;
+            } | null;
         };
-        AbTagRenameRequest: {
-            old: string;
-            new: string;
+        ComputingResponse: {
+            /** @description Peak results from multiple nodes, keyed by node ID */
+            peak_results: {
+                [key: string]: components["schemas"]["PeakResultResponse"];
+            };
+            /**
+             * Format: float
+             * @description Legacy fields for backward compatibility
+             */
+            peak_frequency?: number | null;
+            /** Format: float */
+            peak_amplitude?: number | null;
+            /** Format: float */
+            concentration_ppm?: number | null;
+            polynomial_coefficients: number[];
+            /** @description Node IDs that have recent data (within last 30 seconds) */
+            active_node_ids: string[];
+            /** @description Most recent result across all nodes */
+            latest_result?: components["schemas"]["PeakResultResponse"] | (null);
         };
-        AbSharedProfilesResponse: {
-            error?: string | null;
-            /** Format: uint32 */
-            total: number;
-            data: components["schemas"]["AbProfile"][];
+        PeakResultResponse: {
+            /** Format: float */
+            frequency: number;
+            /** Format: float */
+            amplitude: number;
+            /** Format: float */
+            concentration_ppm?: number | null;
+            timestamp: components["schemas"]["SystemTime"];
         };
-        AbProfile: {
-            guid: string;
-            name: string;
-            owner: string;
-            note?: string | null;
-            /** Format: uint32 */
-            rule: number;
+        /** @description Paginated thermal data response */
+        PaginatedThermalResponse: {
+            /** @description Filtered thermal regulation data */
+            data: {
+                [key: string]: components["schemas"]["ThermalDataPoint"][];
+            };
+            /** @description Pagination metadata */
+            pagination: components["schemas"]["PaginationInfo"];
+            /** @description Applied filters summary */
+            filters: components["schemas"]["FilterSummary"];
         };
-        AbSharedAddRequest: {
-            name: string;
-            note?: string | null;
+        /** @description Single data point in thermal regulation history */
+        ThermalDataPoint: {
+            /**
+             * Format: uint64
+             * @description Timestamp in Unix seconds
+             */
+            timestamp: number;
+            /**
+             * Format: double
+             * @description Temperature reading in degrees Celsius
+             */
+            temperature_celsius: number;
+            /**
+             * Format: double
+             * @description Control output percentage (-100.0 to +100.0)
+             */
+            control_output_percent: number;
+            /**
+             * Format: double
+             * @description PID setpoint temperature in degrees Celsius
+             */
+            setpoint_celsius: number;
+            /** @description Individual PID components for debugging */
+            pid_components: components["schemas"]["PidComponents"];
         };
-        AbSharedNameRequest: {
+        /** @description PID controller components for analysis */
+        PidComponents: {
+            /**
+             * Format: double
+             * @description Proportional term value
+             */
+            proportional: number;
+            /**
+             * Format: double
+             * @description Integral term value
+             */
+            integral: number;
+            /**
+             * Format: double
+             * @description Derivative term value
+             */
+            derivative: number;
+            /**
+             * Format: double
+             * @description Error value (setpoint - process_variable)
+             */
+            error: number;
+        };
+        /** @description Pagination information for thermal data responses */
+        PaginationInfo: {
+            /**
+             * Format: uint32
+             * @description Current page number (1-indexed)
+             */
+            page: number;
+            /**
+             * Format: uint32
+             * @description Number of items per page
+             */
+            limit: number;
+            /**
+             * Format: uint32
+             * @description Total number of items across all pages
+             */
+            total_items: number;
+            /**
+             * Format: uint32
+             * @description Total number of pages available
+             */
+            total_pages: number;
+            /** @description Whether there is a next page available */
+            has_next: boolean;
+            /** @description Whether there is a previous page available */
+            has_previous: boolean;
+        };
+        /** @description Summary of applied filters */
+        FilterSummary: {
+            /**
+             * Format: uint32
+             * @description Step size in seconds between data points
+             */
+            step_seconds: number;
+            /** @description List of regulator IDs included in the response */
+            included_regulators: string[];
+            /**
+             * Format: uint64
+             * @description Start timestamp (Unix seconds) for data range
+             */
+            from_timestamp?: number | null;
+            /**
+             * Format: uint64
+             * @description End timestamp (Unix seconds) for data range
+             */
+            to_timestamp?: number | null;
+        };
+        /** @description Current temperature information for a thermal regulator */
+        CurrentTemperatureInfo: {
+            /**
+             * Format: double
+             * @description Current temperature reading in degrees Celsius
+             */
+            temperature_celsius: number;
+            /**
+             * Format: uint64
+             * @description Timestamp of the temperature reading (Unix seconds)
+             */
+            timestamp: number;
+            /**
+             * Format: double
+             * @description Current setpoint temperature in degrees Celsius
+             */
+            setpoint_celsius: number;
+            /**
+             * Format: double
+             * @description Current output power of the regulator
+             */
+            control_output_percent: number;
+            /** @description Current status of the regulator */
+            status: string;
+        };
+        /** @description Statistics about the audio stream */
+        StreamStats: {
+            /**
+             * Format: uint64
+             * @description Total number of frames processed
+             */
+            total_frames: number;
+            /**
+             * Format: uint64
+             * @description Total number of dropped frames
+             */
+            dropped_frames: number;
+            /**
+             * Format: uint
+             * @description Number of active subscribers
+             */
+            active_subscribers: number;
+            /**
+             * Format: double
+             * @description Average frames per second
+             */
+            fps: number;
+            /**
+             * Format: uint64
+             * @description Last update timestamp
+             */
+            last_update: number;
+            /**
+             * Format: uint64
+             * @description Frames processed since last FPS calculation
+             */
+            frames_since_last_update: number;
+            /**
+             * Format: uint32
+             * @description Sample rate of the audio stream in Hz
+             */
+            sample_rate: number;
+            /** @description Whether the stream has dual channels (true) or is mono (false) */
+            dual_channel: boolean;
+        };
+        /** @description Response structure for audio frame data */
+        AudioFrameResponse: {
+            /** @description Channel A audio data */
+            channel_a: number[];
+            /** @description Channel B audio data */
+            channel_b: number[];
+            /**
+             * Format: uint32
+             * @description Sample rate of the audio data
+             */
+            sample_rate: number;
+            /**
+             * Format: uint64
+             * @description Timestamp when the frame was captured
+             */
+            timestamp: number;
+            /**
+             * Format: uint64
+             * @description Sequential frame number
+             */
+            frame_number: number;
+            /**
+             * Format: double
+             * @description Duration of this frame in milliseconds
+             */
+            duration_ms: number;
+        };
+        /** @description Response structure for listing available streaming nodes */
+        StreamingNodeInfo: {
+            /** @description Node string ID from configuration (preferred for permanent links) */
+            id: string;
+            /** @description Node UUID (for backward compatibility and internal operations) */
+            uuid: string;
+            /** @description Human-readable node name (if available) */
             name?: string | null;
-            note?: string | null;
-            guid: string;
+            /** @description Whether the node is currently streaming */
+            is_active: boolean;
+            /**
+             * Format: uint
+             * @description Current subscriber count for this node's stream
+             */
+            subscriber_count: number;
         };
-        AbSettingsResponse: {
-            error?: string | null;
-            /** Format: uint32 */
-            max_peer_one_ab: number;
-        };
-        AbRulesResponse: {
-            msg: string;
-            /** Format: uint32 */
-            total: number;
-            data: components["schemas"]["AbRule"][];
-        };
-        AbRule: {
-            guid: string;
-            user?: string | null;
-            group?: string | null;
-            /** Format: uint32 */
-            rule: number;
-        };
-        AbRuleAddRequest: {
-            guid: string;
-            user?: string | null;
-            group?: string | null;
-            /** Format: uint32 */
-            rule: number;
-        };
-        AbRuleDeleteRequest: {
-            guid: string;
-        };
-        SoftwareResponse: {
-            url: string;
-        };
-        SoftwareVersionResponse: {
-            server?: string | null;
-            client?: string | null;
+        /** @description Response structure for available audio stream information */
+        AudioStreamInfo: {
+            /** @description Stream identifier (e.g., "realtime_source", "streaming_output") */
+            id: string;
+            /** @description Stream URL endpoint for consuming audio data */
+            stream_url: string;
+            /** @description Statistics URL endpoint for stream metrics */
+            stats_url: string;
         };
     };
     responses: never;
@@ -1934,6 +3204,886 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    get_config: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Config"];
+                };
+            };
+            /** @description Unauthorized - Invalid or missing Bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Invalid or missing Bearer token"
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            /** @description Internal Server Error - Authentication service unavailable */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Authentication service unavailable"
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    get_config_schema: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Unauthorized - Invalid or missing Bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Invalid or missing Bearer token"
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            /** @description Internal Server Error - Authentication service unavailable */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Authentication service unavailable"
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    get_visualization_output: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisualizationOutputItem"][];
+                };
+            };
+            /** @description Unauthorized - Invalid or missing Bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Invalid or missing Bearer token"
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            /** @description Internal Server Error - Authentication service unavailable */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Authentication service unavailable"
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    get_graph_statistics: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProcessingGraphStatistics"];
+                };
+            };
+            /** @description Unauthorized - Invalid or missing Bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Invalid or missing Bearer token"
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            /** @description Internal Server Error - Authentication service unavailable */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Authentication service unavailable"
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    get_graph: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SerializableProcessingGraph"];
+                };
+            };
+            /** @description Unauthorized - Invalid or missing Bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Invalid or missing Bearer token"
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            /** @description Internal Server Error - Authentication service unavailable */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Authentication service unavailable"
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    post_node_config: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NodeConfig"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            /** @description Unauthorized - Invalid or missing Bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Invalid or missing Bearer token"
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            /** @description Internal Server Error - Authentication service unavailable */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Authentication service unavailable"
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    get_system_stats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SystemStats"];
+                };
+            };
+            /** @description Unauthorized - Invalid or missing Bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Invalid or missing Bearer token"
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            /** @description Internal Server Error - Authentication service unavailable */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Authentication service unavailable"
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_system_health: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SystemHealthReport"];
+                };
+            };
+            /** @description Unauthorized - Invalid or missing Bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Invalid or missing Bearer token"
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            /** @description Internal Server Error - Authentication service unavailable */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Authentication service unavailable"
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_action_history: {
+        parameters: {
+            query: {
+                limit: number | null;
+            };
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeasurementData"][];
+                };
+            };
+            /** @description Unauthorized - Invalid or missing Bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Invalid or missing Bearer token"
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            /** @description Internal Server Error - Authentication service unavailable */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Authentication service unavailable"
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_action_history_stats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Unauthorized - Invalid or missing Bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Invalid or missing Bearer token"
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            /** @description Internal Server Error - Authentication service unavailable */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Authentication service unavailable"
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_action_nodes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionNodeInfo"][];
+                };
+            };
+            /** @description Unauthorized - Invalid or missing Bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Invalid or missing Bearer token"
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            /** @description Internal Server Error - Authentication service unavailable */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Authentication service unavailable"
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    test_api: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                path: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestResponse"];
+                };
+            };
+            /** @description Unauthorized - Invalid or missing Bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Invalid or missing Bearer token"
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            /** @description Internal Server Error - Authentication service unavailable */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Authentication service unavailable"
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    test_post_api: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                path: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TestData"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestResponse"];
+                };
+            };
+            /** @description Unauthorized - Invalid or missing Bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Invalid or missing Bearer token"
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            /** @description Internal Server Error - Authentication service unavailable */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Authentication service unavailable"
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    test_api_post_web_dashboard_display: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DisplayUpdateData"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestResponse"];
+                };
+            };
+            /** @description Unauthorized - Invalid or missing Bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Invalid or missing Bearer token"
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            /** @description Internal Server Error - Authentication service unavailable */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Authentication service unavailable"
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    webclient_index: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    webclient_index_html: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     options: {
         parameters: {
             query?: never;
@@ -1959,36 +4109,62 @@ export interface operations {
             };
         };
     };
-    login: {
+    computing_api: {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["LoginRequest"];
-            };
-        };
+        requestBody?: never;
         responses: {
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LoginReply"];
+                    "application/json": components["schemas"]["ComputingResponse"];
                 };
             };
+            /** @description Unauthorized - Invalid or missing Bearer token */
             401: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Invalid or missing Bearer token"
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            /** @description Internal Server Error - Authentication service unavailable */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Authentication service unavailable"
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
             };
         };
     };
-    login_options: {
+    get_thermal_regulators: {
         parameters: {
             query?: never;
             header?: never;
@@ -2005,184 +4181,21 @@ export interface operations {
                     "application/json": string[];
                 };
             };
+            /** @description Unauthorized - Invalid or missing Bearer token */
             401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ab_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AbGetResponse"];
+                    /**
+                     * @example {
+                     *       "error": "Invalid or missing Bearer token"
+                     *     }
+                     */
+                    "application/json": unknown;
                 };
             };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ab: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AbRequest"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ab_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AbGetResponse"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    current_user: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CurrentUserRequest"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CurrentUserResponse"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    audit: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AuditRequest"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    logout: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CurrentUserRequest"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LogoutReply"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    heartbeat: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["HeartbeatRequest"];
-            };
-        };
-        responses: {
-            200: {
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2190,22 +4203,7 @@ export interface operations {
                     "text/plain": string;
                 };
             };
-        };
-    };
-    sysinfo: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SystemInfo"];
-            };
-        };
-        responses: {
-            200: {
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2213,13 +4211,31 @@ export interface operations {
                     "text/plain": string;
                 };
             };
+            /** @description Internal Server Error - Authentication service unavailable */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Authentication service unavailable"
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
         };
     };
-    groups: {
+    get_thermal_data: {
         parameters: {
             query: {
-                current: number;
-                pageSize: number;
+                steps: number | null;
+                regulators: string[] | null;
+                from: string | null;
+                to: string | null;
+                page: number | null;
+                limit: number | null;
             };
             header?: never;
             path?: never;
@@ -2232,468 +4248,24 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GroupsResponse"];
+                    "application/json": components["schemas"]["PaginatedThermalResponse"];
                 };
             };
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    group_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                guid: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Group"];
-                };
-            };
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    group_delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                guid: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": string[];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
+            /** @description Unauthorized - Invalid or missing Bearer token */
             401: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
-            };
-        };
-    };
-    group_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateGoupRequest"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
                 content: {
-                    "application/json": components["schemas"]["UsersResponse"];
+                    /**
+                     * @example {
+                     *       "error": "Invalid or missing Bearer token"
+                     *     }
+                     */
+                    "application/json": unknown;
                 };
             };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    group_add: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AddGoupRequest"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UsersResponse"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    users: {
-        parameters: {
-            query: {
-                current: number;
-                pageSize: number;
-                email?: string | null;
-                name?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserList"];
-                };
-            };
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    users_client: {
-        parameters: {
-            query: {
-                current: number;
-                pageSize: number;
-                accessible?: boolean | null;
-                status?: number | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserList"];
-                };
-            };
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    user_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateUserRequest"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UsersResponse"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    user_add: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AddUserRequest"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UsersResponse"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    user_delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DeleteUserRequest"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UsersResponse"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    user_enable: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["EnableUserRequest"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UsersResponse"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    peers: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PeersResponse"];
-                };
-            };
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    peers_count: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                platform: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PeersCountResponse"];
-                };
-            };
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    peers_cpus: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CpuCount"][];
-                };
-            };
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    strategies: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UsersResponse"];
-                };
-            };
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    oidc_auth: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["OidcAuthRequest"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OidcAuthUrl"];
-                };
-            };
-        };
-    };
-    oidc_state: {
-        parameters: {
-            query: {
-                code: string;
-                id: string;
-                uuid: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OidcResponse"];
-                };
-            };
-        };
-    };
-    oidc_callback: {
-        parameters: {
-            query: {
-                code: string;
-                state: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2701,9 +4273,23 @@ export interface operations {
                     "text/plain": string;
                 };
             };
+            /** @description Internal Server Error - Authentication service unavailable */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Authentication service unavailable"
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
         };
     };
-    oidc_get: {
+    get_last_temperatures: {
         parameters: {
             query?: never;
             header?: never;
@@ -2717,205 +4303,50 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["OidcSettingsResponse"];
+                    "application/json": {
+                        [key: string]: components["schemas"]["CurrentTemperatureInfo"];
+                    };
                 };
             };
+            /** @description Unauthorized - Invalid or missing Bearer token */
             401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    oidc_add: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["EnableUserRequest"];
-            };
-        };
-        responses: {
-            200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["EnableUserRequest"];
+                    /**
+                     * @example {
+                     *       "error": "Invalid or missing Bearer token"
+                     *     }
+                     */
+                    "application/json": unknown;
                 };
             };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ab_peer_add: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ab: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AbPeer"];
-            };
-        };
-        responses: {
-            /** @description \
-             *                 # [200 OK](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/200)
-             *                 This response is given when the request is successful.
-             *                 The body is empty if there is no error,
-             *                 The body contains a json object with the error {"error":"Error message"}
-             *                  */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description # [422 Unprocessable Entity](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/422)
-             *     This response is given when you request body is not correctly formatted.  */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ab_peer_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ab: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AbPeer"];
-            };
-        };
-        responses: {
-            /** @description \
-             *                 # [200 OK](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/200)
-             *                 This response is given when the request is successful.
-             *                 The body is empty if there is no error,
-             *                 The body contains a json object with the error {"error":"Error message"}
-             *                  */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description # [422 Unprocessable Entity](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/422)
-             *     This response is given when you request body is not correctly formatted.  */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ab_peer_delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ab: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": string[];
-            };
-        };
-        responses: {
-            /** @description \
-             *                 # [200 OK](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/200)
-             *                 This response is given when the request is successful.
-             *                 The body is empty if there is no error,
-             *                 The body contains a json object with the error {"error":"Error message"}
-             *                  */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description # [422 Unprocessable Entity](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/422)
-             *     This response is given when you request body is not correctly formatted.  */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ab_peers: {
-        parameters: {
-            query: {
-                current: number;
-                pageSize: number;
-                ab: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AbPeersResponse"];
+                    "text/plain": string;
                 };
             };
-            401: {
+            /** @description Internal Server Error - Authentication service unavailable */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Authentication service unavailable"
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
             };
         };
     };
-    ab_personal: {
+    get_stream_stats: {
         parameters: {
             query?: never;
             header?: never;
@@ -2929,24 +4360,52 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AbPersonal"];
+                    "application/json": components["schemas"]["StreamStats"];
                 };
             };
+            /** @description Unauthorized - Invalid or missing Bearer token */
             401: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Invalid or missing Bearer token"
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            /** @description Internal Server Error - Authentication service unavailable */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Authentication service unavailable"
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
             };
         };
     };
-    ab_tags: {
+    get_stream_fast_stats: {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                ab: string;
-            };
+            path?: never;
             cookie?: never;
         };
         requestBody?: never;
@@ -2956,7 +4415,84 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AbTag"][];
+                    "application/json": components["schemas"]["StreamStats"];
+                };
+            };
+            /** @description Unauthorized - Invalid or missing Bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Invalid or missing Bearer token"
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            /** @description Internal Server Error - Authentication service unavailable */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Authentication service unavailable"
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    get_latest_frame: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AudioFrameResponse"];
+                };
+            };
+            /** @description Unauthorized - Invalid or missing Bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Invalid or missing Bearer token"
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
                 };
             };
             404: {
@@ -2965,504 +4501,23 @@ export interface operations {
                 };
                 content?: never;
             };
-        };
-    };
-    ab_tag_add: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ab: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AbTag"];
-            };
-        };
-        responses: {
-            /** @description \
-             *                 # [200 OK](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/200)
-             *                 This response is given when the request is successful.
-             *                 The body is empty if there is no error,
-             *                 The body contains a json object with the error {"error":"Error message"}
-             *                  */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description # [422 Unprocessable Entity](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/422)
-             *     This response is given when you request body is not correctly formatted.  */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ab_tag_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ab: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AbTag"];
-            };
-        };
-        responses: {
-            /** @description \
-             *                 # [200 OK](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/200)
-             *                 This response is given when the request is successful.
-             *                 The body is empty if there is no error,
-             *                 The body contains a json object with the error {"error":"Error message"}
-             *                  */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description # [422 Unprocessable Entity](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/422)
-             *     This response is given when you request body is not correctly formatted.  */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ab_tag_rename: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ab: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AbTagRenameRequest"];
-            };
-        };
-        responses: {
-            /** @description \
-             *                 # [200 OK](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/200)
-             *                 This response is given when the request is successful.
-             *                 The body is empty if there is no error,
-             *                 The body contains a json object with the error {"error":"Error message"}
-             *                  */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description # [422 Unprocessable Entity](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/422)
-             *     This response is given when you request body is not correctly formatted.  */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ab_tag_delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ab: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": string[];
-            };
-        };
-        responses: {
-            /** @description \
-             *                 # [200 OK](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/200)
-             *                 This response is given when the request is successful.
-             *                 The body is empty if there is no error,
-             *                 The body contains a json object with the error {"error":"Error message"}
-             *                  */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description # [422 Unprocessable Entity](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/422)
-             *     This response is given when you request body is not correctly formatted.  */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ab_shared: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AbSharedProfilesResponse"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ab_shared_add: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AbSharedAddRequest"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AbSharedProfilesResponse"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ab_shared_delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": string[];
-            };
-        };
-        responses: {
-            /** @description \
-             *                 # [200 OK](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/200)
-             *                 This response is given when the request is successful.
-             *                 The body is empty if there is no error,
-             *                 The body contains a json object with the error {"error":"Error message"}
-             *                  */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description # [422 Unprocessable Entity](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/422)
-             *     This response is given when you request body is not correctly formatted.  */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ab_shared_name: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AbSharedNameRequest"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AbSharedProfilesResponse"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ab_settings: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AbSettingsResponse"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ab_rules: {
-        parameters: {
-            query: {
-                current: number;
-                pageSize: number;
-                ab: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AbRulesResponse"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ab_rule_add: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AbRuleAddRequest"];
-            };
-        };
-        responses: {
-            /** @description \
-             *                 # [200 OK](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/200)
-             *                 This response is given when the request is successful.
-             *                 The body is empty if there is no error,
-             *                 The body contains a json object with the error {"error":"Error message"}
-             *                  */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description # [422 Unprocessable Entity](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/422)
-             *     This response is given when you request body is not correctly formatted.  */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ab_rule_delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AbRuleDeleteRequest"];
-            };
-        };
-        responses: {
-            /** @description \
-             *                 # [200 OK](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/200)
-             *                 This response is given when the request is successful.
-             *                 The body is empty if there is no error,
-             *                 The body contains a json object with the error {"error":"Error message"}
-             *                  */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description # [422 Unprocessable Entity](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/422)
-             *     This response is given when you request body is not correctly formatted.  */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    software: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                key: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SoftwareResponse"];
-                };
-            };
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    software_version: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SoftwareVersionResponse"];
-                };
-            };
-        };
-    };
-    software_releases_latest: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
+            /** @description Internal Server Error - Authentication service unavailable */
             500: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Authentication service unavailable"
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
             };
         };
     };
-    software_download: {
+    stream_audio: {
         parameters: {
             query?: never;
             header?: never;
@@ -3471,20 +4526,41 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            500: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "text/event-stream": number[];
+                };
             };
         };
     };
-    software_releases_tag: {
+    stream_audio_fast: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": number[];
+                };
+            };
+        };
+    };
+    stream_audio_with_node_id: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                version: string;
+                node_id: string;
             };
             cookie?: never;
         };
@@ -3495,18 +4571,33 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SoftwareVersionResponse"];
+                    "text/event-stream": number[];
                 };
-            };
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };
-    webconsole_index: {
+    stream_audio_fast_with_node_id: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": number[];
+                };
+            };
+        };
+    };
+    stream_spectral_analysis: {
         parameters: {
             query?: never;
             header?: never;
@@ -3515,15 +4606,17 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            500: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "text/event-stream": number[];
+                };
             };
         };
     };
-    webconsole_index_html: {
+    list_streaming_nodes: {
         parameters: {
             query?: never;
             header?: never;
@@ -3532,11 +4625,218 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StreamingNodeInfo"][];
+                };
+            };
+            /** @description Unauthorized - Invalid or missing Bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Invalid or missing Bearer token"
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            /** @description Internal Server Error - Authentication service unavailable */
             500: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Authentication service unavailable"
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    get_node_stats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StreamStats"];
+                };
+            };
+            /** @description Unauthorized - Invalid or missing Bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Invalid or missing Bearer token"
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            /** @description Internal Server Error - Authentication service unavailable */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Authentication service unavailable"
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    get_node_fast_stats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StreamStats"];
+                };
+            };
+            /** @description Unauthorized - Invalid or missing Bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Invalid or missing Bearer token"
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            /** @description Internal Server Error - Authentication service unavailable */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Authentication service unavailable"
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    get_all_available_fast_audio_streams: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AudioStreamInfo"][];
+                };
+            };
+            /** @description Unauthorized - Invalid or missing Bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Invalid or missing Bearer token"
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            /** @description Internal Server Error - Authentication service unavailable */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "Authentication service unavailable"
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
             };
         };
     };

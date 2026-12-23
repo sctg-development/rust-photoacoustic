@@ -15,7 +15,7 @@
  *     legacy `PropTypes` declarations.
  * 
  * @copyright (c) 2026 Ronan LE MEILLAT, SCTG Development
- * @license SCTG Development Non-Commercial License v1.0
+ * @license SCTG Development Non-Commercial License v2.0
  */
 
 import type { RefObject, CSSProperties, ReactElement } from "react";
