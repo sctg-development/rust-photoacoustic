@@ -9375,7 +9375,7 @@
 		)
 		(comp
 			(ref "C218")
-			(value "220n")
+			(value "1u")
 			(footprint "Capacitor_SMD:C_0805_2012Metric")
 			(fields
 				(field
@@ -10095,7 +10095,7 @@
 		)
 		(comp
 			(ref "R216")
-			(value "1k")
+			(value "1.5k")
 			(footprint "Resistor_SMD:R_0805_2012Metric")
 			(fields
 				(field
@@ -12664,60 +12664,6 @@
 			)
 		)
 		(comp
-			(ref "C221")
-			(value "1n")
-			(footprint "Capacitor_SMD:C_0805_2012Metric")
-			(fields
-				(field
-					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "laser_driver")
-				(part "C")
-				(description "Unpolarized capacitor")
-			)
-			(property
-				(name "Sheetname")
-				(value "Laser key and hardware limits")
-			)
-			(property
-				(name "Sheetfile")
-				(value "laser_key.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "cap capacitor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "C_*")
-			)
-			(sheetpath
-				(names "/Laser key and hardware limits/")
-				(tstamps "/00000000-0000-2000-0000-000000000007/")
-			)
-			(tstamps "00000000-0000-2000-0000-00000000051d")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
 			(ref "C222")
 			(value "10n")
 			(footprint "Capacitor_SMD:C_0805_2012Metric")
@@ -12756,7 +12702,7 @@
 				(names "/Laser key and hardware limits/")
 				(tstamps "/00000000-0000-2000-0000-000000000007/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000051e")
+			(tstamps "00000000-0000-2000-0000-00000000051d")
 			(units
 				(unit
 					(name "A")
@@ -12810,7 +12756,7 @@
 				(names "/Laser key and hardware limits/")
 				(tstamps "/00000000-0000-2000-0000-000000000007/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000051f")
+			(tstamps "00000000-0000-2000-0000-00000000051e")
 			(units
 				(unit
 					(name "A")
@@ -12864,7 +12810,7 @@
 				(names "/Laser key and hardware limits/")
 				(tstamps "/00000000-0000-2000-0000-000000000007/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000520")
+			(tstamps "00000000-0000-2000-0000-00000000051f")
 			(units
 				(unit
 					(name "A")
@@ -12882,6 +12828,60 @@
 		(comp
 			(ref "C225")
 			(value "100n")
+			(footprint "Capacitor_SMD:C_0805_2012Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "laser_driver")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "Sheetname")
+				(value "Laser key and hardware limits")
+			)
+			(property
+				(name "Sheetfile")
+				(value "laser_key.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/Laser key and hardware limits/")
+				(tstamps "/00000000-0000-2000-0000-000000000007/")
+			)
+			(tstamps "00000000-0000-2000-0000-000000000520")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C227")
+			(value "1n")
 			(footprint "Capacitor_SMD:C_0805_2012Metric")
 			(fields
 				(field
@@ -27561,6 +27561,11 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "C227")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
 				(ref "C23")
 				(pin "2")
 				(pintype "passive")
@@ -31709,7 +31714,7 @@
 			(name "Net-(U221-A-)")
 			(class "Default")
 			(node
-				(ref "C221")
+				(ref "C227")
 				(pin "1")
 				(pintype "passive")
 			)

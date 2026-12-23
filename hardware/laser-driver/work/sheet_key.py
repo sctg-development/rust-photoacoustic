@@ -47,7 +47,7 @@ def key_parts():
                                   ("R224", "1k", "1 %"), ("R225", "10k", "1 %"), ("R226", "100", "1 %"),
                                   ("R228", "1k", "1 %"), ("R229", "10k", "1 %"), ("R230", "470k", "1 %")):
         add(ref, "R", value, R0805, Tolerance=tolerance)
-    for ref, value in (("C221", "1n"), ("C222", "10n"), ("C223", "100n"), ("C224", "100n"), ("C225", "100n")):
+    for ref, value in (("C227", "1n"), ("C222", "10n"), ("C223", "100n"), ("C224", "100n"), ("C225", "100n")):
         add(ref, "C", value, C0805)
     return parts
 
@@ -84,11 +84,11 @@ def key(sh):
     net("LAS_LIMIT", "J211.3 R222.1 C222.1 U221.3", [(12, 32), (98, 32)], [(28, 32), (28, 36)], [(40, 32), (40, 36)])
     # 1 us: it hides the spikes of the converters and is still far faster than the relays.
     place("R228", 70, 36, 90, text="B")
-    place("C221", 77, 43)
+    place("C227", 77, 43)
     place("R230", 88, 24)
     port("GENE_1", 62, 36, 0, "input")
     net("GENE_1", "R228.1", [(62, 36), (67, 36)])
-    net("LAS_SENSE", "R228.2 C221.1 R230.2 U221.2", [(73, 36), (98, 36)], [(77, 36), (77, 40)], [(88, 27), (88, 36)])
+    net("LAS_SENSE", "R228.2 C227.1 R230.2 U221.2", [(73, 36), (98, 36)], [(77, 36), (77, 40)], [(88, 27), (88, 36)])
     sh.rail("R230.1", "VCC")
 
     # ---------------------------------------------------------------- latch
@@ -137,7 +137,7 @@ def key(sh):
     net("KEY_ID", "R226.2", [(27, 100), (34, 100)])
     net("KEY_DATA", "J211.9 R226.1", [(12, 100), (21, 100)])
 
-    for pin in ("R222.2", "C222.2", "C221.2", "C223.2", "R225.2", "U221.4", "U222.4", "C224.2", "C225.2"):
+    for pin in ("R222.2", "C222.2", "C227.2", "C223.2", "R225.2", "U221.4", "U222.4", "C224.2", "C225.2"):
         sh.rail(pin, "GND")
     sh.note("R_LAS between contacts 1 and 3, in kohm:  R_LAS = 50 / (I + 0.011) - 33.2,  I in A, modulation included\n"
             "      0.33 A: 113k      0.51 A: 63.4k      1.35 A: 3.57k      no key: laser off\n"

@@ -4,6 +4,7 @@
 python3 laser.py     # current source: stability, modulation, hardware trip      about 10 s
 python3 tec.py       # TEC bridge: dead time, losses, ripple                     about 20 s
 python3 supply.py    # 12 V input: start, supply that fails and goes to 24 V     about 10 s
+python3 converters.py    # 15 V and 5 V converters: loops, start, load steps     about 40 s
 ```
 
 They need KiCad 10, whose simulator (ngspice) is used, and numpy. The resistors, capacitors and coils are read from
@@ -14,7 +15,8 @@ exit code 1.
 |---|---|
 | `spice.py` | link with ngspice and with the net list |
 | `models.py` | active parts, written from their data sheets, not supplied by the manufacturers |
-| `laser.py`, `tec.py`, `supply.py` | the circuits and their limits |
+| `laser.py`, `tec.py`, `supply.py`, `converters.py` | the circuits and their limits |
+| `switching.py` | simulator of the converters, cycle by cycle, without ngspice |
 
 ## Results (December 2026)
 
@@ -30,7 +32,25 @@ exit code 1.
 | 12 V supply that fails and goes to 24 V | 13.5 V at most on the board, for 14 V allowed; 23 V across Q213 for 40 V allowed |
 | Ripple of the TEC current | 43 mA for 3 A |
 
+## The two converters
+
+The model gives back what the manufacturers measured on their own examples: 4.2 dB and -101 degrees for the 5 V (5.1 dB and
+-100 degrees measured); for the 15 V the right crossover frequency, with 25 degrees less margin than the real one.
+One value inside U401, its slope compensation, is not published: it was adjusted to obtain the first result.
+
+| Question | 15 V of the laser (U211) | 5 V of the Raspberry Pi (U401) |
+|---|---|---|
+| Phase margin, 10 V to 13.4 V, new or aged capacitors | 49 degrees or more from 30 mA, 38 with the laser off (10 mA) | 50 degrees or more |
+| Start | ready after 14 ms, 1.3 A in the coil | ready after 4 ms, 4.3 A in the coil |
+| Sudden load | 0.03 A to 1.5 A: 14.0 V to 16.0 V | 1 A to 4 A: 4.88 V to 5.26 V |
+| Laser modulated by 290 mA at 2 kHz | the 15 V moves by 0.1 V, before the regulator U36 | |
+| Heating of the circuit | | 33 degrees at 3 A, 54 at 4 A, **82 at 5 A** |
+
+- C218 was 220n and R216 1k: with the laser off, the margin of the 15 V was only 14 degrees. They are now 1u and 1.5k.
+- 5 A during a long time is too much for U401 in a closed housing. 3 A is fine: the real current of the Raspberry Pi must be measured.
+- These runs also showed that two capacitors had the same reference, C221. The build now refuses this.
+
 ## Not covered
 
-The two switching converters (15 V of the laser, 5 V of the Raspberry Pi), the temperature loop, the relays and the
+The interference that the converters radiate, the temperature loop, the relays and the
 effect of the tracks. A simulation only finds errors of design: it does not replace the first tests on a dummy laser.

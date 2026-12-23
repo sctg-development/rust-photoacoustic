@@ -48,14 +48,14 @@ def boost_parts():
     # 50 V parts on purpose: a ceramic capacitor loses a large part of its value close to its rated voltage.
     for ref in ("C211", "C212", "C215", "C216", "C217", "C220"):
         add(ref, "C", "10u 50V", C1210, Dielectric="X7R")
-    for ref, value in (("C213", "100n"), ("C214", "47n"), ("C218", "220n")):
+    for ref, value in (("C213", "100n"), ("C214", "47n"), ("C218", "1u")):
         add(ref, "C", value, C0805, Dielectric="X7R")
     add("C219", "C", "100p", C0805, Dielectric="C0G")
     # Electrolytic because of its series resistance: it damps the resonance of L212 with C220.  Not to be replaced by a
     # ceramic one, however large.
     add("C221", "C_Polarized", "100u 35V", "Capacitor_SMD:CP_Elec_8x10", MPN="EEEFK1V101P")
     for ref, value in (("R211", "82k"), ("R212", "10k"), ("R213", "78.7k"), ("R214", "113k"), ("R215", "10k"),
-                       ("R216", "1k")):
+                       ("R216", "1.5k")):
         add(ref, "R", value, R0805, Tolerance="1 %")
     return parts
 
@@ -109,9 +109,9 @@ def boost(sh):
     place("R214", 134, 36)
     place("R215", 134, 60)
     net("LAS_FB", "R214.2 R215.1 U211.9", [(134, 39), (134, 57)], [(102, 52), (134, 52)])
-    # Compensation computed for the whole network, second filter included, with the Nyquist criterion.  It stays stable
-    # from 10 V to 12.6 V, from 0.02 A to 1.5 A, and with ceramic capacitors at half their value.  The starting value of
-    # the datasheet, 2k and 100n, leaves too little margin here.
+    # Values chosen with ../sim/converters.py, from 10 V to 13.4 V, from 0.01 A to 1.5 A, and with ceramic capacitors at
+    # half their value.  C218 is large for the light loads (laser off): there the converter becomes slow, and with 220n
+    # its voltage would swing for a long time after each change.  A larger R216 would take the margin of the high loads.
     place("R216", 112, 68)
     place("C218", 112, 80)
     place("C219", 122, 68)

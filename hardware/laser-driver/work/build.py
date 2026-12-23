@@ -89,8 +89,12 @@ def build():
     root_uuid = uid()
     uuids = [uid() for _ in SHEETS]
     errors = []
+    owners = {}
     for (file, name, page, parts, layout), sheet_uuid in zip(SHEETS, uuids):
         contents = parts()
+        # KiCad accepts the same reference on two pages without a word here, then mixes both parts on the board.
+        errors += [f"{file}: {ref} is already used in {owners[ref]}" for ref in contents if ref in owners]
+        owners.update(dict.fromkeys(contents, file))
         sheet = Sheet(contents, shapes, texts, name, file, page, sheet_uuid, root_uuid)
         layout(sheet)
         errors += [f"{file}: {error}" for error in sheet.build()]
