@@ -1,7 +1,7 @@
 [package]
 name = "auth-macros"
 authors = ["Ronan Le Meillat"]
-license = "SCTG-Non-Commercial-1.0"
+license = "SCTG-Non-Commercial-2.0"
 version = "0.1.0"
 edition = "2021"
 

@@ -1,6 +1,6 @@
 // Copyright (c) 2025 Ronan LE MEILLAT, SCTG Development
 // This file is part of the rust-photoacoustic project and is licensed under the
-// SCTG Development Non-Commercial License v1.0 (see LICENSE.md for details).
+// SCTG Development Non-Commercial License v2.0 (see LICENSE.md for details).
 
 //! Behaviour of the embedded-Python processing node: configuration, data round-trip for every
 //! data type, and failure handling. The scripts only use the standard library, so these tests

@@ -1,6 +1,6 @@
 // Copyright (c) 2025 Ronan LE MEILLAT, SCTG Development
 // This file is part of the rust-photoacoustic project and is licensed under the
-// SCTG Development Non-Commercial License v1.0 (see LICENSE.md for details).
+// SCTG Development Non-Commercial License v2.0 (see LICENSE.md for details).
 
 //! JWT key handling: every supported key family (HMAC, RSA, EC), refusal of algorithms that do
 //! not match the key type, sign/verify round trips, and the public JWK published for clients.

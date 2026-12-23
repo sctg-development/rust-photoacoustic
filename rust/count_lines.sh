@@ -1,7 +1,7 @@
 #!/bin/bash
 # Copyright (c) 2025, Ronan Le Meillat
 # This file is part of the Rust Photoacoustic project.
-# SCTG Development Non-Commercial License v1.0 (see LICENSE.md for details).
+# SCTG Development Non-Commercial License v2.0 (see LICENSE.md for details).
 
 
 # ===================================

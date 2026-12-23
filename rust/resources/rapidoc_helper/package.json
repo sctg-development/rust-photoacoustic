@@ -1,7 +1,7 @@
 {
   "name": "rust-photoacoustic-rapidoc",
   "version": "1.0.0",
-  "description": "webpacked snippets for git@github.com:sctg-development/sctgdesk-api-server.git api documentation",
+  "description": "API documentation page with code snippets, first written for sctgdesk-server",
   "main": "index.js",
   "scripts": {
     "build": "vite build --base=/api/doc",
@@ -13,14 +13,14 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/sctg-development/sctgdesk-api-server.git"
+    "url": "git+https://github.com/sctg-development/rust-photoacoustic.git"
   },
   "author": "Ronan LE MEILLLAT",
-  "license": "AGPL-3.0-or-later",
+  "license": "SEE LICENSE IN ../../../LICENSE.md",
   "bugs": {
-    "url": "https://github.com/sctg-development/sctgdesk-api-server/issues"
+    "url": "https://github.com/sctg-development/rust-photoacoustic/issues"
   },
-  "homepage": "https://github.com/sctg-development/sctgdesk-api-server#readme",
+  "homepage": "https://github.com/sctg-development/rust-photoacoustic#readme",
   "dependencies": {
     "@sctg/rapidoc": "9.3.8-b",
     "openapi-sampler": "^1.7.2",
