@@ -1027,6 +1027,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C37593"
+      (at 45.72 58.42 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "ADS1115 0x48"
       (at 45.72 58.42 0)
       (effects
@@ -1297,6 +1303,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C14663"
+      (at 81.28 50.8 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "ADS1115 0x48"
       (at 81.28 50.8 0)
       (effects
@@ -1430,6 +1442,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "ADC1 bulk"
+      (at 93.98 50.8 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C15849"
       (at 93.98 50.8 0)
       (effects
         (font
@@ -1571,6 +1589,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C21190"
+      (at 104.14 60.96 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "ADS1115 0x48"
       (at 104.14 60.96 0)
       (effects
@@ -1649,6 +1673,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "THERMISTOR: filter and charge reservoir for the ADC input"
+      (at 114.3 55.88 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C14663"
       (at 114.3 55.88 0)
       (effects
         (font
@@ -1757,6 +1787,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "THERMISTOR: clamp to the rails"
+      (at 137.16 40.64 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C408389"
       (at 137.16 40.64 0)
       (effects
         (font
@@ -1908,6 +1944,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C21190"
+      (at 160.02 58.42 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "ADS1115 0x48"
       (at 160.02 58.42 0)
       (effects
@@ -1979,6 +2021,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "THERMISTOR2: filter and charge reservoir for the ADC input"
+      (at 170.18 55.88 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C14663"
       (at 170.18 55.88 0)
       (effects
         (font
@@ -2087,6 +2135,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "THERMISTOR2: clamp to the rails"
+      (at 193.04 40.64 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C408389"
       (at 193.04 40.64 0)
       (effects
         (font
@@ -2226,13 +2280,19 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
-    (property "MPN" "generic 1%"
+    (property "MPN" "0603 0.1% 25 ppm"
       (at 215.9 58.42 0)
       (effects
         (font
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "DELTA_T: divider top (ratio 2, high impedance)"
+      (at 215.9 58.42 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C2912578"
       (at 215.9 58.42 0)
       (effects
         (font
@@ -2307,13 +2367,19 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
-    (property "MPN" "generic 1%"
+    (property "MPN" "0603 0.1% 25 ppm"
       (at 226.06 55.88 0)
       (effects
         (font
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "DELTA_T: divider bottom"
+      (at 226.06 55.88 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C2912578"
       (at 226.06 55.88 0)
       (effects
         (font
@@ -2426,6 +2492,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C14663"
+      (at 236.22 55.88 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "ADS1115 0x48"
       (at 236.22 55.88 0)
       (effects
@@ -2529,6 +2601,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "DELTA_T: clamp to the rails"
+      (at 259.08 40.64 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C408389"
       (at 259.08 40.64 0)
       (effects
         (font
@@ -2668,13 +2746,19 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
-    (property "MPN" "generic 1%"
+    (property "MPN" "0603 0.1% 25 ppm"
       (at 281.94 60.96 0)
       (effects
         (font
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "I_READ_TEC: divider top (ratio 2, high impedance)"
+      (at 281.94 60.96 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C2912578"
       (at 281.94 60.96 0)
       (effects
         (font
@@ -2749,13 +2833,19 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
-    (property "MPN" "generic 1%"
+    (property "MPN" "0603 0.1% 25 ppm"
       (at 292.1 55.88 0)
       (effects
         (font
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "I_READ_TEC: divider bottom"
+      (at 292.1 55.88 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C2912578"
       (at 292.1 55.88 0)
       (effects
         (font
@@ -2868,6 +2958,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C14663"
+      (at 302.26 55.88 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "ADS1115 0x48"
       (at 302.26 55.88 0)
       (effects
@@ -2971,6 +3067,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "I_READ_TEC: clamp to the rails"
+      (at 325.12 40.64 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C408389"
       (at 325.12 40.64 0)
       (effects
         (font
@@ -3117,6 +3219,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "16-bit ADC, I2C address 0x49"
+      (at 45.72 116.84 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C37593"
       (at 45.72 116.84 0)
       (effects
         (font
@@ -3411,6 +3519,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C14663"
+      (at 78.74 109.22 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "ADS1115 0x49"
       (at 78.74 109.22 0)
       (effects
@@ -3549,6 +3663,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C15849"
+      (at 91.44 109.22 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "ADS1115 0x49"
       (at 91.44 109.22 0)
       (effects
@@ -3673,13 +3793,19 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
-    (property "MPN" "generic 1%"
+    (property "MPN" "0603 0.1% 25 ppm"
       (at 101.6 119.38 0)
       (effects
         (font
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "I_READ_LAS: divider top (ratio 2, high impedance)"
+      (at 101.6 119.38 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C2912578"
       (at 101.6 119.38 0)
       (effects
         (font
@@ -3754,13 +3880,19 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
-    (property "MPN" "generic 1%"
+    (property "MPN" "0603 0.1% 25 ppm"
       (at 111.76 114.3 0)
       (effects
         (font
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "I_READ_LAS: divider bottom"
+      (at 111.76 114.3 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C2912578"
       (at 111.76 114.3 0)
       (effects
         (font
@@ -3873,6 +4005,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C14663"
+      (at 121.92 114.3 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "ADS1115 0x49"
       (at 121.92 114.3 0)
       (effects
@@ -3976,6 +4114,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "I_READ_LAS: clamp to the rails"
+      (at 144.78 99.06 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C408389"
       (at 144.78 99.06 0)
       (effects
         (font
@@ -4115,13 +4259,19 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
-    (property "MPN" "generic 1%"
+    (property "MPN" "0603 0.1% 25 ppm"
       (at 167.64 116.84 0)
       (effects
         (font
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "LASER1P: divider top (ratio 2, high impedance)"
+      (at 167.64 116.84 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C2912578"
       (at 167.64 116.84 0)
       (effects
         (font
@@ -4196,13 +4346,19 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
-    (property "MPN" "generic 1%"
+    (property "MPN" "0603 0.1% 25 ppm"
       (at 177.8 114.3 0)
       (effects
         (font
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "LASER1P: divider bottom"
+      (at 177.8 114.3 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C2912578"
       (at 177.8 114.3 0)
       (effects
         (font
@@ -4315,6 +4471,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C14663"
+      (at 187.96 114.3 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "ADS1115 0x49"
       (at 187.96 114.3 0)
       (effects
@@ -4418,6 +4580,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "LASER1P: clamp to the rails"
+      (at 210.82 99.06 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C408389"
       (at 210.82 99.06 0)
       (effects
         (font
@@ -4557,13 +4725,19 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
-    (property "MPN" "generic 1%"
+    (property "MPN" "0603 0.1% 25 ppm"
       (at 233.68 116.84 0)
       (effects
         (font
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "LASER1N: divider top (ratio 2, high impedance)"
+      (at 233.68 116.84 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C2912578"
       (at 233.68 116.84 0)
       (effects
         (font
@@ -4638,13 +4812,19 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
-    (property "MPN" "generic 1%"
+    (property "MPN" "0603 0.1% 25 ppm"
       (at 243.84 114.3 0)
       (effects
         (font
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "LASER1N: divider bottom"
+      (at 243.84 114.3 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C2912578"
       (at 243.84 114.3 0)
       (effects
         (font
@@ -4757,6 +4937,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C14663"
+      (at 254 114.3 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "ADS1115 0x49"
       (at 254 114.3 0)
       (effects
@@ -4860,6 +5046,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "LASER1N: clamp to the rails"
+      (at 276.86 99.06 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C408389"
       (at 276.86 99.06 0)
       (effects
         (font
@@ -5104,13 +5296,19 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
-    (property "MPN" "generic 1%"
+    (property "MPN" "0603 0.1% 25 ppm"
       (at 55.88 165.1 0)
       (effects
         (font
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "Bias resistor of the second thermistor (10k NTC: mid-scale at 25 C); change it to match the sensor"
+      (at 55.88 165.1 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C5126214"
       (at 55.88 165.1 0)
       (effects
         (font
@@ -5216,6 +5414,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "ALERT/RDY is open drain"
+      (at 25.4 215.9 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C25804"
       (at 25.4 215.9 0)
       (effects
         (font
@@ -5333,6 +5537,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C23162"
+      (at 35.56 215.9 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "I2C and ALERT"
       (at 35.56 215.9 0)
       (effects
@@ -5440,6 +5650,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "I2C pull-up (the host has none)"
+      (at 45.72 215.9 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C23162"
       (at 45.72 215.9 0)
       (effects
         (font

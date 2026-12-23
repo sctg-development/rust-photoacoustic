@@ -85,7 +85,9 @@ def dtl_interface(kit, sheet="dtl"):
              {"1": "GND", "2": "HEARTBEAT_H", "3": "+5V", "4": None, "13": "WD_OK", "14": "WD_C",
               "15": "WD_RC", "9": "GND", "10": "GND", "11": "GND", "12": None, "5": None, "6": None,
               "7": None, "8": "GND", "16": "+5V"},
-             "SN74HCT123D",
+             # Nexperia part: stocked at LCSC / JLCPCB (C5961), the TI SN74HCT123D is not; same
+             # pinout and same timing law (tW ~ 0.45 R C at 5 V).
+             "74HCT123D,653",
              "Watchdog: Q stays high ~0.37 s after each rising edge on HEARTBEAT_H (0.45 x R x C)")
     kit.C(S, G, "100nF", "+5V", "GND", desc="Watchdog decoupling")
     kit.R(S, G, "820k", "+5V", "WD_RC", desc="Watchdog timing resistor (tW = 0.45 R C = 0.37 s)")
@@ -152,8 +154,8 @@ def adc_block(kit, sheet="adc", i2c_pullups=False):
             if mode == "direct":
                 kit.R(S, G, "1k", sig, node, desc=f"{sig}: series protection (no divider: the node must not be loaded)")
             else:
-                kit.R(S, G, "100k 0.1%", sig, node, desc=f"{sig}: divider top (ratio 2, high impedance)")
-                kit.R(S, G, "100k 0.1%", node, "GND", desc=f"{sig}: divider bottom")
+                kit.R(S, G, "100k 0.1%", sig, node, mpn="0603 0.1% 25 ppm", desc=f"{sig}: divider top (ratio 2, high impedance)")
+                kit.R(S, G, "100k 0.1%", node, "GND", mpn="0603 0.1% 25 ppm", desc=f"{sig}: divider bottom")
             kit.C(S, G, "100nF", node, "GND", desc=f"{sig}: filter and charge reservoir for the ADC input")
             kit.part(S, G, "Diode:BAT54S", "BAT54S", SOT23,
                      {"1": "GND", "2": "+3V3", "3": node}, "BAT54S", f"{sig}: clamp to the rails")
@@ -166,7 +168,7 @@ def adc_block(kit, sheet="adc", i2c_pullups=False):
              "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
              {"1": "THERMISTOR2", "2": "GND"}, "2-pin header",
              "Second NTC thermistor between pin 1 and ground (pin 2); read by AIN1 of the ADS1115 at 0x48")
-    kit.R(S, G, "10k 0.1%", "+3V3", "THERMISTOR2",
+    kit.R(S, G, "10k 0.1%", "+3V3", "THERMISTOR2", mpn="0603 0.1% 25 ppm",
           desc="Bias resistor of the second thermistor (10k NTC: mid-scale at 25 C); change it to match the sensor")
 
     G = "I2C and ALERT"
@@ -195,8 +197,12 @@ def dds_block(kit, sheet="mod"):
     kit.C(S, G, "10nF", "DDS_COMP", "+3V3", desc="COMP decoupling (datasheet)")
     kit.C(S, G, "100nF", "DDS_CAP", "GND", desc="CAP/2.5V decoupling (datasheet)")
     kit.FLAG(S, "DDS_CAP")  # CAP/2.5V is the output of the internal 2.5 V regulator
+    # TC32H4-25.000-33GNDTNL (LCSC C5119013) instead of the Abracon ASE, which LCSC does not stock.
+    # Both are 3.2 x 2.5 mm 4-pad CMOS oscillators with the usual pinout (1 enable, 2 GND, 3 OUT,
+    # 4 VDD), so the ASE symbol and land pattern are kept. Pin 1 is tied high: that enables the
+    # output whether the part has an active-high enable, an active-low standby or no connection.
     kit.part(S, G, "Oscillator:ASE-xxxMHz", "25MHz", "Oscillator:Oscillator_SMD_Abracon_ASE-4Pin_3.2x2.5mm",
-             {"EN": "+3V3", "GND": "GND", "OUT": "DDS_OSC", "Vdd": "+3V3"}, "ASE-25.000MHZ-LC-T",
+             {"EN": "+3V3", "GND": "GND", "OUT": "DDS_OSC", "Vdd": "+3V3"}, "TC32H4-25.000-33GNDTNL",
              "MCLK 25 MHz: frequency step 25e6 / 2^28 = 0.093 Hz")
     kit.C(S, G, "100nF", "+3V3", "GND", desc="Oscillator decoupling")
     kit.R(S, G, "33", "DDS_OSC", "DDS_MCLK", desc="Series damping of the clock")
