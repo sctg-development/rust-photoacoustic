@@ -29,8 +29,24 @@ Peak current at full scale; double it for the peak-to-peak value.
 | 12k | 43 mA | 141 mA | 78 % | 4.7 deg |
 | 22k | 26 mA | 86 mA | 74 % | 5.2 deg |
 
-The two last columns only count the filter of R345, R6 and C339. The program does not correct them. They do not matter for
-a measurement at one fixed frequency, once the instrument is calibrated.
+The two last columns only count the filter of R345, R6 and C339. The current source adds its own effect, below.
+
+## Use it up to 2 kHz
+
+The current source, which is the one of the original board, resonates near 10 kHz: C8 with R22 on one side, R21 with the
+gate of Q2 on the other. Current really given, compared with the one that the program computes (`../sim/laser.py`):
+
+| Frequency | Laser diode, 100 mA | QCL, 700 mA |
+|---|---|---|
+| 1 kHz | 1.00 to 1.01 | 1.00 to 1.01 |
+| 2 kHz | 1.01 to 1.02 | 1.01 to 1.04 |
+| 5 kHz | 1.03 to 1.14 | 1.05 to 1.28 |
+| 10 kHz | 1.08 to 1.40 | 1.18 to 1.89 |
+| 20 kHz | 0.65 to 0.97 | 0.44 to 1.18 |
+
+The range comes from the capacitance of Q2, which varies from one part to another. **The program does not know this
+effect**: between 5 and 15 kHz the peak current may pass the limit that it has checked, and only the hardware limit of the
+laser key remains. These values are simulated and must be measured on the first board.
 
 Do not go below 1k: R345 also isolates the output of the audio DAC from C339 and from the track.
 
