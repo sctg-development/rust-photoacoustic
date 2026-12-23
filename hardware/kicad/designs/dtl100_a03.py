@@ -350,8 +350,10 @@ R(G, "R21", "1k", "U57_OUT", "Q2_GATE", "Gate series resistor")
 C(G, "C8", "1n", "U57_OUT", "SENSE_LAS", "Loop compensation")
 kit.part(S, G, "Transistor_FET:IRLZ44N", "IRLB3034", "Package_TO_SOT_THT:TO-220-3_Vertical",
          {"G": "Q2_GATE", "D": "COURANT_LASER_1", "S": "GENE_1"}, "IRLB3034", "Laser current sink", ref="Q2")
-R(G, "R22", "10k", "SENSE_LAS", "GENE_1", "Sense filter (with C40)")
-C(G, "C40", "1u", "SENSE_LAS", "GND", "Sense filter")
+R(G, "R22", "10k", "SENSE_LAS", "GENE_1", "Feedback resistor from the sense node to the regulator input (with C8)")
+# On the original page 4 the C40 junction dot sits on the GENE_1 side of R22 (between R22 and the
+# R23 / Q2 source node), so C40 decouples the sense resistor itself, not the op amp input.
+C(G, "C40", "1u", "GENE_1", "GND", "Sense node decoupling, in parallel with R23")
 R(G, "R23", "1R 20W", "GENE_1", "GND", "Current sense resistor (1 V = 1 A)", fp="Resistor_THT:R_Axial_DIN0922_L20.0mm_D9.0mm_P25.40mm_Horizontal")
 kit.part(S, G, "Transistor_FET:BS170", "BS170", "Package_TO_SOT_THT:TO-92_Inline",
          {"D": "ALIM_AOP_LASER", "G": "Q3_GATE", "S": "SENSE_LAS"}, "BS170",

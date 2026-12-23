@@ -88,6 +88,19 @@ def load(netlist, pcb_path):
             fp.SetSheetname(c["sheetname"])
         except AttributeError:
             pass
+        # Copy the user fields of the symbol (Description, Group, MPN, LCSC...) so that the DRC
+        # schematic-parity check finds the same fields on both sides. They stay hidden on F.Fab.
+        for fname, fval in c["fields"].items():
+            if fname in ("Reference", "Value", "Footprint") or not fval:
+                continue
+            try:
+                fp.SetField(fname, fval)
+                fld = fp.GetFieldByName(fname)
+                if fld is not None:
+                    fld.SetVisible(False)
+                    fld.SetLayer(pcbnew.F_Fab)
+            except (AttributeError, TypeError):
+                pass
         mpn = c["fields"].get("MPN")
         if mpn:
             # MPN is kept as a hidden footprint field (BOM / assembly), never on the silkscreen
@@ -211,6 +224,8 @@ def hole(x, y, name, fpname="MountingHole_2.7mm_M2.5"):
     fp = pcbnew.FootprintLoad(os.path.join(FPDIR, "MountingHole.pretty"), fpname)
     fp.SetReference(name)
     fp.Reference().SetVisible(False)
+    # Board-only: the hole has no symbol on purpose, this keeps the DRC parity check quiet.
+    fp.SetBoardOnly(True)
     board.Add(fp)
     fp.SetPosition(vec(x, y))
     return fp

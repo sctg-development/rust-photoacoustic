@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/Users/rlemeill/Development/gas-analyzers/rust-photoacoustic/hardware/kicad/dtl100-usb/dtl100-usb.kicad_sch")
-		(date "2026-12-17T18:12:48")
+		(date "2026-12-17T18:50:13")
 		(tool "Eeschema 10.0.9")
 		(sheet
 			(number "1")
@@ -255,6 +255,8 @@
 				(field
 					(name "MPN") "generic X7R/X5R")
 				(field
+					(name "LCSC") "C513767")
+				(field
 					(name "Group") "Power")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
@@ -272,6 +274,10 @@
 			(property
 				(name "MPN")
 				(value "generic X7R/X5R")
+			)
+			(property
+				(name "LCSC")
+				(value "C513767")
 			)
 			(property
 				(name "Group")
@@ -321,6 +327,8 @@
 				(field
 					(name "MPN") "generic X7R/X5R")
 				(field
+					(name "LCSC") "C14663")
+				(field
 					(name "Group") "Power")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -338,6 +346,10 @@
 			(property
 				(name "MPN")
 				(value "generic X7R/X5R")
+			)
+			(property
+				(name "LCSC")
+				(value "C14663")
 			)
 			(property
 				(name "Group")
@@ -387,6 +399,8 @@
 				(field
 					(name "MPN") "generic X7R/X5R")
 				(field
+					(name "LCSC") "C15849")
+				(field
 					(name "Group") "Power")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -404,6 +418,10 @@
 			(property
 				(name "MPN")
 				(value "generic X7R/X5R")
+			)
+			(property
+				(name "LCSC")
+				(value "C15849")
 			)
 			(property
 				(name "Group")
@@ -453,6 +471,8 @@
 				(field
 					(name "MPN") "generic X7R/X5R")
 				(field
+					(name "LCSC") "C513767")
+				(field
 					(name "Group") "Power")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
@@ -470,6 +490,10 @@
 			(property
 				(name "MPN")
 				(value "generic X7R/X5R")
+			)
+			(property
+				(name "LCSC")
+				(value "C513767")
 			)
 			(property
 				(name "Group")
@@ -519,6 +543,8 @@
 				(field
 					(name "MPN") "generic X7R/X5R")
 				(field
+					(name "LCSC") "C14663")
+				(field
 					(name "Group") "Power")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -536,6 +562,10 @@
 			(property
 				(name "MPN")
 				(value "generic X7R/X5R")
+			)
+			(property
+				(name "LCSC")
+				(value "C14663")
 			)
 			(property
 				(name "Group")
@@ -585,6 +615,8 @@
 				(field
 					(name "MPN") "generic X7R/X5R")
 				(field
+					(name "LCSC") "C14663")
+				(field
 					(name "Group") "RP2040")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -602,6 +634,10 @@
 			(property
 				(name "MPN")
 				(value "generic X7R/X5R")
+			)
+			(property
+				(name "LCSC")
+				(value "C14663")
 			)
 			(property
 				(name "Group")
@@ -651,6 +687,8 @@
 				(field
 					(name "MPN") "generic X7R/X5R")
 				(field
+					(name "LCSC") "C14663")
+				(field
 					(name "Group") "RP2040")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -668,6 +706,10 @@
 			(property
 				(name "MPN")
 				(value "generic X7R/X5R")
+			)
+			(property
+				(name "LCSC")
+				(value "C14663")
 			)
 			(property
 				(name "Group")
@@ -717,6 +759,8 @@
 				(field
 					(name "MPN") "generic X7R/X5R")
 				(field
+					(name "LCSC") "C14663")
+				(field
 					(name "Group") "RP2040")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -734,6 +778,10 @@
 			(property
 				(name "MPN")
 				(value "generic X7R/X5R")
+			)
+			(property
+				(name "LCSC")
+				(value "C14663")
 			)
 			(property
 				(name "Group")
@@ -783,6 +831,8 @@
 				(field
 					(name "MPN") "generic X7R/X5R")
 				(field
+					(name "LCSC") "C14663")
+				(field
 					(name "Group") "RP2040")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -800,6 +850,10 @@
 			(property
 				(name "MPN")
 				(value "generic X7R/X5R")
+			)
+			(property
+				(name "LCSC")
+				(value "C14663")
 			)
 			(property
 				(name "Group")
@@ -849,6 +903,8 @@
 				(field
 					(name "MPN") "generic X7R/X5R")
 				(field
+					(name "LCSC") "C14663")
+				(field
 					(name "Group") "RP2040")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -866,6 +922,10 @@
 			(property
 				(name "MPN")
 				(value "generic X7R/X5R")
+			)
+			(property
+				(name "LCSC")
+				(value "C14663")
 			)
 			(property
 				(name "Group")
@@ -915,6 +975,8 @@
 				(field
 					(name "MPN") "generic X7R/X5R")
 				(field
+					(name "LCSC") "C14663")
+				(field
 					(name "Group") "RP2040")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -932,6 +994,10 @@
 			(property
 				(name "MPN")
 				(value "generic X7R/X5R")
+			)
+			(property
+				(name "LCSC")
+				(value "C14663")
 			)
 			(property
 				(name "Group")
@@ -981,6 +1047,8 @@
 				(field
 					(name "MPN") "generic X7R/X5R")
 				(field
+					(name "LCSC") "C15849")
+				(field
 					(name "Group") "RP2040")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -998,6 +1066,10 @@
 			(property
 				(name "MPN")
 				(value "generic X7R/X5R")
+			)
+			(property
+				(name "LCSC")
+				(value "C15849")
 			)
 			(property
 				(name "Group")
@@ -1047,6 +1119,8 @@
 				(field
 					(name "MPN") "generic X7R/X5R")
 				(field
+					(name "LCSC") "C15849")
+				(field
 					(name "Group") "RP2040")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -1064,6 +1138,10 @@
 			(property
 				(name "MPN")
 				(value "generic X7R/X5R")
+			)
+			(property
+				(name "LCSC")
+				(value "C15849")
 			)
 			(property
 				(name "Group")
@@ -1113,6 +1191,8 @@
 				(field
 					(name "MPN") "generic X7R/X5R")
 				(field
+					(name "LCSC") "C15849")
+				(field
 					(name "Group") "RP2040")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -1130,6 +1210,10 @@
 			(property
 				(name "MPN")
 				(value "generic X7R/X5R")
+			)
+			(property
+				(name "LCSC")
+				(value "C15849")
 			)
 			(property
 				(name "Group")
@@ -1179,6 +1263,8 @@
 				(field
 					(name "MPN") "generic X7R/X5R")
 				(field
+					(name "LCSC") "C14663")
+				(field
 					(name "Group") "RP2040")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -1196,6 +1282,10 @@
 			(property
 				(name "MPN")
 				(value "generic X7R/X5R")
+			)
+			(property
+				(name "LCSC")
+				(value "C14663")
 			)
 			(property
 				(name "Group")
@@ -1238,12 +1328,14 @@
 		)
 		(comp
 			(ref "C16")
-			(value "15pF")
+			(value "27pF")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
-			(description "Crystal load capacitor")
+			(description "Crystal load capacitor (CL 18 pF)")
 			(fields
 				(field
-					(name "MPN") "generic X7R/X5R")
+					(name "MPN") "C0G/NP0")
+				(field
+					(name "LCSC") "C1656")
 				(field
 					(name "Group") "RP2040")
 				(field
@@ -1252,7 +1344,7 @@
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "Crystal load capacitor")
+					(name "Description") "Crystal load capacitor (CL 18 pF)")
 			)
 			(libsource
 				(lib "Device")
@@ -1261,7 +1353,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "generic X7R/X5R")
+				(value "C0G/NP0")
+			)
+			(property
+				(name "LCSC")
+				(value "C1656")
 			)
 			(property
 				(name "Group")
@@ -1304,12 +1400,14 @@
 		)
 		(comp
 			(ref "C17")
-			(value "15pF")
+			(value "27pF")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
-			(description "Crystal load capacitor")
+			(description "Crystal load capacitor (CL 18 pF)")
 			(fields
 				(field
-					(name "MPN") "generic X7R/X5R")
+					(name "MPN") "C0G/NP0")
+				(field
+					(name "LCSC") "C1656")
 				(field
 					(name "Group") "RP2040")
 				(field
@@ -1318,7 +1416,7 @@
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "Crystal load capacitor")
+					(name "Description") "Crystal load capacitor (CL 18 pF)")
 			)
 			(libsource
 				(lib "Device")
@@ -1327,7 +1425,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "generic X7R/X5R")
+				(value "C0G/NP0")
+			)
+			(property
+				(name "LCSC")
+				(value "C1656")
 			)
 			(property
 				(name "Group")
@@ -1377,6 +1479,8 @@
 				(field
 					(name "MPN") "generic X7R/X5R")
 				(field
+					(name "LCSC") "C14663")
+				(field
 					(name "Group") "RP2040")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -1394,6 +1498,10 @@
 			(property
 				(name "MPN")
 				(value "generic X7R/X5R")
+			)
+			(property
+				(name "LCSC")
+				(value "C14663")
 			)
 			(property
 				(name "Group")
@@ -1443,6 +1551,8 @@
 				(field
 					(name "MPN") "generic 0603 green LED")
 				(field
+					(name "LCSC") "C72043")
+				(field
 					(name "Group") "RP2040")
 				(field
 					(name "Footprint") "LED_SMD:LED_0603_1608Metric")
@@ -1460,6 +1570,10 @@
 			(property
 				(name "MPN")
 				(value "generic 0603 green LED")
+			)
+			(property
+				(name "LCSC")
+				(value "C72043")
 			)
 			(property
 				(name "Group")
@@ -1503,15 +1617,17 @@
 		(comp
 			(ref "F1")
 			(value "500mA")
-			(footprint "Fuse:Fuse_1206_3216Metric")
+			(footprint "Fuse:Fuse_0603_1608Metric")
 			(description "Resettable fuse: the board must not draw more than a USB port allows")
 			(fields
 				(field
-					(name "MPN") "MF-FSMF050X")
+					(name "MPN") "MF-FSMF050X-2")
+				(field
+					(name "LCSC") "C210357")
 				(field
 					(name "Group") "Power")
 				(field
-					(name "Footprint") "Fuse:Fuse_1206_3216Metric")
+					(name "Footprint") "Fuse:Fuse_0603_1608Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -1525,7 +1641,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "MF-FSMF050X")
+				(value "MF-FSMF050X-2")
+			)
+			(property
+				(name "LCSC")
+				(value "C210357")
 			)
 			(property
 				(name "Group")
@@ -1575,6 +1695,8 @@
 				(field
 					(name "MPN") "BLM31PG121SN1L")
 				(field
+					(name "LCSC") "C85841")
+				(field
 					(name "Group") "Power")
 				(field
 					(name "Footprint") "Inductor_SMD:L_1206_3216Metric")
@@ -1592,6 +1714,10 @@
 			(property
 				(name "MPN")
 				(value "BLM31PG121SN1L")
+			)
+			(property
+				(name "LCSC")
+				(value "C85841")
 			)
 			(property
 				(name "Group")
@@ -1641,6 +1767,8 @@
 				(field
 					(name "MPN") "TYPE-C-31-M-12")
 				(field
+					(name "LCSC") "C165948")
+				(field
 					(name "Group") "USB-C")
 				(field
 					(name "Footprint") "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12")
@@ -1658,6 +1786,10 @@
 			(property
 				(name "MPN")
 				(value "TYPE-C-31-M-12")
+			)
+			(property
+				(name "LCSC")
+				(value "C165948")
 			)
 			(property
 				(name "Group")
@@ -1821,6 +1953,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C23186")
+				(field
 					(name "Group") "USB-C")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -1838,6 +1972,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C23186")
 			)
 			(property
 				(name "Group")
@@ -1887,6 +2025,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C23186")
+				(field
 					(name "Group") "USB-C")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -1904,6 +2044,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C23186")
 			)
 			(property
 				(name "Group")
@@ -1953,6 +2097,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C2076769")
+				(field
 					(name "Group") "USB-C")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -1970,6 +2116,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C2076769")
 			)
 			(property
 				(name "Group")
@@ -2019,6 +2169,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C2076769")
+				(field
 					(name "Group") "USB-C")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -2036,6 +2188,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C2076769")
 			)
 			(property
 				(name "Group")
@@ -2085,6 +2241,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C21190")
+				(field
 					(name "Group") "RP2040")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -2102,6 +2260,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C21190")
 			)
 			(property
 				(name "Group")
@@ -2151,6 +2313,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C25804")
+				(field
 					(name "Group") "RP2040")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -2168,6 +2332,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C25804")
 			)
 			(property
 				(name "Group")
@@ -2217,6 +2385,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C21190")
+				(field
 					(name "Group") "RP2040")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -2234,6 +2404,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C21190")
 			)
 			(property
 				(name "Group")
@@ -2283,6 +2457,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C21190")
+				(field
 					(name "Group") "RP2040")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -2300,6 +2476,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C21190")
 			)
 			(property
 				(name "Group")
@@ -2349,6 +2529,8 @@
 				(field
 					(name "MPN") "KMR2")
 				(field
+					(name "LCSC") "C221681")
+				(field
 					(name "Group") "RP2040")
 				(field
 					(name "Footprint") "Button_Switch_SMD:SW_Push_1P1T_NO_CK_KMR2")
@@ -2366,6 +2548,10 @@
 			(property
 				(name "MPN")
 				(value "KMR2")
+			)
+			(property
+				(name "LCSC")
+				(value "C221681")
 			)
 			(property
 				(name "Group")
@@ -2411,6 +2597,8 @@
 				(field
 					(name "MPN") "KMR2")
 				(field
+					(name "LCSC") "C221681")
+				(field
 					(name "Group") "RP2040")
 				(field
 					(name "Footprint") "Button_Switch_SMD:SW_Push_1P1T_NO_CK_KMR2")
@@ -2428,6 +2616,10 @@
 			(property
 				(name "MPN")
 				(value "KMR2")
+			)
+			(property
+				(name "LCSC")
+				(value "C221681")
 			)
 			(property
 				(name "Group")
@@ -2473,6 +2665,8 @@
 				(field
 					(name "MPN") "USBLC6-2SC6")
 				(field
+					(name "LCSC") "C7519")
+				(field
 					(name "Group") "USB-C")
 				(field
 					(name "Footprint") "Package_TO_SOT_SMD:SOT-23-6")
@@ -2490,6 +2684,10 @@
 			(property
 				(name "MPN")
 				(value "USBLC6-2SC6")
+			)
+			(property
+				(name "LCSC")
+				(value "C7519")
 			)
 			(property
 				(name "Group")
@@ -2551,6 +2749,8 @@
 				(field
 					(name "MPN") "AP2112K-3.3TRG1")
 				(field
+					(name "LCSC") "C23380830")
+				(field
 					(name "Group") "Power")
 				(field
 					(name "Footprint") "Package_TO_SOT_SMD:SOT-23-5")
@@ -2568,6 +2768,10 @@
 			(property
 				(name "MPN")
 				(value "AP2112K-3.3TRG1")
+			)
+			(property
+				(name "LCSC")
+				(value "C23380830")
 			)
 			(property
 				(name "Group")
@@ -2626,6 +2830,8 @@
 				(field
 					(name "MPN") "RP2040")
 				(field
+					(name "LCSC") "C2040")
+				(field
 					(name "Group") "RP2040")
 				(field
 					(name "Footprint") "Package_DFN_QFN:QFN-56-1EP_7x7mm_P0.4mm_EP3.2x3.2mm")
@@ -2643,6 +2849,10 @@
 			(property
 				(name "MPN")
 				(value "RP2040")
+			)
+			(property
+				(name "LCSC")
+				(value "C2040")
 			)
 			(property
 				(name "Group")
@@ -2857,6 +3067,8 @@
 				(field
 					(name "MPN") "W25Q16JVSNIQ")
 				(field
+					(name "LCSC") "C2456211")
+				(field
 					(name "Group") "RP2040")
 				(field
 					(name "Footprint") "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
@@ -2874,6 +3086,10 @@
 			(property
 				(name "MPN")
 				(value "W25Q16JVSNIQ")
+			)
+			(property
+				(name "LCSC")
+				(value "C2456211")
 			)
 			(property
 				(name "Group")
@@ -2939,7 +3155,9 @@
 			(description "12 MHz crystal required by the USB boot ROM")
 			(fields
 				(field
-					(name "MPN") "ABM8-12.000MHZ-B2-T")
+					(name "MPN") "ABM8G-12.000MHZ-18-D2Y-T")
+				(field
+					(name "LCSC") "C596904")
 				(field
 					(name "Group") "RP2040")
 				(field
@@ -2957,7 +3175,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "ABM8-12.000MHZ-B2-T")
+				(value "ABM8G-12.000MHZ-18-D2Y-T")
+			)
+			(property
+				(name "LCSC")
+				(value "C596904")
 			)
 			(property
 				(name "Group")
@@ -3013,6 +3235,8 @@
 				(field
 					(name "MPN") "generic X7R/X5R")
 				(field
+					(name "LCSC") "C14663")
+				(field
 					(name "Group") "Host to DTL100 buffers (3.3 V in, 5 V out)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -3030,6 +3254,10 @@
 			(property
 				(name "MPN")
 				(value "generic X7R/X5R")
+			)
+			(property
+				(name "LCSC")
+				(value "C14663")
 			)
 			(property
 				(name "Group")
@@ -3079,6 +3307,8 @@
 				(field
 					(name "MPN") "generic X7R/X5R")
 				(field
+					(name "LCSC") "C14663")
+				(field
 					(name "Group") "Laser safety gates (hardware watchdog)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -3096,6 +3326,10 @@
 			(property
 				(name "MPN")
 				(value "generic X7R/X5R")
+			)
+			(property
+				(name "LCSC")
+				(value "C14663")
 			)
 			(property
 				(name "Group")
@@ -3145,6 +3379,8 @@
 				(field
 					(name "MPN") "generic X7R/X5R")
 				(field
+					(name "LCSC") "C14663")
+				(field
 					(name "Group") "Laser safety gates (hardware watchdog)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -3162,6 +3398,10 @@
 			(property
 				(name "MPN")
 				(value "generic X7R/X5R")
+			)
+			(property
+				(name "LCSC")
+				(value "C14663")
 			)
 			(property
 				(name "Group")
@@ -3211,6 +3451,8 @@
 				(field
 					(name "MPN") "generic X7R/X5R")
 				(field
+					(name "LCSC") "C14663")
+				(field
 					(name "Group") "Laser safety gates (hardware watchdog)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -3228,6 +3470,10 @@
 			(property
 				(name "MPN")
 				(value "generic X7R/X5R")
+			)
+			(property
+				(name "LCSC")
+				(value "C14663")
 			)
 			(property
 				(name "Group")
@@ -3277,6 +3523,8 @@
 				(field
 					(name "MPN") "generic X7R/X5R")
 				(field
+					(name "LCSC") "C15849")
+				(field
 					(name "Group") "Laser safety gates (hardware watchdog)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -3294,6 +3542,10 @@
 			(property
 				(name "MPN")
 				(value "generic X7R/X5R")
+			)
+			(property
+				(name "LCSC")
+				(value "C15849")
 			)
 			(property
 				(name "Group")
@@ -3343,6 +3595,8 @@
 				(field
 					(name "MPN") "generic 0603 red LED")
 				(field
+					(name "LCSC") "C2286")
+				(field
 					(name "Group") "Indicators")
 				(field
 					(name "Footprint") "LED_SMD:LED_0603_1608Metric")
@@ -3360,6 +3614,10 @@
 			(property
 				(name "MPN")
 				(value "generic 0603 red LED")
+			)
+			(property
+				(name "LCSC")
+				(value "C2286")
 			)
 			(property
 				(name "Group")
@@ -3409,6 +3667,8 @@
 				(field
 					(name "MPN") "generic 0603 green LED")
 				(field
+					(name "LCSC") "C72043")
+				(field
 					(name "Group") "Indicators")
 				(field
 					(name "Footprint") "LED_SMD:LED_0603_1608Metric")
@@ -3426,6 +3686,10 @@
 			(property
 				(name "MPN")
 				(value "generic 0603 green LED")
+			)
+			(property
+				(name "LCSC")
+				(value "C72043")
 			)
 			(property
 				(name "Group")
@@ -3475,6 +3739,8 @@
 				(field
 					(name "MPN") "generic 0603 yellow LED")
 				(field
+					(name "LCSC") "C72038")
+				(field
 					(name "Group") "Indicators")
 				(field
 					(name "Footprint") "LED_SMD:LED_0603_1608Metric")
@@ -3492,6 +3758,10 @@
 			(property
 				(name "MPN")
 				(value "generic 0603 yellow LED")
+			)
+			(property
+				(name "LCSC")
+				(value "C72038")
 			)
 			(property
 				(name "Group")
@@ -3541,6 +3811,8 @@
 				(field
 					(name "MPN") "generic 0603 red LED")
 				(field
+					(name "LCSC") "C2286")
+				(field
 					(name "Group") "Indicators")
 				(field
 					(name "Footprint") "LED_SMD:LED_0603_1608Metric")
@@ -3558,6 +3830,10 @@
 			(property
 				(name "MPN")
 				(value "generic 0603 red LED")
+			)
+			(property
+				(name "LCSC")
+				(value "C2286")
 			)
 			(property
 				(name "Group")
@@ -3607,6 +3883,8 @@
 				(field
 					(name "MPN") "generic 0603 green LED")
 				(field
+					(name "LCSC") "C72043")
+				(field
 					(name "Group") "Indicators")
 				(field
 					(name "Footprint") "LED_SMD:LED_0603_1608Metric")
@@ -3624,6 +3902,10 @@
 			(property
 				(name "MPN")
 				(value "generic 0603 green LED")
+			)
+			(property
+				(name "LCSC")
+				(value "C72043")
 			)
 			(property
 				(name "Group")
@@ -3931,6 +4213,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C22775")
+				(field
 					(name "Group") "Host to DTL100 buffers (3.3 V in, 5 V out)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -3948,6 +4232,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
 			)
 			(property
 				(name "Group")
@@ -3997,6 +4285,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C22775")
+				(field
 					(name "Group") "Host to DTL100 buffers (3.3 V in, 5 V out)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -4014,6 +4304,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
 			)
 			(property
 				(name "Group")
@@ -4063,6 +4357,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C22775")
+				(field
 					(name "Group") "Host to DTL100 buffers (3.3 V in, 5 V out)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -4080,6 +4376,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
 			)
 			(property
 				(name "Group")
@@ -4129,6 +4429,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C22775")
+				(field
 					(name "Group") "Host to DTL100 buffers (3.3 V in, 5 V out)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -4146,6 +4448,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
 			)
 			(property
 				(name "Group")
@@ -4195,6 +4501,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C22775")
+				(field
 					(name "Group") "Host to DTL100 buffers (3.3 V in, 5 V out)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -4212,6 +4520,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
 			)
 			(property
 				(name "Group")
@@ -4261,6 +4573,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C22775")
+				(field
 					(name "Group") "Host to DTL100 buffers (3.3 V in, 5 V out)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -4278,6 +4592,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
 			)
 			(property
 				(name "Group")
@@ -4327,6 +4645,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C22775")
+				(field
 					(name "Group") "Host to DTL100 buffers (3.3 V in, 5 V out)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -4344,6 +4664,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
 			)
 			(property
 				(name "Group")
@@ -4393,6 +4717,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C22775")
+				(field
 					(name "Group") "Host to DTL100 buffers (3.3 V in, 5 V out)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -4410,6 +4736,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
 			)
 			(property
 				(name "Group")
@@ -4459,6 +4789,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C22775")
+				(field
 					(name "Group") "Laser safety gates (hardware watchdog)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -4476,6 +4808,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
 			)
 			(property
 				(name "Group")
@@ -4525,6 +4861,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C22775")
+				(field
 					(name "Group") "Laser safety gates (hardware watchdog)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -4542,6 +4880,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
 			)
 			(property
 				(name "Group")
@@ -4591,6 +4933,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C2907070")
+				(field
 					(name "Group") "Laser safety gates (hardware watchdog)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -4608,6 +4952,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C2907070")
 			)
 			(property
 				(name "Group")
@@ -4657,6 +5005,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C25804")
+				(field
 					(name "Group") "Laser safety gates (hardware watchdog)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -4674,6 +5024,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C25804")
 			)
 			(property
 				(name "Group")
@@ -4723,6 +5077,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C4184")
+				(field
 					(name "Group") "Laser safety gates (hardware watchdog)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -4740,6 +5096,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C4184")
 			)
 			(property
 				(name "Group")
@@ -4789,6 +5149,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C25803")
+				(field
 					(name "Group") "Safe defaults while the host is in reset")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -4806,6 +5168,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C25803")
 			)
 			(property
 				(name "Group")
@@ -4855,6 +5221,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C25803")
+				(field
 					(name "Group") "Safe defaults while the host is in reset")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -4872,6 +5240,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C25803")
 			)
 			(property
 				(name "Group")
@@ -4921,6 +5293,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C25803")
+				(field
 					(name "Group") "Safe defaults while the host is in reset")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -4938,6 +5312,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C25803")
 			)
 			(property
 				(name "Group")
@@ -4987,6 +5365,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C25803")
+				(field
 					(name "Group") "Safe defaults while the host is in reset")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -5004,6 +5384,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C25803")
 			)
 			(property
 				(name "Group")
@@ -5053,6 +5437,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C25803")
+				(field
 					(name "Group") "Safe defaults while the host is in reset")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -5070,6 +5456,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C25803")
 			)
 			(property
 				(name "Group")
@@ -5119,6 +5509,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C25803")
+				(field
 					(name "Group") "Safe defaults while the host is in reset")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -5136,6 +5528,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C25803")
 			)
 			(property
 				(name "Group")
@@ -5185,6 +5581,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C25803")
+				(field
 					(name "Group") "Safe defaults while the host is in reset")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -5202,6 +5600,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C25803")
 			)
 			(property
 				(name "Group")
@@ -5251,6 +5653,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C25803")
+				(field
 					(name "Group") "Safe defaults while the host is in reset")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -5268,6 +5672,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C25803")
 			)
 			(property
 				(name "Group")
@@ -5317,6 +5725,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C21190")
+				(field
 					(name "Group") "DTL100 status inputs")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -5334,6 +5744,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C21190")
 			)
 			(property
 				(name "Group")
@@ -5383,6 +5797,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C21190")
+				(field
 					(name "Group") "DTL100 status inputs")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -5400,6 +5816,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C21190")
 			)
 			(property
 				(name "Group")
@@ -5449,6 +5869,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C21190")
+				(field
 					(name "Group") "Indicators")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -5466,6 +5888,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C21190")
 			)
 			(property
 				(name "Group")
@@ -5515,6 +5941,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C21190")
+				(field
 					(name "Group") "Indicators")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -5532,6 +5960,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C21190")
 			)
 			(property
 				(name "Group")
@@ -5581,6 +6013,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C21190")
+				(field
 					(name "Group") "Indicators")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -5598,6 +6032,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C21190")
 			)
 			(property
 				(name "Group")
@@ -5647,6 +6085,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C21190")
+				(field
 					(name "Group") "Indicators")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -5664,6 +6104,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C21190")
 			)
 			(property
 				(name "Group")
@@ -5713,6 +6157,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C21190")
+				(field
 					(name "Group") "Indicators")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -5730,6 +6176,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C21190")
 			)
 			(property
 				(name "Group")
@@ -5779,6 +6229,8 @@
 				(field
 					(name "MPN") "SN74AHCT244PWR")
 				(field
+					(name "LCSC") "C484743")
+				(field
 					(name "Group") "Host to DTL100 buffers (3.3 V in, 5 V out)")
 				(field
 					(name "Footprint") "Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm")
@@ -5796,6 +6248,10 @@
 			(property
 				(name "MPN")
 				(value "SN74AHCT244PWR")
+			)
+			(property
+				(name "LCSC")
+				(value "C484743")
 			)
 			(property
 				(name "Group")
@@ -5899,6 +6355,8 @@
 				(field
 					(name "MPN") "SN74AHCT1G08DBVR")
 				(field
+					(name "LCSC") "C113521")
+				(field
 					(name "Group") "Laser safety gates (hardware watchdog)")
 				(field
 					(name "Footprint") "Package_TO_SOT_SMD:SOT-23-5")
@@ -5916,6 +6374,10 @@
 			(property
 				(name "MPN")
 				(value "SN74AHCT1G08DBVR")
+			)
+			(property
+				(name "LCSC")
+				(value "C113521")
 			)
 			(property
 				(name "Group")
@@ -5974,6 +6436,8 @@
 				(field
 					(name "MPN") "SN74AHCT1G00DBVR")
 				(field
+					(name "LCSC") "C473380")
+				(field
 					(name "Group") "Laser safety gates (hardware watchdog)")
 				(field
 					(name "Footprint") "Package_TO_SOT_SMD:SOT-23-5")
@@ -5991,6 +6455,10 @@
 			(property
 				(name "MPN")
 				(value "SN74AHCT1G00DBVR")
+			)
+			(property
+				(name "LCSC")
+				(value "C473380")
 			)
 			(property
 				(name "Group")
@@ -6047,7 +6515,9 @@
 			(description "Watchdog: Q stays high ~0.37 s after each rising edge on HEARTBEAT_H (0.45 x R x C)")
 			(fields
 				(field
-					(name "MPN") "SN74HCT123D")
+					(name "MPN") "74HCT123D,653")
+				(field
+					(name "LCSC") "C5961")
 				(field
 					(name "Group") "Laser safety gates (hardware watchdog)")
 				(field
@@ -6065,7 +6535,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "SN74HCT123D")
+				(value "74HCT123D,653")
+			)
+			(property
+				(name "LCSC")
+				(value "C5961")
 			)
 			(property
 				(name "Group")
@@ -6169,6 +6643,8 @@
 				(field
 					(name "MPN") "generic X7R/X5R")
 				(field
+					(name "LCSC") "C14663")
+				(field
 					(name "Group") "ADS1115 0x48")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -6186,6 +6662,10 @@
 			(property
 				(name "MPN")
 				(value "generic X7R/X5R")
+			)
+			(property
+				(name "LCSC")
+				(value "C14663")
 			)
 			(property
 				(name "Group")
@@ -6235,6 +6715,8 @@
 				(field
 					(name "MPN") "generic X7R/X5R")
 				(field
+					(name "LCSC") "C15849")
+				(field
 					(name "Group") "ADS1115 0x48")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -6252,6 +6734,10 @@
 			(property
 				(name "MPN")
 				(value "generic X7R/X5R")
+			)
+			(property
+				(name "LCSC")
+				(value "C15849")
 			)
 			(property
 				(name "Group")
@@ -6301,6 +6787,8 @@
 				(field
 					(name "MPN") "generic X7R/X5R")
 				(field
+					(name "LCSC") "C14663")
+				(field
 					(name "Group") "ADS1115 0x48")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -6318,6 +6806,10 @@
 			(property
 				(name "MPN")
 				(value "generic X7R/X5R")
+			)
+			(property
+				(name "LCSC")
+				(value "C14663")
 			)
 			(property
 				(name "Group")
@@ -6367,6 +6859,8 @@
 				(field
 					(name "MPN") "generic X7R/X5R")
 				(field
+					(name "LCSC") "C14663")
+				(field
 					(name "Group") "ADS1115 0x48")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -6384,6 +6878,10 @@
 			(property
 				(name "MPN")
 				(value "generic X7R/X5R")
+			)
+			(property
+				(name "LCSC")
+				(value "C14663")
 			)
 			(property
 				(name "Group")
@@ -6433,6 +6931,8 @@
 				(field
 					(name "MPN") "generic X7R/X5R")
 				(field
+					(name "LCSC") "C14663")
+				(field
 					(name "Group") "ADS1115 0x48")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -6450,6 +6950,10 @@
 			(property
 				(name "MPN")
 				(value "generic X7R/X5R")
+			)
+			(property
+				(name "LCSC")
+				(value "C14663")
 			)
 			(property
 				(name "Group")
@@ -6499,6 +7003,8 @@
 				(field
 					(name "MPN") "generic X7R/X5R")
 				(field
+					(name "LCSC") "C14663")
+				(field
 					(name "Group") "ADS1115 0x48")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -6516,6 +7022,10 @@
 			(property
 				(name "MPN")
 				(value "generic X7R/X5R")
+			)
+			(property
+				(name "LCSC")
+				(value "C14663")
 			)
 			(property
 				(name "Group")
@@ -6565,6 +7075,8 @@
 				(field
 					(name "MPN") "generic X7R/X5R")
 				(field
+					(name "LCSC") "C14663")
+				(field
 					(name "Group") "ADS1115 0x49")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -6582,6 +7094,10 @@
 			(property
 				(name "MPN")
 				(value "generic X7R/X5R")
+			)
+			(property
+				(name "LCSC")
+				(value "C14663")
 			)
 			(property
 				(name "Group")
@@ -6631,6 +7147,8 @@
 				(field
 					(name "MPN") "generic X7R/X5R")
 				(field
+					(name "LCSC") "C15849")
+				(field
 					(name "Group") "ADS1115 0x49")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -6648,6 +7166,10 @@
 			(property
 				(name "MPN")
 				(value "generic X7R/X5R")
+			)
+			(property
+				(name "LCSC")
+				(value "C15849")
 			)
 			(property
 				(name "Group")
@@ -6697,6 +7219,8 @@
 				(field
 					(name "MPN") "generic X7R/X5R")
 				(field
+					(name "LCSC") "C14663")
+				(field
 					(name "Group") "ADS1115 0x49")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -6714,6 +7238,10 @@
 			(property
 				(name "MPN")
 				(value "generic X7R/X5R")
+			)
+			(property
+				(name "LCSC")
+				(value "C14663")
 			)
 			(property
 				(name "Group")
@@ -6763,6 +7291,8 @@
 				(field
 					(name "MPN") "generic X7R/X5R")
 				(field
+					(name "LCSC") "C14663")
+				(field
 					(name "Group") "ADS1115 0x49")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -6780,6 +7310,10 @@
 			(property
 				(name "MPN")
 				(value "generic X7R/X5R")
+			)
+			(property
+				(name "LCSC")
+				(value "C14663")
 			)
 			(property
 				(name "Group")
@@ -6829,6 +7363,8 @@
 				(field
 					(name "MPN") "generic X7R/X5R")
 				(field
+					(name "LCSC") "C14663")
+				(field
 					(name "Group") "ADS1115 0x49")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -6846,6 +7382,10 @@
 			(property
 				(name "MPN")
 				(value "generic X7R/X5R")
+			)
+			(property
+				(name "LCSC")
+				(value "C14663")
 			)
 			(property
 				(name "Group")
@@ -6895,6 +7435,8 @@
 				(field
 					(name "MPN") "BAT54S")
 				(field
+					(name "LCSC") "C408389")
+				(field
 					(name "Group") "ADS1115 0x48")
 				(field
 					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
@@ -6912,6 +7454,10 @@
 			(property
 				(name "MPN")
 				(value "BAT54S")
+			)
+			(property
+				(name "LCSC")
+				(value "C408389")
 			)
 			(property
 				(name "Group")
@@ -6964,6 +7510,8 @@
 				(field
 					(name "MPN") "BAT54S")
 				(field
+					(name "LCSC") "C408389")
+				(field
 					(name "Group") "ADS1115 0x48")
 				(field
 					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
@@ -6981,6 +7529,10 @@
 			(property
 				(name "MPN")
 				(value "BAT54S")
+			)
+			(property
+				(name "LCSC")
+				(value "C408389")
 			)
 			(property
 				(name "Group")
@@ -7033,6 +7585,8 @@
 				(field
 					(name "MPN") "BAT54S")
 				(field
+					(name "LCSC") "C408389")
+				(field
 					(name "Group") "ADS1115 0x48")
 				(field
 					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
@@ -7050,6 +7604,10 @@
 			(property
 				(name "MPN")
 				(value "BAT54S")
+			)
+			(property
+				(name "LCSC")
+				(value "C408389")
 			)
 			(property
 				(name "Group")
@@ -7102,6 +7660,8 @@
 				(field
 					(name "MPN") "BAT54S")
 				(field
+					(name "LCSC") "C408389")
+				(field
 					(name "Group") "ADS1115 0x48")
 				(field
 					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
@@ -7119,6 +7679,10 @@
 			(property
 				(name "MPN")
 				(value "BAT54S")
+			)
+			(property
+				(name "LCSC")
+				(value "C408389")
 			)
 			(property
 				(name "Group")
@@ -7171,6 +7735,8 @@
 				(field
 					(name "MPN") "BAT54S")
 				(field
+					(name "LCSC") "C408389")
+				(field
 					(name "Group") "ADS1115 0x49")
 				(field
 					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
@@ -7188,6 +7754,10 @@
 			(property
 				(name "MPN")
 				(value "BAT54S")
+			)
+			(property
+				(name "LCSC")
+				(value "C408389")
 			)
 			(property
 				(name "Group")
@@ -7240,6 +7810,8 @@
 				(field
 					(name "MPN") "BAT54S")
 				(field
+					(name "LCSC") "C408389")
+				(field
 					(name "Group") "ADS1115 0x49")
 				(field
 					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
@@ -7257,6 +7829,10 @@
 			(property
 				(name "MPN")
 				(value "BAT54S")
+			)
+			(property
+				(name "LCSC")
+				(value "C408389")
 			)
 			(property
 				(name "Group")
@@ -7309,6 +7885,8 @@
 				(field
 					(name "MPN") "BAT54S")
 				(field
+					(name "LCSC") "C408389")
+				(field
 					(name "Group") "ADS1115 0x49")
 				(field
 					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
@@ -7326,6 +7904,10 @@
 			(property
 				(name "MPN")
 				(value "BAT54S")
+			)
+			(property
+				(name "LCSC")
+				(value "C408389")
 			)
 			(property
 				(name "Group")
@@ -7444,6 +8026,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C21190")
+				(field
 					(name "Group") "ADS1115 0x48")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -7461,6 +8045,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C21190")
 			)
 			(property
 				(name "Group")
@@ -7510,6 +8098,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C21190")
+				(field
 					(name "Group") "ADS1115 0x48")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -7527,6 +8117,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C21190")
 			)
 			(property
 				(name "Group")
@@ -7574,7 +8168,9 @@
 			(description "DELTA_T: divider top (ratio 2, high impedance)")
 			(fields
 				(field
-					(name "MPN") "generic 1%")
+					(name "MPN") "0603 0.1% 25 ppm")
+				(field
+					(name "LCSC") "C2912578")
 				(field
 					(name "Group") "ADS1115 0x48")
 				(field
@@ -7592,7 +8188,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "generic 1%")
+				(value "0603 0.1% 25 ppm")
+			)
+			(property
+				(name "LCSC")
+				(value "C2912578")
 			)
 			(property
 				(name "Group")
@@ -7640,7 +8240,9 @@
 			(description "DELTA_T: divider bottom")
 			(fields
 				(field
-					(name "MPN") "generic 1%")
+					(name "MPN") "0603 0.1% 25 ppm")
+				(field
+					(name "LCSC") "C2912578")
 				(field
 					(name "Group") "ADS1115 0x48")
 				(field
@@ -7658,7 +8260,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "generic 1%")
+				(value "0603 0.1% 25 ppm")
+			)
+			(property
+				(name "LCSC")
+				(value "C2912578")
 			)
 			(property
 				(name "Group")
@@ -7706,7 +8312,9 @@
 			(description "I_READ_TEC: divider top (ratio 2, high impedance)")
 			(fields
 				(field
-					(name "MPN") "generic 1%")
+					(name "MPN") "0603 0.1% 25 ppm")
+				(field
+					(name "LCSC") "C2912578")
 				(field
 					(name "Group") "ADS1115 0x48")
 				(field
@@ -7724,7 +8332,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "generic 1%")
+				(value "0603 0.1% 25 ppm")
+			)
+			(property
+				(name "LCSC")
+				(value "C2912578")
 			)
 			(property
 				(name "Group")
@@ -7772,7 +8384,9 @@
 			(description "I_READ_TEC: divider bottom")
 			(fields
 				(field
-					(name "MPN") "generic 1%")
+					(name "MPN") "0603 0.1% 25 ppm")
+				(field
+					(name "LCSC") "C2912578")
 				(field
 					(name "Group") "ADS1115 0x48")
 				(field
@@ -7790,7 +8404,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "generic 1%")
+				(value "0603 0.1% 25 ppm")
+			)
+			(property
+				(name "LCSC")
+				(value "C2912578")
 			)
 			(property
 				(name "Group")
@@ -7838,7 +8456,9 @@
 			(description "I_READ_LAS: divider top (ratio 2, high impedance)")
 			(fields
 				(field
-					(name "MPN") "generic 1%")
+					(name "MPN") "0603 0.1% 25 ppm")
+				(field
+					(name "LCSC") "C2912578")
 				(field
 					(name "Group") "ADS1115 0x49")
 				(field
@@ -7856,7 +8476,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "generic 1%")
+				(value "0603 0.1% 25 ppm")
+			)
+			(property
+				(name "LCSC")
+				(value "C2912578")
 			)
 			(property
 				(name "Group")
@@ -7904,7 +8528,9 @@
 			(description "I_READ_LAS: divider bottom")
 			(fields
 				(field
-					(name "MPN") "generic 1%")
+					(name "MPN") "0603 0.1% 25 ppm")
+				(field
+					(name "LCSC") "C2912578")
 				(field
 					(name "Group") "ADS1115 0x49")
 				(field
@@ -7922,7 +8548,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "generic 1%")
+				(value "0603 0.1% 25 ppm")
+			)
+			(property
+				(name "LCSC")
+				(value "C2912578")
 			)
 			(property
 				(name "Group")
@@ -7970,7 +8600,9 @@
 			(description "LASER1P: divider top (ratio 2, high impedance)")
 			(fields
 				(field
-					(name "MPN") "generic 1%")
+					(name "MPN") "0603 0.1% 25 ppm")
+				(field
+					(name "LCSC") "C2912578")
 				(field
 					(name "Group") "ADS1115 0x49")
 				(field
@@ -7988,7 +8620,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "generic 1%")
+				(value "0603 0.1% 25 ppm")
+			)
+			(property
+				(name "LCSC")
+				(value "C2912578")
 			)
 			(property
 				(name "Group")
@@ -8036,7 +8672,9 @@
 			(description "LASER1P: divider bottom")
 			(fields
 				(field
-					(name "MPN") "generic 1%")
+					(name "MPN") "0603 0.1% 25 ppm")
+				(field
+					(name "LCSC") "C2912578")
 				(field
 					(name "Group") "ADS1115 0x49")
 				(field
@@ -8054,7 +8692,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "generic 1%")
+				(value "0603 0.1% 25 ppm")
+			)
+			(property
+				(name "LCSC")
+				(value "C2912578")
 			)
 			(property
 				(name "Group")
@@ -8102,7 +8744,9 @@
 			(description "LASER1N: divider top (ratio 2, high impedance)")
 			(fields
 				(field
-					(name "MPN") "generic 1%")
+					(name "MPN") "0603 0.1% 25 ppm")
+				(field
+					(name "LCSC") "C2912578")
 				(field
 					(name "Group") "ADS1115 0x49")
 				(field
@@ -8120,7 +8764,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "generic 1%")
+				(value "0603 0.1% 25 ppm")
+			)
+			(property
+				(name "LCSC")
+				(value "C2912578")
 			)
 			(property
 				(name "Group")
@@ -8168,7 +8816,9 @@
 			(description "LASER1N: divider bottom")
 			(fields
 				(field
-					(name "MPN") "generic 1%")
+					(name "MPN") "0603 0.1% 25 ppm")
+				(field
+					(name "LCSC") "C2912578")
 				(field
 					(name "Group") "ADS1115 0x49")
 				(field
@@ -8186,7 +8836,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "generic 1%")
+				(value "0603 0.1% 25 ppm")
+			)
+			(property
+				(name "LCSC")
+				(value "C2912578")
 			)
 			(property
 				(name "Group")
@@ -8234,7 +8888,9 @@
 			(description "Bias resistor of the second thermistor (10k NTC: mid-scale at 25 C); change it to match the sensor")
 			(fields
 				(field
-					(name "MPN") "generic 1%")
+					(name "MPN") "0603 0.1% 25 ppm")
+				(field
+					(name "LCSC") "C5126214")
 				(field
 					(name "Group") "Second thermistor input (AIN1 of ADS1115 0x48)")
 				(field
@@ -8252,7 +8908,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "generic 1%")
+				(value "0603 0.1% 25 ppm")
+			)
+			(property
+				(name "LCSC")
+				(value "C5126214")
 			)
 			(property
 				(name "Group")
@@ -8302,6 +8962,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C25804")
+				(field
 					(name "Group") "I2C and ALERT")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -8319,6 +8981,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C25804")
 			)
 			(property
 				(name "Group")
@@ -8368,6 +9034,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C23162")
+				(field
 					(name "Group") "I2C and ALERT")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -8385,6 +9053,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C23162")
 			)
 			(property
 				(name "Group")
@@ -8434,6 +9106,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C23162")
+				(field
 					(name "Group") "I2C and ALERT")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -8451,6 +9125,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C23162")
 			)
 			(property
 				(name "Group")
@@ -8500,6 +9178,8 @@
 				(field
 					(name "MPN") "ADS1115IDGSR")
 				(field
+					(name "LCSC") "C37593")
+				(field
 					(name "Group") "ADS1115 0x48")
 				(field
 					(name "Footprint") "Package_SO:MSOP-10_3x3mm_P0.5mm")
@@ -8517,6 +9197,10 @@
 			(property
 				(name "MPN")
 				(value "ADS1115IDGSR")
+			)
+			(property
+				(name "LCSC")
+				(value "C37593")
 			)
 			(property
 				(name "Group")
@@ -8590,6 +9274,8 @@
 				(field
 					(name "MPN") "ADS1115IDGSR")
 				(field
+					(name "LCSC") "C37593")
+				(field
 					(name "Group") "ADS1115 0x49")
 				(field
 					(name "Footprint") "Package_SO:MSOP-10_3x3mm_P0.5mm")
@@ -8607,6 +9293,10 @@
 			(property
 				(name "MPN")
 				(value "ADS1115IDGSR")
+			)
+			(property
+				(name "LCSC")
+				(value "C37593")
 			)
 			(property
 				(name "Group")
@@ -8680,6 +9370,8 @@
 				(field
 					(name "MPN") "generic X7R/X5R")
 				(field
+					(name "LCSC") "C14663")
+				(field
 					(name "Group") "AD9833 DDS")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -8697,6 +9389,10 @@
 			(property
 				(name "MPN")
 				(value "generic X7R/X5R")
+			)
+			(property
+				(name "LCSC")
+				(value "C14663")
 			)
 			(property
 				(name "Group")
@@ -8746,6 +9442,8 @@
 				(field
 					(name "MPN") "generic X7R/X5R")
 				(field
+					(name "LCSC") "C57112")
+				(field
 					(name "Group") "AD9833 DDS")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -8763,6 +9461,10 @@
 			(property
 				(name "MPN")
 				(value "generic X7R/X5R")
+			)
+			(property
+				(name "LCSC")
+				(value "C57112")
 			)
 			(property
 				(name "Group")
@@ -8812,6 +9514,8 @@
 				(field
 					(name "MPN") "generic X7R/X5R")
 				(field
+					(name "LCSC") "C19702")
+				(field
 					(name "Group") "AD9833 DDS")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -8829,6 +9533,10 @@
 			(property
 				(name "MPN")
 				(value "generic X7R/X5R")
+			)
+			(property
+				(name "LCSC")
+				(value "C19702")
 			)
 			(property
 				(name "Group")
@@ -8878,6 +9586,8 @@
 				(field
 					(name "MPN") "generic X7R/X5R")
 				(field
+					(name "LCSC") "C57112")
+				(field
 					(name "Group") "AD9833 DDS")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -8895,6 +9605,10 @@
 			(property
 				(name "MPN")
 				(value "generic X7R/X5R")
+			)
+			(property
+				(name "LCSC")
+				(value "C57112")
 			)
 			(property
 				(name "Group")
@@ -8944,6 +9658,8 @@
 				(field
 					(name "MPN") "generic X7R/X5R")
 				(field
+					(name "LCSC") "C14663")
+				(field
 					(name "Group") "AD9833 DDS")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -8961,6 +9677,10 @@
 			(property
 				(name "MPN")
 				(value "generic X7R/X5R")
+			)
+			(property
+				(name "LCSC")
+				(value "C14663")
 			)
 			(property
 				(name "Group")
@@ -9010,6 +9730,8 @@
 				(field
 					(name "MPN") "generic X7R/X5R")
 				(field
+					(name "LCSC") "C14663")
+				(field
 					(name "Group") "AD9833 DDS")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -9027,6 +9749,10 @@
 			(property
 				(name "MPN")
 				(value "generic X7R/X5R")
+			)
+			(property
+				(name "LCSC")
+				(value "C14663")
 			)
 			(property
 				(name "Group")
@@ -9076,6 +9802,8 @@
 				(field
 					(name "MPN") "generic X7R/X5R")
 				(field
+					(name "LCSC") "C15849")
+				(field
 					(name "Group") "Output stage")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -9093,6 +9821,10 @@
 			(property
 				(name "MPN")
 				(value "generic X7R/X5R")
+			)
+			(property
+				(name "LCSC")
+				(value "C15849")
 			)
 			(property
 				(name "Group")
@@ -9142,6 +9874,8 @@
 				(field
 					(name "MPN") "generic X7R/X5R")
 				(field
+					(name "LCSC") "C15849")
+				(field
 					(name "Group") "Output stage")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -9159,6 +9893,10 @@
 			(property
 				(name "MPN")
 				(value "generic X7R/X5R")
+			)
+			(property
+				(name "LCSC")
+				(value "C15849")
 			)
 			(property
 				(name "Group")
@@ -9208,6 +9946,8 @@
 				(field
 					(name "MPN") "generic X7R/X5R")
 				(field
+					(name "LCSC") "C14663")
+				(field
 					(name "Group") "Output stage")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
@@ -9225,6 +9965,10 @@
 			(property
 				(name "MPN")
 				(value "generic X7R/X5R")
+			)
+			(property
+				(name "LCSC")
+				(value "C14663")
 			)
 			(property
 				(name "Group")
@@ -9274,6 +10018,8 @@
 				(field
 					(name "MPN") "generic X7R/X5R")
 				(field
+					(name "LCSC") "C513767")
+				(field
 					(name "Group") "Output stage")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
@@ -9291,6 +10037,10 @@
 			(property
 				(name "MPN")
 				(value "generic X7R/X5R")
+			)
+			(property
+				(name "LCSC")
+				(value "C513767")
 			)
 			(property
 				(name "Group")
@@ -9340,6 +10090,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C108661")
+				(field
 					(name "Group") "AD9833 DDS")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -9357,6 +10109,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C108661")
 			)
 			(property
 				(name "Group")
@@ -9406,6 +10162,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C25803")
+				(field
 					(name "Group") "Output stage")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -9423,6 +10181,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C25803")
 			)
 			(property
 				(name "Group")
@@ -9472,6 +10234,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C25803")
+				(field
 					(name "Group") "Output stage")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -9489,6 +10253,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C25803")
 			)
 			(property
 				(name "Group")
@@ -9538,6 +10306,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C25803")
+				(field
 					(name "Group") "Output stage")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -9555,6 +10325,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C25803")
 			)
 			(property
 				(name "Group")
@@ -9604,6 +10378,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C25804")
+				(field
 					(name "Group") "Output stage")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -9621,6 +10397,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C25804")
 			)
 			(property
 				(name "Group")
@@ -9670,6 +10450,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C25804")
+				(field
 					(name "Group") "Output stage")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -9687,6 +10469,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C25804")
 			)
 			(property
 				(name "Group")
@@ -9736,6 +10522,8 @@
 				(field
 					(name "MPN") "generic 1%")
 				(field
+					(name "LCSC") "C22775")
+				(field
 					(name "Group") "Output stage")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
@@ -9753,6 +10541,10 @@
 			(property
 				(name "MPN")
 				(value "generic 1%")
+			)
+			(property
+				(name "LCSC")
+				(value "C22775")
 			)
 			(property
 				(name "Group")
@@ -9802,6 +10594,8 @@
 				(field
 					(name "MPN") "AD9833BRMZ")
 				(field
+					(name "LCSC") "C9652")
+				(field
 					(name "Group") "AD9833 DDS")
 				(field
 					(name "Footprint") "Package_SO:MSOP-10_3x3mm_P0.5mm")
@@ -9819,6 +10613,10 @@
 			(property
 				(name "MPN")
 				(value "AD9833BRMZ")
+			)
+			(property
+				(name "LCSC")
+				(value "C9652")
 			)
 			(property
 				(name "Group")
@@ -9892,6 +10690,8 @@
 				(field
 					(name "MPN") "MCP6002-I/SN")
 				(field
+					(name "LCSC") "C116706")
+				(field
 					(name "Group") "Output stage")
 				(field
 					(name "Footprint") "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
@@ -9909,6 +10709,10 @@
 			(property
 				(name "MPN")
 				(value "MCP6002-I/SN")
+			)
+			(property
+				(name "LCSC")
+				(value "C116706")
 			)
 			(property
 				(name "Group")
@@ -9986,7 +10790,9 @@
 			(description "MCLK 25 MHz: frequency step 25e6 / 2^28 = 0.093 Hz")
 			(fields
 				(field
-					(name "MPN") "ASE-25.000MHZ-LC-T")
+					(name "MPN") "TC32H4-25.000-33GNDTNL")
+				(field
+					(name "LCSC") "C5119013")
 				(field
 					(name "Group") "AD9833 DDS")
 				(field
@@ -10004,7 +10810,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "ASE-25.000MHZ-LC-T")
+				(value "TC32H4-25.000-33GNDTNL")
+			)
+			(property
+				(name "LCSC")
+				(value "C5119013")
 			)
 			(property
 				(name "Group")

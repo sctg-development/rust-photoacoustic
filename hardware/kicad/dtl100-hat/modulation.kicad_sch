@@ -1179,6 +1179,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C9652"
+      (at 55.88 63.5 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "AD9833 DDS"
       (at 55.88 63.5 0)
       (effects
@@ -1449,6 +1455,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C14663"
+      (at 91.44 50.8 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "AD9833 DDS"
       (at 91.44 50.8 0)
       (effects
@@ -1582,6 +1594,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "VDD HF decoupling"
+      (at 104.14 50.8 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C57112"
       (at 104.14 50.8 0)
       (effects
         (font
@@ -1725,6 +1743,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C19702"
+      (at 116.84 50.8 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "AD9833 DDS"
       (at 116.84 50.8 0)
       (effects
@@ -1863,6 +1887,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C57112"
+      (at 129.54 55.88 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "AD9833 DDS"
       (at 129.54 55.88 0)
       (effects
@@ -1965,6 +1995,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "CAP/2.5V decoupling (datasheet)"
+      (at 142.24 53.34 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C14663"
       (at 142.24 53.34 0)
       (effects
         (font
@@ -2112,13 +2148,19 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
-    (property "MPN" "ASE-25.000MHZ-LC-T"
+    (property "MPN" "TC32H4-25.000-33GNDTNL"
       (at 38.1 152.4 0)
       (effects
         (font
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "MCLK 25 MHz: frequency step 25e6 / 2^28 = 0.093 Hz"
+      (at 38.1 152.4 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C5119013"
       (at 38.1 152.4 0)
       (effects
         (font
@@ -2313,6 +2355,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C14663"
+      (at 66.04 149.86 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "AD9833 DDS"
       (at 66.04 149.86 0)
       (effects
@@ -2449,6 +2497,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C108661"
+      (at 76.2 152.4 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "AD9833 DDS"
       (at 76.2 152.4 0)
       (effects
@@ -2520,6 +2574,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "AC coupling of the DDS output"
+      (at 27.94 205.74 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C15849"
       (at 27.94 205.74 0)
       (effects
         (font
@@ -2599,6 +2659,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C25803"
+      (at 38.1 203.2 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "Output stage"
       (at 38.1 203.2 0)
       (effects
@@ -2668,6 +2734,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "Mid-supply divider"
+      (at 48.26 200.66 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C25803"
       (at 48.26 200.66 0)
       (effects
         (font
@@ -2773,6 +2845,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "Mid-supply divider"
+      (at 58.42 205.74 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C25803"
       (at 58.42 205.74 0)
       (effects
         (font
@@ -2885,6 +2963,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C15849"
+      (at 68.58 205.74 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "Output stage"
       (at 68.58 205.74 0)
       (effects
@@ -2992,6 +3076,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C116706"
+      (at 93.98 195.58 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "Output stage"
       (at 93.98 195.58 0)
       (effects
@@ -3073,6 +3163,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "Rail-to-rail op-amp, gain 2 for AC around the bias; second half unused (follower on ground)"
+      (at 139.7 195.58 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C116706"
       (at 139.7 195.58 0)
       (effects
         (font
@@ -3190,6 +3286,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "Rail-to-rail op-amp, gain 2 for AC around the bias; second half unused (follower on ground)"
+      (at 170.18 205.74 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C116706"
       (at 170.18 205.74 0)
       (effects
         (font
@@ -3333,6 +3435,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C14663"
+      (at 180.34 200.66 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "Output stage"
       (at 180.34 200.66 0)
       (effects
@@ -3469,6 +3577,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C25804"
+      (at 190.5 205.74 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "Output stage"
       (at 190.5 205.74 0)
       (effects
@@ -3538,6 +3652,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "Returned to the bias: DC gain 1"
+      (at 200.66 203.2 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C25804"
       (at 200.66 203.2 0)
       (effects
         (font
@@ -3619,6 +3739,12 @@
         (font
           (size 1.27 1.27))
         (hide yes)))
+    (property "LCSC" "C513767"
+      (at 210.82 205.74 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
     (property "Group" "Output stage"
       (at 210.82 205.74 0)
       (effects
@@ -3688,6 +3814,12 @@
           (size 1.27 1.27))
         (hide yes)))
     (property "Description" "Output protection"
+      (at 220.98 203.2 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (hide yes)))
+    (property "LCSC" "C22775"
       (at 220.98 203.2 0)
       (effects
         (font
