@@ -21,8 +21,9 @@ New: on the original system these functions were on other boards, behind J3 and 
 
 2. Modulation.  U333 is an audio DAC: a sine wave of a few kHz is its trade, and its own noise is far below the one of
    the laser current.  It has no output capacitor: its output is centred on 0 V, so it does not move the mean current.
-   R345 makes a divider with R6 of the current source.  Full scale is 1.5 V peak on MODUL_LASER, which is 74 mA or
-   297 mA peak according to JP2.  The program sets the real amplitude, much smaller.
+   R345 makes a divider with R6 of the current source.  Full scale is 1.46 V peak on MODUL_LASER, which is 88 mA or
+   289 mA peak according to JP2.  The program sets the real amplitude, much smaller.  ../doc/modulation.md gives the
+   value of R345 for another range; the program must know it too.
 
 3. Commands.  The processor gives 3.3 V, too low for the BS170 transistors and for the latch of the laser key, which
    need up to 3.5 V.  U334 accepts 3.3 V and gives 5 V.  The two precise DACs do not need it: 2.4 V is enough for them.
@@ -138,6 +139,7 @@ def converters(sh):
     sh.rail("U333.3", "GND", length=4 * G)
     net("GND", "U333.9 U333.19", [(145, 41), (155, 41), (155, 39)], [(150, 41), (150, 39)])
     place("R345", 178, 6, 90, text="T")
+    sh.note("R345 sets the modulation range: 88 mA (JP2 low) or 289 mA (JP2 high) peak.\nOther values: doc/modulation.md", *at(168, -8))
     place("C339", 190, 9)
     port("MODUL_LASER", 202, 6, 2, "output")
     net("DAC_OUT", "U333.6 R345.1", [(164, 6), (175, 6)])

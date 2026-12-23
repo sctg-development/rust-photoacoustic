@@ -10,6 +10,19 @@
 
 use serde::{Deserialize, Serialize};
 
+/// R345, in ohms: the only part to change for another modulation range.
+///
+/// It must be the value soldered on the board, else every modulation current is wrong. A smaller
+/// resistor than this one gives more current than the program believes, so its limits no longer
+/// protect the laser. See `hardware/laser-driver/doc/modulation.md`.
+const R345_OHMS: f32 = 3_900.0;
+/// R6, which holds the modulation input at zero when nothing drives it.
+const R6_OHMS: f32 = 3_900.0;
+/// R24 and R25, the two inputs of the summing node.
+const SUMMING_OHMS: f32 = 120_000.0;
+/// Peak voltage of the audio DAC at full scale: 2.1 V rms.
+const MODULATION_DAC_V: f32 = 2.1 * core::f32::consts::SQRT_2;
+
 /// Position of the jumpers JP2 (set-point) and JP4 (read-back), which must be the same.
 ///
 /// The processor cannot read the jumpers. The range is written in the laser key, and
@@ -27,14 +40,15 @@ pub enum Range {
 impl Range {
     /// Laser current for 1 V on I_MOY_LASER, in amperes.
     ///
-    /// Summing node: R24 = 120k from the set-point, R25 + R6 = 123.9k from the modulation, and
-    /// the resistor of the range to ground. R23 = 1 ohm turns the volts into amperes.
+    /// Summing node: R24 from the set-point, R25 from the modulation, and the resistor of the
+    /// range to ground. Seen from R25, the silent audio DAC puts R345 in parallel with R6. R23 = 1 ohm turns the volts into amperes.
     fn amps_per_volt(self) -> f32 {
         let load = match self {
             Range::Low => 8_200.0,
             Range::High => 39_000.0,
         };
-        let (set, modulation) = (1.0 / 120_000.0, 1.0 / 123_900.0);
+        let source = R345_OHMS * R6_OHMS / (R345_OHMS + R6_OHMS);
+        let (set, modulation) = (1.0 / SUMMING_OHMS, 1.0 / (SUMMING_OHMS + source));
         set / (set + modulation + 1.0 / load)
     }
 
@@ -53,10 +67,13 @@ impl Range {
 
     /// Peak modulation current when the audio DAC is at full scale, in microamperes.
     ///
-    /// 2.1 V rms is 2.97 V peak; R345 and R6 (3.9k each) halve it before R25.
+    /// R345 and R6 divide the voltage of the DAC before R25.
     pub fn modulation_full_scale_ua(self) -> u32 {
-        // R24 and R25 are equal, so both inputs of the summing node have the same gain.
-        (self.amps_per_volt() * 2.1 * core::f32::consts::SQRT_2 * 0.5 * 1e6) as u32
+        let divided = MODULATION_DAC_V * R6_OHMS / (R345_OHMS + R6_OHMS);
+        // Same gain as the set-point, except for the source resistance in series with R25.
+        let source = R345_OHMS * R6_OHMS / (R345_OHMS + R6_OHMS);
+        let gain = self.amps_per_volt() * SUMMING_OHMS / (SUMMING_OHMS + source);
+        (divided * gain * 1e6) as u32
     }
 }
 
@@ -154,18 +171,19 @@ mod tests {
 
     #[test]
     fn full_scales_match_the_schematic() {
-        // Values written on the sheet of the current source: 0.30 A and 0.99 A.
+        // Values written on the sheet of the current source: 0.30 A and 0.99 A. Those of the
+        // modulation are in the table of modulation.md, computed apart from this program.
         near(Range::Low.full_scale_ua() as f32, 301_000.0, 1_500.0);
-        near(Range::High.full_scale_ua() as f32, 991_000.0, 2_000.0);
+        near(Range::High.full_scale_ua() as f32, 988_000.0, 1_000.0);
         near(
             Range::High.modulation_full_scale_ua() as f32,
-            294_000.0,
-            2_000.0,
+            288_700.0,
+            300.0,
         );
         near(
             Range::Low.modulation_full_scale_ua() as f32,
-            89_400.0,
-            1_000.0,
+            87_900.0,
+            100.0,
         );
     }
 

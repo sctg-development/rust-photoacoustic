@@ -12,6 +12,7 @@ manufacture.
 | `work/` | the scripts that draw the schematic: `sheets.py` holds the parts, their place and their wires |
 | `kicad/` | the generated KiCad project, its net list and a PDF; never edit these files by hand |
 | `parity/` | the check against the original board |
+| [`doc/`](doc/README.md) | the manual: modulation range, safety of the gas cell |
 | [`../../firmware/laser-driver`](../../firmware/laser-driver/README.md) | the program of its processor |
 
 ## Drawing
