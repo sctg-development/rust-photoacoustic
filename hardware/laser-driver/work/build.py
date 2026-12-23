@@ -16,6 +16,7 @@ import sheet_boost
 import sheet_cell
 import sheet_converters
 import sheet_key
+import sheet_microphones
 import sheet_pi
 import sheet_power
 import sheet_processor
@@ -46,7 +47,8 @@ SHEETS = [("current_source.kicad_sch", "Laser current source", 2, sheets.current
           ("converters.kicad_sch", "Measurements, modulation and commands", 9, sheet_converters.converter_parts,
            sheet_converters.converters),
           ("raspberry_pi.kicad_sch", "Raspberry Pi and its supply", 10, sheet_pi.pi_parts, sheet_pi.raspberry),
-          ("gas_cell.kicad_sch", "Gas cell temperature", 11, sheet_cell.cell_parts, sheet_cell.cell)]
+          ("gas_cell.kicad_sch", "Gas cell temperature", 11, sheet_cell.cell_parts, sheet_cell.cell),
+          ("microphones.kicad_sch", "Microphones", 12, sheet_microphones.microphone_parts, sheet_microphones.microphones)]
 
 
 def write(name, text):
@@ -64,7 +66,8 @@ def root(root_uuid, uuids):
     out = [f'(kicad_sch (version 20260306) (generator "laser_driver_build") (generator_version "1.0") '
            f'(uuid "{root_uuid}") (paper "A3")', TITLE_BLOCK, "\t(lib_symbols)"]
     for i, ((file, name, page, *_), sheet_uuid) in enumerate(zip(SHEETS, uuids)):
-        x, y = 40 + (i % 3) * 110, 50 + (i // 3) * 80
+        # Four boxes in a row: with three, the last pages fell under the bottom of the sheet.
+        x, y = 20 + (i % 4) * 98, 50 + (i // 4) * 70
         out.append(f'\t(sheet (at {x} {y}) (size 90 50) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) '
                    f'(stroke (width 0.1524) (type solid)) (fill (color 0 0 0 0)) (uuid "{sheet_uuid}")\n'
                    f'\t\t(property "Sheetname" "{name}" (at {x} {y - 1} 0) '

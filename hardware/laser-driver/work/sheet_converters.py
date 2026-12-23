@@ -25,6 +25,8 @@ New: on the original system these functions were on other boards, behind J3 and 
    289 mA peak according to JP2.  The program sets the real amplitude, much smaller.  ../doc/modulation.md gives the
    value of R345 for another range; the program must know it too.
 
+   DAC_BCK and DAC_LRCK also clock the converter of the microphones, on their own page: they must never stop.
+
 3. Commands.  The processor gives 3.3 V, too low for the BS170 transistors and for the latch of the laser key, which
    need up to 3.5 V.  U334 accepts 3.3 V and gives 5 V.  The two precise DACs do not need it: 2.4 V is enough for them.
    When the processor is absent, starting or in reset, R347 to R350 choose: laser off, TEC off, laser supply on, and
@@ -113,8 +115,8 @@ def converters(sh):
     # The ADDR pin gives each chip its own address: 0x48 and 0x49.
     sh.rail("U331.1", "GND")
     sh.rail("U332.1", "+3V3A")
-    port("ADC_RDY", 72, -2, 2, "output")
-    net("ADC_RDY", "U331.2", [(68, -2), (72, -2)])
+    # The program waits for the known duration of a conversion: the ready outputs would need two more GPIO.
+    sh.nc("U331.2")
     sh.nc("U332.2")
     place("R353", 78, 9, text="L")
     place("R354", 84, 9)

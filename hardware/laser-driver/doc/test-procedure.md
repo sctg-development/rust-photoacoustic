@@ -112,6 +112,7 @@ destroyed at 14 V.
 | J8, 3-4 | input voltage, less 0.1 V at most |
 | JP5.2 (5 V) | 4.8 V to 5.2 V |
 | C317 (3.3 V) | 3.23 V to 3.37 V |
+| J451.1 and J452.1 (supply of the microphones, nothing plugged) | 4.7 V to 5.2 V |
 | JP25.1 (15 V) | 14.7 V to 15.5 V (*) |
 | U41, pin 6 (reference of the laser) | 4.99 V to 5.01 V (*) |
 | U11, pin 26 (reference of the TEC) | 2.45 V to 2.55 V (*) |

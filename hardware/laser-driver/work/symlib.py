@@ -410,6 +410,28 @@ def _converter_symbols():
     ]
 
 
+def _microphone_symbols():
+    """Audio converter of the microphones.
+
+    Pin numbers from the table "Pin Functions: PCM1862, PCM1863, PCM1864, and PCM1865" of its datasheet (SLAS831D).  The
+    names of the inputs are those of the differential mode, the only one used here.
+    """
+    passive, supply, logic, both = "passive", "power_in", "input", "bidirectional"
+    return [
+        _block("PCM1865_TSSOP30", "Audio ADC, 4 channels, 110 dB, I2S and I2C, TSSOP-30", 12, -43, 46,
+               [(3, "VIN1P", -14, -38, passive), (1, "VIN1M", -14, -24, passive), (30, "VIN3P", -14, -14, passive),
+                (28, "VIN3M", -14, -11, passive), (29, "VIN4P", -14, -8, passive), (27, "VIN4M", -14, -5, passive),
+                (4, "VIN2P", -14, 12, passive), (2, "VIN2M", -14, 26, passive), (5, "MICBIAS", -14, 34, passive),
+                (6, "VREF", -14, 40, passive), (17, "BCK", 14, -38, both), (16, "LRCK", 14, -34, both),
+                (18, "DOUT", 14, -28, "output"), (23, "SDA", 14, -20, both), (24, "SCL", 14, -16, logic),
+                (25, "AD", 14, -10, logic), (26, "MD0", 14, -7, logic), (15, "SCKI", 14, -4, logic), (10, "XI", 14, -1, logic),
+                (9, "XO", 14, 3, "output"), (22, "GPIO0", 14, 7, both), (21, "GPIO1", 14, 10, both),
+                (20, "GPIO2", 14, 13, both), (19, "GPIO3", 14, 16, both), (11, "LDO", 14, 28, passive),
+                (8, "AVDD", -5, -45, supply), (13, "DVDD", 0, -45, supply), (14, "IOVDD", 5, -45, supply),
+                (7, "AGND", -5, 48, supply), (12, "DGND", 5, 48, supply)]),
+    ]
+
+
 def _pi_symbols():
     """Raspberry Pi connector and its converter.
 
@@ -470,7 +492,7 @@ def project_symbols():
     out.update({node[1]: node for node in _laser_supply_symbols() + _tec_symbols() + _protection_symbols() + _boost_symbols()
                 + _key_symbols() + [_led_symbol()]
                 + _processor_symbols() + _converter_symbols() + _pi_symbols()
-                   + _cell_symbols()})
+                + _cell_symbols() + _microphone_symbols()})
     return out
 
 
