@@ -76,15 +76,11 @@ The model of the *laser* thermistor is not here: it is in the laser key.
 
 ## To check on the first board
 
-Use a dummy laser, in this order:
+Follow the [test procedure of the board](../../hardware/laser-driver/doc/test-procedure.md), which provokes each fault of
+`controller.rs` on a dummy laser. Three points only concern the program:
 
-1. supplies, USB, `Info`, writing and reading of a laser key;
-2. each value of `Status` against a multimeter (nominal scales, no calibration yet);
-3. TEC: direction of the regulation, then stability;
-4. laser: test current, ramp, then each fault of `controller.rs` provoked by hand;
-5. modulation: the audio DAC works at 46 875 Hz, a rate that its datasheet does not list but that lies in its range; then
-   the phase of MOD_SYNC against the light;
-6. gas cell: configure its thermistors, compare both temperatures with a thermometer, then tune the gains, which are
-   starting values.
+- the audio DAC works at 46 875 Hz, a rate that its datasheet does not list but that lies in its range;
+- the phase of MOD_SYNC against the light is only known by measuring it;
+- the gains of the regulation of the gas cell are starting values, to be tuned on a real cell.
 
 The USB numbers (1209:0001) are reserved for tests. The product needs its own before any distribution.

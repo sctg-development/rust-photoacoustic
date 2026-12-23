@@ -13,8 +13,9 @@ The loop, following the signal:
    to regulate: C46 is an option for slow loads such as the gas cell.
 5. U11 turns the result into two PWM signals.  U9 and U10 drive the gates, Q71, Q72, Q81 and Q82 form the bridge, so the
    current can flow both ways, to cool or to heat.  L2, L3, C17 and C18 smooth it: a TEC lasts longer without ripple.
-6. R33 and R64 in parallel (0.05 ohm) measure the current of the bridge for the limit of U11; R59 (0.1 ohm) measures
-   the current of the TEC itself, sent to the ADC by U6: I_READ_TEC.
+6. R33 and R64 in parallel (0.05 ohm) measure the current of the bridge.  U11 uses it for its limit and gives a copy, ten
+   times larger, that U6 sends to the ADC: I_READ_TEC.  R59 (0.1 ohm) is in series with the TEC and goes to no circuit:
+   it is only there to check this measurement with a voltmeter.
 
 Limits to respect when a part or a laser changes:
 

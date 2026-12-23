@@ -13,7 +13,7 @@ stages are simulated, nothing has been tested. Do not manufacture.
 | `kicad/` | the generated KiCad project, its net list and a PDF; never edit these files by hand |
 | `parity/` | the check against the original board |
 | [`sim/`](sim/README.md) | simulations of the laser, TEC, input and converter stages |
-| [`doc/`](doc/README.md) | the manual: modulation range, 12 V supply, safety of the gas cell |
+| [`doc/`](doc/README.md) | the manual: modulation range, 12 V supply, safety of the gas cell, test procedure of a board |
 | [`../../firmware/laser-driver`](../../firmware/laser-driver/README.md) | the program of its processor |
 
 ## Drawing
