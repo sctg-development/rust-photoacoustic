@@ -226,6 +226,11 @@ mod tests {
         assert!(frame(1, &Response::Key(Ok(crate::key::sample()))).len() <= MAX_FRAME);
         let sensors = Some(crate::settings::sample());
         assert!(frame(1, &Response::CellSensors(sensors)).len() <= MAX_FRAME);
+        let microphones = crate::protocol::Microphones {
+            lost_blocks: u32::MAX,
+            ..Default::default()
+        };
+        assert!(frame(1, &Response::Microphones(microphones)).len() <= MAX_FRAME);
     }
 
     /// Every single bit of an order is changed in turn. None of the results may be accepted, since

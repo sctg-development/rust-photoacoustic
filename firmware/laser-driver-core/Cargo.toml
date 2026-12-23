@@ -5,7 +5,7 @@
 # the board (USB client, analyser) use the same crate for the messages.
 [package]
 name = "laser-driver-core"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 description = "Hardware-free logic and link protocol of the digital laser / TEC driver"
 license = "SCTG-Non-Commercial-1.0"

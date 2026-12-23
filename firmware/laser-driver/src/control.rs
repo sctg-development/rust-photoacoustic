@@ -40,7 +40,10 @@ use embassy_rp::watchdog::Watchdog;
 use embassy_time::{Duration, Instant, Timer};
 use laser_driver_core::cell::Cell;
 use laser_driver_core::controller::Controller;
-use laser_driver_core::protocol::{self, LaserState, Refusal, Request, Response, Status};
+use laser_driver_core::microphones;
+use laser_driver_core::protocol::{
+    self, LaserState, MicrophoneState, Microphones, Refusal, Request, Response, Status,
+};
 use laser_driver_core::scale::{self, Range, Voltage};
 use laser_driver_core::settings::CellSensors;
 use laser_driver_core::synth::Synth;
@@ -49,13 +52,15 @@ use crate::audio::{self, Wave};
 use crate::board::{Board, Measures};
 use crate::key_memory::KeyMemory;
 use crate::settings::Settings;
-use crate::{cell, links};
+use crate::{cell, links, sound};
 
 /// Longest life without a complete loop. The longest steps are the writing of a key, 0.3 s, and the
 /// erasing of the settings, 0.4 s at worst.
 const WATCHDOG: Duration = Duration::from_millis(1_000);
 /// Period of the reading of the key while everything is off.
 const KEY_PERIOD_MS: u32 = 1_000;
+/// Period of the check of the converter of the microphones.
+const MICROPHONES_PERIOD_MS: u32 = 1_000;
 /// Longest silence of the cell task: ten of its periods.
 const CELL_SILENCE_MS: u32 = 1_000;
 
@@ -97,6 +102,11 @@ struct Control {
     after_watchdog: bool,
     /// Restart asked by the host, done at the end of the loop once the answer is prepared.
     bootloader: bool,
+    /// Gains asked for the microphones, and state of their converter.
+    gains_half_db: [i8; 2],
+    microphones: MicrophoneState,
+    /// The host has changed a gain: check the converter now instead of at the next second.
+    new_gains: bool,
     /// Laser current averaged on 16 rounds, times 16: the modulation makes one round move.
     current: i32,
 }
@@ -126,10 +136,14 @@ pub async fn run(
         status: Status::default(),
         after_watchdog,
         bootloader: false,
+        gains_half_db: microphones::START_GAINS_HALF_DB,
+        microphones: MicrophoneState::Missing,
+        new_gains: true,
         current: 0,
     };
     // In the past, so that the key is read in the first loop.
     let mut key_read = now().wrapping_sub(KEY_PERIOD_MS);
+    let mut microphones_checked = now();
     // Last number of steps of the cell task, and when it changed.
     let mut cell_seen = (0, now());
     // Otherwise a breakpoint would restart the chip. The outputs then stay as they are: never stop
@@ -168,6 +182,13 @@ pub async fn run(
         control.wave.amplitude = outputs.modulation_q31;
         audio::set(control.wave);
         control.refresh(measures.as_ref());
+        // After the outputs: this exchange lasts 2 ms, and the next measurement waits for it.
+        if control.new_gains || now().wrapping_sub(microphones_checked) >= MICROPHONES_PERIOD_MS {
+            microphones_checked = now();
+            control.new_gains = false;
+            control.microphones = board.microphones(control.gains_half_db).await;
+            audio::set_hearing(control.microphones == MicrophoneState::Running);
+        }
 
         // Steady: laser on. Slow: alive. Fast: a fault waits to be cleared.
         let (_, laser, fault) = control.controller.state();
@@ -248,6 +269,15 @@ impl Control {
                 return Response::CellSensors(cell::with(|cell| cell.sensors()).flatten());
             }
             Request::SetCellSensors(sensors) => self.set_cell_sensors(&sensors),
+            Request::Microphones => {
+                return Response::Microphones(Microphones {
+                    state: self.microphones,
+                    gains_half_db: self.gains_half_db,
+                    listening: sound::listening(),
+                    lost_blocks: sound::lost_blocks(),
+                });
+            }
+            Request::SetMicrophones { gains_half_db } => self.set_microphones(gains_half_db),
         };
         match done {
             Ok(()) => Response::Done,
@@ -281,6 +311,20 @@ impl Control {
         } else {
             Err(Refusal::WriteFailed)
         }
+    }
+
+    /// Allowed while the laser is on: a gain changes nothing to the light.
+    fn set_microphones(&mut self, gains_half_db: [i8; 2]) -> Result<(), Refusal> {
+        microphones::check_gains(gains_half_db)?;
+        if gains_half_db != self.gains_half_db {
+            // Silent at once, before the converter starts to move towards the new gain. The host
+            // sees the same thing in the answers.
+            audio::set_hearing(false);
+            self.microphones = MicrophoneState::Starting;
+            self.gains_half_db = gains_half_db;
+            self.new_gains = true;
+        }
+        Ok(())
     }
 
     /// Only with everything off, and only with limits that this program would accept afterwards: a

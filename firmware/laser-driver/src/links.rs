@@ -16,6 +16,9 @@
 //! Both links have the same rights. If two hosts give opposite orders the last one wins, but the
 //! limits of the key hold for both, so the result may be surprising and never dangerous.
 //!
+//! The USB port is also a sound card, see [`crate::sound`]. Both parts are independent: the sound can
+//! be recorded while another program sends orders.
+//!
 //! The USB cable does not feed the board: nothing answers on it without the 12 V input.
 
 use embassy_executor::Spawner;
@@ -34,6 +37,8 @@ use embedded_io_async::{Read, Write};
 use laser_driver_core::link::{self, MAX_FRAME, Receiver};
 use laser_driver_core::protocol::{Request, Response};
 use static_cell::StaticCell;
+
+use crate::sound;
 
 bind_interrupts!(struct Irqs {
     UART0_IRQ => uart::BufferedInterruptHandler<UART0>;
@@ -119,12 +124,19 @@ pub async fn uart(port: Peri<'static, UART0>, tx: Peri<'static, PIN_0>, rx: Peri
     }
 }
 
-type UsbDriver = usb::Driver<'static, USB>;
+/// USB port of the chip, shared by the serial port and the sound card.
+pub type UsbDriver = usb::Driver<'static, USB>;
 
 /// Describes the board to the computer and starts the two USB tasks.
 ///
-/// `id` is the number of the flash memory, unique for each board.
-pub fn start_usb(spawner: Spawner, port: Peri<'static, USB>, cable: Input<'static>, id: [u8; 8]) {
+/// `id` is the number of the flash memory, unique for each board. Returns the endpoint of the sound
+/// card, whose task needs another priority than the ones started here.
+pub fn start_usb(
+    spawner: Spawner,
+    port: Peri<'static, USB>,
+    cable: Input<'static>,
+    id: [u8; 8],
+) -> sound::Endpoint {
     /// The USB driver keeps references to all of them for ever.
     static SERIAL: StaticCell<[u8; 16]> = StaticCell::new();
     static CONFIG_DESCRIPTOR: StaticCell<[u8; 256]> = StaticCell::new();
@@ -156,9 +168,12 @@ pub fn start_usb(spawner: Spawner, port: Peri<'static, USB>, cable: Input<'stati
         CONTROL.init([0; 64]),
     );
     let class = CdcAcmClass::new(&mut builder, STATE.init(State::new()), PACKET as u16);
+    // After the serial port, which keeps the interface numbers it had before the sound card.
+    let endpoint = sound::add(&mut builder);
     // Each task exists once: see the comment of the spawns in main.rs.
     spawner.spawn(usb_device(builder.build(), cable).unwrap());
     spawner.spawn(usb_link(class).unwrap());
+    endpoint
 }
 
 /// Keeps the USB port alive, only while a cable is present: a device that has its own supply

@@ -69,6 +69,17 @@ pub enum Request {
     CellSensors,
     /// Configures the thermistors of the gas cell, for good. Only when everything is off.
     SetCellSensors(CellSensors),
+    /// State of the microphones and of their stream.
+    Microphones,
+    /// Changes the gains of the microphones, at any moment. The three channels of the sound card
+    /// are silent for one or two seconds meanwhile, so that no measurement mixes two gains.
+    ///
+    /// The amplitude of the sound follows the gain, and so does the calibration of the analyser.
+    /// The board forgets the gains when it restarts: send them again before a measurement.
+    SetMicrophones {
+        /// Gains of the microphones A and B in half decibels, -24 to 64 (-12 to +32 dB).
+        gains_half_db: [i8; 2],
+    },
 }
 
 /// Answer of the board.
@@ -96,6 +107,34 @@ pub enum Response {
     Refused(Refusal),
     /// Answer to [`Request::CellSensors`]; `None` when they were never configured.
     CellSensors(Option<CellSensors>),
+    /// Answer to [`Request::Microphones`].
+    Microphones(Microphones),
+}
+
+/// Microphones of the gas cell, heard through the sound card of the USB port.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Microphones {
+    /// Converter.
+    pub state: MicrophoneState,
+    /// Gains asked, see [`Request::SetMicrophones`].
+    pub gains_half_db: [i8; 2],
+    /// True while a program of the computer records.
+    pub listening: bool,
+    /// Blocks of 128 frames lost since the start because the computer was too slow. A growing
+    /// number means holes in the sound.
+    pub lost_blocks: u32,
+}
+
+/// Converter of the microphones.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum MicrophoneState {
+    /// It does not answer. The laser works all the same.
+    #[default]
+    Missing,
+    /// It answers, but its settings or its clocks are not ready.
+    Starting,
+    /// The sound is valid.
+    Running,
 }
 
 /// Measurements and states of the board.

@@ -4,7 +4,10 @@ J451 and J452 receive the two electret microphones of the gas cell. U451 convert
 modulation DAC, so that the light and the sound have the same time base. `../work/sheet_microphones.py` explains the
 circuit.
 
-**Status:** drawn, never tested. The program of the board does not read U451 yet.
+**Status:** drawn, never tested. The program of the board reads U451 and shows the microphones as a USB sound card, see
+[Sound card](../../../firmware/laser-driver/README.md#sound-card).
+
+Datasheets: [converter](../../doc/resources/PCM1865-Datasheet.pdf), [microphone](../../doc/resources/EM172-Datasheet.pdf).
 
 ## Cable
 
@@ -31,6 +34,8 @@ parts for both microphones:
 
 ## Gain
 
+Set by the order `SetMicrophones`, in half decibels; 20 dB at each start of the board.
+
 Computed for 40 mV/Pa, with differential inputs. A sound above full scale is cut and the measurement is refused.
 
 | Gain of U451 | Full scale at the input | Loudest sound |
@@ -40,8 +45,8 @@ Computed for 40 mV/Pa, with differential inputs. A sound above full scale is cut
 | 20 dB | 420 mV | 10 Pa, 114 dB SPL |
 | 32 dB | 105 mV | 2.6 Pa, 102 dB SPL |
 
-Two microphones of the same model may differ by 6 dB (+/- 3 dB each). U451 has one gain for each, in steps of 1 dB up to
-12 dB; the rest must be corrected by the program that subtracts them.
+Two microphones of the same model may differ by 6 dB (+/- 3 dB each). U451 has one gain for each, in steps of 0.5 dB;
+the rest must be corrected by the program that subtracts them.
 
 ## To measure on the first board
 

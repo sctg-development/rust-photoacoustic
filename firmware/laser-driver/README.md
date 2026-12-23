@@ -55,7 +55,8 @@ The same messages go through the USB port (serial port, any speed) and the UART 
 | `LaserOff`, `ClearFault` | always |
 | `TecOff` | laser off |
 | `Cell` | 5 to 65 degrees Celsius, thermistors of the cell configured |
-| `CellSensors` | always |
+| `CellSensors`, `Microphones` | always |
+| `SetMicrophones` | gains of -12 to +32 dB, also while the laser is on |
 | `WriteKey`, `SetCellSensors`, `Bootloader` | everything off |
 
 While the laser is on the host must speak at least every 5 seconds (`Lease` changes it). Repeating `Status` is enough.
@@ -74,13 +75,39 @@ The board keeps them without power, and a new program does not erase them. It re
 
 The model of the *laser* thermistor is not here: it is in the laser key.
 
+### Sound card
+
+The USB port is also a sound card, without any driver to install (USB Audio 1.0). It records in one format only: 3 channels,
+24 bits in 32, 46 875 Hz.
+
+| Channel | Content |
+|---|---|
+| 1 | microphone A (J451) |
+| 2 | microphone B (J452) |
+| 3 | reference: MOD_SYNC, late by the 30 samples of the converter, so that it matches the sound |
+
+In the configuration of the analyser: `sampling_rate: 46875` and `input_channels: 3` in `photoacoustic`, and
+`reference_channel: 3` for the lock-in. A program that converts the sample rate also works, but its filter adds an unknown delay.
+
+- **Send the gains with `SetMicrophones` after each start of the board**, before a measurement. The board begins at 20 dB and
+  does not keep them. The calibration of the analyser is only valid for the gains it was made with.
+- The three channels are zero while the converter is not ready, and for one or two seconds after a change of gain. The
+  analyser then finds no reference and gives no concentration, instead of a wrong one.
+- The reference also exists while the laser is off, like MOD_SYNC: it does not prove that there is light. `Status` does.
+- `Microphones` gives the state of the converter and the number of blocks lost by a computer that was too slow.
+
+The Raspberry Pi needs a USB cable for the sound: the 40-pin connector only carries the orders.
+
 ## To check on the first board
 
 Follow the [test procedure of the board](../../hardware/laser-driver/doc/test-procedure.md), which provokes each fault of
-`controller.rs` on a dummy laser. Three points only concern the program:
+`controller.rs` on a dummy laser. These points only concern the program:
 
 - the audio DAC works at 46 875 Hz, a rate that its datasheet does not list but that lies in its range;
 - the phase of MOD_SYNC against the light is only known by measuring it;
+- the converter of the microphones must lock on the same rate, also absent from its datasheet (`Microphones` says `Running`);
+- the sound card must be accepted by Linux, macOS and Windows: 46 875 Hz and three channels are allowed by the standard but
+  unusual;
 - the gains of the regulation of the gas cell are starting values, to be tuned on a real cell.
 
 The USB numbers (1209:0001) are reserved for tests. The product needs its own before any distribution.

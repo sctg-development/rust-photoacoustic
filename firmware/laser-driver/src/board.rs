@@ -10,6 +10,9 @@
 //! U331 (0x48) measures what is linked to the regulation: laser current, error of the temperature,
 //! TEC current, 12 V. U332 (0x49) measures the voltages around the laser and the 5 V.
 //!
+//! U451 (0x4A) converts the microphones. It shares this bus for its settings only; its sound is the
+//! subject of `audio`. It has no part in the safety: without it the laser works all the same.
+//!
 //! The set-points go through SPI and never wait. The measurements go through I2C and give their
 //! waiting time to the other tasks, about 13 ms per round.
 //!
@@ -22,6 +25,8 @@ use embassy_rp::spi::{self, ClkPin, MosiPin, Spi};
 use embassy_rp::{Peri, bind_interrupts};
 use embassy_time::{Duration, Timer, with_timeout};
 use laser_driver_core::controller::{Inputs, Outputs};
+use laser_driver_core::microphones::{self, Check};
+use laser_driver_core::protocol::MicrophoneState;
 
 bind_interrupts!(struct Irqs {
     I2C0_IRQ => i2c::InterruptHandler<I2C0>;
@@ -131,6 +136,10 @@ const CONVERSION: Duration = Duration::from_micros(2_500);
 /// A complete round lasts about 13 ms. Beyond this delay the bus is stuck.
 const ROUND_LIMIT: Duration = Duration::from_millis(40);
 
+/// Settings of the microphones: 2 ms when all goes well. Short, because the laser is not watched
+/// meanwhile.
+const MICROPHONES_LIMIT: Duration = Duration::from_millis(5);
+
 /// All codes of one round of measurements.
 pub struct Measures {
     /// What the state machine needs.
@@ -227,6 +236,44 @@ impl Board {
             logic: second[3],
             tec_heats: self.senses.tec_heats.is_high(),
         })
+    }
+
+    /// Checks the converter of the microphones, and gives it its settings when it lacks them.
+    ///
+    /// To be called about once per second. The settings written by a call are only confirmed by the
+    /// next one, which also leaves time to the gain to reach its value.
+    pub async fn microphones(&mut self, gains_half_db: [i8; 2]) -> MicrophoneState {
+        let exchange = Self::set_microphones(&mut self.adc, gains_half_db);
+        match with_timeout(MICROPHONES_LIMIT, exchange).await {
+            Ok(Ok(state)) => state,
+            _ => MicrophoneState::Missing,
+        }
+    }
+
+    /// The exchange itself, without any limit of time.
+    async fn set_microphones(
+        bus: &mut AdcBus,
+        gains_half_db: [i8; 2],
+    ) -> Result<MicrophoneState, i2c::Error> {
+        // One by one: reading several registers at once needs a special address on this chip.
+        let mut values = [0; microphones::CHECKED.len()];
+        for (register, value) in microphones::CHECKED.into_iter().zip(&mut values) {
+            bus.write_read_async(
+                microphones::ADDRESS,
+                [register],
+                core::slice::from_mut(value),
+            )
+            .await?;
+        }
+        match microphones::check(values, gains_half_db) {
+            Check::Configured(state) => Ok(state),
+            Check::ToConfigure => {
+                for order in microphones::setup(gains_half_db) {
+                    bus.write_async(microphones::ADDRESS, order).await?;
+                }
+                Ok(MicrophoneState::Starting)
+            }
+        }
     }
 
     /// Starts both converters on the same input number, waits once, then reads both: half of the

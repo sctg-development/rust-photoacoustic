@@ -14,7 +14,7 @@ the simulations and from the program. The limits marked (*) are starting values,
 | 5 | laser current, laser diode range | dummy laser |
 | 6 | protections | dummy laser |
 | 7 | laser current, QCL range | dummy laser |
-| 8 | modulation | dummy laser |
+| 8 | modulation, microphones | dummy laser |
 | 9 | gas cell and 5 V of the Raspberry Pi | dummy loads |
 | 10 | a real laser | laser |
 
@@ -277,6 +277,22 @@ Back to content D, all its settings and the 10 ohm dummy. `LaserOn 150 mA`, osci
 4. `LaserOn 50 mA` then `Modulation 1 kHz, 60 mA`: refused, because the current would go below zero.
 5. `Modulation` with 0 mA: the sine wave stops, the mean current stays.
 
+### Microphones
+
+A 2.4 kohm resistor between contacts 1 and 2 of J451, another on J452. USB cable on a computer that records three channels at
+46 875 Hz.
+
+| Step | Action | Expected |
+|---|---|---|
+| 8.1 | `Microphones`, two seconds after the start | `Running`, gains 40 and 40 (20 dB) |
+| 8.2 | record 10 minutes, `Modulation 1 kHz, 44 mA` | no hole, `lost_blocks` does not grow |
+| 8.3 | channel 3 of this recording | a square wave at 1 kHz, half of the full scale |
+| 8.4 | `SetMicrophones` 64 and 64 (32 dB), recording on | three channels at zero for one or two seconds, then sound again |
+| 8.5 | a microphone on J451, speak; then on J452 | channel 1 only, then channel 2 only |
+| 8.6 | `LaserOff`, remove the USB cable, plug it again, record | same as 8.3 |
+
+Then do the measurements of [microphones.md](microphones.md#to-measure-on-the-first-board), and write them down.
+
 ## 9. Gas cell and 5 V of the Raspberry Pi
 
 ### Gas cell
@@ -348,6 +364,7 @@ Stages 5 and 7
 Stage 6   steps 6.1 to 6.12 good: ......   hardware trip at ...... mA (86 to 112), cut in ...... us
 Stage 7   hardware trip at ...... mA (485 to 529)    temperatures: U36 ......  Q2 ......  R23 ......
 Stage 8   amplitude 100 Hz ....  2 kHz ....  5 kHz ....  10 kHz ....  20 kHz ....   phase of J401.11 ...... deg
+          microphones: steps 8.1 to 8.6 good: ......   interference of the laser ...... uV   noise A ...... B ...... uV
 Stage 9   steps 9.1 to 9.11 good: ......   5 V of the Pi at 2.1 A ...... V
 
 Remarks: ...............................................................................

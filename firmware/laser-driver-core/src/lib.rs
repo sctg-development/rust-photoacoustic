@@ -13,6 +13,8 @@
 //! | [`cell`] | temperature regulation of the gas cell |
 //! | [`settings`] | thermistors of the gas cell, kept by the board |
 //! | [`synth`] | sine wave that modulates the laser, and its synchronisation signal |
+//! | [`microphones`] | settings of the converter of the microphones |
+//! | [`sound`] | three channels of the USB sound card, and the size of its packets |
 //! | [`protocol`] | messages exchanged with the host |
 //! | [`link`] | framing of these messages on a serial line |
 //!
@@ -28,8 +30,10 @@ pub mod cell;
 pub mod controller;
 pub mod key;
 pub mod link;
+pub mod microphones;
 pub mod protocol;
 pub mod scale;
 pub mod settings;
+pub mod sound;
 pub mod synth;
 pub mod thermistor;

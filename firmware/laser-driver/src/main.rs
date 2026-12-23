@@ -6,7 +6,8 @@
 //!
 //! | Task | Priority | Role |
 //! |---|---|---|
-//! | [`audio`] | interrupt | modulation of the laser, a new block every 2.7 ms |
+//! | [`audio`] | interrupt | modulation of the laser and recording of the microphones, a new block every 2.7 ms |
+//! | [`sound`] | interrupt, lower | sound card of the USB port, a packet every millisecond |
 //! | [`control`] | normal | measurements, state machine, laser key, orders of the host |
 //! | [`cell`] | normal | temperature of the gas cell |
 //! | [`links`] | normal | USB and UART |
@@ -29,6 +30,7 @@ mod control;
 mod key_memory;
 mod links;
 mod settings;
+mod sound;
 
 use embassy_executor::{InterruptExecutor, Spawner};
 use embassy_rp::clocks::{ClockConfig, CoreVoltage, PllConfig};
@@ -47,6 +49,17 @@ static AUDIO_EXECUTOR: InterruptExecutor = InterruptExecutor::new();
 unsafe fn SWI_IRQ_1() {
     // SAFETY: called from this interrupt only, after `start` has unmasked it.
     unsafe { AUDIO_EXECUTOR.on_interrupt() }
+}
+
+/// Runs the sound card, between the modulation and the normal tasks: a missed millisecond is a
+/// packet that the computer does not get, and a normal task may compute for longer than that.
+static SOUND_EXECUTOR: InterruptExecutor = InterruptExecutor::new();
+
+/// Software interrupt lent to [`SOUND_EXECUTOR`]; no peripheral uses it.
+#[interrupt]
+unsafe fn SWI_IRQ_0() {
+    // SAFETY: called from this interrupt only, after `start` has unmasked it.
+    unsafe { SOUND_EXECUTOR.on_interrupt() }
 }
 
 /// Restarts the whole chip. Its pins float at once, and the board goes to its safe state.
@@ -116,11 +129,13 @@ async fn main(spawner: Spawner) {
         bit_clock: p.PIN_14,
         word_clock: p.PIN_15,
         sync: p.PIN_8,
+        sound: p.PIN_7,
         unmute: Output::new(p.PIN_17, Level::Low),
     };
     // `unwrap` on a spawn: each task exists once, so it can only fail at the first start of a
     // new program, on the desk of its author.
-    urgent.spawn(audio::run(p.PIO0, p.DMA_CH0, p.DMA_CH1, dac).unwrap());
+    let (blocks, packets) = sound::channel();
+    urgent.spawn(audio::run(p.PIO0, p.DMA_CH0, p.DMA_CH1, p.DMA_CH2, dac, blocks).unwrap());
 
     let laser_dac = board::dac(p.SPI0, p.PIN_2, p.PIN_3);
     let tec_dac = board::dac(p.SPI1, p.PIN_10, p.PIN_11);
@@ -154,5 +169,9 @@ async fn main(spawner: Spawner) {
         .unwrap(),
     );
     spawner.spawn(links::uart(p.UART0, p.PIN_0, p.PIN_1).unwrap());
-    links::start_usb(spawner, p.USB, Input::new(p.PIN_6, Pull::Down), id);
+    let endpoint = links::start_usb(spawner, p.USB, Input::new(p.PIN_6, Pull::Down), id);
+    // P3 is the lowest priority of an interrupt: the modulation still passes first.
+    interrupt::SWI_IRQ_0.set_priority(Priority::P3);
+    let sound = SOUND_EXECUTOR.start(interrupt::SWI_IRQ_0);
+    sound.spawn(sound::run(endpoint, packets).unwrap());
 }
