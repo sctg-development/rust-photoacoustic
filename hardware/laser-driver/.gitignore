@@ -1,0 +1,5 @@
+# Local state of KiCad and reports rebuilt by work/build.py
+*.kicad_prl
+erc.json
+*-backups/
+__pycache__/

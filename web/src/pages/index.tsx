@@ -320,17 +320,15 @@ export default function IndexPage() {
    * Used to display current values in gauges and beneath them
    *
    * @param index - Index of the output item in the outputItems array
-   * @returns The concentration value in ppm, or 0 if no data available
+   * @returns The concentration value in ppm, or null without a measurement. A fault of the
+   * analyzer must not read as "0 ppm", which means that there is no gas.
    *
    * Note: measurements[index][0] is the most recent value because the API
    * returns data in reverse chronological order (newest first)
    */
-  const getLatestValue = (index: number): number => {
-    if (measurements[index] && measurements[index].length > 0) {
-      return measurements[index][0].concentration_ppm; // Most recent value is first
-    }
-
-    return 0;
+  const getLatestValue = (index: number): number | null => {
+    // Most recent value is first
+    return measurements[index]?.[0]?.concentration_ppm ?? null;
   };
 
   /**
@@ -426,7 +424,10 @@ export default function IndexPage() {
 
     measurements.forEach((measurementArray) => {
       measurementArray.forEach((measurement) => {
-        allValues.push(measurement.concentration_ppm);
+        // The faults have no value: they are gaps in the curve
+        if (measurement.concentration_ppm !== null) {
+          allValues.push(measurement.concentration_ppm);
+        }
       });
     });
 
@@ -649,8 +650,7 @@ export default function IndexPage() {
                     <div className="flex flex-col items-center">
                       {/* Gauge Chart Container */}
                       <div className="w-48 h-32 mb-4">
-                        {measurements[index] &&
-                        measurements[index].length > 0 ? (
+                        {getLatestValue(index) !== null ? (
                           // <></>
                           <GaugeChart
                             formatTextValue={(value: number) =>
@@ -660,7 +660,7 @@ export default function IndexPage() {
                             percent={Math.min(
                               Math.max(
                                 // Calculate percentage within the configured range
-                                (getLatestValue(index) -
+                                ((getLatestValue(index) ?? 0) -
                                   item.concentration_min) /
                                   (item.concentration_max -
                                     item.concentration_min),
@@ -686,8 +686,8 @@ export default function IndexPage() {
                           {t("current-value")}
                         </p>
                         <p className="text-xl font-bold">
-                          {measurements[index] && measurements[index].length > 0
-                            ? `${getLatestValue(index).toFixed(2)} ${item.unit}`
+                          {getLatestValue(index) !== null
+                            ? `${getLatestValue(index)?.toFixed(2)} ${item.unit}`
                             : "--"}
                         </p>
                       </div>

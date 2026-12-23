@@ -143,6 +143,20 @@ pub trait RealTimeAudioSource: Send + Sync {
 }
 ```
 
+### More Than Two Channels
+
+A frame holds the two microphones and, in `extra_channels`, the other channels recorded at the same
+instants. The main use is the reference of the [lock-in](processing_module_guide.md#lockinnode).
+
+| Source | Channels |
+|---|---|
+| Sound card | `input_channels` opens it with at least this number, at exactly `sampling_rate`; it fails rather than opening it in stereo |
+| WAV file | all those of the file, from 2; 16, 24 or 32-bit integer, 32-bit float |
+| `simulated_source.source_type: "synchronous"` | 3 |
+
+Channels are counted from 1: `frame.channel(3)` is the first one after the microphones. The record
+consumer and the audio streams keep only the two microphones.
+
 ### Real-Time Microphone Implementation
 
 ```rust,ignore

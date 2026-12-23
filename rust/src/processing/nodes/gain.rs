@@ -532,6 +532,7 @@ mod tests {
         let frame = AudioFrame {
             channel_a: vec![0.1, 0.2],
             channel_b: vec![0.3, 0.4],
+            extra_channels: vec![],
             sample_rate: 44100,
             timestamp: 1000,
             frame_number: 1,
@@ -596,6 +597,7 @@ mod tests {
         let audio_frame = ProcessingData::AudioFrame(AudioFrame {
             channel_a: vec![1.0, 2.0],
             channel_b: vec![3.0, 4.0],
+            extra_channels: vec![],
             sample_rate: 44100,
             timestamp: 1000,
             frame_number: 1,
@@ -645,6 +647,7 @@ mod tests {
         let audio_frame = ProcessingData::AudioFrame(AudioFrame {
             channel_a: vec![1.0, 2.0],
             channel_b: vec![3.0, 4.0],
+            extra_channels: vec![],
             sample_rate: 44100,
             timestamp: 1000,
             frame_number: 1,

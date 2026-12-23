@@ -17,7 +17,8 @@ use crate::processing::computing_nodes::{
     action_drivers::{
         ActionDriver, HttpsCallbackActionDriver, KafkaActionDriver, RedisActionDriver,
     },
-    ConcentrationNode, PeakFinderNode, SharedComputingState, UniversalActionNode,
+    update_state, ConcentrationNode, InputLevel, LockInNode, PeakFinderNode, SharedComputingState,
+    UniversalActionNode,
 };
 
 // Import PythonActionDriver when feature is enabled
@@ -29,7 +30,7 @@ use crate::processing::nodes::{
     RecordNode, StreamingNode, StreamingNodeRegistry,
 };
 use anyhow::Result;
-use log::debug;
+use log::{debug, warn};
 use rocket_okapi::JsonSchema;
 use schemars::{generate::SchemaGenerator, Schema};
 use serde::{Deserialize, Serialize};
@@ -764,6 +765,37 @@ impl ProcessingGraph {
         Ok(())
     }
 
+    /// Give the level of the raw microphones to the computing nodes
+    ///
+    /// They work on a filtered difference, where a saturated or a dead microphone cannot be seen any
+    /// more: only the entry of the graph can tell.
+    fn publish_input_level(&self, input: &ProcessingData) {
+        let Some(shared_state) = &self.shared_computing_state else {
+            return;
+        };
+        let both_needed = self
+            .nodes
+            .values()
+            .any(|node| matches!(node.node_type(), "channel_mixer" | "differential"));
+        let level = match input {
+            ProcessingData::AudioFrame(frame) => {
+                InputLevel::measure(&frame.channel_a, &frame.channel_b, both_needed)
+            }
+            ProcessingData::DualChannel {
+                channel_a,
+                channel_b,
+                ..
+            } => InputLevel::measure(channel_a, channel_b, both_needed),
+            ProcessingData::SingleChannel { samples, .. } => {
+                InputLevel::measure(samples, &[], false)
+            }
+            ProcessingData::PhotoacousticResult { .. } => return,
+        };
+        if update_state(shared_state, |state| state.input_level = Some(level)).is_none() {
+            warn!("Shared computing state busy: input level of this frame not checked");
+        }
+    }
+
     /// Execute the processing graph with the given input data
     pub fn execute(&mut self, input_data: ProcessingData) -> Result<Vec<ProcessingData>> {
         let graph_start_time = Instant::now();
@@ -777,6 +809,11 @@ impl ProcessingGraph {
 
         // Get execution order
         let execution_order = self.get_execution_order()?.clone();
+
+        self.publish_input_level(&input_data);
+        for node in self.nodes.values_mut() {
+            node.observe_graph_input(&input_data);
+        }
 
         // Store intermediate results
         let mut node_outputs: HashMap<NodeId, ProcessingData> = HashMap::new();
@@ -1400,9 +1437,24 @@ impl ProcessingGraph {
                             peak_finder = peak_finder.with_smoothing_factor(smoothing as f32);
                         }
                     }
+
+                    if let Some(ratio) = params.get("min_snr").and_then(|v| v.as_f64()) {
+                        peak_finder = peak_finder.with_min_snr(ratio as f32);
+                    }
+
+                    if let Some(level) = params.get("saturation_level").and_then(|v| v.as_f64()) {
+                        peak_finder = peak_finder.with_saturation_level(level as f32);
+                    }
                 }
 
                 Ok(Box::new(peak_finder))
+            }
+            "computing_lock_in" => {
+                let mut lock_in =
+                    LockInNode::new_with_shared_state(config.id.clone(), computing_state.clone());
+                // A wrong setting stops here: it would otherwise give a plausible zero.
+                lock_in.configure(&config.parameters)?;
+                Ok(Box::new(lock_in))
             }
             "computing_concentration" => {
                 // Extract concentration calculator parameters
@@ -2460,6 +2512,7 @@ impl SerializableProcessingGraph {
         let test_audio_frame = ProcessingData::AudioFrame(crate::acquisition::AudioFrame {
             channel_a: vec![0.0],
             channel_b: vec![0.0],
+            extra_channels: vec![],
             sample_rate: 44100,
             timestamp: 0,
             frame_number: 0,
@@ -2526,6 +2579,7 @@ impl SerializableProcessingGraph {
         let test_audio_frame = ProcessingData::AudioFrame(crate::acquisition::AudioFrame {
             channel_a: vec![0.0],
             channel_b: vec![0.0],
+            extra_channels: vec![],
             sample_rate: 44100,
             timestamp: 0,
             frame_number: 0,

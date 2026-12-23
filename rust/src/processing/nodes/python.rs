@@ -807,6 +807,7 @@ impl PythonNode {
                 Ok(ProcessingData::AudioFrame(AudioFrame {
                     channel_a,
                     channel_b,
+                    extra_channels: vec![],
                     sample_rate,
                     timestamp,
                     frame_number,

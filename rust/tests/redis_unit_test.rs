@@ -85,6 +85,7 @@ fn test_display_data_creation() {
 
     let display_data = MeasurementData {
         concentration_ppm: 42.5,
+        status: Default::default(),
         source_node_id: "test_node".to_string(),
         peak_amplitude: 65.0,
         peak_frequency: 2100.0,

@@ -242,6 +242,10 @@ rust-photoacoustic/
 │   │   └── contexts/             # React contexts
 │   └── package.json
 │
+├── firmware/                      # 🔌 Embedded programs
+│   ├── laser-driver/             # RP2040 of the digital laser / TEC driver
+│   └── laser-driver-core/        # Its logic and link protocol, tested on a computer
+│
 ├── hardware/                      # ⚡ Hardware Designs
 │   └── 6C47543F-DEE8-4421-881E-CF5E1C8FF55D/  # Laser+Smart
 │       ├── *.SchDoc              # Altium schematics
@@ -556,6 +560,11 @@ Input registers (function code 4, read-only, 16 bits, unsigned except address 6)
 | 5 | - | Status: 0 = normal, 2 = error, do not use the values (no measurement, older than 30 s, or incomplete) |
 | 6 | ×100 | Signal amplitude (dB), signed |
 
+The amplitudes are in dB, full scale of the converter being 60 dB. When the analyzer cannot measure
+(saturated input, silent microphone, no line above the noise), the status is 2 at once and the missing
+values read 0. The concentration stops at `max_concentration_ppm`, and the slightly negative values
+that are normal without gas read 0.
+
 Holding registers (function codes 3, 6 and 16), common to every client:
 
 | Address | Range | Default | Description |
@@ -661,6 +670,7 @@ cd web && npm run dev:env
 - **[Acquisition Daemon Guide](acquisition_daemon_guide_en.md)** - Audio acquisition system
 - **[JWT Tokens](jwt_tokens.md)** - Authentication details
 - **[Hardware Analysis](../hardware/doc/driver-analysis-doc.md)** - Laser+Smart interface
+- **[Laser / TEC driver board](../hardware/laser-driver/README.md)** and **[its firmware](../firmware/laser-driver/README.md)** - Digital driver (draft)
 
 ---
 

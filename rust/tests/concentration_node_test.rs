@@ -15,7 +15,7 @@
 use anyhow::Result;
 use rust_photoacoustic::acquisition::AudioFrame;
 use rust_photoacoustic::processing::computing_nodes::{
-    ComputingSharedData, ConcentrationNode, PeakFinderNode, SharedComputingState,
+    ComputingSharedData, ConcentrationNode, MeasurementStatus, PeakFinderNode, SharedComputingState,
 };
 use rust_photoacoustic::processing::nodes::ProcessingNode;
 use rust_photoacoustic::processing::ProcessingData;
@@ -49,6 +49,7 @@ async fn test_concentration_calculation() -> Result<()> {
     let audio_frame = AudioFrame {
         channel_a: vec![0.1, 0.2, 0.3, 0.4],
         channel_b: vec![0.1, 0.2, 0.3, 0.4],
+        extra_channels: vec![],
         sample_rate: 44100,
         timestamp: SystemTime::now()
             .duration_since(SystemTime::UNIX_EPOCH)?
@@ -124,6 +125,7 @@ async fn test_multi_instance_concentration() -> Result<()> {
             frequency: 2000.0,
             amplitude: 0.001, // Small amplitude
             concentration_ppm: None,
+            status: Default::default(),
             timestamp: SystemTime::now(),
             coherence_score: 0.95,
             processing_metadata: std::collections::HashMap::new(),
@@ -137,6 +139,7 @@ async fn test_multi_instance_concentration() -> Result<()> {
             frequency: 3000.0,
             amplitude: 0.002, // Different amplitude
             concentration_ppm: None,
+            status: Default::default(),
             timestamp: SystemTime::now(),
             coherence_score: 0.90,
             processing_metadata: std::collections::HashMap::new(),
@@ -331,6 +334,7 @@ async fn test_node_trait_implementations() -> Result<()> {
     let audio_frame = ProcessingData::AudioFrame(AudioFrame {
         channel_a: vec![0.1],
         channel_b: vec![0.1],
+        extra_channels: vec![],
         sample_rate: 44100,
         timestamp: 1000,
         frame_number: 1,
@@ -395,12 +399,11 @@ async fn test_amplitude_threshold() -> Result<()> {
     // Should not calculate concentration
     {
         let state = shared_state.read().await;
-        // Check that no concentration result was stored for this node
-        assert!(!state.concentration_results.contains_key("threshold_test"));
-        // Legacy field should also be None if no calculation occurred
-        if state.concentration_ppm.is_some() {
-            // This might have been set by a previous calculation, which is fine
-        }
+        // The result says why there is no value: silence would leave an older one in place
+        let result = &state.concentration_results["threshold_test"];
+        assert_eq!(result.status, MeasurementStatus::SignalTooLow);
+        assert!(result.concentration_ppm.is_nan());
+        assert_eq!(state.concentration_ppm, None);
     }
 
     // Test with amplitude above threshold

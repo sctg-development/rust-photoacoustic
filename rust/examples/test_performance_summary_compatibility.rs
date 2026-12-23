@@ -35,6 +35,7 @@ fn main() -> Result<()> {
     let test_frame = AudioFrame {
         channel_a: vec![0.1, 0.2, 0.3],
         channel_b: vec![0.4, 0.5, 0.6],
+        extra_channels: vec![],
         sample_rate: 44100,
         frame_number: 1,
         timestamp: 1000, // Use u64 timestamp instead of SystemTime

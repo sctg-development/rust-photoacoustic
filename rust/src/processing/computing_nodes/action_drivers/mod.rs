@@ -38,6 +38,7 @@ pub use self::redis::{RedisActionDriver, RedisDriverMode};
 #[cfg(feature = "python-driver")]
 pub use self::python::{PythonActionDriver, PythonDriverConfig};
 
+use super::MeasurementStatus;
 use anyhow::Result;
 use async_trait::async_trait;
 use rocket_okapi::JsonSchema;
@@ -49,15 +50,22 @@ use std::time::SystemTime;
 /// Core action data passed to drivers
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 pub struct MeasurementData {
-    /// Current concentration value in ppm
+    /// Concentration in ppm. Without a measurement it is NaN, written `null` in JSON (`nan` in
+    /// Python): `status` then gives the reason
+    #[schemars(with = "Option<f64>")]
     pub concentration_ppm: f64,
+    /// Whether the values can be used, and otherwise why
+    #[serde(default)]
+    pub status: MeasurementStatus,
     /// Source node ID that generated this data
     pub source_node_id: String,
-    /// Peak amplitude value (0.0-1.0)
+    /// Linear peak amplitude (1.0 = full scale), `null` in JSON without a measurement
+    #[schemars(with = "Option<f32>")]
     pub peak_amplitude: f32,
-    /// Peak frequency in Hz
+    /// Peak frequency in Hz, `null` in JSON without a measurement
+    #[schemars(with = "Option<f32>")]
     pub peak_frequency: f32,
-    /// Timestamp of the measurement
+    /// Instant at which the sound was recorded, not the one of the transmission
     pub timestamp: SystemTime,
     /// Additional metadata for the action
     pub metadata: HashMap<String, Value>,

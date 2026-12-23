@@ -303,7 +303,7 @@ use rust_photoacoustic::processing::computing_nodes::PeakFinderNode;
 
 // Create peak finder with custom configuration
 let peak_finder = PeakFinderNode::new("peak_detector".to_string())
-    .with_detection_threshold(0.1)         // 10% amplitude threshold
+    .with_detection_threshold(0.1)         // 10% of the strongest line of the spectrum
     .with_frequency_range(900.0, 1100.0)   // Focus on 1kHz range
     .with_fft_size(2048)                   // FFT window size
     .with_smoothing_factor(0.7)            // Temporal smoothing
@@ -317,7 +317,9 @@ graph.add_node(Box::new(peak_finder))?;
 ```rust,ignore
 // Builder pattern configuration
 let peak_finder = PeakFinderNode::new("peak_detector".to_string())
-    .with_detection_threshold(0.15)        // Minimum peak amplitude (0.0-1.0)
+    .with_detection_threshold(0.15)        // Relative to the strongest line of the spectrum (0.0-1.0)
+    .with_min_snr(5.0)                     // Minimum ratio between the line and the noise
+    .with_saturation_level(0.8)            // Highest accepted level of the raw microphones
     .with_frequency_range(800.0, 1200.0)   // Analysis frequency range (Hz)
     .with_fft_size(4096)                   // FFT window size (power of 2)
     .with_sample_rate(44100)               // Sample rate adaptation
@@ -328,13 +330,15 @@ let peak_finder = PeakFinderNode::new("peak_detector".to_string())
 - **FFT Spectral Analysis**: Uses `realfft` for efficient real-valued FFT
 - **Hann Windowing**: Reduces spectral leakage for better frequency resolution
 - **Coherence Filtering**: Requires multiple consecutive detections for validation
-- **Adaptive Thresholding**: Configurable amplitude threshold for peak detection
+- **Noise-Relative Detection**: The line must exceed `min_snr` times the median of the surrounding bins
+- **Calibrated Amplitude**: Linear, 1.0 = full scale, independent of the FFT size, interpolated between bins
+- **Input Check**: A saturated or silent microphone gives a result without value
 - **Frequency Range Limiting**: Focus analysis on specific frequency bands
 
 **Input/Output**:
 - **Input**: `AudioFrame`, `SingleChannel`, or `DualChannel` (pass-through)
 - **Output**: Same as input (unchanged)
-- **Shared State**: Publishes `peak_frequency` and `peak_amplitude` to `ComputingSharedData`
+- **Shared State**: Publishes a `PeakResult` (frequency, amplitude, status, instant of the recording) to `ComputingSharedData`
 
 **Accessing Results**:
 ```rust,ignore
@@ -345,10 +349,80 @@ if let Ok(state) = shared_state.read() {
         println!("Detected peak at {} Hz", freq);
     }
     if let Some(amp) = state.peak_amplitude {
-        println!("Peak amplitude: {}", amp);
+        println!("Peak amplitude: {:.1} dB", amplitude_to_db(amp));
+    }
+    // Without a usable measurement the two fields are `None`: the status gives the reason
+    if let Some(result) = state.get_peak_result("peak_detector") {
+        println!("Status: {}", result.status);
     }
 }
 ```
+
+The possible status values are listed in the *Validity of a Measurement* section of the
+[technical documentation](COMPLETE_TECHNICAL_DOCUMENTATION.md#validity-of-a-measurement).
+
+#### LockInNode
+**Purpose**: Measures the signal in phase with the light (synchronous detection). It finds signals far below
+the noise, and it is the only node that can measure zero: without gas the value is close to 0, not absent.
+
+It needs a *reference*: the square wave that the laser driver gives in phase with the light (`MOD_SYNC`),
+recorded by the **same converter** as the microphones. With another sound card, the difference between the
+two clocks (50 ppm is common) destroys the signal in a few seconds.
+
+| Input channel | Content |
+|---|---|
+| 1, 2 | microphones A and B |
+| 3 | reference, attenuated: a few tenths of full scale |
+
+```yaml
+photoacoustic:
+  input_device: "name of the device"
+  input_channels: 3        # opens the device with at least 3 channels, at exactly sampling_rate
+
+processing:
+  default_graph:
+    nodes:
+      - id: "input"
+        node_type: "input"
+        parameters: {}
+      - id: "difference"
+        node_type: "channel_mixer"
+        parameters: { strategy: "subtract" }
+      - id: "lock_in"
+        node_type: "computing_lock_in"
+        parameters:
+          harmonic: 1              # 2 for second harmonic detection
+          reference_channel: 3     # read at the input of the graph, before any mixer
+          averaging_seconds: 5.0
+          phase_degrees: null      # see below
+      - id: "concentration"
+        node_type: "computing_concentration"
+        parameters:
+          computing_peak_finder_id: "lock_in"
+          polynomial_coefficients: [0.0, 100.0, 0.0, 0.0, 0.0]
+          min_amplitude_threshold: 0.0   # otherwise the values around zero are refused
+```
+
+**Setting the phase**:
+
+1. Leave `phase_degrees` at `null` and send a gas that gives a clear signal.
+2. Read `details.phase_degrees` in the answer of `/api/computing`.
+3. Write this value in `phase_degrees`. The node now publishes the part of the signal that is in phase,
+   which is zero on average without gas.
+4. Do it again after a change of microphone, of filter, of harmonic or of modulation frequency.
+
+With `null` the node publishes the modulus. It is never negative, so noise alone gives a small positive
+concentration: do not calibrate the zero in this mode.
+
+**Choosing the average**: the noise decreases with the square root of `averaging_seconds`, and the response
+to a change of the gas slows down as much. `details.noise_amplitude` gives the noise that remains, in the
+same unit as the amplitude.
+
+With a stereo card, record the analog difference of the microphones on channel 1 and the reference on
+channel 2 (`reference_channel: 2`, no mixer). The monitoring of each microphone is then lost.
+
+**Trying it without hardware**: `simulated_source.source_type: "synchronous"` gives an exact signal at
+`photoacoustic.frequency`, independent noise in each microphone and the reference on channel 3.
 
 #### ComputingSharedData Structure
 **Purpose**: Thread-safe shared data structure for communicating analytical results between computing nodes and other processing nodes.
@@ -358,11 +432,15 @@ use rust_photoacoustic::processing::computing_nodes::{ComputingSharedData, Share
 
 // Shared data structure
 pub struct ComputingSharedData {
+    pub peak_results: HashMap<String, PeakResult>,                   // By node, with their status
+    pub concentration_results: HashMap<String, ConcentrationResult>, // By node, with their status
+    pub input_level: Option<InputLevel>,       // Raw microphones, written by the graph
+    // Latest result, `None` when it is not usable
     pub peak_frequency: Option<f32>,           // Detected resonance frequency (Hz)
-    pub peak_amplitude: Option<f32>,           // Normalized peak amplitude (0.0-1.0)
+    pub peak_amplitude: Option<f32>,           // Linear peak amplitude (1.0 = full scale)
     pub concentration_ppm: Option<f32>,        // Calculated gas concentration (ppm)
     pub polynomial_coefficients: [f64; 5],    // 4th-degree polynomial coefficients
-    pub last_update: SystemTime,              // Timestamp for data validation
+    pub last_update: SystemTime,              // Instant of the recording, not of the computation
 }
 
 // Type alias for easy access

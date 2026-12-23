@@ -160,7 +160,8 @@ export function ComputingNodeModal({
   if (
     !nodeData ||
     (nodeData.nodeType !== "computing_concentration" &&
-      nodeData.nodeType !== "computing_peak_finder")
+      nodeData.nodeType !== "computing_peak_finder" &&
+      nodeData.nodeType !== "computing_lock_in")
   ) {
     return null;
   }
@@ -372,11 +373,12 @@ export function ComputingNodeModal({
                                 </span>
                                 <div>
                                   <span className="font-bold text-green-800">
-                                    {peakResult.amplitude?.toFixed(4) ?? "N/A"}
+                                    {peakResult.amplitude_db?.toFixed(1) ?? "N/A"}{" "}
+                                    dB
                                   </span>
                                   <CopyButton
                                     value={
-                                      peakResult.amplitude?.toString() ?? "N/A"
+                                      peakResult.amplitude_db?.toString() ?? "N/A"
                                     }
                                   />
                                 </div>
@@ -547,10 +549,11 @@ export function ComputingNodeModal({
                                       {t("computing-modal-amplitude")}
                                     </p>
                                     <p className="font-bold text-green-800">
-                                      {result.amplitude?.toFixed(4) ?? "N/A"}
+                                      {result.amplitude_db?.toFixed(1) ?? "N/A"}{" "}
+                                      dB
                                       <CopyButton
                                         value={
-                                          result.amplitude.toString() ?? "N/A"
+                                          result.amplitude_db?.toString() ?? "N/A"
                                         }
                                       />
                                     </p>

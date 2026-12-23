@@ -140,6 +140,7 @@ async fn simulate_processing_with_system_monitoring() -> Result<()> {
         let test_frame = AudioFrame {
             channel_a: vec![0.1 * i as f32; 1024],
             channel_b: vec![0.2 * i as f32; 1024],
+            extra_channels: vec![],
             sample_rate: 44100,
             timestamp: i * 1000,
             frame_number: i,

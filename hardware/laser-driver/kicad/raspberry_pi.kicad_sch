@@ -1,0 +1,3175 @@
+(kicad_sch (version 20260306) (generator "laser_driver_build") (generator_version "1.0") (uuid "00000000-0000-2000-0000-000000000782") (paper "A3")
+	(title_block (title "DTL digital laser / TEC driver") (date "2026-12-22") (rev "A (draft)") (company "SCTG Development")
+		(comment 1 "to be assigned") (comment 2 "draft - not for manufacturing"))
+	(lib_symbols
+		(symbol "laser_driver:+12V"
+			(power global)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "#PWR"
+				(at 0 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "+12V"
+				(at 0 3.556 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Power symbol creates a global label with name \"+12V\""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "global power"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "+12V_0_1"
+				(polyline
+					(pts
+						(xy -0.762 1.27)
+						(xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 2.54)
+						(xy 0.762 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 0)
+						(xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "+12V_1_1"
+				(pin power_in line
+					(at 0 0 90)
+					(length 0)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "laser_driver:+5V_PI"
+			(power global)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "#PWR"
+				(at 0 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "+5V_PI"
+				(at 0 3.556 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Power symbol creates a global label with name \"+5V_PI\""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "global power"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "+5V_PI_0_1"
+				(polyline
+					(pts
+						(xy -0.762 1.27)
+						(xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 2.54)
+						(xy 0.762 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 0)
+						(xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "+5V_PI_1_1"
+				(pin power_in line
+					(at 0 0 90)
+					(length 0)
+					(name "+5V_PI"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "laser_driver:C"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0.254)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "C"
+				(at 0.635 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "C"
+				(at 0.635 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" ""
+				(at 0.9652 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Unpolarized capacitor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "cap capacitor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "C_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "C_0_1"
+				(polyline
+					(pts
+						(xy -2.032 0.762)
+						(xy 2.032 0.762)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -2.032 -0.762)
+						(xy 2.032 -0.762)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "C_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 2.794)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 2.794)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "laser_driver:C_Polarized"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0.254)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "C"
+				(at 0.635 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "C_Polarized"
+				(at 0.635 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" ""
+				(at 0.9652 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Polarized capacitor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "cap capacitor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "CP_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "C_Polarized_0_1"
+				(rectangle
+					(start -2.286 0.508)
+					(end 2.286 1.016)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.778 2.286)
+						(xy -0.762 2.286)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.27 2.794)
+						(xy -1.27 1.778)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 2.286 -0.508)
+					(end -2.286 -1.016)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+			)
+			(symbol "C_Polarized_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 2.794)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 2.794)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "laser_driver:D_Schottky"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "D"
+				(at 0 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "D_Schottky"
+				(at 0 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Schottky diode"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "diode Schottky"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "TO-???* *_Diode_* *SingleDiode* D_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "D_Schottky_0_1"
+				(polyline
+					(pts
+						(xy -1.905 0.635)
+						(xy -1.905 1.27)
+						(xy -1.27 1.27)
+						(xy -1.27 -1.27)
+						(xy -0.635 -1.27)
+						(xy -0.635 -0.635)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 1.27)
+						(xy 1.27 -1.27)
+						(xy -1.27 0)
+						(xy 1.27 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 0)
+						(xy -1.27 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "D_Schottky_1_1"
+				(pin passive line
+					(at -3.81 0 0)
+					(length 2.54)
+					(name "K"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 3.81 0 180)
+					(length 2.54)
+					(name "A"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "laser_driver:GND"
+			(power global)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "#PWR"
+				(at 0 -6.35 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "GND"
+				(at 0 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "global power"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "GND_0_1"
+				(polyline
+					(pts
+						(xy 0 0)
+						(xy 0 -1.27)
+						(xy 1.27 -1.27)
+						(xy 0 -2.54)
+						(xy -1.27 -1.27)
+						(xy 0 -1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "GND_1_1"
+				(pin power_in line
+					(at 0 0 270)
+					(length 0)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "laser_driver:L"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "L"
+				(at -1.27 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "L"
+				(at 1.905 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Inductor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "inductor choke coil reactor magnetic"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Choke_* *Coil* Inductor_* L_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "L_0_1"
+				(arc
+					(start 0 2.54)
+					(mid 0.6323 1.905)
+					(end 0 1.27)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 0 1.27)
+					(mid 0.6323 0.635)
+					(end 0 0)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 0 0)
+					(mid 0.6323 -0.635)
+					(end 0 -1.27)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 0 -1.27)
+					(mid 0.6323 -1.905)
+					(end 0 -2.54)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "L_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "laser_driver:NMOS_GSD"
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "Q"
+				(at 5.08 1.905 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "Q_NMOS_GSD"
+				(at 5.08 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" ""
+				(at 5.08 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "N-MOSFET transistor, gate/source/drain"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "transistor NMOS N-MOS N-MOSFET"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "NMOS_GSD_0_1"
+				(polyline
+					(pts
+						(xy 0.254 1.905)
+						(xy 0.254 -1.905)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.254 0)
+						(xy -2.54 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 2.286)
+						(xy 0.762 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 0.508)
+						(xy 0.762 -0.508)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 -1.27)
+						(xy 0.762 -2.286)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 -1.778)
+						(xy 3.302 -1.778)
+						(xy 3.302 1.778)
+						(xy 0.762 1.778)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.016 0)
+						(xy 2.032 0.381)
+						(xy 2.032 -0.381)
+						(xy 1.016 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(circle
+					(center 1.651 0)
+					(radius 2.794)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.54 2.54)
+						(xy 2.54 1.778)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 2.54 1.778)
+					(radius 0.254)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(circle
+					(center 2.54 -1.778)
+					(radius 0.254)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.54 -2.54)
+						(xy 2.54 0)
+						(xy 0.762 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.921 0.381)
+						(xy 3.683 0.381)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 3.302 0.381)
+						(xy 2.921 -0.254)
+						(xy 3.683 -0.254)
+						(xy 3.302 0.381)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "NMOS_GSD_1_1"
+				(pin input line
+					(at -5.08 0 0)
+					(length 2.54)
+					(name "G"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 -5.08 90)
+					(length 2.54)
+					(name "S"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 5.08 270)
+					(length 2.54)
+					(name "D"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "laser_driver:PWR_FLAG"
+			(power global)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "#FLG"
+				(at 0 1.905 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "PWR_FLAG"
+				(at 0 3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Special symbol for telling ERC where power comes from"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "flag power"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "PWR_FLAG_0_0"
+				(pin power_out line
+					(at 0 0 90)
+					(length 0)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "PWR_FLAG_0_1"
+				(polyline
+					(pts
+						(xy 0 0)
+						(xy 0 1.27)
+						(xy -1.016 1.905)
+						(xy 0 2.54)
+						(xy 1.016 1.905)
+						(xy 0 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "laser_driver:R"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "R"
+				(at 2.032 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "R"
+				(at 0 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at -1.778 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Resistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "R res resistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "R_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "R_0_1"
+				(rectangle
+					(start -1.016 -2.54)
+					(end 1.016 2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "R_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "laser_driver:RASPBERRY_PI"
+			(pin_names
+				(offset 0.508)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "J"
+				(at 0 2.54 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "RASPBERRY_PI"
+				(at 0 -2.54 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "Raspberry Pi 40-pin connector: odd pins on the left, even pins on the right"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "RASPBERRY_PI_1_1"
+				(rectangle
+					(start -20.32 50.8)
+					(end 20.32 -50.8)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(pin passive line
+					(at -22.86 48.26 0)
+					(length 2.54)
+					(name "3V3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 22.86 48.26 180)
+					(length 2.54)
+					(name "5V"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -22.86 43.18 0)
+					(length 2.54)
+					(name "GPIO2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 22.86 43.18 180)
+					(length 2.54)
+					(name "5V"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -22.86 38.1 0)
+					(length 2.54)
+					(name "GPIO3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 22.86 38.1 180)
+					(length 2.54)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -22.86 33.02 0)
+					(length 2.54)
+					(name "GPIO4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 22.86 33.02 180)
+					(length 2.54)
+					(name "GPIO14/TXD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -22.86 27.94 0)
+					(length 2.54)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 22.86 27.94 180)
+					(length 2.54)
+					(name "GPIO15/RXD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "10"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -22.86 22.86 0)
+					(length 2.54)
+					(name "GPIO17"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "11"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 22.86 22.86 180)
+					(length 2.54)
+					(name "GPIO18"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "12"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -22.86 17.78 0)
+					(length 2.54)
+					(name "GPIO27"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "13"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 22.86 17.78 180)
+					(length 2.54)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "14"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -22.86 12.7 0)
+					(length 2.54)
+					(name "GPIO22"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "15"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 22.86 12.7 180)
+					(length 2.54)
+					(name "GPIO23"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "16"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -22.86 7.62 0)
+					(length 2.54)
+					(name "3V3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "17"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 22.86 7.62 180)
+					(length 2.54)
+					(name "GPIO24"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "18"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -22.86 2.54 0)
+					(length 2.54)
+					(name "GPIO10"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "19"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 22.86 2.54 180)
+					(length 2.54)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "20"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -22.86 -2.54 0)
+					(length 2.54)
+					(name "GPIO9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "21"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 22.86 -2.54 180)
+					(length 2.54)
+					(name "GPIO25"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "22"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -22.86 -7.62 0)
+					(length 2.54)
+					(name "GPIO11"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "23"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 22.86 -7.62 180)
+					(length 2.54)
+					(name "GPIO8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "24"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -22.86 -12.7 0)
+					(length 2.54)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "25"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 22.86 -12.7 180)
+					(length 2.54)
+					(name "GPIO7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "26"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -22.86 -17.78 0)
+					(length 2.54)
+					(name "ID_SD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "27"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 22.86 -17.78 180)
+					(length 2.54)
+					(name "ID_SC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "28"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -22.86 -22.86 0)
+					(length 2.54)
+					(name "GPIO5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "29"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 22.86 -22.86 180)
+					(length 2.54)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "30"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -22.86 -27.94 0)
+					(length 2.54)
+					(name "GPIO6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "31"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 22.86 -27.94 180)
+					(length 2.54)
+					(name "GPIO12"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "32"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -22.86 -33.02 0)
+					(length 2.54)
+					(name "GPIO13"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "33"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 22.86 -33.02 180)
+					(length 2.54)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "34"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -22.86 -38.1 0)
+					(length 2.54)
+					(name "GPIO19"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "35"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 22.86 -38.1 180)
+					(length 2.54)
+					(name "GPIO16"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "36"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -22.86 -43.18 0)
+					(length 2.54)
+					(name "GPIO26"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "37"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 22.86 -43.18 180)
+					(length 2.54)
+					(name "GPIO20"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "38"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -22.86 -48.26 0)
+					(length 2.54)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "39"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 22.86 -48.26 180)
+					(length 2.54)
+					(name "GPIO21"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "40"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "laser_driver:TPS54531_DDA"
+			(pin_names
+				(offset 0.508)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "U"
+				(at 0 2.54 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "TPS54531_DDA"
+				(at 0 -2.54 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "Buck converter 5 A, 570 kHz, SO-8 with thermal pad"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "TPS54531_DDA_1_1"
+				(rectangle
+					(start -12.7 15.24)
+					(end 12.7 -17.78)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(pin power_in line
+					(at -15.24 10.16 0)
+					(length 2.54)
+					(name "VIN"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -15.24 2.54 0)
+					(length 2.54)
+					(name "EN"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -15.24 -10.16 0)
+					(length 2.54)
+					(name "SS"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 15.24 10.16 180)
+					(length 2.54)
+					(name "BOOT"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 15.24 2.54 180)
+					(length 2.54)
+					(name "PH"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at 15.24 -5.08 180)
+					(length 2.54)
+					(name "VSENSE"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 15.24 -12.7 180)
+					(length 2.54)
+					(name "COMP"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -5.08 -20.32 90)
+					(length 2.54)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 5.08 -20.32 90)
+					(length 2.54)
+					(name "PAD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+	)
+	(junction (at 38.10 60.96) (diameter 0) (color 0 0 0 0) (uuid "00000000-0000-2000-0000-000000000783"))
+	(junction (at 63.50 60.96) (diameter 0) (color 0 0 0 0) (uuid "00000000-0000-2000-0000-000000000784"))
+	(junction (at 77.47 60.96) (diameter 0) (color 0 0 0 0) (uuid "00000000-0000-2000-0000-000000000785"))
+	(junction (at 92.71 60.96) (diameter 0) (color 0 0 0 0) (uuid "00000000-0000-2000-0000-000000000786"))
+	(junction (at 109.22 60.96) (diameter 0) (color 0 0 0 0) (uuid "00000000-0000-2000-0000-000000000787"))
+	(junction (at 127.00 60.96) (diameter 0) (color 0 0 0 0) (uuid "00000000-0000-2000-0000-000000000788"))
+	(junction (at 170.18 68.58) (diameter 0) (color 0 0 0 0) (uuid "00000000-0000-2000-0000-000000000789"))
+	(junction (at 175.26 91.44) (diameter 0) (color 0 0 0 0) (uuid "00000000-0000-2000-0000-00000000078a"))
+	(junction (at 182.88 68.58) (diameter 0) (color 0 0 0 0) (uuid "00000000-0000-2000-0000-00000000078b"))
+	(junction (at 213.36 68.58) (diameter 0) (color 0 0 0 0) (uuid "00000000-0000-2000-0000-00000000078c"))
+	(junction (at 228.60 68.58) (diameter 0) (color 0 0 0 0) (uuid "00000000-0000-2000-0000-00000000078d"))
+	(junction (at 259.08 124.46) (diameter 0) (color 0 0 0 0) (uuid "00000000-0000-2000-0000-00000000078e"))
+	(junction (at 302.26 160.02) (diameter 0) (color 0 0 0 0) (uuid "00000000-0000-2000-0000-00000000078f"))
+	(no_connect (at 205.74 124.46) (uuid "00000000-0000-2000-0000-000000000790"))
+	(no_connect (at 205.74 129.54) (uuid "00000000-0000-2000-0000-000000000791"))
+	(no_connect (at 205.74 134.62) (uuid "00000000-0000-2000-0000-000000000792"))
+	(no_connect (at 205.74 139.70) (uuid "00000000-0000-2000-0000-000000000793"))
+	(no_connect (at 251.46 149.86) (uuid "00000000-0000-2000-0000-000000000794"))
+	(no_connect (at 205.74 154.94) (uuid "00000000-0000-2000-0000-000000000795"))
+	(no_connect (at 205.74 160.02) (uuid "00000000-0000-2000-0000-000000000796"))
+	(no_connect (at 205.74 165.10) (uuid "00000000-0000-2000-0000-000000000797"))
+	(no_connect (at 205.74 170.18) (uuid "00000000-0000-2000-0000-000000000798"))
+	(no_connect (at 205.74 175.26) (uuid "00000000-0000-2000-0000-000000000799"))
+	(no_connect (at 205.74 180.34) (uuid "00000000-0000-2000-0000-00000000079a"))
+	(no_connect (at 251.46 180.34) (uuid "00000000-0000-2000-0000-00000000079b"))
+	(no_connect (at 251.46 185.42) (uuid "00000000-0000-2000-0000-00000000079c"))
+	(no_connect (at 205.74 190.50) (uuid "00000000-0000-2000-0000-00000000079d"))
+	(no_connect (at 251.46 190.50) (uuid "00000000-0000-2000-0000-00000000079e"))
+	(no_connect (at 205.74 195.58) (uuid "00000000-0000-2000-0000-00000000079f"))
+	(no_connect (at 205.74 200.66) (uuid "00000000-0000-2000-0000-0000000007a0"))
+	(no_connect (at 251.46 200.66) (uuid "00000000-0000-2000-0000-0000000007a1"))
+	(no_connect (at 205.74 205.74) (uuid "00000000-0000-2000-0000-0000000007a2"))
+	(no_connect (at 205.74 210.82) (uuid "00000000-0000-2000-0000-0000000007a3"))
+	(no_connect (at 251.46 210.82) (uuid "00000000-0000-2000-0000-0000000007a4"))
+	(no_connect (at 205.74 215.90) (uuid "00000000-0000-2000-0000-0000000007a5"))
+	(no_connect (at 251.46 215.90) (uuid "00000000-0000-2000-0000-0000000007a6"))
+	(no_connect (at 251.46 220.98) (uuid "00000000-0000-2000-0000-0000000007a7"))
+	(wire (pts (xy 38.10 60.96) (xy 49.53 60.96)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007a8"))
+	(wire (pts (xy 38.10 58.42) (xy 38.10 60.96)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007a9"))
+	(wire (pts (xy 251.46 170.18) (xy 254.00 170.18)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007aa"))
+	(wire (pts (xy 203.20 144.78) (xy 205.74 144.78)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007ab"))
+	(wire (pts (xy 251.46 205.74) (xy 254.00 205.74)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007ac"))
+	(wire (pts (xy 251.46 154.94) (xy 254.00 154.94)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007ad"))
+	(wire (pts (xy 251.46 134.62) (xy 254.00 134.62)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007ae"))
+	(wire (pts (xy 203.20 220.98) (xy 205.74 220.98)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007af"))
+	(wire (pts (xy 203.20 185.42) (xy 205.74 185.42)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007b0"))
+	(wire (pts (xy 251.46 195.58) (xy 254.00 195.58)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007b1"))
+	(wire (pts (xy 190.50 107.95) (xy 190.50 110.49)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007b2"))
+	(wire (pts (xy 248.92 83.82) (xy 248.92 86.36)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007b3"))
+	(wire (pts (xy 38.10 68.58) (xy 38.10 71.12)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007b4"))
+	(wire (pts (xy 109.22 68.58) (xy 109.22 71.12)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007b5"))
+	(wire (pts (xy 228.60 76.20) (xy 228.60 78.74)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007b6"))
+	(wire (pts (xy 175.26 99.06) (xy 175.26 101.60)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007b7"))
+	(wire (pts (xy 182.88 76.20) (xy 182.88 78.74)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007b8"))
+	(wire (pts (xy 142.24 91.44) (xy 142.24 93.98)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007b9"))
+	(wire (pts (xy 302.26 167.64) (xy 302.26 170.18)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007ba"))
+	(wire (pts (xy 152.40 91.44) (xy 152.40 93.98)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007bb"))
+	(wire (pts (xy 77.47 68.58) (xy 77.47 71.12)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007bc"))
+	(wire (pts (xy 127.00 76.20) (xy 127.00 78.74)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007bd"))
+	(wire (pts (xy 129.54 96.52) (xy 129.54 99.06)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007be"))
+	(wire (pts (xy 92.71 68.58) (xy 92.71 71.12)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007bf"))
+	(wire (pts (xy 317.50 165.10) (xy 317.50 167.64)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007c0"))
+	(wire (pts (xy 213.36 76.20) (xy 213.36 78.74)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007c1"))
+	(wire (pts (xy 63.50 68.58) (xy 63.50 71.12)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007c2"))
+	(wire (pts (xy 57.15 60.96) (xy 132.08 60.96)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007c3"))
+	(wire (pts (xy 129.54 88.90) (xy 132.08 88.90)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007c4"))
+	(wire (pts (xy 132.08 81.28) (xy 132.08 88.90)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007c5"))
+	(wire (pts (xy 162.56 60.96) (xy 170.18 60.96)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007c6"))
+	(wire (pts (xy 162.56 68.58) (xy 194.31 68.58)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007c7"))
+	(wire (pts (xy 201.93 68.58) (xy 248.92 68.58)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007c8"))
+	(wire (pts (xy 251.46 129.54) (xy 259.08 129.54)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007c9"))
+	(wire (pts (xy 251.46 124.46) (xy 259.08 124.46)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007ca"))
+	(wire (pts (xy 213.36 66.04) (xy 213.36 68.58)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007cb"))
+	(wire (pts (xy 259.08 120.65) (xy 259.08 129.54)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007cc"))
+	(wire (pts (xy 190.50 99.06) (xy 190.50 100.33)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007cd"))
+	(wire (pts (xy 170.18 91.44) (xy 190.50 91.44)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007ce"))
+	(wire (pts (xy 162.56 83.82) (xy 170.18 83.82)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007cf"))
+	(wire (pts (xy 170.18 83.82) (xy 170.18 91.44)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007d0"))
+	(wire (pts (xy 251.46 144.78) (xy 267.97 144.78)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007d1"))
+	(wire (pts (xy 191.77 149.86) (xy 205.74 149.86)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007d2"))
+	(wire (pts (xy 251.46 160.02) (xy 267.97 160.02)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007d3"))
+	(wire (pts (xy 251.46 165.10) (xy 267.97 165.10)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007d4"))
+	(wire (pts (xy 251.46 175.26) (xy 267.97 175.26)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007d5"))
+	(wire (pts (xy 251.46 139.70) (xy 267.97 139.70)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007d6"))
+	(wire (pts (xy 275.59 160.02) (xy 309.88 160.02)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007d7"))
+	(wire (pts (xy 317.50 154.94) (xy 327.66 154.94)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007d8"))
+	(wire (pts (xy 127.00 68.58) (xy 132.08 68.58)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007d9"))
+	(wire (pts (xy 166.37 118.11) (xy 242.57 118.11)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007da"))
+	(wire (pts (xy 162.56 76.20) (xy 166.37 76.20)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007db"))
+	(wire (pts (xy 242.57 76.20) (xy 248.92 76.20)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007dc"))
+	(wire (pts (xy 242.57 76.20) (xy 242.57 118.11)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007dd"))
+	(wire (pts (xy 166.37 76.20) (xy 166.37 118.11)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007de"))
+	(wire (pts (xy 275.59 139.70) (xy 287.02 139.70)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007df"))
+	(wire (pts (xy 275.59 144.78) (xy 287.02 144.78)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007e0"))
+	(wire (pts (xy 275.59 165.10) (xy 287.02 165.10)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007e1"))
+	(wire (pts (xy 275.59 175.26) (xy 287.02 175.26)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007e2"))
+	(wire (pts (xy 172.72 149.86) (xy 184.15 149.86)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-0000000007e3"))
+	(global_label "PI_TXD" (shape output) (at 287.02 139.70 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "00000000-0000-2000-0000-0000000007e4") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 287.02 139.70 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(global_label "PI_RXD" (shape input) (at 287.02 144.78 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "00000000-0000-2000-0000-0000000007e5") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 287.02 144.78 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(global_label "SWDIO" (shape bidirectional) (at 287.02 165.10 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "00000000-0000-2000-0000-0000000007e6") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 287.02 165.10 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(global_label "SWCLK" (shape output) (at 287.02 175.26 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "00000000-0000-2000-0000-0000000007e7") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 287.02 175.26 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(global_label "RUN" (shape output) (at 327.66 154.94 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "00000000-0000-2000-0000-0000000007e8") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 327.66 154.94 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(global_label "MOD_SYNC" (shape input) (at 172.72 149.86 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "00000000-0000-2000-0000-0000000007e9") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 172.72 149.86 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(text "5 V OF THE RASPBERRY PI" (exclude_from_sim yes) (at 20.32 38.10 0) (effects (font (size 2.0 2.0)) (justify left top)) (uuid "00000000-0000-2000-0000-0000000007ea"))
+	(text "RASPBERRY PI" (exclude_from_sim yes) (at 165.10 125.73 0) (effects (font (size 2.0 2.0)) (justify left top)) (uuid "00000000-0000-2000-0000-0000000007eb"))
+	(text "Never plug a USB supply into the Pi while it is on this board" (exclude_from_sim yes) (at 165.10 231.14 0) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "00000000-0000-2000-0000-0000000007ec"))
+	(symbol (lib_id "laser_driver:+12V") (at 38.10 58.42 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-0000000007ed")
+		(property "Reference" "#PWR10001" (at 38.10 58.42 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "+12V" (at 38.10 54.61 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 38.10 58.42 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 38.10 58.42 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "#PWR10001") (unit 1)))))
+	(symbol (lib_id "laser_driver:GND") (at 63.50 71.12 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-0000000007ee")
+		(property "Reference" "#PWR10002" (at 63.50 71.12 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 63.50 74.93 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 63.50 71.12 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 63.50 71.12 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "#PWR10002") (unit 1)))))
+	(symbol (lib_id "laser_driver:GND") (at 77.47 71.12 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-0000000007ef")
+		(property "Reference" "#PWR10003" (at 77.47 71.12 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 77.47 74.93 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 77.47 71.12 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 77.47 71.12 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "#PWR10003") (unit 1)))))
+	(symbol (lib_id "laser_driver:GND") (at 92.71 71.12 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-0000000007f0")
+		(property "Reference" "#PWR10004" (at 92.71 71.12 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 92.71 74.93 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 92.71 71.12 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 92.71 71.12 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "#PWR10004") (unit 1)))))
+	(symbol (lib_id "laser_driver:GND") (at 109.22 71.12 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-0000000007f1")
+		(property "Reference" "#PWR10005" (at 109.22 71.12 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 109.22 74.93 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 109.22 71.12 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 109.22 71.12 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "#PWR10005") (unit 1)))))
+	(symbol (lib_id "laser_driver:+5V_PI") (at 213.36 66.04 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-0000000007f2")
+		(property "Reference" "#PWR10006" (at 213.36 66.04 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "+5V_PI" (at 213.36 62.23 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 213.36 66.04 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 213.36 66.04 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "#PWR10006") (unit 1)))))
+	(symbol (lib_id "laser_driver:+5V_PI") (at 259.08 120.65 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-0000000007f3")
+		(property "Reference" "#PWR10007" (at 259.08 120.65 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "+5V_PI" (at 259.08 116.84 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 259.08 120.65 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 259.08 120.65 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "#PWR10007") (unit 1)))))
+	(symbol (lib_id "laser_driver:GND") (at 254.00 134.62 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-0000000007f4")
+		(property "Reference" "#PWR10008" (at 254.00 134.62 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 257.81 134.62 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 254.00 134.62 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 254.00 134.62 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "#PWR10008") (unit 1)))))
+	(symbol (lib_id "laser_driver:GND") (at 203.20 144.78 270) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-0000000007f5")
+		(property "Reference" "#PWR10009" (at 203.20 144.78 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 199.39 144.78 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 203.20 144.78 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 203.20 144.78 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "#PWR10009") (unit 1)))))
+	(symbol (lib_id "laser_driver:GND") (at 254.00 154.94 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-0000000007f6")
+		(property "Reference" "#PWR10010" (at 254.00 154.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 257.81 154.94 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 254.00 154.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 254.00 154.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "#PWR10010") (unit 1)))))
+	(symbol (lib_id "laser_driver:GND") (at 254.00 170.18 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-0000000007f7")
+		(property "Reference" "#PWR10011" (at 254.00 170.18 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 257.81 170.18 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 254.00 170.18 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 254.00 170.18 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "#PWR10011") (unit 1)))))
+	(symbol (lib_id "laser_driver:GND") (at 203.20 185.42 270) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-0000000007f8")
+		(property "Reference" "#PWR10012" (at 203.20 185.42 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 199.39 185.42 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 203.20 185.42 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 203.20 185.42 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "#PWR10012") (unit 1)))))
+	(symbol (lib_id "laser_driver:GND") (at 254.00 195.58 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-0000000007f9")
+		(property "Reference" "#PWR10013" (at 254.00 195.58 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 257.81 195.58 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 254.00 195.58 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 254.00 195.58 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "#PWR10013") (unit 1)))))
+	(symbol (lib_id "laser_driver:GND") (at 254.00 205.74 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-0000000007fa")
+		(property "Reference" "#PWR10014" (at 254.00 205.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 257.81 205.74 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 254.00 205.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 254.00 205.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "#PWR10014") (unit 1)))))
+	(symbol (lib_id "laser_driver:GND") (at 203.20 220.98 270) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-0000000007fb")
+		(property "Reference" "#PWR10015" (at 203.20 220.98 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 199.39 220.98 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 203.20 220.98 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 203.20 220.98 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "#PWR10015") (unit 1)))))
+	(symbol (lib_id "laser_driver:GND") (at 38.10 71.12 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-0000000007fc")
+		(property "Reference" "#PWR10016" (at 38.10 71.12 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 38.10 74.93 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 38.10 71.12 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 38.10 71.12 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "#PWR10016") (unit 1)))))
+	(symbol (lib_id "laser_driver:GND") (at 127.00 78.74 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-0000000007fd")
+		(property "Reference" "#PWR10017" (at 127.00 78.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 127.00 82.55 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 127.00 78.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 127.00 78.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "#PWR10017") (unit 1)))))
+	(symbol (lib_id "laser_driver:GND") (at 129.54 99.06 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-0000000007fe")
+		(property "Reference" "#PWR10018" (at 129.54 99.06 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 129.54 102.87 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 129.54 99.06 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 129.54 99.06 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "#PWR10018") (unit 1)))))
+	(symbol (lib_id "laser_driver:GND") (at 182.88 78.74 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-0000000007ff")
+		(property "Reference" "#PWR10019" (at 182.88 78.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 182.88 82.55 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 182.88 78.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 182.88 78.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "#PWR10019") (unit 1)))))
+	(symbol (lib_id "laser_driver:GND") (at 213.36 78.74 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-000000000800")
+		(property "Reference" "#PWR10020" (at 213.36 78.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 213.36 82.55 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 213.36 78.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 213.36 78.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "#PWR10020") (unit 1)))))
+	(symbol (lib_id "laser_driver:GND") (at 228.60 78.74 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-000000000801")
+		(property "Reference" "#PWR10021" (at 228.60 78.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 228.60 82.55 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 228.60 78.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 228.60 78.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "#PWR10021") (unit 1)))))
+	(symbol (lib_id "laser_driver:GND") (at 248.92 86.36 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-000000000802")
+		(property "Reference" "#PWR10022" (at 248.92 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 248.92 90.17 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 248.92 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 248.92 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "#PWR10022") (unit 1)))))
+	(symbol (lib_id "laser_driver:GND") (at 302.26 170.18 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-000000000803")
+		(property "Reference" "#PWR10023" (at 302.26 170.18 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 302.26 173.99 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 302.26 170.18 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 302.26 170.18 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "#PWR10023") (unit 1)))))
+	(symbol (lib_id "laser_driver:GND") (at 317.50 167.64 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-000000000804")
+		(property "Reference" "#PWR10024" (at 317.50 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 317.50 171.45 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 317.50 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 317.50 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "#PWR10024") (unit 1)))))
+	(symbol (lib_id "laser_driver:GND") (at 175.26 101.60 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-000000000805")
+		(property "Reference" "#PWR10025" (at 175.26 101.60 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 175.26 105.41 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 175.26 101.60 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 175.26 101.60 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "#PWR10025") (unit 1)))))
+	(symbol (lib_id "laser_driver:GND") (at 190.50 110.49 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-000000000806")
+		(property "Reference" "#PWR10026" (at 190.50 110.49 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 190.50 114.30 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 190.50 110.49 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 190.50 110.49 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "#PWR10026") (unit 1)))))
+	(symbol (lib_id "laser_driver:GND") (at 142.24 93.98 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-000000000807")
+		(property "Reference" "#PWR10027" (at 142.24 93.98 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 142.24 97.79 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 142.24 93.98 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 142.24 93.98 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "#PWR10027") (unit 1)))))
+	(symbol (lib_id "laser_driver:GND") (at 152.40 93.98 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-000000000808")
+		(property "Reference" "#PWR10028" (at 152.40 93.98 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 152.40 97.79 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 152.40 93.98 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 152.40 93.98 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "#PWR10028") (unit 1)))))
+	(symbol (lib_id "laser_driver:PWR_FLAG") (at 213.36 66.04 270) (unit 1) (exclude_from_sim no) (in_bom no) (on_board no) (dnp no) (uuid "00000000-0000-2000-0000-000000000809")
+		(property "Reference" "#FLG1001" (at 213.36 66.04 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "PWR_FLAG" (at 213.36 66.04 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 213.36 66.04 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 213.36 66.04 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "#FLG1001") (unit 1)))))
+	(symbol (lib_id "laser_driver:C") (at 38.10 64.77 0) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-00000000080a")
+		(property "Reference" "C401" (at 41.13 63.77 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "10u 50V" (at 41.13 66.37 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Capacitor_SMD:C_1210_3225Metric" (at 38.10 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 38.10 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Dielectric" "X7R" (at 38.10 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "C401") (unit 1)))))
+	(symbol (lib_id "laser_driver:C") (at 63.50 64.77 0) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-00000000080b")
+		(property "Reference" "C402" (at 66.53 63.77 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "10u 50V" (at 66.53 66.37 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Capacitor_SMD:C_1210_3225Metric" (at 63.50 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 63.50 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Dielectric" "X7R" (at 63.50 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "C402") (unit 1)))))
+	(symbol (lib_id "laser_driver:C") (at 77.47 64.77 0) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-00000000080c")
+		(property "Reference" "C403" (at 80.50 63.77 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "10u 50V" (at 80.50 66.37 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Capacitor_SMD:C_1210_3225Metric" (at 77.47 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 77.47 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Dielectric" "X7R" (at 77.47 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "C403") (unit 1)))))
+	(symbol (lib_id "laser_driver:C_Polarized") (at 92.71 64.77 0) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-00000000080d")
+		(property "Reference" "C404" (at 96.00 62.88 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "100u 35V" (at 96.00 65.48 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Capacitor_SMD:CP_Elec_8x10" (at 92.71 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 92.71 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "EEEFK1V101P" (at 92.71 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "C404") (unit 1)))))
+	(symbol (lib_id "laser_driver:C") (at 109.22 64.77 0) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-00000000080e")
+		(property "Reference" "C405" (at 112.25 63.77 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "100n" (at 112.25 66.37 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric" (at 109.22 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 109.22 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Dielectric" "X7R" (at 109.22 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "C405") (unit 1)))))
+	(symbol (lib_id "laser_driver:C") (at 129.54 92.71 0) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-00000000080f")
+		(property "Reference" "C406" (at 126.51 91.71 0) (effects (font (size 1.27 1.27)) (justify right)))
+		(property "Value" "10n" (at 126.51 94.31 0) (effects (font (size 1.27 1.27)) (justify right)))
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric" (at 129.54 92.71 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 129.54 92.71 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Dielectric" "X7R" (at 129.54 92.71 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "C406") (unit 1)))))
+	(symbol (lib_id "laser_driver:C") (at 170.18 64.77 0) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-000000000810")
+		(property "Reference" "C407" (at 173.21 63.77 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "100n" (at 173.21 66.37 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric" (at 170.18 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 170.18 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Dielectric" "X7R" (at 170.18 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "C407") (unit 1)))))
+	(symbol (lib_id "laser_driver:C") (at 213.36 72.39 0) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-000000000811")
+		(property "Reference" "C408" (at 216.39 71.39 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "47u 10V" (at 216.39 73.99 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Capacitor_SMD:C_1210_3225Metric" (at 213.36 72.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 213.36 72.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Dielectric" "X7R" (at 213.36 72.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "GRM32ER71A476KE15L" (at 213.36 72.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "C408") (unit 1)))))
+	(symbol (lib_id "laser_driver:C") (at 228.60 72.39 0) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-000000000812")
+		(property "Reference" "C409" (at 231.63 71.39 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "47u 10V" (at 231.63 73.99 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Capacitor_SMD:C_1210_3225Metric" (at 228.60 72.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 228.60 72.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Dielectric" "X7R" (at 228.60 72.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "GRM32ER71A476KE15L" (at 228.60 72.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "C409") (unit 1)))))
+	(symbol (lib_id "laser_driver:C") (at 190.50 104.14 0) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-000000000813")
+		(property "Reference" "C410" (at 193.53 103.14 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "2.2n" (at 193.53 105.74 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric" (at 190.50 104.14 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 190.50 104.14 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Dielectric" "X7R" (at 190.50 104.14 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "C410") (unit 1)))))
+	(symbol (lib_id "laser_driver:C") (at 175.26 95.25 0) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-000000000814")
+		(property "Reference" "C411" (at 178.29 94.25 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "22p" (at 178.29 96.85 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric" (at 175.26 95.25 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 175.26 95.25 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Dielectric" "C0G" (at 175.26 95.25 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "C411") (unit 1)))))
+	(symbol (lib_id "laser_driver:D_Schottky") (at 182.88 72.39 270) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-000000000815")
+		(property "Reference" "D401" (at 185.15 71.07 90) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "B540C" (at 185.15 73.67 90) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Diode_SMD:D_SMC" (at 182.88 72.39 90) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 182.88 72.39 90) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "B540C-13-F" (at 182.88 72.39 90) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "D401") (unit 1)))))
+	(symbol (lib_id "laser_driver:RASPBERRY_PI") (at 228.60 172.72 0) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-000000000816")
+		(property "Reference" "J401" (at 208.30 224.52 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "RASPBERRY PI" (at 218.60 224.52 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Connector_PinSocket_2.54mm:PinSocket_2x20_P2.54mm_Vertical" (at 228.60 172.72 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 228.60 172.72 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "J401") (unit 1)))))
+	(symbol (lib_id "laser_driver:L") (at 53.34 60.96 90) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-000000000817")
+		(property "Reference" "L401" (at 53.34 56.73 270) (effects (font (size 1.27 1.27))))
+		(property "Value" "2.2u 4A" (at 53.34 59.13 270) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "laser_driver:L_Bourns_SRP4020TA" (at 53.34 60.96 270) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 53.34 60.96 270) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "SRP4020TA-2R2M" (at 53.34 60.96 270) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "L401") (unit 1)))))
+	(symbol (lib_id "laser_driver:L") (at 198.12 68.58 90) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-000000000818")
+		(property "Reference" "L402" (at 198.12 64.35 270) (effects (font (size 1.27 1.27))))
+		(property "Value" "4.7u 13A" (at 198.12 66.75 270) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "laser_driver:L_Bourns_SRP1265A" (at 198.12 68.58 270) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 198.12 68.58 270) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "SRP1265A-4R7M" (at 198.12 68.58 270) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "L402") (unit 1)))))
+	(symbol (lib_id "laser_driver:NMOS_GSD") (at 314.96 160.02 0) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-000000000819")
+		(property "Reference" "Q401" (at 319.46 158.82 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "AO3400A" (at 319.46 161.22 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23" (at 314.96 160.02 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 314.96 160.02 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "AO3400A" (at 314.96 160.02 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "Q401") (unit 1)))))
+	(symbol (lib_id "laser_driver:R") (at 127.00 64.77 0) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-00000000081a")
+		(property "Reference" "R401" (at 124.98 63.77 0) (effects (font (size 1.27 1.27)) (justify right)))
+		(property "Value" "499k" (at 124.98 66.37 0) (effects (font (size 1.27 1.27)) (justify right)))
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric" (at 127.00 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 127.00 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Tolerance" "1 %" (at 127.00 64.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "R401") (unit 1)))))
+	(symbol (lib_id "laser_driver:R") (at 127.00 72.39 0) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-00000000081b")
+		(property "Reference" "R402" (at 124.98 71.39 0) (effects (font (size 1.27 1.27)) (justify right)))
+		(property "Value" "66.5k" (at 124.98 73.99 0) (effects (font (size 1.27 1.27)) (justify right)))
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric" (at 127.00 72.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 127.00 72.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Tolerance" "1 %" (at 127.00 72.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "R402") (unit 1)))))
+	(symbol (lib_id "laser_driver:R") (at 190.50 95.25 0) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-00000000081c")
+		(property "Reference" "R403" (at 192.52 94.25 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "37.4k" (at 192.52 96.85 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric" (at 190.50 95.25 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 190.50 95.25 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Tolerance" "1 %" (at 190.50 95.25 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "R403") (unit 1)))))
+	(symbol (lib_id "laser_driver:R") (at 248.92 72.39 0) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-00000000081d")
+		(property "Reference" "R405" (at 250.94 71.39 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "10.2k" (at 250.94 73.99 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric" (at 248.92 72.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 248.92 72.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Tolerance" "1 %" (at 248.92 72.39 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "R405") (unit 1)))))
+	(symbol (lib_id "laser_driver:R") (at 248.92 80.01 0) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-00000000081e")
+		(property "Reference" "R406" (at 250.94 79.01 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "1.91k" (at 250.94 81.61 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric" (at 248.92 80.01 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 248.92 80.01 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Tolerance" "1 %" (at 248.92 80.01 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "R406") (unit 1)))))
+	(symbol (lib_id "laser_driver:R") (at 271.78 139.70 90) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-00000000081f")
+		(property "Reference" "R411" (at 271.78 135.08 270) (effects (font (size 1.27 1.27))))
+		(property "Value" "1k" (at 271.78 137.48 270) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric" (at 271.78 139.70 270) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 271.78 139.70 270) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Tolerance" "1 %" (at 271.78 139.70 270) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "R411") (unit 1)))))
+	(symbol (lib_id "laser_driver:R") (at 271.78 144.78 90) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-000000000820")
+		(property "Reference" "R412" (at 271.78 148.00 270) (effects (font (size 1.27 1.27))))
+		(property "Value" "1k" (at 271.78 150.40 270) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric" (at 271.78 144.78 270) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 271.78 144.78 270) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Tolerance" "1 %" (at 271.78 144.78 270) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "R412") (unit 1)))))
+	(symbol (lib_id "laser_driver:R") (at 271.78 160.02 90) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-000000000821")
+		(property "Reference" "R413" (at 271.78 155.40 270) (effects (font (size 1.27 1.27))))
+		(property "Value" "1k" (at 271.78 157.80 270) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric" (at 271.78 160.02 270) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 271.78 160.02 270) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Tolerance" "1 %" (at 271.78 160.02 270) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "R413") (unit 1)))))
+	(symbol (lib_id "laser_driver:R") (at 271.78 165.10 90) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-000000000822")
+		(property "Reference" "R414" (at 271.78 168.32 270) (effects (font (size 1.27 1.27))))
+		(property "Value" "330" (at 271.78 170.72 270) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric" (at 271.78 165.10 270) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 271.78 165.10 270) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Tolerance" "1 %" (at 271.78 165.10 270) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "R414") (unit 1)))))
+	(symbol (lib_id "laser_driver:R") (at 271.78 175.26 90) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-000000000823")
+		(property "Reference" "R415" (at 271.78 178.48 270) (effects (font (size 1.27 1.27))))
+		(property "Value" "330" (at 271.78 180.88 270) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric" (at 271.78 175.26 270) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 271.78 175.26 270) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Tolerance" "1 %" (at 271.78 175.26 270) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "R415") (unit 1)))))
+	(symbol (lib_id "laser_driver:R") (at 187.96 149.86 90) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-000000000824")
+		(property "Reference" "R416" (at 187.96 145.24 270) (effects (font (size 1.27 1.27))))
+		(property "Value" "1k" (at 187.96 147.64 270) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric" (at 187.96 149.86 270) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 187.96 149.86 270) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Tolerance" "1 %" (at 187.96 149.86 270) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "R416") (unit 1)))))
+	(symbol (lib_id "laser_driver:R") (at 302.26 163.83 0) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-000000000825")
+		(property "Reference" "R417" (at 304.28 162.83 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "100k" (at 304.28 165.43 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric" (at 302.26 163.83 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 302.26 163.83 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Tolerance" "1 %" (at 302.26 163.83 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "R417") (unit 1)))))
+	(symbol (lib_id "laser_driver:TPS54531_DDA") (at 147.32 71.12 0) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-000000000826")
+		(property "Reference" "U401" (at 134.62 53.32 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "TPS54531" (at 147.32 53.32 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Package_SO:Texas_HTSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.4x3.1mm_ThermalVias" (at 147.32 71.12 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 147.32 71.12 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "TPS54531DDAR" (at 147.32 71.12 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_driver" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000a" (reference "U401") (unit 1)))))
+	(embedded_fonts no)
+)

@@ -61,6 +61,7 @@ async fn main() -> Result<()> {
             .input_file
             .clone()
             .map(|p| p.to_string_lossy().to_string()),
+        input_channels: None, // Two microphones: the default settings of the device
         frequency: args.frequency,
         sample_rate: 48000, // Default sample rate
         bandwidth: args.bandwidth,

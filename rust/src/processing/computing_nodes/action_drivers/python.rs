@@ -126,6 +126,7 @@
 //! // Process measurement
 //! let measurement = rust_photoacoustic::processing::computing_nodes::action_drivers::MeasurementData {
 //!     concentration_ppm: 42.5,
+//!     status: Default::default(),
 //!     source_node_id: "output_node".to_string(),
 //!     peak_amplitude: 0.8,
 //!     peak_frequency: 1000.0,
@@ -307,6 +308,7 @@ impl Default for PythonDriverConfig {
 /// // Create test measurement
 /// let measurement = MeasurementData {
 ///     concentration_ppm: 123.45,
+///     status: Default::default(),
 ///     source_node_id: "test_node".to_string(),
 ///     peak_amplitude: 0.7,
 ///     peak_frequency: 1500.0,
@@ -883,6 +885,7 @@ impl PythonActionDriver {
     ///
     /// let measurement = MeasurementData {
     ///     concentration_ppm: 50.0,
+    ///     status: Default::default(),
     ///     source_node_id: "output".to_string(),
     ///     peak_amplitude: 0.6,
     ///     peak_frequency: 800.0,
@@ -1114,6 +1117,7 @@ impl ActionDriver for PythonActionDriver {
     ///
     /// let measurement = MeasurementData {
     ///     concentration_ppm: 75.5,
+    ///     status: Default::default(),
     ///     source_node_id: "analyzer".to_string(),
     ///     peak_amplitude: 0.9,
     ///     peak_frequency: 1200.0,
@@ -1617,6 +1621,7 @@ impl ActionDriver for PythonActionDriver {
     /// // Process some measurements (they get added to history automatically)
     /// let measurement1 = MeasurementData {
     ///     concentration_ppm: 100.0,
+    ///     status: Default::default(),
     ///     source_node_id: "history_test".to_string(),
     ///     peak_amplitude: 0.5,
     ///     peak_frequency: 1000.0,

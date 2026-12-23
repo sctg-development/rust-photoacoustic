@@ -54,7 +54,7 @@ async fn test_multi_spectral_analysis_pipeline() -> Result<()> {
         Some(shared_state.clone()),
     )
     .with_peak_finder_source("peak_finder_co2".to_string())
-    .with_polynomial_coefficients([0.0, 25.0, -0.3, 0.0, 0.0]) // CO2 calibration curve for FFT amplitudes
+    .with_polynomial_coefficients([0.0, 100.0, 0.0, 0.0, 0.0]) // ppm at full scale, arbitrary
     .with_spectral_line_id("CO2_4.26um".to_string())
     .with_temperature_compensation(true);
 
@@ -63,7 +63,7 @@ async fn test_multi_spectral_analysis_pipeline() -> Result<()> {
         Some(shared_state.clone()),
     )
     .with_peak_finder_source("peak_finder_ch4".to_string())
-    .with_polynomial_coefficients([5.0, 17.0, -0.25, 0.005, 0.0]) // CH4 calibration curve for FFT amplitudes
+    .with_polynomial_coefficients([0.0, 150.0, 0.0, 0.0, 0.0]) // ppm at full scale, arbitrary
     .with_spectral_line_id("CH4_3.39um".to_string())
     .with_temperature_compensation(true);
 
@@ -72,7 +72,7 @@ async fn test_multi_spectral_analysis_pipeline() -> Result<()> {
         Some(shared_state.clone()),
     )
     .with_peak_finder_source("peak_finder_nh3".to_string())
-    .with_polynomial_coefficients([2.5, 40.0, -0.5, 0.003, 0.0]) // NH3 calibration curve for FFT amplitudes (higher sensitivity)
+    .with_polynomial_coefficients([0.0, 200.0, 0.0, 0.0, 0.0]) // ppm at full scale, arbitrary
     .with_spectral_line_id("NH3_10.4um".to_string())
     .with_temperature_compensation(false);
 
@@ -109,6 +109,7 @@ async fn test_multi_spectral_analysis_pipeline() -> Result<()> {
     let test_audio = ProcessingData::AudioFrame(AudioFrame {
         channel_a: audio_samples_a,
         channel_b: audio_samples_b,
+        extra_channels: vec![],
         sample_rate,
         timestamp: SystemTime::now()
             .duration_since(SystemTime::UNIX_EPOCH)?
@@ -222,7 +223,8 @@ async fn test_multi_spectral_analysis_pipeline() -> Result<()> {
         );
         assert_eq!(co2_result.source_peak_finder_id, "peak_finder_co2");
         assert_eq!(co2_result.spectral_line_id.as_ref().unwrap(), "CO2_4.26um");
-        assert!(co2_result.temperature_compensated);
+        // Asked for in the configuration, but the correction is not written: it must not be claimed
+        assert!(!co2_result.temperature_compensated);
 
         // Check CH4 concentration calculation
         let ch4_result = &state.concentration_results["concentration_ch4"];
@@ -233,7 +235,7 @@ async fn test_multi_spectral_analysis_pipeline() -> Result<()> {
         );
         assert_eq!(ch4_result.source_peak_finder_id, "peak_finder_ch4");
         assert_eq!(ch4_result.spectral_line_id.as_ref().unwrap(), "CH4_3.39um");
-        assert!(ch4_result.temperature_compensated);
+        assert!(!ch4_result.temperature_compensated);
 
         // Check NH3 concentration calculation
         let nh3_result = &state.concentration_results["concentration_nh3"];
@@ -264,6 +266,20 @@ async fn test_multi_spectral_analysis_pipeline() -> Result<()> {
         println!("  CO2: {:.2} ppm", co2_result.concentration_ppm);
         println!("  CH4: {:.2} ppm", ch4_result.concentration_ppm);
         println!("  NH3: {:.2} ppm", nh3_result.concentration_ppm);
+
+        // Each gas is measured on its own line, whatever the strength of the two others
+        for (result, amplitude, ppm_at_full_scale) in [
+            (co2_result, 0.15, 100.0),
+            (ch4_result, 0.08, 150.0),
+            (nh3_result, 0.25, 200.0),
+        ] {
+            let expected = amplitude * ppm_at_full_scale;
+            assert!(
+                (result.concentration_ppm / expected - 1.0).abs() < 0.02,
+                "{} ppm instead of {expected}",
+                result.concentration_ppm
+            );
+        }
 
         // Verify that NH3 has the highest amplitude signal and thus highest concentration
         // since we generated it with the highest amplitude (0.25 vs 0.15 for CO2 and 0.08 for CH4)
@@ -368,6 +384,7 @@ async fn test_multi_instance_error_handling() -> Result<()> {
             frequency: 1000.0,
             amplitude: 0.0015, // Above threshold for sensitive (0.001), would be below default threshold (0.001) for orphan
             concentration_ppm: None,
+            status: Default::default(),
             timestamp: SystemTime::now(),
             coherence_score: 0.5,
             processing_metadata: std::collections::HashMap::new(),

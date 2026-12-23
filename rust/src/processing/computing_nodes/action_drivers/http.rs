@@ -229,6 +229,7 @@ impl ActionDriver for HttpsCallbackActionDriver {
         let payload = json!({
             "type": "display_update",
             "concentration_ppm": data.concentration_ppm,
+            "status": data.status,
             "source_node_id": data.source_node_id,
             "peak_amplitude": data.peak_amplitude,
             "peak_frequency": data.peak_frequency,

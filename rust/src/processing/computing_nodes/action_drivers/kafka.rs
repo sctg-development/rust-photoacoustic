@@ -188,6 +188,7 @@ mod tests {
 
         let data = MeasurementData {
             concentration_ppm: 12.34,
+            status: Default::default(),
             source_node_id: "node-1".to_string(),
             peak_amplitude: 0.5,
             peak_frequency: 1000.0,
@@ -311,6 +312,7 @@ impl ActionDriver for KafkaActionDriver {
         let payload = json!({
             "type": "display_update",
             "concentration_ppm": data.concentration_ppm,
+            "status": data.status,
             "source_node_id": data.source_node_id,
             "peak_amplitude": data.peak_amplitude,
             "peak_frequency": data.peak_frequency,

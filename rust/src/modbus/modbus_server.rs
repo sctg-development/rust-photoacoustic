@@ -26,9 +26,12 @@
 //! | 6 | Signal amplitude, signed (two's complement) | dB | ×100 |
 //!
 //! The status is 2, and the values must not be used, when nothing was measured yet, when the last
-//! measurement is older than [`MAX_AGE`] or when a value is missing. The last values and their
-//! real instant stay readable, for diagnosis. An analyzer that detects no peak at all does not
-//! renew its measurement either: it is reported the same way.
+//! measurement is older than [`MAX_AGE`] or when a value is missing. The analyzer refuses to give a
+//! value when the converter saturates, when a microphone is silent and when no peak stands out of
+//! the noise: the missing values then read 0, at once whatever the publication interval.
+//!
+//! The amplitudes are in dB, full scale being 60 dB. The concentration stops at the upper limit of
+//! the concentration node, and reads 0 for the slightly negative values that are normal without gas.
 //!
 //! ### Holding Registers (Read/Write)
 //!
@@ -69,11 +72,13 @@ use serde_json::json;
 use tokio::sync::RwLock;
 
 use crate::config::Config;
-use crate::processing::computing_nodes::{ComputingSharedData, SharedComputingState};
+use crate::processing::computing_nodes::{
+    amplitude_to_db, is_recent, ComputingSharedData, SharedComputingState, MAX_RESULT_AGE,
+};
 
 /// Age beyond which a measurement is reported as an error. Same limit as
 /// [`ComputingSharedData::has_recent_peak_data`].
-pub const MAX_AGE: Duration = Duration::from_secs(30);
+pub const MAX_AGE: Duration = MAX_RESULT_AGE;
 
 /// Largest value of the averaging register, hence size of the history.
 const MAX_AVERAGING: usize = 100;
@@ -93,9 +98,11 @@ const HOLDING_RANGES: [RangeInclusive<i16>; 4] =
 /// One result of the processing graph.
 #[derive(Debug, Clone, Copy)]
 struct Measurement {
+    /// NaN when the peak finder refused the signal.
     frequency: f32,
+    /// Linear (1.0 = full scale). The average is made on this value, then converted into dB.
     amplitude: f32,
-    /// NaN when no concentration node processes this peak.
+    /// NaN when no concentration node processes this peak, or when it has no value.
     concentration: f32,
     /// Instant of the peak detection.
     at: SystemTime,
@@ -129,15 +136,16 @@ pub struct PhotoacousticModbusServer {
     publication: Mutex<Publication>,
 }
 
-/// Age of a measurement. An instant in the future (clock set back) counts as fresh: the next
-/// measurements will be right, and an alarm for a clock adjustment would be a false one.
-fn is_recent(at: SystemTime) -> bool {
-    at.elapsed().map_or(true, |age| age <= MAX_AGE)
-}
-
 /// Latest peak of the graph with its concentration.
+///
+/// With several peak finders, always the same one while it works: the first in alphabetical order.
+/// They date their results with the same frame, so "the latest" would change at random.
 fn latest_measurement(state: &ComputingSharedData) -> Option<Measurement> {
-    let Some((id, peak)) = state.peak_results.iter().max_by_key(|(_, r)| r.timestamp) else {
+    let Some((id, peak)) = state
+        .peak_results
+        .iter()
+        .max_by_key(|(id, r)| (is_recent(r.timestamp), std::cmp::Reverse(*id)))
+    else {
         // Fields kept for the producers that do not identify their node.
         return Some(Measurement {
             frequency: state.peak_frequency?,
@@ -171,8 +179,14 @@ impl Publication {
     fn ingest(&mut self, m: Measurement) {
         if let Some(last) = self.history.back() {
             if last.at == m.at {
-                return;
+                // Read a first time before the concentration node had finished: complete it.
+                if last.concentration.is_finite() || !m.concentration.is_finite() {
+                    return;
+                }
+                self.history.pop_back();
             }
+        }
+        if let Some(last) = self.history.back() {
             // Values from before an interruption must not be averaged with the new ones.
             let gap = m.at.duration_since(last.at).unwrap_or_default();
             if gap > MAX_AGE {
@@ -186,10 +200,12 @@ impl Publication {
         self.history.push_back(m);
 
         let interval = Duration::from_secs(self.interval_s.into());
-        // A published error is replaced at once, whatever the interval.
-        let due = self
-            .published
-            .is_none_or(|(p, when)| when.elapsed() >= interval || p.concentration.is_nan());
+        // A published error is replaced at once, and an error is published at once, whatever the
+        // interval: with one hour, the last good value would hide a fault for an hour.
+        let due = m.concentration.is_nan()
+            || self
+                .published
+                .is_none_or(|(p, when)| when.elapsed() >= interval || p.concentration.is_nan());
         if due {
             self.published = Some((self.average(m.at), Instant::now()));
         }
@@ -233,10 +249,11 @@ impl Publication {
             m.at.duration_since(UNIX_EPOCH)
                 .unwrap_or_default()
                 .as_secs() as u32;
+        let level = amplitude_to_db(m.amplitude);
         // Float to integer conversions saturate, and turn NaN into 0.
         [
             (m.frequency * 10.0).round() as u16,
-            (m.amplitude * 1000.0).round() as u16,
+            (level * 1000.0).round() as u16,
             (m.concentration * 10.0).round() as u16,
             at as u16,
             (at >> 16) as u16,
@@ -247,7 +264,7 @@ impl Publication {
             },
             // Register 1 shows 0 below 0 dB and stops at 65.5 dB, two usual levels. It is kept as
             // is for the clients already installed.
-            (m.amplitude * 100.0).round() as i16 as u16,
+            (level * 100.0).round() as i16 as u16,
         ]
     }
 }
@@ -256,17 +273,17 @@ impl Publication {
 ///
 /// * 3: the first peak finder;
 /// * 2: the nearest gain node upstream of that peak finder. A gain placed after it (to record or
-///   to stream the signal) would leave the measurement unchanged.
+///   to stream the signal) would leave the measurement unchanged. A lock-in takes the place of the
+///   peak finder in a graph without one.
 fn controlled_node(config: &Config, register: usize) -> Option<usize> {
     let graph = &config.processing.default_graph;
     let position = |id: &str| graph.nodes.iter().position(|n| n.id == id);
-    let peak_finder = graph
-        .nodes
-        .iter()
-        .position(|n| n.node_type == "computing_peak_finder")?;
+    let of_type = |t: &str| graph.nodes.iter().position(|n| n.node_type == t);
     if register == 3 {
-        return Some(peak_finder);
+        // A lock-in has no smoothing: its average is a duration, not a percentage.
+        return of_type("computing_peak_finder");
     }
+    let peak_finder = of_type("computing_peak_finder").or_else(|| of_type("computing_lock_in"))?;
     // Breadth first, against the flow. `seen` also ends the search on a (faulty) cyclic graph.
     let mut seen = vec![peak_finder];
     let mut next = 0;

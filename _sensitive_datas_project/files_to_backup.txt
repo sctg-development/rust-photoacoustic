@@ -3,3 +3,6 @@
 # older archives from the git history.
 .env
 .claude/
+docs/analyse-logiciel-analyseur.md 
+docs/legacy/
+audit-legacy/

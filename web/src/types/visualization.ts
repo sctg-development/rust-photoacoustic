@@ -1,3 +1,5 @@
+import type { MeasurementStatus } from "./computing";
+
 /**
  * Configuration item for visualization output display
  *
@@ -83,17 +85,20 @@ export interface VisualizationConfig {
  * information, and associated metadata.
  */
 export interface MeasurementData {
-  /** Current concentration value in ppm */
-  concentration_ppm: number;
+  /** Concentration in ppm, null without a measurement: never show it as 0 */
+  concentration_ppm: number | null;
+
+  /** Whether the values can be used, and otherwise why */
+  status: MeasurementStatus;
 
   /** Source node ID that generated this data */
   source_node_id: string;
 
-  /** Peak amplitude value (0.0-1.0) */
-  peak_amplitude: number;
+  /** Linear peak amplitude (1.0 = full scale), null without a measurement */
+  peak_amplitude: number | null;
 
-  /** Peak frequency in Hz */
-  peak_frequency: number;
+  /** Peak frequency in Hz, null without a measurement */
+  peak_frequency: number | null;
 
   /** Timestamp of the measurement (Rust SystemTime format) */
   timestamp: {
@@ -178,10 +183,12 @@ export function isMeasurementData(obj: any): obj is MeasurementData {
   return (
     typeof obj === "object" &&
     obj !== null &&
-    typeof obj.concentration_ppm === "number" &&
+    (obj.concentration_ppm === null ||
+      typeof obj.concentration_ppm === "number") &&
+    typeof obj.status === "string" &&
     typeof obj.source_node_id === "string" &&
-    typeof obj.peak_amplitude === "number" &&
-    typeof obj.peak_frequency === "number" &&
+    (obj.peak_amplitude === null || typeof obj.peak_amplitude === "number") &&
+    (obj.peak_frequency === null || typeof obj.peak_frequency === "number") &&
     typeof obj.timestamp === "object" &&
     obj.timestamp !== null &&
     typeof obj.timestamp.secs_since_epoch === "number" &&
@@ -225,12 +232,13 @@ export const defaultVisualizationOutputItem: Omit<
 };
 
 /**
- * Default values for MeasurementData
+ * Default values for MeasurementData: no measurement, and not a concentration of zero
  */
 export const defaultMeasurementData: Omit<MeasurementData, "source_node_id"> = {
-  concentration_ppm: 0,
-  peak_amplitude: 0,
-  peak_frequency: 0,
+  concentration_ppm: null,
+  status: "no_peak",
+  peak_amplitude: null,
+  peak_frequency: null,
   timestamp: {
     secs_since_epoch: Math.floor(Date.now() / 1000),
     nanos_since_epoch: 0,

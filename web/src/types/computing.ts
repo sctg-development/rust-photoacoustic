@@ -3,23 +3,50 @@
 // SCTG Development Non-Commercial License v1.0 (see LICENSE.md for details).
 
 /**
+ * Validity of a measurement
+ *
+ * The values are present only for "valid" and "over_range". In the second case the concentration is
+ * the upper limit of the calibration: the real one is higher.
+ */
+export type MeasurementStatus =
+  | "valid"
+  | "over_range"
+  | "saturated"
+  | "silent_input"
+  | "invalid_samples"
+  | "no_peak"
+  | "signal_too_low"
+  | "calculation_failed"
+  | "no_reference"
+  | "averaging";
+
+/**
  * Peak result data from a computing node
  *
  * Contains frequency, amplitude, and optional concentration data
  * from photoacoustic signal analysis.
  */
 export interface PeakResultResponse {
-  /** Peak frequency in Hz */
-  frequency: number;
+  /** Peak frequency in Hz, null without a measurement */
+  frequency: number | null;
 
-  /** Peak amplitude */
-  amplitude: number;
+  /** Linear peak amplitude (1.0 = full scale), null without a measurement */
+  amplitude: number | null;
+
+  /** Same amplitude in dB (full scale is 60 dB), null without a measurement */
+  amplitude_db: number | null;
 
   /** Calculated gas concentration in parts per million (optional) */
-  concentration_ppm?: number;
+  concentration_ppm?: number | null;
+
+  /** Whether the values can be used, and otherwise why */
+  status: MeasurementStatus;
 
   /** Timestamp when this result was generated */
   timestamp: string; // unix timestamp format
+
+  /** Details given by some nodes, such as phase_degrees and noise_amplitude for a lock-in */
+  details?: Record<string, string>;
 }
 
 /**
@@ -175,10 +202,12 @@ export namespace ComputingTypeGuards {
     return (
       obj &&
       typeof obj === "object" &&
-      typeof obj.frequency === "number" &&
-      typeof obj.amplitude === "number" &&
+      (obj.frequency === null || typeof obj.frequency === "number") &&
+      (obj.amplitude === null || typeof obj.amplitude === "number") &&
+      typeof obj.status === "string" &&
       typeof obj.timestamp === "string" &&
       (obj.concentration_ppm === undefined ||
+        obj.concentration_ppm === null ||
         typeof obj.concentration_ppm === "number")
     );
   }

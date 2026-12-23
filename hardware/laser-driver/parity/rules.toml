@@ -1,0 +1,45 @@
+# Wanted differences between the new laser driver and the original board, and pins that have another number.
+# Each difference needs its reason. See README.md.
+
+[pins]
+# The original library gives number 1 to the anode of a diode, KiCad to the cathode.
+D1 = {1 = 2, 2 = 1}
+D2 = {1 = 2, 2 = 1}
+D3 = {1 = 2, 2 = 1}
+D4 = {1 = 2, 2 = 1}
+D5 = {1 = 2, 2 = 1}
+# The layout file counts the 9 holes of J6; the drawing, the cables and the laser count its 10 positions, 2 being empty.
+J6 = {2 = 3, 3 = 4, 4 = 5, 5 = 6, 6 = 7, 7 = 8, 8 = 9, 9 = 10}
+# Drawn the other way round.  It matters here only, because one of its two pins is moved.
+R63 = {1 = 2, 2 = 1}
+# Another relay: 1 common, 3 closed when fed, 4 closed at rest, 2 and 5 coil.
+RL1 = {1 = 5, 3 = 1, 5 = 3}
+
+[dropped]
+J3 = "connector to the acquisition board: the processor and its ADC are now on this board"
+J5 = "connector to the control board: the processor is now on this board"
+RV1 = "trimmer of the TEC current limit, not fitted on the original board"
+RV2 = "the trimmer that set the laser voltage is replaced by SW1 and R201 to R204"
+
+[moved]
+"J7.3" = "fuse F211 and the input protection U213 between the input connector and +12V"
+"J7.4" = "fuse F211 and the input protection U213 between the input connector and +12V"
+"D5.2" = "stays before U213, to absorb the surges of the cable"
+"Q9.3" = "Q212 in series: the hardware protection can open the laser relays"
+"R63.1" = "the laser key stands between R63 and VREF1: it sets the TEC current limit"
+"JP25.1" = "fed by the new 15 V converter instead of +12V: some QCLs need 12 V across their pins"
+
+[split]
+# 1 source N, 2 gate N, 3 source P, 4 gate P, 5 common drain.
+U7 = {1 = "Q72.3", 2 = "Q72.1", 3 = "Q71.3", 4 = "Q71.1", 5 = "Q71.2 Q72.2", reason = "FDD8424H is no longer made"}
+U8 = {1 = "Q82.3", 2 = "Q82.1", 3 = "Q81.3", 4 = "Q81.1", 5 = "Q81.2 Q82.2", reason = "FDD8424H is no longer made"}
+
+[values]
+R28 = {new = "22k", reason = "longer dead time for the new transistors of the TEC bridge"}
+C28 = {new = "150p", reason = "keeps the frequency of the TEC bridge with the new R28"}
+RL1 = {new = "G5LE-1 DC12", reason = "current equivalent of the G5CLE-1"}
+R137 = {new = "124", reason = "10 mA at any voltage: the minimum load of the LM1084"}
+R136 = {new = "174", reason = "3.0 V with SW1 open: the lowest step, below the 3.5 V used for laser diodes"}
+D5 = {new = "SMBJ22CA", reason = "both directions, and holds a 24 V supply plugged by mistake: U213 now protects the board"}
+D1 = {new = "SMBJ15A", reason = "every QCL works above 10 V; asked by the original bill of materials"}
+FU1 = {new = "2A", reason = "some QCLs need 1.32 A"}

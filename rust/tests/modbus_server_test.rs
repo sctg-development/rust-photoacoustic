@@ -30,7 +30,7 @@ use rust_photoacoustic::config::{
 };
 use rust_photoacoustic::modbus::PhotoacousticModbusServer;
 use rust_photoacoustic::processing::computing_nodes::{
-    ComputingSharedData, ConcentrationResult, PeakResult, SharedComputingState,
+    ComputingSharedData, ConcentrationResult, MeasurementStatus, PeakResult, SharedComputingState,
 };
 use serde_json::json;
 use tokio::sync::RwLock;
@@ -122,19 +122,15 @@ impl Analyzer {
     ///
     /// Most tests do not depend on the level. Those that do must cover negative values: the
     /// microphone signal of a clean cell is far below the reference.
-    async fn measure_level(
-        &self,
-        frequency: f32,
-        amplitude: f32,
-        ppm: Option<f32>,
-        at: SystemTime,
-    ) {
+    async fn measure_level(&self, frequency: f32, level_db: f32, ppm: Option<f32>, at: SystemTime) {
         self.state.write().await.update_peak_result(
             "peak".into(),
             PeakResult {
                 frequency,
-                amplitude,
+                // The graph publishes linear amplitudes, 0 dB being one thousandth of full scale
+                amplitude: 1e-3 * 10f32.powf(level_db / 20.0),
                 concentration_ppm: ppm,
+                status: Default::default(),
                 timestamp: at,
                 coherence_score: 1.0,
                 processing_metadata: Default::default(),
@@ -249,6 +245,40 @@ async fn old_measurement_is_an_error() -> TestResult {
     Ok(())
 }
 
+/// A refused signal is an error at once, even when the next publication is an hour away.
+///
+/// The interval only spaces the good values out. Applied to a fault, it would show the last good
+/// concentration with a normal status while the microphones are dead.
+#[tokio::test]
+async fn a_refused_signal_is_published_without_waiting() -> TestResult {
+    let a = Analyzer::start(true)?;
+    let mut ctx = tcp::connect(a.addr).await?;
+    ctx.write_single_register(0, 3600).await??;
+    let start = SystemTime::now() - Duration::from_secs(5);
+    a.measure(2000.0, Some(10.0), start).await;
+    assert_eq!(ctx.read_input_registers(2, 4).await??[3], 0);
+
+    let fault = PeakResult::without_value(
+        MeasurementStatus::SilentInput,
+        start + Duration::from_secs(1),
+    );
+    a.state
+        .write()
+        .await
+        .update_peak_result("peak".into(), fault);
+    let data = ctx.read_input_registers(0, 7).await??;
+    assert_eq!(
+        (data[0], data[1], data[2], data[5], data[6]),
+        (0, 0, 0, 2, 0)
+    );
+
+    a.measure(2000.0, Some(20.0), start + Duration::from_secs(2))
+        .await;
+    let data = ctx.read_input_registers(2, 4).await??;
+    assert_eq!((data[0], data[3]), (200, 0), "back to normal at once");
+    Ok(())
+}
+
 /// Between a peak and its concentration, the one of the previous frame is used: no false error.
 ///
 /// The peak finder and the concentration node store their results one after the other, about ten
@@ -260,6 +290,7 @@ async fn pending_concentration_is_not_an_error() -> TestResult {
         "ppm".into(),
         ConcentrationResult {
             concentration_ppm: 7.0,
+            status: Default::default(),
             source_peak_finder_id: "peak".into(),
             timestamp: SystemTime::now(),
             spectral_line_id: None,

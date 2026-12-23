@@ -16,8 +16,17 @@
 //! - **Individual polynomial coefficients**: Each node can have its own calibration polynomial
 //! - **Pass-through processing**: Original signal data flows unchanged to next node
 //! - **Shared state updates**: Concentration results are stored in global shared state
-//! - **Temperature compensation**: Optional temperature correction for improved accuracy
+//! - **No value rather than a false one**: when the peak cannot be used, the result carries the
+//!   reason and no concentration. The last value is never kept
+//! - **Temperature compensation**: accepted in the configuration but not written yet. The node says
+//!   so in the log and in its results
 //! - **Multi-spectral analysis**: Support for different spectral lines/harmonics
+//!
+//! # Calibration
+//!
+//! The polynomial applies to the *linear* amplitude (1.0 = full scale), because the photoacoustic
+//! signal is proportional to the concentration. Versions that applied it to decibels gave a value
+//! that hardly depended on the gas: coefficients found with them must be measured again.
 //!
 //! # Configuration
 //!
@@ -36,12 +45,12 @@
 //!
 //! let mut concentration_node = ConcentrationNode::new("concentration_calc".to_string())
 //!     .with_peak_finder_source("primary_peak_finder".to_string())
-//!     .with_polynomial_coefficients([0.0, 0.45, -0.002, 0.0001, 0.0])
-//!     .with_temperature_compensation(true);
+//!     .with_polynomial_coefficients([0.0, 1000.0, 0.0, 0.0, 0.0]);
 //! ```
 
 use crate::processing::computing_nodes::{
-    ComputingSharedData, ConcentrationResult, PeakResult, SharedComputingState,
+    update_state, ComputingSharedData, ConcentrationResult, MeasurementStatus, PeakResult,
+    SharedComputingState,
 };
 use crate::processing::nodes::ProcessingMetadata;
 use crate::processing::{ProcessingData, ProcessingNode};
@@ -67,10 +76,11 @@ pub struct ConcentrationNode {
 
     /// Polynomial coefficients for concentration calculation [a₀, a₁, a₂, a₃, a₄]
     /// Concentration(ppm) = a₀ + a₁*A + a₂*A² + a₃*A³ + a₄*A⁴
-    /// where A is the normalized peak amplitude
+    /// where A is the linear peak amplitude (1.0 = full scale)
     polynomial_coefficients: [f64; 5],
 
-    /// Enable temperature compensation for improved accuracy
+    /// Temperature compensation requested by the configuration. It is not written yet: the value is
+    /// kept only to warn the user
     temperature_compensation: bool,
 
     /// Optional identifier for the spectral line being analyzed
@@ -79,7 +89,7 @@ pub struct ConcentrationNode {
     /// Minimum amplitude threshold for valid concentration calculation
     min_amplitude_threshold: f32,
 
-    /// Maximum concentration limit for safety/validation
+    /// Upper limit of the calibrated range. Above it the polynomial is an extrapolation
     max_concentration_ppm: f32,
 
     /// Shared state for communicating results to other nodes
@@ -184,7 +194,10 @@ impl ConcentrationNode {
         self
     }
 
-    /// Enable or disable temperature compensation
+    /// Request temperature compensation
+    ///
+    /// The correction does not exist yet: the node only logs a warning, and its results keep
+    /// `temperature_compensated` at false.
     ///
     /// # Arguments
     ///
@@ -194,7 +207,7 @@ impl ConcentrationNode {
     ///
     /// Self for method chaining
     pub fn with_temperature_compensation(mut self, enabled: bool) -> Self {
-        self.temperature_compensation = enabled;
+        self.set_temperature_compensation(enabled);
         self
     }
 
@@ -240,6 +253,18 @@ impl ConcentrationNode {
         self
     }
 
+    /// Store the request for temperature compensation and warn that it has no effect
+    fn set_temperature_compensation(&mut self, enabled: bool) {
+        self.temperature_compensation = enabled;
+        if enabled {
+            warn!(
+                "Concentration node '{}': temperature compensation is not available yet, \
+                 concentrations are published without it",
+                self.id
+            );
+        }
+    }
+
     /// Get the shared computing state
     ///
     /// # Returns
@@ -249,99 +274,112 @@ impl ConcentrationNode {
         &self.shared_state
     }
 
-    /// Calculate concentration from amplitude using polynomial coefficients
+    /// Calculate concentration from a peak using the polynomial coefficients
     ///
     /// Uses the configured polynomial: C(ppm) = a₀ + a₁*A + a₂*A² + a₃*A³ + a₄*A⁴
-    /// where A is the normalized peak amplitude and C is the concentration in ppm.
+    /// where A is the linear peak amplitude and C is the concentration in ppm.
     ///
     /// # Arguments
     ///
-    /// * `amplitude` - Normalized peak amplitude (typically 0.0 to 1.0)
+    /// * `peak` - Peak to convert; its own fault is passed on
     ///
     /// # Returns
     ///
-    /// Calculated concentration in ppm, clamped to [0.0, max_concentration_ppm]
-    fn calculate_concentration(&self, amplitude: f32) -> f64 {
-        if amplitude < self.min_amplitude_threshold {
-            return 0.0;
+    /// The concentration and its status. The concentration is NaN when the status is not usable. It
+    /// may be slightly negative near zero: replacing these values by zero would bias every average
+    /// and hide an offset of the calibration.
+    fn calculate_concentration(&self, peak: &PeakResult) -> (f64, MeasurementStatus) {
+        if !peak.status.is_usable() {
+            return (f64::NAN, peak.status);
+        }
+        // The modulus: around zero a lock-in gives negative values, which are good measurements. Set the
+        // threshold to 0 to publish them.
+        if peak.amplitude.abs() < self.min_amplitude_threshold {
+            return (f64::NAN, MeasurementStatus::SignalTooLow);
         }
 
-        let a = amplitude as f64;
-        let [a0, a1, a2, a3, a4] = self.polynomial_coefficients;
+        let a = f64::from(peak.amplitude);
+        let concentration = self
+            .polynomial_coefficients
+            .iter()
+            .rev()
+            .fold(0.0, |sum, coefficient| sum * a + coefficient);
 
-        let concentration = a0 + a1 * a + a2 * a * a + a3 * a * a * a + a4 * a * a * a * a;
-
-        // Clamp to valid range
-        concentration
-            .max(0.0)
-            .min(self.max_concentration_ppm as f64)
+        let max = f64::from(self.max_concentration_ppm);
+        if !concentration.is_finite() {
+            // A coefficient or the amplitude is wrong. `max` and `min` would turn NaN into a limit
+            // of the range, thus into a credible value.
+            (f64::NAN, MeasurementStatus::CalculationFailed)
+        } else if concentration > max {
+            (max, MeasurementStatus::OverRange)
+        } else {
+            (concentration, MeasurementStatus::Valid)
+        }
     }
 
-    /// Update the concentration result in the shared state
+    /// Publish the concentration calculated from a peak
     ///
     /// This method stores the concentration result under this node's ID in the shared state
     /// and maintains the legacy fields for backward compatibility.
     ///
     /// # Arguments
     ///
-    /// * `source_peak_result` - The source peak result used for calculation
-    /// * `concentration` - Calculated concentration in ppm
-    fn update_shared_state(&mut self, source_peak_result: &PeakResult, concentration: f64) {
+    /// * `peak` - The source peak result used for calculation; its date becomes the one of the
+    ///   concentration, so that a peak read twice does not look new
+    fn publish_concentration(&mut self, peak: &PeakResult) {
+        let (concentration, status) = self.calculate_concentration(peak);
         if self.processing_count % 100 == 0 {
             info!(
-                "Concentration node '{}': Calculated {:.2} ppm = {:.2e} + {:.2e}xA + {:.2e}xA² + {:.2e}xA³ + {:.2e}xA⁴ from amplitude {:.4}dB (source: {})",
+                "Concentration node '{}': {:.2} ppm ({}) from amplitude {:.3e} with coefficients {:?} (source: {})",
                 self.id,
                 concentration,
-                self.polynomial_coefficients[0],
-                self.polynomial_coefficients[1],
-                self.polynomial_coefficients[2],
-                self.polynomial_coefficients[3],
-                self.polynomial_coefficients[4],
-                source_peak_result.amplitude,
+                status,
+                peak.amplitude,
+                self.polynomial_coefficients,
                 self.computing_peak_finder_id.as_deref().unwrap_or("latest")
             );
         }
 
-        match self.shared_state.try_write() {
-            Ok(mut state) => {
-                // Create concentration result
-                let concentration_result = ConcentrationResult {
-                    concentration_ppm: concentration,
-                    source_peak_finder_id: self
-                        .computing_peak_finder_id
-                        .as_deref()
-                        .unwrap_or("legacy")
-                        .to_string(),
-                    spectral_line_id: self.spectral_line_id.clone(),
-                    polynomial_coefficients: self.polynomial_coefficients,
-                    source_amplitude: source_peak_result.amplitude,
-                    source_frequency: source_peak_result.frequency,
-                    temperature_compensated: self.temperature_compensation,
-                    timestamp: SystemTime::now(),
-                    processing_metadata: std::collections::HashMap::new(),
-                };
-
-                // Store concentration result under this node's ID
-                state.update_concentration_result(self.id.clone(), concentration_result);
-
-                // Update the source PeakResult with the calculated concentration
-                if let Some(source_id) = &self.computing_peak_finder_id {
-                    if let Some(mut peak_result) = state.get_peak_result(source_id).cloned() {
-                        peak_result.concentration_ppm = Some(concentration as f32);
-                        state.update_peak_result(source_id.clone(), peak_result);
-                    }
-                }
+        let result = ConcentrationResult {
+            concentration_ppm: concentration,
+            status,
+            source_peak_finder_id: self
+                .computing_peak_finder_id
+                .as_deref()
+                .unwrap_or("legacy")
+                .to_string(),
+            spectral_line_id: self.spectral_line_id.clone(),
+            polynomial_coefficients: self.polynomial_coefficients,
+            source_amplitude: peak.amplitude,
+            source_frequency: peak.frequency,
+            // The correction is not written: claiming it would make the result look better than it is
+            temperature_compensated: false,
+            timestamp: peak.timestamp,
+            processing_metadata: std::collections::HashMap::new(),
+        };
+        let written = update_state(&self.shared_state, |state| {
+            // Clients that only know the peaks read the concentration there.
+            if let Some(source) = self
+                .computing_peak_finder_id
+                .as_ref()
+                .and_then(|id| state.peak_results.get_mut(id))
+            {
+                source.concentration_ppm = status.is_usable().then_some(concentration as f32);
             }
-            Err(_) => {
-                warn!(
-                    "Concentration node '{}': Failed to acquire write lock for shared state - concentration={:.2} ppm",
-                    self.id, concentration
-                );
-            }
+            state.update_concentration_result(self.id.clone(), result);
+        });
+        if written.is_none() {
+            warn!(
+                "Concentration node '{}': shared state busy, result lost ({})",
+                self.id, status
+            );
+            return;
         }
 
-        self.last_calculation_time = Some(SystemTime::now());
-        self.calculation_count += 1;
+        if status.is_usable() {
+            self.last_calculation_time = Some(SystemTime::now());
+            self.calculation_count += 1;
+        }
     }
 
     /// Get processing statistics
@@ -371,67 +409,37 @@ impl ProcessingNode for ConcentrationNode {
     fn process(&mut self, input: ProcessingData) -> Result<ProcessingData> {
         self.processing_count += 1;
 
-        // Try to get peak data from the shared state
-        let peak_result = match self.shared_state.try_read() {
-            Ok(state) => {
-                if let Some(source_id) = &self.computing_peak_finder_id {
-                    // Get data from specific PeakFinderNode
-                    state.get_peak_result(source_id).cloned()
-                } else {
-                    // Get most recent peak data or fall back to legacy data
-                    if let Some(latest) = state.get_latest_peak_result() {
-                        Some(latest.clone())
-                    } else if let (Some(freq), Some(amp)) =
-                        (state.peak_frequency, state.peak_amplitude)
-                    {
-                        // Create a PeakResult from legacy data for backward compatibility
-                        Some(PeakResult {
-                            frequency: freq,
-                            amplitude: amp,
-                            concentration_ppm: None,
-                            timestamp: state.last_update,
-                            coherence_score: 1.0, // Default for legacy data
-                            processing_metadata: std::collections::HashMap::new(),
-                        })
-                    } else {
-                        None
-                    }
-                }
+        let peak = update_state(&self.shared_state, |state| {
+            if let Some(source_id) = &self.computing_peak_finder_id {
+                // Get data from specific PeakFinderNode
+                return state.get_peak_result(source_id).cloned();
             }
-            Err(_) => {
-                if self.processing_count % 1000 == 0 {
-                    warn!(
-                        "Concentration node '{}': Failed to read shared state",
-                        self.id
-                    );
-                }
-                None
-            }
-        };
+            // Get most recent peak data or fall back to legacy data
+            state.get_latest_peak_result().cloned().or_else(|| {
+                Some(PeakResult {
+                    frequency: state.peak_frequency?,
+                    amplitude: state.peak_amplitude?,
+                    concentration_ppm: None,
+                    status: MeasurementStatus::Valid,
+                    timestamp: state.last_update,
+                    coherence_score: 1.0, // Default for legacy data
+                    processing_metadata: std::collections::HashMap::new(),
+                })
+            })
+        });
 
-        // Calculate concentration if peak data is available
-        if let Some(peak_data) = peak_result {
-            if peak_data.amplitude >= self.min_amplitude_threshold {
-                let concentration = self.calculate_concentration(peak_data.amplitude);
-                self.update_shared_state(&peak_data, concentration);
-            } else {
-                // Amplitude too low for reliable calculation
-                if self.processing_count % 1000 == 0 {
-                    debug!(
-                        "Concentration node '{}': Amplitude {:.4} below threshold {:.4}",
-                        self.id, peak_data.amplitude, self.min_amplitude_threshold
-                    );
-                }
-            }
-        } else {
-            // No peak data available
-            if self.processing_count % 1000 == 0 {
-                debug!(
-                    "Concentration node '{}': No peak data available from source '{}'",
-                    self.id,
-                    self.computing_peak_finder_id.as_deref().unwrap_or("latest")
-                );
-            }
+        match peak {
+            Some(Some(peak)) => self.publish_concentration(&peak),
+            // Normal while the first FFT window fills up: there is no old value to invalidate.
+            Some(None) => debug!(
+                "Concentration node '{}': no peak data yet from source '{}'",
+                self.id,
+                self.computing_peak_finder_id.as_deref().unwrap_or("latest")
+            ),
+            None => warn!(
+                "Concentration node '{}': shared state busy, frame ignored",
+                self.id
+            ),
         }
 
         // Pass input data through unchanged
@@ -489,9 +497,13 @@ impl ProcessingNode for ConcentrationNode {
 
     /// Clone the node for graph reconfiguration
     fn clone_node(&self) -> Box<dyn ProcessingNode> {
-        let mut cloned = ConcentrationNode::new(self.id.clone())
-            .with_polynomial_coefficients(self.polynomial_coefficients)
-            .with_temperature_compensation(self.temperature_compensation);
+        // The clone replaces this node in the graph: it must use the same shared state.
+        let mut cloned = ConcentrationNode::new_with_shared_state(
+            self.id.clone(),
+            Some(Arc::clone(&self.shared_state)),
+        )
+        .with_polynomial_coefficients(self.polynomial_coefficients);
+        cloned.temperature_compensation = self.temperature_compensation;
 
         if let Some(peak_finder_id) = &self.computing_peak_finder_id {
             cloned = cloned.with_peak_finder_source(peak_finder_id.clone());
@@ -558,7 +570,7 @@ impl ProcessingNode for ConcentrationNode {
         if let Some(temp_comp) = parameters.get("temperature_compensation") {
             if let Some(enabled) = temp_comp.as_bool() {
                 if enabled != self.temperature_compensation {
-                    self.temperature_compensation = enabled;
+                    self.set_temperature_compensation(enabled);
                     updated = true;
                     info!(
                         "Concentration node '{}': Temperature compensation set to {}",

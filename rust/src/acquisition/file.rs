@@ -2,10 +2,18 @@
 // This file is part of the rust-photoacoustic project and is licensed under the
 // SCTG Development Non-Commercial License v1.0 (see LICENSE.md for details).
 
-//! Audio acquisition module
+//! Replay of a recording as if it came from the microphones.
 //!
-//! This module handles the acquisition of audio data from files.
+//! It serves to analyse a recording made on an instrument, and to test the graph with a signal that
+//! never changes. The file must therefore be replayed exactly or be refused: a sample format read
+//! wrongly would give a believable but false concentration.
+//!
+//! | Channel | Content |
+//! |---|---|
+//! | 1, 2 | microphones A and B |
+//! | 3 and more | optional, for example the reference of the lock-in; only given by `start_streaming` |
 
+use crate::acquisition::stream::split_channels;
 use crate::acquisition::{AudioFrame, RealTimeAudioSource, SharedAudioStream};
 
 use super::AudioSource;
@@ -24,9 +32,12 @@ use std::time::{Duration, Instant};
 
 /// Audio source that reads from a WAV file using hound
 pub struct FileSource {
+    /// Open file, used by `read_frame` only: the streaming task opens its own
     reader: WavReader<BufReader<File>>,
+    /// Format written in the header of the file
     spec: WavSpec,
     frame_size: usize,
+    /// Samples given so far, both microphones together, for the log
     samples_read: usize,
     // Timing control for real-time simulation
     last_frame_time: Option<Instant>,
@@ -34,12 +45,20 @@ pub struct FileSource {
     real_time_mode: bool,
     // Real-time streaming support
     streaming: Arc<AtomicBool>,
+    /// Task that publishes the frames; `None` while nothing is streamed
     stream_handle: Option<tokio::task::JoinHandle<()>>,
+    /// Kept because the streaming task opens the file again
     input_file: String,
 }
 
 #[async_trait]
 impl RealTimeAudioSource for FileSource {
+    /// Publish the frames of the file on `stream`, at the speed of the recording
+    ///
+    /// The file is read from its beginning, whatever `read_frame` has already given. The stream ends
+    /// with the file: it does not loop, because the jump would look like a change of the gas.
+    ///
+    /// A second call while the stream runs does nothing.
     async fn start_streaming(&mut self, stream: Arc<SharedAudioStream>) -> Result<()> {
         if self.streaming.load(Ordering::Relaxed) {
             return Ok(());
@@ -47,12 +66,15 @@ impl RealTimeAudioSource for FileSource {
 
         self.streaming.store(true, Ordering::Relaxed);
 
+        // The task outlives this call: it needs its own copies, `self` cannot move into it.
         let frame_size = self.frame_size;
         let frame_duration = self.frame_duration;
         let streaming = self.streaming.clone();
         let input_file = self.input_file.clone();
 
         let handle = tokio::spawn(async move {
+            // An error here can only be logged: the caller has already received `Ok`. The path and the
+            // format were checked by `new`, so only a file removed since then arrives here.
             // Reopen the file in the async context
             let file = match File::open(&input_file) {
                 Ok(f) => f,
@@ -76,6 +98,8 @@ impl RealTimeAudioSource for FileSource {
             let mut last_frame_time = Instant::now();
 
             while streaming.load(Ordering::Relaxed) {
+                // The graph averages over seconds: a file given at full speed would fill the queues
+                // and lose frames, and the ages of the results would mean nothing.
                 // Real-time timing simulation
                 let now = Instant::now();
                 let elapsed = now.duration_since(last_frame_time);
@@ -86,23 +110,24 @@ impl RealTimeAudioSource for FileSource {
                 last_frame_time = Instant::now();
 
                 // Read frame from file
-                let (channel_a, channel_b) =
-                    match Self::read_frame_from_reader(&mut reader, &spec, frame_size) {
-                        Ok((a, b)) if !a.is_empty() => (a, b),
-                        Ok(_) => {
-                            info!("Reached end of WAV file, stopping stream");
-                            break;
-                        }
-                        Err(e) => {
-                            error!("Error reading WAV frame: {}", e);
-                            break;
-                        }
-                    };
+                let channels = match Self::read_frame_from_reader(&mut reader, &spec, frame_size) {
+                    Ok(channels) if !channels[0].is_empty() => channels,
+                    Ok(_) => {
+                        info!("Reached end of WAV file, stopping stream");
+                        break;
+                    }
+                    Err(e) => {
+                        error!("Error reading WAV frame: {}", e);
+                        break;
+                    }
+                };
 
+                // Numbered from 1; a gap in the numbers tells a subscriber that it has lost a frame.
                 frame_number += 1;
                 let audio_frame =
-                    AudioFrame::new(channel_a, channel_b, spec.sample_rate, frame_number);
+                    AudioFrame::from_channels(channels, spec.sample_rate, frame_number);
 
+                // Without subscriber `publish` succeeds: an error means that the stream is closed.
                 if let Err(e) = stream.publish(audio_frame).await {
                     error!("Failed to publish file frame: {}", e);
                     break;
@@ -114,9 +139,13 @@ impl RealTimeAudioSource for FileSource {
         Ok(())
     }
 
+    /// Stop the stream at once, in the middle of the file if needed
+    ///
+    /// The next `start_streaming` begins the file again.
     async fn stop_streaming(&mut self) -> Result<()> {
         self.streaming.store(false, Ordering::Relaxed);
 
+        // The flag alone would let the task finish its sleep: `abort` frees the file now.
         if let Some(handle) = self.stream_handle.take() {
             handle.abort();
         }
@@ -134,6 +163,20 @@ impl RealTimeAudioSource for FileSource {
 }
 
 impl FileSource {
+    /// Open the WAV file `config.input_file`
+    ///
+    /// Everything that would prevent a faithful replay is refused here, with a clear message, rather
+    /// than during the measurement.
+    ///
+    /// # Arguments
+    ///
+    /// * `config` - only `input_file` and `frame_size` are used. The sample rate is the one of the
+    ///   file: it cannot be chosen.
+    ///
+    /// # Errors
+    ///
+    /// When the file is missing, is not a WAV file, has less than two channels, or has a sample format
+    /// other than 16, 24 or 32-bit integer and 32-bit float.
     /// Create a new FileSource for the given WAV file
     pub fn new(config: crate::config::PhotoacousticConfig) -> Result<Self> {
         // Validate that the input file is provided
@@ -150,25 +193,24 @@ impl FileSource {
         let reader = WavReader::new(buf_reader)?;
         let spec = reader.spec();
 
-        // Validate that the file is stereo
-        if spec.channels != 2 {
+        // Two microphones, then the optional channels of a multitrack recorder (reference of the
+        // lock-in for instance). A mono file has lost a microphone: it cannot be replayed.
+        if spec.channels < 2 {
             return Err(anyhow!(
-                "WAV file must be stereo (2 channels), got {} channels",
+                "WAV file must have at least 2 channels, got {}",
                 spec.channels
             ));
         }
 
-        // The frame reader only decodes 16-bit integer and 32-bit float samples. Any other
-        // depth (e.g. 24-bit PCM) would make every read fail, which the reader reports as an
-        // empty frame, i.e. a silent "end of file" with no data. Refuse it up front instead.
+        // Refused up front: an unknown depth would make every read fail, and look like an empty file.
         let supported = match spec.sample_format {
-            hound::SampleFormat::Int => spec.bits_per_sample == 16,
+            hound::SampleFormat::Int => matches!(spec.bits_per_sample, 16 | 24 | 32),
             hound::SampleFormat::Float => spec.bits_per_sample == 32,
         };
         if !supported {
             return Err(anyhow!(
                 "Unsupported WAV format: {:?} with {} bits per sample \
-                 (supported: 16-bit integer or 32-bit float)",
+                 (supported: 16, 24 or 32-bit integer, 32-bit float)",
                 spec.sample_format,
                 spec.bits_per_sample
             ));
@@ -206,6 +248,10 @@ impl FileSource {
         })
     }
 
+    /// Choose the speed of `read_frame`: the one of the recording, or as fast as possible
+    ///
+    /// The fast mode is for the tests and for the analysis of old recordings. It has no effect on
+    /// `start_streaming`.
     /// Enable or disable real-time simulation
     pub fn set_real_time_mode(&mut self, enabled: bool) {
         self.real_time_mode = enabled;
@@ -214,66 +260,53 @@ impl FileSource {
         }
     }
 
-    // Helper method to read frame from reader (moved from read_frame)
+    /// Read the next frame of the file, one vector per channel
+    ///
+    /// # Returns
+    ///
+    /// Empty vectors at the end of the file. The last frame may be shorter than `frame_size`.
+    ///
+    /// # Errors
+    ///
+    /// When the file is damaged or truncated in the middle of a sample.
     fn read_frame_from_reader(
         reader: &mut WavReader<BufReader<File>>,
         spec: &WavSpec,
         frame_size: usize,
-    ) -> Result<(Vec<f32>, Vec<f32>)> {
-        let mut channel_a = Vec::with_capacity(frame_size);
-        let mut channel_b = Vec::with_capacity(frame_size);
-
-        match spec.sample_format {
+    ) -> Result<Vec<Vec<f32>>> {
+        let channels = usize::from(spec.channels);
+        let count = frame_size * channels;
+        // Full scale is always 1.0, so that a threshold has the same meaning for every format.
+        let samples: Vec<f32> = match spec.sample_format {
             hound::SampleFormat::Int => {
-                let samples: Result<Vec<i16>, _> =
-                    reader.samples::<i16>().take(frame_size * 2).collect();
-
-                match samples {
-                    Ok(sample_vec) => {
-                        if sample_vec.is_empty() {
-                            return Ok((Vec::new(), Vec::new()));
-                        }
-
-                        for chunk in sample_vec.chunks_exact(2) {
-                            let left = chunk[0] as f32 / i16::MAX as f32;
-                            let right = chunk[1] as f32 / i16::MAX as f32;
-                            channel_a.push(left);
-                            channel_b.push(right);
-                        }
-                    }
-                    Err(_) => return Ok((Vec::new(), Vec::new())),
-                }
+                // hound gives every integer depth as i32, without changing its scale.
+                let full_scale = 2_f64.powi(i32::from(spec.bits_per_sample) - 1);
+                reader
+                    .samples::<i32>()
+                    .take(count)
+                    .map(|x| x.map(|x| (f64::from(x) / full_scale) as f32))
+                    .collect::<Result<_, _>>()?
             }
-            hound::SampleFormat::Float => {
-                let samples: Result<Vec<f32>, _> =
-                    reader.samples::<f32>().take(frame_size * 2).collect();
-
-                match samples {
-                    Ok(sample_vec) => {
-                        if sample_vec.is_empty() {
-                            return Ok((Vec::new(), Vec::new()));
-                        }
-
-                        for chunk in sample_vec.chunks_exact(2) {
-                            channel_a.push(chunk[0]);
-                            channel_b.push(chunk[1]);
-                        }
-                    }
-                    Err(_) => return Ok((Vec::new(), Vec::new())),
-                }
-            }
-        }
-
-        Ok((channel_a, channel_b))
+            hound::SampleFormat::Float => reader
+                .samples::<f32>()
+                .take(count)
+                .collect::<Result<_, _>>()?,
+        };
+        Ok(split_channels(&samples, channels))
     }
 }
 
 impl AudioSource for FileSource {
+    /// Give the next frame of both microphones, empty at the end of the file
+    ///
+    /// In real-time mode this blocks the thread until the frame is due. Never call it from an async
+    /// task: use `start_streaming` there.
     fn read_frame(&mut self) -> Result<(Vec<f32>, Vec<f32>)> {
         // Real-time timing simulation
         if self.real_time_mode {
             let now = Instant::now();
 
+            // The first frame is given at once: there is nothing to wait for.
             if let Some(last_time) = self.last_frame_time {
                 let elapsed = now.duration_since(last_time);
                 if elapsed < self.frame_duration {
@@ -289,78 +322,19 @@ impl AudioSource for FileSource {
             self.last_frame_time = Some(Instant::now());
         }
 
-        let mut channel_a = Vec::with_capacity(self.frame_size);
-        let mut channel_b = Vec::with_capacity(self.frame_size);
-
-        // Read frame_size samples for each channel (interleaved stereo)
-        match self.spec.sample_format {
-            hound::SampleFormat::Int => {
-                // Read as i16 and convert to f32
-                let samples: Result<Vec<i16>, _> = self
-                    .reader
-                    .samples::<i16>()
-                    .take(self.frame_size * 2) // frame_size samples per channel * 2 channels
-                    .collect();
-
-                match samples {
-                    Ok(sample_vec) => {
-                        if sample_vec.is_empty() {
-                            println!(
-                                "Reached end of WAV file after reading {} total samples",
-                                self.samples_read
-                            );
-                            return Ok((Vec::new(), Vec::new()));
-                        }
-
-                        // Convert interleaved stereo to separate channels
-                        for chunk in sample_vec.chunks_exact(2) {
-                            let left = chunk[0] as f32 / i16::MAX as f32;
-                            let right = chunk[1] as f32 / i16::MAX as f32;
-                            channel_a.push(left);
-                            channel_b.push(right);
-                        }
-
-                        self.samples_read += sample_vec.len();
-                    }
-                    Err(e) => {
-                        println!("Error reading samples: {:?}", e);
-                        return Ok((Vec::new(), Vec::new()));
-                    }
+        // This interface has two channels only: the others are not used here.
+        let mut channels =
+            match Self::read_frame_from_reader(&mut self.reader, &self.spec, self.frame_size) {
+                Ok(channels) => channels.into_iter(),
+                Err(e) => {
+                    // An empty frame ends the replay: what follows a damaged sample is not reliable.
+                    error!("Error reading WAV samples: {e}");
+                    return Ok((Vec::new(), Vec::new()));
                 }
-            }
-            hound::SampleFormat::Float => {
-                // Read as f32
-                let samples: Result<Vec<f32>, _> = self
-                    .reader
-                    .samples::<f32>()
-                    .take(self.frame_size * 2) // frame_size samples per channel * 2 channels
-                    .collect();
-
-                match samples {
-                    Ok(sample_vec) => {
-                        if sample_vec.is_empty() {
-                            println!(
-                                "Reached end of WAV file after reading {} total samples",
-                                self.samples_read
-                            );
-                            return Ok((Vec::new(), Vec::new()));
-                        }
-
-                        // Convert interleaved stereo to separate channels
-                        for chunk in sample_vec.chunks_exact(2) {
-                            channel_a.push(chunk[0]);
-                            channel_b.push(chunk[1]);
-                        }
-
-                        self.samples_read += sample_vec.len();
-                    }
-                    Err(e) => {
-                        println!("Error reading samples: {:?}", e);
-                        return Ok((Vec::new(), Vec::new()));
-                    }
-                }
-            }
-        };
+            };
+        let channel_a = channels.next().unwrap_or_default();
+        let channel_b = channels.next().unwrap_or_default();
+        self.samples_read += channel_a.len() + channel_b.len();
 
         // If we couldn't read any samples, we've reached the end
         if channel_a.is_empty() {

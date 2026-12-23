@@ -62,7 +62,9 @@
 //! }
 //! ```
 
-use crate::processing::computing_nodes::{ComputingSharedData, ConcentrationResult, PeakResult};
+use crate::processing::computing_nodes::{
+    amplitude_to_db, ComputingSharedData, ConcentrationResult, PeakResult,
+};
 use crate::processing::nodes::ProcessingNode;
 use anyhow::Result;
 use std::collections::VecDeque;
@@ -200,7 +202,7 @@ pub enum ActionTrigger {
 /// Historical data entry for ActionNode circular buffers
 #[derive(Debug, Clone)]
 pub struct ActionHistoryEntry {
-    /// Timestamp when this entry was recorded
+    /// Instant at which the sound was recorded
     pub timestamp: SystemTime,
     /// Peak detection data if available
     pub peak_data: Option<PeakResult>,
@@ -391,7 +393,7 @@ pub trait ActionNodeHelper: ActionNode {
     ///
     /// * `computing_data` - Current computing data to check
     /// * `concentration_threshold` - Optional concentration threshold in ppm
-    /// * `amplitude_threshold` - Optional amplitude threshold (0.0-1.0)
+    /// * `amplitude_threshold` - Optional level threshold in dB, see [`amplitude_to_db`]
     ///
     /// # Returns
     ///
@@ -420,9 +422,11 @@ pub trait ActionNodeHelper: ActionNode {
         // Check amplitude thresholds
         if let Some(threshold) = amplitude_threshold {
             for (node_id, result) in &computing_data.peak_results {
-                if result.amplitude > threshold {
+                // Without a measurement the level is NaN: the comparison is false
+                let level = amplitude_to_db(result.amplitude);
+                if level > threshold {
                     triggers.push(ActionTrigger::AmplitudeThreshold {
-                        value: result.amplitude,
+                        value: level,
                         threshold,
                         source_node_id: node_id.clone(),
                     });
@@ -438,14 +442,18 @@ pub trait ActionNodeHelper: ActionNode {
 
             if !has_recent_data {
                 // Calculate elapsed time since last update
+                let age = |at: SystemTime| at.elapsed().map_or(0, |d| d.as_secs());
                 let elapsed = if let Some(peak_result) = computing_data.get_peak_result(&node_id) {
-                    peak_result.timestamp.elapsed().map_or(0, |d| d.as_secs())
+                    age(peak_result.timestamp)
                 } else if let Some(conc_result) = computing_data.get_concentration_result(&node_id)
                 {
-                    conc_result.timestamp.elapsed().map_or(0, |d| d.as_secs())
+                    age(conc_result.timestamp)
                 } else {
-                    timeout_seconds + 1 // Force timeout if no data ever
-                };
+                    0
+                }
+                // No data ever, or a recent result without value: the age says nothing, and this
+                // helper has no memory of the last good one. The fault is reported at once.
+                .max(timeout_seconds + 1);
 
                 if elapsed > timeout_seconds {
                     triggers.push(ActionTrigger::DataTimeout {
@@ -480,9 +488,14 @@ pub trait ActionNodeHelper: ActionNode {
         let peak_data = computing_data.get_peak_result(node_id).cloned();
         let concentration_data = computing_data.get_concentration_result(node_id).cloned();
 
-        if peak_data.is_some() || concentration_data.is_some() {
+        // The date of the measurement: an old result must not look new because it is read again
+        let measured_at = concentration_data
+            .as_ref()
+            .map(|c| c.timestamp)
+            .or(peak_data.as_ref().map(|p| p.timestamp));
+        if let Some(timestamp) = measured_at {
             Some(ActionHistoryEntry {
-                timestamp: SystemTime::now(),
+                timestamp,
                 peak_data,
                 concentration_data,
                 source_node_id: node_id.to_string(),
