@@ -35,3 +35,6 @@ config.sample.yaml
 # Coverage profiling artefacts
 *.profraw
 lcov.info
+docs/analyse-logiciel-analyseur.md
+docs/legacy/
+audit-legacy/
