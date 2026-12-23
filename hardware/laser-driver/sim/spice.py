@@ -47,7 +47,8 @@ class Spice:
         lib = ctypes.CDLL(LIBRARY)
         lib.ngGet_Vec_Info.restype = ctypes.POINTER(_Vector)
         text = ctypes.CFUNCTYPE(ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_void_p)
-        leave = ctypes.CFUNCTYPE(ctypes.c_int, ctypes.c_int, ctypes.c_bool, ctypes.c_bool, ctypes.c_int, ctypes.c_void_p)
+        leave = ctypes.CFUNCTYPE(ctypes.c_int, ctypes.c_int, ctypes.c_bool, ctypes.c_bool, ctypes.c_int,
+                                 ctypes.c_void_p)
         # The callbacks must stay referenced: Python would free them while ngspice still calls them.
         self._keep = (text(self._print), text(lambda *_: 0), leave(lambda *_: 0))
         lib.ngSpice_Init(*self._keep, None, None, None, None)
@@ -70,7 +71,20 @@ class Spice:
         array = (ctypes.c_char_p * (len(lines) + 1))(*[line.encode() for line in lines], None)
         if lib.ngSpice_Circ(array) or lib.ngSpice_Command(analysis.encode()):
             raise RuntimeError("\n".join(self.log[-15:]))
-        return [self._vector(name) for name in names]
+        results = [self._vector(name) for name in names]
+        # ngspice can give up in the middle and still report a success.  The end of a normal run is never exactly the
+        # time asked, hence the 0.1 %.
+        if analysis.startswith("tran") and "time" in names:
+            words = analysis.split()
+            if results[names.index("time")][-1] < 0.999 * self._seconds(words[2]):
+                raise RuntimeError("stopped before the end\n" + "\n".join(self.log[-15:]))
+        return results
+
+    @staticmethod
+    def _seconds(text):
+        """Time of an analysis in seconds: `250m`, `1.2u` or `3e-6`."""
+        scale = {"m": 1e-3, "u": 1e-6, "n": 1e-9}.get(text[-1])
+        return float(text[:-1]) * scale if scale else float(text)
 
     def _vector(self, name):
         found = Spice._library.ngGet_Vec_Info(name.encode())

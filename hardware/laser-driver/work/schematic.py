@@ -87,30 +87,30 @@ class Placed:
     """A placed unit of a part on a sheet."""
 
     def __init__(self, part, unit, x, y, rot, geo, texts, mirror=False):
-        """mirror=True flips the unit left-right (KiCad "mirror y"); used with rot = 0, or 180 to turn the unit upside down."""
+        """mirror=True flips the unit left-right on the sheet, after its rotation: this is the order of KiCad ("mirror y")."""
         self.part, self.unit, self.x, self.y, self.rot, self.geo, self.texts = part, unit, x, y, rot, geo, texts
         self.mirror = mirror
-        # At a quarter turn the result depends on the order of the two operations, and KiCad has its own.
-        assert not (mirror and rot % 180), "mirror is only supported at rotations 0 and 180"
 
-    def _sx(self, px):
-        """Symbol-space x after the optional left-right mirror."""
-        return -px if self.mirror else px
+    def _on_sheet(self, px, py):
+        """Symbol-space point -> sheet mm, with the rotation then the optional mirror."""
+        x, y = xform(px, py, self.rot, self.x, self.y)
+        return (2 * self.x - x if self.mirror else x), y
 
     def pins(self):
         """{number: (x, y, out_dir, hidden, etype)} of this unit on the sheet (grid-snapped)."""
         out = {}
         for num, (px, py, ang, _name, etype, hidden) in self.geo["pins"].items():
-            x, y = xform(self._sx(px), py, self.rot, self.x, self.y)
-            if self.mirror:
-                ang = (180 - ang) % 360       # a pin pointing right now points left
-            out[num] = (round(x / G) * G, round(y / G) * G, out_dir(ang, self.rot), hidden, etype)
+            x, y = self._on_sheet(px, py)
+            out_of_body = out_dir(ang, self.rot)
+            if self.mirror and out_of_body in (0, 2):
+                out_of_body = 2 - out_of_body       # a pin pointing right now points left
+            out[num] = (round(x / G) * G, round(y / G) * G, out_of_body, hidden, etype)
         return out
 
     def box(self):
         """Body bounding box on the sheet (mm): x0, y0, x1, y1."""
         x0, y0, x1, y1 = self.geo["bbox"]
-        pts = [xform(self._sx(px), py, self.rot, self.x, self.y) for px in (x0, x1) for py in (y0, y1)]
+        pts = [self._on_sheet(px, py) for px in (x0, x1) for py in (y0, y1)]
         return min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)
 
 

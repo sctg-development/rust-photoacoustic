@@ -52,6 +52,7 @@ STOCK = {
     "Conn_4": ("Connector_Generic", "Conn_01x04"),
     "Conn_10": ("Connector_Generic", "Conn_01x10"),
     "TVS": ("Device", "D_Zener"),
+    "TVS_2WAY": ("Device", "D_TVS"),
     "Conn_1": ("Connector_Generic", "Conn_01x01"),
     "GND": ("power", "GND"),
     "+12V": ("power", "+12V"),
@@ -274,6 +275,14 @@ def _tec_symbols():
     ]
 
 
+def _protection_symbols():
+    """Controller of the input protection.  Pin numbers of the TSOT-23-8 package: the DFN has another order."""
+    return [_block("LTC4365_TS8", "Protection against a wrong or reversed supply, TSOT-23-8", 8, -17, 9,
+                   [(1, "VIN", -10, -14, "passive"), (5, "SHDN", -10, -8, "input"), (2, "UV", -10, -4, "input"),
+                    (3, "OV", -10, 6, "input"), (8, "GATE", 10, -2, "output"), (7, "VOUT", 10, 4, "passive"),
+                    (6, "FAULT", 10, -8, "open_collector"), (4, "GND", 0, 11, "power_in")])]
+
+
 def _boost_symbols():
     """Converter of the laser supply.
 
@@ -458,7 +467,7 @@ def project_symbols():
             for p in find_all(sub, "pin"):
                 find(p, "name")[1] = Str(rail)
         out[rail] = node
-    out.update({node[1]: node for node in _laser_supply_symbols() + _tec_symbols() + _boost_symbols()
+    out.update({node[1]: node for node in _laser_supply_symbols() + _tec_symbols() + _protection_symbols() + _boost_symbols()
                 + _key_symbols() + [_led_symbol()]
                 + _processor_symbols() + _converter_symbols() + _pi_symbols()
                    + _cell_symbols()})

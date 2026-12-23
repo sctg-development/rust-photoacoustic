@@ -5,8 +5,8 @@ power transistors with their data sheet: a simulation is worth what its models a
 """
 
 # LTC2050HV: gain-bandwidth 3 MHz, slew rate 2 V/us, output from rail to rail.  Its second pole and its output resistance
-# are not in the data sheet: 6 MHz and 200 ohm are assumptions, which laser.py varies.  The
-# rails are resistors that act above them only: ngspice does not converge well on ideal diodes.
+# are not in the data sheet: 6 MHz and 200 ohm are assumptions, which laser.py varies.  The rails are
+# resistors that act above them only: ngspice does not converge well on ideal diodes.
 OPAMP = """
 .subckt opamp p n vdd out rout=200 pole=6e6
 Bgm 0 x i=2e-3*tanh((v(p)-v(n))*18.85e-3/2e-3)

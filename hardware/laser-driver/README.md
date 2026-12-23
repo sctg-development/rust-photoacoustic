@@ -4,16 +4,16 @@ One complete board that replaces the analog driver and its interface boards: use
 Raspberry Pi in an analyser. The laser stage reproduces the original circuit, which is proven on real lasers.
 
 **Status: draft.** The laser and TEC stages, the laser key, the processor, the measurements, the modulation,
-the USB port, the Raspberry Pi connector and the gas cell stage are drawn. The laser and TEC
-stages are simulated, nothing has been tested. Do not manufacture.
+the USB port, the Raspberry Pi connector and the gas cell stage are drawn. The laser, TEC and
+input stages are simulated, nothing has been tested. Do not manufacture.
 
 | Folder | Content |
 |---|---|
 | `work/` | the scripts that draw the schematic: `sheets.py` holds the parts, their place and their wires |
 | `kicad/` | the generated KiCad project, its net list and a PDF; never edit these files by hand |
 | `parity/` | the check against the original board |
-| [`sim/`](sim/README.md) | simulations of the laser and TEC stages |
-| [`doc/`](doc/README.md) | the manual: modulation range, safety of the gas cell |
+| [`sim/`](sim/README.md) | simulations of the laser, TEC and input stages |
+| [`doc/`](doc/README.md) | the manual: modulation range, 12 V supply, safety of the gas cell |
 | [`../../firmware/laser-driver`](../../firmware/laser-driver/README.md) | the program of its processor |
 
 ## Drawing

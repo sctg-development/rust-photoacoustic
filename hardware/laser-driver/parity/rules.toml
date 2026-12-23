@@ -22,8 +22,9 @@ RV1 = "trimmer of the TEC current limit, not fitted on the original board"
 RV2 = "the trimmer that set the laser voltage is replaced by SW1 and R201 to R204"
 
 [moved]
-"J7.3" = "fuse F211 between the input connector and +12V"
-"J7.4" = "fuse F211 between the input connector and +12V"
+"J7.3" = "fuse F211 and the input protection U213 between the input connector and +12V"
+"J7.4" = "fuse F211 and the input protection U213 between the input connector and +12V"
+"D5.2" = "stays before U213, to absorb the surges of the cable"
 "Q9.3" = "Q212 in series: the hardware protection can open the laser relays"
 "R63.1" = "the laser key stands between R63 and VREF1: it sets the TEC current limit"
 "JP25.1" = "fed by the new 15 V converter instead of +12V: some QCLs need 12 V across their pins"
@@ -39,5 +40,6 @@ C28 = {new = "150p", reason = "keeps the frequency of the TEC bridge with the ne
 RL1 = {new = "G5LE-1 DC12", reason = "current equivalent of the G5CLE-1"}
 R137 = {new = "124", reason = "10 mA at any voltage: the minimum load of the LM1084"}
 R136 = {new = "174", reason = "3.0 V with SW1 open: the lowest step, below the 3.5 V used for laser diodes"}
+D5 = {new = "SMBJ22CA", reason = "both directions, and holds a 24 V supply plugged by mistake: U213 now protects the board"}
 D1 = {new = "SMBJ15A", reason = "every QCL works above 10 V; asked by the original bill of materials"}
 FU1 = {new = "2A", reason = "some QCLs need 1.32 A"}

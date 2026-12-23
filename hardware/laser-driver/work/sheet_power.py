@@ -3,7 +3,8 @@
 What changed from the original page:
 
 - J3 and J5 went to the acquisition boards.  The processor is now on this board, so their signals stay inside it;
-- F211 protects the input.  With a reversed supply, D5 conducts and F211 blows: nothing else sees the reversed voltage;
+- the input is protected against a wrong supply: U213 joins it to the board between 10 V and 13.4 V only.  Without it,
+  a 24 V supply would destroy the drivers of the TEC bridge (14 V at most), then the bridge and maybe the laser;
 - RL1 has a current equivalent, with another pin order (see ../parity/rules.toml).
 
 The TEC relay is also a safety device: it feeds the relays of the laser.  Without the TEC supply there is no laser,
@@ -26,10 +27,27 @@ def power_parts():
     add("J7", "Conn_4", "12 V INPUT", MPC4)
     add("J8", "Conn_4", "12 V OUTPUT", MPC4)
     # Everything at its maximum takes 8.6 A: laser 1.7, its TEC 1.5, gas cell 2.5, Raspberry Pi 2.4, the rest 0.5.  In normal
-    # use it is about 6 A.  The current that fills the 2200 uF is not checked: look at it at first power-up.
+    # use it is about 6 A.
     # A mini car fuse in its holder: found everywhere, and changed without a soldering iron.
     add("F211", "Fuse", "10A", "Fuse:Fuseholder_Blade_Mini_Keystone_3568", MPN="3568 + mini blade fuse 10 A")
-    add("D5", "TVS", "SMBJ15A", "Diode_SMD:D_SMB", MPN="SMBJ15A")
+    # 22 V: a 24 V supply plugged by mistake must not heat it for long.  Both directions: one that conducts backwards would
+    # short a reversed supply.
+    add("D5", "TVS_2WAY", "SMBJ22CA", "Diode_SMD:D_SMB", MPN="SMBJ22CA")
+    # The whole 12 V is cut, not the supply of the drivers alone: with drivers at 13 V under a bridge at 24 V, the P
+    # transistors of the bridge could not close any more, and would short the supply.
+    add("U213", "LTC4365_TS8", "LTC4365", "Package_TO_SOT_SMD:TSOT-23-8", MPN="LTC4365HTS8#TRPBF")
+    # Two transistors face to face: the body diode of a single one would let a reversed supply through.
+    for ref in ("Q213", "Q214"):
+        add(ref, "NMOS_GDS", "AOD4184A", "Package_TO_SOT_SMD:TO-252-2", MPN="AOD4184A")
+    # Limits = 0.5 V x (R231 + R232 + R233) / R233 = 13.4 V, and / (R232 + R233) = 10.0 V.  With the tolerances, 13.2 V to
+    # 13.65 V: above any good 12 V supply, below the 14 V of the drivers.  R232 only counts for the low limit.
+    for ref, value, tolerance in (("R231", "255k", "0.1 %"), ("R232", "3k4", "1 %"), ("R233", "10k", "0.1 %"),
+                                  ("R234", "100k", "1 %"), ("R235", "10", "1 %"), ("R236", "10", "1 %"),
+                                  ("R237", "10k", "1 %")):
+        add(ref, "R", value, R0805, Tolerance=tolerance)
+    # 20 uA in 100 nF: the 12 V rises in 60 ms, so the 4400 uF take about 1 A instead of blowing the fuse or welding a
+    # contact.  50 V, because the gates reach 22 V.
+    add("C226", "C", "100n 50V", C0805)
     add("D2", "D_Schottky", "1N5819", "Diode_SMD:D_SOD-123", MPN="1N5819HW-7-F")
     for ref in ("D3", "D4"):
         add(ref, "LED", "LED", "LED_SMD:LED_0805_2012Metric")
@@ -81,7 +99,7 @@ def power(sh):
     net("GND", "J7.2", [(-4, 26), (-2, 26), (-2, 24)])
     place("F211", 9, 20, 90, text="T")
     net("12V_IN", "J7.3 J7.4 F211.1", [(-4, 28), (0, 28), (0, 20), (6, 20)], [(-4, 30), (0, 30), (0, 28)])
-    # D5 absorbs the surges of the cable.  It lets up to 24 V pass for a moment: it does not replace a good 12 V supply.
+    # D5 absorbs the surges of the cable.  It lets up to 36 V pass for a moment: Q213 and Q214 accept 40 V.
     place("D5", 20, 27, 270)
     place("C57", 32, 27)
     place("C58", 42, 27)
@@ -89,7 +107,9 @@ def power(sh):
     place("C59", 66, 27)
     place("C60", 78, 27)
     sh.rail("C57.1", "+12V", length=10 * G, flag=True)
-    net("+12V", "F211.2 D5.1 C58.1 L6.1", [(12, 20), (54, 20)], [(20, 20), (20, 24)], [(42, 20), (42, 24)])
+    port("12V_FUSED", 20, 14, 1, "output")
+    net("12V_FUSED", "F211.2 D5.1", [(12, 20), (20, 20), (20, 24)], [(20, 20), (20, 14)])
+    net("+12V", "C58.1 L6.1", [(32, 20), (54, 20)], [(42, 20), (42, 24)])
     place("RL1", 104, 32, text=((11.5, -7, "left"), (11.5, -4.6, "left")))
     # K of D2 on the 12 V side: it carries the current of the coil when Q1 opens, else Q1 would be destroyed.
     place("D2", 92, 32, 270, text="L")
@@ -139,6 +159,42 @@ def power(sh):
     sh.rail("J8.4", "+12V", length=4 * G, turn=(1, 2 * G))
     net("+12V", "J8.3", [(118, 96), (114, 96), (114, 98)])
 
+    # ---------------------------------------------------------------- protection against a wrong supply
+    frame("PROTECTION AGAINST A WRONG SUPPLY", -18, 121, 142, 186)
+    port("12V_FUSED#2", -2, 137, 0, "input")
+    place("Q213", 76, 139, 90, text="T")
+    place("Q214", 92, 139, 90, mirror=True, text="T")
+    place("R231", 14, 145)
+    place("R232", 14, 157)
+    place("R233", 14, 169)
+    place("U213", 52, 157, text=((3, 14, "left"), (3, 16.4, "left")))
+    # Limits the current in U213 when the supply is reversed.
+    place("R234", 33, 149, 90)
+    net("12V_FUSED#2", "R231.1 R234.1 U213.1 Q213.2", [(-2, 137), (72, 137)], [(14, 137), (14, 142)],
+        [(24, 137), (24, 149), (30, 149)], [(24, 143), (42, 143)])
+    net("PROT_ON", "R234.2 U213.5", [(36, 149), (42, 149)])
+    net("PROT_LOW", "R231.2 R232.1 U213.2", [(14, 148), (14, 154)], [(14, 153), (42, 153)])
+    net("PROT_HIGH", "R232.2 R233.1 U213.3", [(14, 160), (14, 166)], [(14, 163), (42, 163)])
+    net("PROT_MID", "Q213.3 Q214.3", [(80, 137), (88, 137)])
+    # One resistor for each gate, close to it: two transistors in parallel on one wire can oscillate.
+    place("R235", 76, 149, text="R")
+    place("R236", 92, 149, text="R")
+    net("PROT_G1", "Q213.1 R235.1", [(76, 143), (76, 146)])
+    net("PROT_G2", "Q214.1 R236.1", [(92, 143), (92, 146)])
+    # R237 keeps C226 from slowing the cut: the gates fall in microseconds, C226 follows later.
+    place("R237", 84, 162, text="R")
+    place("C226", 84, 172, text="R")
+    net("PROT_GATE", "U213.8 R235.2 R236.2 R237.1", [(62, 155), (92, 155), (92, 152)], [(76, 155), (76, 152)],
+        [(84, 155), (84, 159)])
+    net("PROT_SLOW", "R237.2 C226.1", [(84, 165), (84, 169)])
+    sh.rail("U213.7", "+12V", length=4 * G, turn=(1, 2 * G))
+    sh.rail("Q214.2", "+12V", length=6 * G, turn=(3, 2 * G))
+    sh.nc("U213.6")
+    sh.note("12 V reaches the board between 10.0 V and 13.4 V.\n"
+            "Outside, or reversed: cut in microseconds.\n"
+            "Comes back alone after 36 ms\n"
+            "between 10.5 V and 12.7 V.", *at(100, 162))
+
     # ---------------------------------------------------------------- levels for the processor
     frame("LEVELS FOR THE PROCESSOR", 145, -12, 270, 70)
     # With the 10k pull-ups of the TEC page, these resistors give 3.3 V: the processor does not accept 5 V.
@@ -177,5 +233,5 @@ def power(sh):
             "JP5 open for a laser: only an RTD adapter needs 5 V on pin 9.", *at(150, 118))
 
     for pin in ("D5.2", "C57.2", "C58.2", "C59.2", "C60.2", "R46.2", "Q1.3", "D3.1", "C12.2", "U4.2", "C5.2", "C4.2",
-                "D4.1", "R4.2", "R73.2", "R70.2", "R72.2"):
+                "D4.1", "R4.2", "R73.2", "R70.2", "R72.2", "R233.2", "C226.2", "U213.4"):
         sh.rail(pin, "GND", flag=pin == "C58.2")
