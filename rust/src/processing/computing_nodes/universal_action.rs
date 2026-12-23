@@ -65,7 +65,7 @@
 //! let redis_display_node = UniversalActionNode::new("redis_stream".to_string())
 //!     .with_history_buffer_capacity(50)
 //!     .with_driver(Box::new(redis_driver))
-//!     .with_amplitude_threshold(0.8);
+//!     .with_amplitude_threshold(58.0); // dB, full scale is 60 dB
 //!     
 //! // Redis key-value driver with expiration
 //! let redis_kv_driver = RedisActionDriver::new_key_value("redis://localhost:6379", "photoacoustic")
@@ -223,8 +223,9 @@
 
 use crate::processing::computing_nodes::{
     action_drivers::{ActionDriver, AlertData, MeasurementData},
-    ActionHistoryEntry, ActionNode, ActionNodeHelper, ActionTrigger, CircularBuffer,
-    ComputingSharedData, SharedComputingState,
+    amplitude_to_db, is_recent, ActionHistoryEntry, ActionNode, ActionNodeHelper, ActionTrigger,
+    CircularBuffer, ComputingSharedData, ConcentrationResult, MeasurementStatus,
+    SharedComputingState, MAX_RESULT_AGE,
 };
 use crate::processing::nodes::{ProcessingData, ProcessingNode};
 use anyhow::{anyhow, Result};
@@ -242,6 +243,35 @@ enum ActionMessage {
     Update(MeasurementData),
     Alert(AlertData),
     Shutdown,
+}
+
+/// Default level alarm: 80 % of full scale, just before the saturation of the converter.
+const DEFAULT_AMPLITUDE_THRESHOLD_DB: f32 = 58.0;
+
+/// What the node remembers about one monitored computing node.
+#[derive(Debug, Clone)]
+struct NodeWatch {
+    /// Instant of the last usable result. Before the first one, instant at which the watch began:
+    /// a node that never works must raise an alarm too.
+    last_usable: SystemTime,
+    /// Instant of the last result put in the history. A result read again is not a new measurement.
+    last_recorded: Option<SystemTime>,
+    /// Status of the last result, to explain the alarm.
+    status: Option<MeasurementStatus>,
+    /// When the last timeout alarm was sent, to repeat it from time to time and not at each frame.
+    last_alarm: Option<SystemTime>,
+}
+
+impl NodeWatch {
+    /// Starts to watch a node that has not published anything yet.
+    fn new() -> Self {
+        Self {
+            last_usable: SystemTime::now(),
+            last_recorded: None,
+            status: None,
+            last_alarm: None,
+        }
+    }
 }
 
 /// Universal Action Node with Pluggable Driver Architecture
@@ -281,7 +311,7 @@ enum ActionMessage {
 ///     .with_history_buffer_capacity(200)        // 200 entries of history
 ///     .with_driver(Box::new(http_driver))       // Use HTTP driver
 ///     .with_concentration_threshold(1000.0)     // Alert at 1000 ppm
-///     .with_amplitude_threshold(0.8)            // Alert at 80% amplitude
+///     .with_amplitude_threshold(58.0)           // Alert at 58 dB (80% of full scale)
 ///     .with_monitored_node("co2_concentration".to_string())
 ///     .with_update_interval(1000);              // Update every second
 /// ```
@@ -326,6 +356,9 @@ pub struct UniversalActionNode {
     /// Empty list means no monitoring (ActionNode becomes pass-through only)
     monitored_nodes: Vec<String>,
 
+    /// Memory of each monitored node, by identifier
+    watches: HashMap<String, NodeWatch>,
+
     /// Shared computing state for reading analytical results
     /// REQUIRED: Connection to the shared data structure containing computing results
     /// Set by ProcessingGraph when the node is added to the graph
@@ -335,7 +368,7 @@ pub struct UniversalActionNode {
     /// These demonstrate how to add configurable trigger conditions
     /// Replace with your own threshold types for custom ActionNodes
     concentration_threshold: Option<f64>, // ppm threshold for concentration alerts
-    amplitude_threshold: Option<f32>, // normalized amplitude threshold (0.0-1.0)
+    amplitude_threshold: Option<f32>, // level threshold in dB, full scale is 60 dB
 
     /// Display configuration - HARDWARE-SPECIFIC PATTERN
     /// Replace this section with your own hardware/service configuration
@@ -382,12 +415,13 @@ impl UniversalActionNode {
             monitored_nodes: Vec::new(),            // Empty: add nodes via with_monitored_node()
             shared_computing_state: None,           // Set later by ProcessingGraph
             concentration_threshold: Some(1000.0),  // Default: 1000 ppm CO2 alarm
-            amplitude_threshold: Some(0.8),         // Default: 80% amplitude alarm
-            action_update_interval_ms: 1000,        // Default: update every second
-            processing_count: 0,                    // Performance counter
-            actions_triggered: 0,                   // Action counter
-            last_update_time: None,                 // No updates yet
-            last_action_update: None,               // No action updates yet
+            amplitude_threshold: Some(DEFAULT_AMPLITUDE_THRESHOLD_DB),
+            watches: HashMap::new(),         // Filled by the first update
+            action_update_interval_ms: 1000, // Default: update every second
+            processing_count: 0,             // Performance counter
+            actions_triggered: 0,            // Action counter
+            last_update_time: None,          // No updates yet
+            last_action_update: None,        // No action updates yet
         }
     }
 
@@ -421,12 +455,13 @@ impl UniversalActionNode {
             monitored_nodes: Vec::new(),            // Empty: add nodes via with_monitored_node()
             shared_computing_state: shared_state,   // Use provided shared state
             concentration_threshold: Some(1000.0),  // Default: 1000 ppm CO2 alarm
-            amplitude_threshold: Some(0.8),         // Default: 80% amplitude alarm
-            action_update_interval_ms: 1000,        // Default: update every second
-            processing_count: 0,                    // Performance counter
-            actions_triggered: 0,                   // Action counter
-            last_update_time: None,                 // No updates yet
-            last_action_update: None,               // No action updates yet
+            amplitude_threshold: Some(DEFAULT_AMPLITUDE_THRESHOLD_DB),
+            watches: HashMap::new(),         // Filled by the first update
+            action_update_interval_ms: 1000, // Default: update every second
+            processing_count: 0,             // Performance counter
+            actions_triggered: 0,            // Action counter
+            last_update_time: None,          // No updates yet
+            last_action_update: None,        // No action updates yet
         }
     }
 
@@ -508,7 +543,7 @@ impl UniversalActionNode {
     /// # PATTERN: Similar builder method for different threshold type
     ///
     /// # Arguments
-    /// * `threshold` - Normalized amplitude (0.0-1.0) that triggers alerts  
+    /// * `threshold` - Level in dB that triggers alerts. Full scale is 60 dB, see [`amplitude_to_db`]
     pub fn with_amplitude_threshold(mut self, threshold: f32) -> Self {
         self.amplitude_threshold = Some(threshold);
         self
@@ -734,39 +769,27 @@ impl UniversalActionNode {
     ///
     /// Updates the action with concentration data - no longer a sync wrapper
     /// This version handles both sync and async contexts safely
-    fn update_action_safely(&mut self, concentration: f64, source_node: &str) -> Result<()> {
+    ///
+    /// A result without value is sent too, with its status: a remote display must stop showing the
+    /// last concentration.
+    fn update_action_safely(&mut self, result: &ConcentrationResult) -> Result<()> {
         // Log the update
         info!(
-            "Display Update Queued [{}]: {:.2} ppm from node '{}'",
-            self.id, concentration, source_node
+            "Display Update Queued [{}]: {:.2} ppm ({}) from node '{}'",
+            self.id, result.concentration_ppm, result.status, result.source_peak_finder_id
         );
 
-        // Get peak amplitude and frequency from shared state
-        let (peak_amplitude, peak_frequency) =
-            if let Some(shared_state) = self.shared_computing_state.clone() {
-                if let Ok(computing_data) = shared_state.try_read() {
-                    (
-                        computing_data.peak_amplitude.unwrap_or(0.0),
-                        computing_data.peak_frequency.unwrap_or(0.0),
-                    )
-                } else {
-                    (0.0, 0.0) // Fallback if state is locked
-                }
-            } else {
-                (0.0, 0.0) // Fallback if no shared state
-            };
-
-        // Send action data to the processing thread
-        let measurement_data = MeasurementData {
-            concentration_ppm: concentration,
-            source_node_id: source_node.to_string(),
-            peak_amplitude,
-            peak_frequency,
-            timestamp: SystemTime::now(),
+        // Everything comes from the same result. The global fields of the shared state may belong
+        // to another peak finder.
+        self.send_action_update(MeasurementData {
+            concentration_ppm: result.concentration_ppm,
+            status: result.status,
+            source_node_id: result.source_peak_finder_id.clone(),
+            peak_amplitude: result.source_amplitude,
+            peak_frequency: result.source_frequency,
+            timestamp: result.timestamp,
             metadata: HashMap::new(),
-        };
-
-        self.send_action_update(measurement_data);
+        });
 
         // Update the timestamp to prevent too frequent updates
         self.last_action_update = Some(SystemTime::now());
@@ -889,14 +912,18 @@ impl UniversalActionNode {
             .into_iter()
             .rev() // Newest first
             .map(|entry| MeasurementData {
+                // A missing value stays missing: 0 would read as "no gas".
                 concentration_ppm: entry
                     .concentration_data
                     .as_ref()
-                    .map(|c| c.concentration_ppm)
-                    .unwrap_or(0.0),
+                    .map_or(f64::NAN, |c| c.concentration_ppm),
+                status: entry
+                    .concentration_data
+                    .as_ref()
+                    .map_or(MeasurementStatus::NoPeak, |c| c.status),
                 source_node_id: entry.source_node_id.clone(),
-                peak_amplitude: entry.peak_data.as_ref().map(|p| p.amplitude).unwrap_or(0.0),
-                peak_frequency: entry.peak_data.as_ref().map(|p| p.frequency).unwrap_or(0.0),
+                peak_amplitude: entry.peak_data.as_ref().map_or(f32::NAN, |p| p.amplitude),
+                peak_frequency: entry.peak_data.as_ref().map_or(f32::NAN, |p| p.frequency),
                 timestamp: entry.timestamp,
                 metadata: entry
                     .metadata
@@ -1221,68 +1248,71 @@ impl ActionNode for UniversalActionNode {
     ///     type: "action_universal"
     ///     monitored_nodes: ["concentration_co2"]  # NOT "peak_finder_co2"
     ///     concentration_threshold: 1000.0
-    ///     amplitude_threshold: 0.8
+    ///     amplitude_threshold: 58.0  # dB
     /// ```
     ///
     /// This pattern ensures your ActionNode automatically gets both concentration
     /// and related peak data without tight coupling to specific peak finder IDs.
+    ///
+    /// ## What a result without value does
+    ///
+    /// It is recorded and sent with its status, but raises no threshold alarm. When no usable
+    /// result came for 30 seconds, a timeout alarm is raised, then repeated every 30 seconds. Being
+    /// called by the graph, this method cannot report that the audio source itself has stopped.
     fn update_from_computing_data(&mut self, computing_data: &ComputingSharedData) -> Result<()> {
         self.last_update_time = Some(SystemTime::now());
 
-        // Update history buffer with data from monitored concentration nodes
-        for node_id in &self.monitored_nodes.clone() {
-            // Get concentration data for this node
-            let concentration_data = computing_data.get_concentration_result(node_id).cloned();
-
-            // Get related peak data using the same pattern as the client app
-            // The peak data comes from the computing_peak_finder_id stored in the concentration result
-            let peak_data = if let Some(conc_result) = &concentration_data {
-                computing_data
-                    .get_peak_result(&conc_result.source_peak_finder_id)
-                    .cloned()
-            } else {
-                None
-            };
-
-            if concentration_data.is_some() {
-                let entry = ActionHistoryEntry {
-                    timestamp: SystemTime::now(),
-                    peak_data,
-                    concentration_data,
-                    source_node_id: node_id.to_string(),
-                    metadata: HashMap::new(),
-                };
-                self.history_buffer.push(entry);
-            }
-        }
-
-        // Check for trigger conditions manually
         let mut triggers = Vec::new();
+        let mut over_range = Vec::new();
+        let timeout_seconds = MAX_RESULT_AGE.as_secs();
 
-        // Check concentration thresholds
-        if let Some(threshold) = self.concentration_threshold {
-            for (node_id, result) in &computing_data.concentration_results {
-                if self.monitored_nodes.contains(node_id) && result.concentration_ppm > threshold {
-                    triggers.push(ActionTrigger::ConcentrationThreshold {
-                        value: result.concentration_ppm,
-                        threshold,
-                        source_node_id: node_id.clone(),
-                    });
+        for node_id in &self.monitored_nodes {
+            let watch = self
+                .watches
+                .entry(node_id.clone())
+                .or_insert_with(NodeWatch::new);
+            // Get related peak data using the same pattern as the client app: its identifier is
+            // stored in the concentration result
+            let concentration = computing_data.get_concentration_result(node_id);
+            let peak = concentration
+                .and_then(|c| computing_data.get_peak_result(&c.source_peak_finder_id));
+
+            if let Some(result) = concentration {
+                let usable = result.status.is_usable();
+                watch.status = Some(result.status);
+                if usable {
+                    watch.last_usable = result.timestamp;
                 }
-            }
-        }
+                // The same result may be read several times, for example when a frame gave nothing
+                // new: it is one measurement, in the history as well as for the alarms.
+                if watch.last_recorded != Some(result.timestamp) {
+                    watch.last_recorded = Some(result.timestamp);
+                    self.history_buffer.push(ActionHistoryEntry {
+                        timestamp: result.timestamp,
+                        peak_data: peak.cloned(),
+                        concentration_data: Some(result.clone()),
+                        source_node_id: node_id.clone(),
+                        metadata: HashMap::new(),
+                    });
 
-        // Check amplitude thresholds using peak data from concentration nodes
-        if let Some(threshold) = self.amplitude_threshold {
-            for (node_id, conc_result) in &computing_data.concentration_results {
-                if self.monitored_nodes.contains(node_id) {
-                    // Get the corresponding peak data using the same pattern as the client
-                    if let Some(peak_result) =
-                        computing_data.get_peak_result(&conc_result.source_peak_finder_id)
-                    {
-                        if peak_result.amplitude > threshold {
+                    if result.status == MeasurementStatus::OverRange {
+                        over_range.push((node_id.clone(), result.concentration_ppm));
+                    }
+                    if let Some(threshold) = self.concentration_threshold {
+                        if usable && result.concentration_ppm > threshold {
+                            triggers.push(ActionTrigger::ConcentrationThreshold {
+                                value: result.concentration_ppm,
+                                threshold,
+                                source_node_id: node_id.clone(),
+                            });
+                        }
+                    }
+                    if let (Some(threshold), Some(peak)) = (self.amplitude_threshold, peak) {
+                        // Without a measurement the level is NaN: the comparison is false.
+                        let level = amplitude_to_db(peak.amplitude);
+                        if level > threshold {
                             triggers.push(ActionTrigger::AmplitudeThreshold {
-                                value: peak_result.amplitude,
+                                value: level,
                                 threshold,
                                 source_node_id: node_id.clone(),
                             });
@@ -1290,142 +1320,31 @@ impl ActionNode for UniversalActionNode {
                     }
                 }
             }
-        }
 
-        // Check for data timeouts (30 seconds default) for concentration nodes
-        let timeout_seconds = 30;
-
-        // Track the last time we've seen this node data in our history buffer
-        let mut last_timestamp_map: HashMap<String, SystemTime> = HashMap::new();
-
-        // First, build a map of the most recent data for each node from the history buffer
-        // We can't use .rev() as CircularBuffer doesn't implement DoubleEndedIterator
-        // So instead, we iterate normally and keep the most recent timestamp for each node
-        for entry in self.history_buffer.iter() {
-            let should_update = match last_timestamp_map.get(&entry.source_node_id) {
-                Some(existing_time) => {
-                    // Keep the most recent timestamp
-                    if entry.timestamp > *existing_time {
-                        true
-                    } else {
-                        false
-                    }
-                }
-                None => true,
-            };
-
-            if should_update {
-                last_timestamp_map.insert(entry.source_node_id.clone(), entry.timestamp);
+            let alarm_due = watch.last_alarm.is_none_or(|at| !is_recent(at));
+            if is_recent(watch.last_usable) {
+                watch.last_alarm = None;
+            } else if alarm_due {
+                watch.last_alarm = Some(SystemTime::now());
+                triggers.push(ActionTrigger::DataTimeout {
+                    // `is_recent` compares fractions of a second: never report less than the limit
+                    elapsed_seconds: watch
+                        .last_usable
+                        .elapsed()
+                        .map_or(0, |age| age.as_secs())
+                        .max(timeout_seconds + 1),
+                    timeout_seconds,
+                    source_node_id: node_id.clone(),
+                });
             }
         }
 
-        // Loop through all monitored nodes to check for timeouts
-        'node_loop: for node_id in &self.monitored_nodes {
-            // Check if we have any data in the history buffer
-            if let Some(last_timestamp) = last_timestamp_map.get(node_id) {
-                if let Ok(elapsed) = last_timestamp.elapsed() {
-                    let elapsed_secs = elapsed.as_secs();
-
-                    // If we have recent data in our history buffer, no timeout
-                    if elapsed_secs <= timeout_seconds {
-                        debug!(
-                            "Node '{}' has data in history buffer ({} seconds old)",
-                            node_id, elapsed_secs
-                        );
-                        continue 'node_loop;
-                    }
-                }
-            }
-
-            // Check current concentration data
-            let concentration_data_available =
-                if let Some(conc_result) = computing_data.get_concentration_result(node_id) {
-                    if let Ok(elapsed) = conc_result.timestamp.elapsed() {
-                        let elapsed_secs = elapsed.as_secs();
-
-                        // Skip timeout check if we have recent concentration data
-                        if elapsed_secs <= timeout_seconds {
-                            debug!(
-                                "Node '{}' has recent concentration data ({} seconds old)",
-                                node_id, elapsed_secs
-                            );
-                            true
-                        } else {
-                            // Also check if there is a peak_result with more recent data
-                            // source_peak_finder_id is already a String, not an Option<String>
-                            let peak_finder_id = &conc_result.source_peak_finder_id;
-                            if !peak_finder_id.is_empty() {
-                                if let Some(peak_result) =
-                                    computing_data.get_peak_result(peak_finder_id)
-                                {
-                                    if let Ok(peak_elapsed) = peak_result.timestamp.elapsed() {
-                                        if peak_elapsed.as_secs() <= timeout_seconds {
-                                            debug!(
-                                                "Node '{}' has recent peak data ({} seconds old)",
-                                                node_id,
-                                                peak_elapsed.as_secs()
-                                            );
-                                            true
-                                        } else {
-                                            false
-                                        }
-                                    } else {
-                                        false
-                                    }
-                                } else {
-                                    false
-                                }
-                            } else {
-                                false
-                            }
-                        }
-                    } else {
-                        false
-                    }
-                } else {
-                    false
-                };
-
-            if concentration_data_available {
-                continue 'node_loop;
-            }
-
-            // No concentration data for this node, or it's too old
-            // Check if there's any peak data related to this node
-            let mut found_peak_data = false;
-
-            // Try to find any peak data associated with this node ID
-            for (peak_id, peak_result) in &computing_data.peak_results {
-                if peak_id.contains(node_id) || node_id.contains(peak_id) {
-                    if let Ok(peak_elapsed) = peak_result.timestamp.elapsed() {
-                        if peak_elapsed.as_secs() <= timeout_seconds {
-                            debug!(
-                                "Node '{}' has recent related peak data ({} seconds old) from '{}'",
-                                node_id,
-                                peak_elapsed.as_secs(),
-                                peak_id
-                            );
-                            found_peak_data = true;
-                            break;
-                        }
-                    }
-                }
-            }
-
-            if found_peak_data {
-                continue 'node_loop;
-            }
-
-            // If we've exhausted all checks and still no recent data, trigger a timeout
-            debug!(
-                "Node '{}' data timeout: all data older than {} seconds",
-                node_id, timeout_seconds
-            );
-            triggers.push(ActionTrigger::DataTimeout {
-                elapsed_seconds: timeout_seconds + 1,
-                timeout_seconds,
-                source_node_id: node_id.clone(),
-            });
+        // The value is only the upper limit: comparing it with a threshold located above this limit
+        // would keep silent during a leak.
+        for (node_id, limit) in over_range {
+            self.flash_action_safely(&format!(
+                "Concentration above the measuring range: more than {limit:.2} ppm (from {node_id})"
+            ))?;
         }
         // Process triggers
         for trigger in triggers {
@@ -1434,11 +1353,16 @@ impl ActionNode for UniversalActionNode {
 
         // Update action if enough time has passed
         if self.should_update_action() {
-            if let Some(latest_concentration) = computing_data.get_latest_concentration_result() {
-                self.update_action_safely(
-                    latest_concentration.concentration_ppm,
-                    &latest_concentration.source_peak_finder_id,
-                )?;
+            if self.monitored_nodes.is_empty() {
+                // Nothing chosen: show whatever the graph measures
+                if let Some(latest) = computing_data.get_latest_concentration_result() {
+                    self.update_action_safely(latest)?;
+                }
+            }
+            for node_id in self.monitored_nodes.clone() {
+                if let Some(result) = computing_data.get_concentration_result(&node_id) {
+                    self.update_action_safely(result)?;
+                }
             }
         }
 
@@ -1556,7 +1480,7 @@ impl ActionNode for UniversalActionNode {
             } => {
                 if value > threshold {
                     self.flash_action_safely(&format!(
-                        "Amplitude threshold exceeded: {:.3} > {:.3} (from {})",
+                        "Amplitude threshold exceeded: {:.1} dB > {:.1} dB (from {})",
                         value, threshold, source_node_id
                     ))?;
                     Ok(true)
@@ -1570,9 +1494,15 @@ impl ActionNode for UniversalActionNode {
                 source_node_id,
             } => {
                 if elapsed_seconds > timeout_seconds {
+                    let reason = self
+                        .watches
+                        .get(&source_node_id)
+                        .and_then(|watch| watch.status)
+                        .filter(|status| !status.is_usable())
+                        .map_or(String::new(), |status| format!(" ({status})"));
                     self.flash_action_safely(&format!(
-                        "Data timeout from node '{}': {} seconds",
-                        source_node_id, elapsed_seconds
+                        "Data timeout from node '{}': {} seconds{}",
+                        source_node_id, elapsed_seconds, reason
                     ))?;
                     Ok(true)
                 } else {
@@ -1675,6 +1605,7 @@ impl ActionNode for UniversalActionNode {
 
     fn reset_action_state(&mut self) {
         self.history_buffer.clear();
+        self.watches.clear();
         self.processing_count = 0;
         self.actions_triggered = 0;
         self.last_update_time = None;

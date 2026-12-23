@@ -53,13 +53,15 @@ export default function LocalPage() {
   const [mode, setMode] = useState<Mode>("concentration");
 
   const [concentrationPoints, setConcentrationPoints] = useState<
-    { x: Date; y: number }[]
+    { x: Date; y: number | null }[]
   >([]);
   const [temperaturePoints, setTemperaturePoints] = useState<
     { x: Date; y: number }[]
   >([]);
 
-  const [lastConcentration, setLastConcentration] = useState<number>(0);
+  const [lastConcentration, setLastConcentration] = useState<number | null>(
+    null,
+  );
   const [lastTemperature, setLastTemperature] = useState<number>(0);
 
   const apiBase = window.location.origin;
@@ -89,7 +91,8 @@ export default function LocalPage() {
         return res.json();
       })) as MeasurementData[];
 
-      const points = history.map((item) => ({
+      // The API gives the newest measurement first, the chart needs the oldest first
+      const points = [...history].reverse().map((item) => ({
         x: new Date(
           item.timestamp.secs_since_epoch * 1000 +
             Math.floor(item.timestamp.nanos_since_epoch / 1000000),
@@ -98,9 +101,8 @@ export default function LocalPage() {
       }));
 
       setConcentrationPoints(points.slice(-100));
-      if (points.length > 0) {
-        setLastConcentration(points[points.length - 1].y);
-      }
+      // Null when the latest measurement failed: the previous value must not stay
+      setLastConcentration(points[points.length - 1]?.y ?? null);
     } catch (fetchError) {
       setError(
         (fetchError as Error).message ||
@@ -342,7 +344,7 @@ export default function LocalPage() {
             <GaugeChart
               animate={false}
               formatTextValue={() =>
-                `${gaugeValue.toFixed(1)} ${
+                `${gaugeValue?.toFixed(1) ?? "--"} ${
                   mode === "concentration" ? "ppm" : "°C"
                 }`
               }
@@ -352,7 +354,7 @@ export default function LocalPage() {
               nrOfLevels={20}
               percent={Math.min(
                 Math.max(
-                  gaugeValue / (mode === "concentration" ? 100 : 200),
+                  (gaugeValue ?? 0) / (mode === "concentration" ? 100 : 200),
                   0,
                 ),
                 1,

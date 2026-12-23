@@ -20,6 +20,11 @@ pub struct AudioFrame {
     pub channel_a: Vec<f32>,
     /// Channel B audio data
     pub channel_b: Vec<f32>,
+    /// Channels after the two microphones, sampled at the same instants by the same converter
+    ///
+    /// The first one is usually the reference of the lock-in. Empty with a stereo source.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub extra_channels: Vec<Vec<f32>>,
     /// Sample rate of the audio data
     pub sample_rate: u32,
     /// Timestamp when the frame was captured
@@ -44,9 +49,50 @@ impl AudioFrame {
         Self {
             channel_a,
             channel_b,
+            extra_channels: Vec::new(),
             sample_rate,
             timestamp,
             frame_number,
+        }
+    }
+
+    /// Create a new audio frame from all the channels of a source
+    ///
+    /// # Arguments
+    ///
+    /// * `channels` - microphone A, microphone B, then the other channels. A single channel is a mono
+    ///   source: it is copied to both microphones, as the rest of the program expects two of them.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use rust_photoacoustic::acquisition::AudioFrame;
+    ///
+    /// let frame = AudioFrame::from_channels(vec![vec![0.1], vec![0.2], vec![0.3]], 48_000, 1);
+    /// assert_eq!(frame.channel_b, [0.2]);
+    /// assert_eq!(frame.extra_channels, [[0.3]]);
+    /// ```
+    pub fn from_channels(channels: Vec<Vec<f32>>, sample_rate: u32, frame_number: u64) -> Self {
+        let mut channels = channels.into_iter();
+        let channel_a = channels.next().unwrap_or_default();
+        let channel_b = channels.next().unwrap_or_else(|| channel_a.clone());
+        Self {
+            extra_channels: channels.collect(),
+            ..Self::new(channel_a, channel_b, sample_rate, frame_number)
+        }
+    }
+
+    /// Samples of a channel, counted from 1 as on a sound card
+    ///
+    /// # Returns
+    ///
+    /// `None` when the source does not have this channel
+    pub fn channel(&self, number: usize) -> Option<&[f32]> {
+        match number {
+            0 => None,
+            1 => Some(&self.channel_a),
+            2 => Some(&self.channel_b),
+            n => self.extra_channels.get(n - 3).map(Vec::as_slice),
         }
     }
 
@@ -60,6 +106,10 @@ impl AudioFrame {
         !self.channel_a.is_empty()
             && !self.channel_b.is_empty()
             && self.channel_a.len() == self.channel_b.len()
+            && self
+                .extra_channels
+                .iter()
+                .all(|c| c.len() == self.channel_a.len())
     }
 
     /// Check if this frame contains actual dual channel data
@@ -70,6 +120,39 @@ impl AudioFrame {
             && self.channel_a.len() == self.channel_b.len()
             && self.channel_a != self.channel_b
     }
+}
+
+/// Separate the channels of interleaved samples
+///
+/// # Arguments
+///
+/// * `samples` - first sample of every channel, then the second one of every channel, and so on
+/// * `channels` - number of channels; 0 is read as 1
+///
+/// # Returns
+///
+/// One vector per channel. An incomplete last group is dropped, so that all have the same length.
+///
+/// # Examples
+///
+/// ```
+/// use rust_photoacoustic::acquisition::stream::split_channels;
+///
+/// assert_eq!(split_channels(&[1.0, 2.0, 3.0, 4.0, 5.0], 2), [[1.0, 3.0], [2.0, 4.0]]);
+/// ```
+pub fn split_channels(samples: &[f32], channels: usize) -> Vec<Vec<f32>> {
+    let channels = channels.max(1);
+    let whole = samples.len() / channels * channels;
+    (0..channels)
+        .map(|c| {
+            samples[..whole]
+                .iter()
+                .skip(c)
+                .step_by(channels)
+                .copied()
+                .collect()
+        })
+        .collect()
 }
 
 /// Shared audio stream for broadcasting frames to multiple consumers

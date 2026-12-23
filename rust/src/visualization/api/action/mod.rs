@@ -80,6 +80,9 @@ pub struct ActionNodeInfo {
 /// Returns measurement data stored in the action node's history buffer.
 /// The data is returned in chronological order (newest first).
 ///
+/// When `status` is neither `valid` nor `over_range`, there was no measurement: the concentration,
+/// the amplitude and the frequency are `null`.
+///
 /// ### Path Parameters
 /// - `node_id`: The ID of the action node to query
 ///
@@ -90,12 +93,14 @@ pub struct ActionNodeInfo {
 /// - `200 OK`: Array of measurement data
 /// - `404 Not Found`: Action node with the specified ID not found
 /// - `500 Internal Server Error`: Failed to access processing graph
+/// - `503 Service Unavailable`: No processing graph is running
 ///
 /// ### Example Response
 /// ```json
 /// [
 ///   {
 ///     "concentration_ppm": 456.78,
+///     "status": "valid",
 ///     "source_node_id": "concentration_calculator",
 ///     "peak_amplitude": 0.85,
 ///     "peak_frequency": 2000.5,
@@ -136,16 +141,8 @@ pub async fn get_action_history(
             Err(Status::InternalServerError)
         }
     } else {
-        // Fallback to mock data if live graph is not available
-        let mock_data = vec![MeasurementData {
-            concentration_ppm: 123.45,
-            source_node_id: "concentration_calculator".to_string(),
-            peak_amplitude: 0.75,
-            peak_frequency: 2000.0,
-            timestamp: std::time::SystemTime::now(),
-            metadata: HashMap::new(),
-        }];
-        Ok(Json(mock_data))
+        // No graph, no measurement: an invented value would be taken for a real one
+        Err(Status::ServiceUnavailable)
     };
 
     result
@@ -163,6 +160,7 @@ pub async fn get_action_history(
 /// - `200 OK`: Statistics object
 /// - `404 Not Found`: Action node with the specified ID not found
 /// - `500 Internal Server Error`: Failed to access processing graph
+/// - `503 Service Unavailable`: No processing graph is running
 ///
 /// ### Example Response
 /// ```json
@@ -179,7 +177,7 @@ pub async fn get_action_history(
 ///   "configuration": {
 ///     "monitored_nodes": ["concentration_calculator"],
 ///     "concentration_threshold": 100.0,
-///     "amplitude_threshold": 0.65,
+///     "amplitude_threshold": 58.0,
 ///     "update_interval_ms": 5000
 ///   },
 ///   "driver_info": {
@@ -222,21 +220,7 @@ pub async fn get_action_history_stats(
             Err(Status::InternalServerError)
         }
     } else {
-        // Fallback to mock data if live graph is not available
-        let mut stats = serde_json::Map::new();
-        stats.insert("node_id".to_string(), Value::String(node_id.to_string()));
-        stats.insert(
-            "node_type".to_string(),
-            Value::String("action_universal".to_string()),
-        );
-
-        let mut history_buffer = serde_json::Map::new();
-        history_buffer.insert("capacity".to_string(), Value::Number(100.into()));
-        history_buffer.insert("current_size".to_string(), Value::Number(50.into()));
-        history_buffer.insert("is_full".to_string(), Value::Bool(false));
-
-        stats.insert("history_buffer".to_string(), Value::Object(history_buffer));
-        Ok(Json(Value::Object(stats)))
+        Err(Status::ServiceUnavailable)
     };
 
     result

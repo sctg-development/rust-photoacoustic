@@ -195,10 +195,12 @@ impl MockSource {
             frame_size,
             config,
             // Default mock signal parameters - can be made configurable later
-            noise_amplitude: 0.3,     // 30% noise level
+            // Noise and pulses add up: stronger ones clip, and the peak finder then refuses the
+            // signal as it does with a saturated microphone.
+            noise_amplitude: 0.15,    // 15% noise level
             pulse_width: 0.04,        // 40ms pulse width
-            min_pulse_amplitude: 0.8, // Minimum 80% pulse amplitude
-            max_pulse_amplitude: 1.0, // Maximum 100% pulse amplitude
+            min_pulse_amplitude: 0.4, // Minimum 40% pulse amplitude
+            max_pulse_amplitude: 0.5, // Maximum 50% pulse amplitude
             correlation,
             last_frame_time: None,
             frame_duration,

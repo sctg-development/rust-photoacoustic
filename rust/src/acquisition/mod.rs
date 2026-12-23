@@ -21,6 +21,7 @@ mod mock;
 pub mod realtime_daemon;
 mod simulated_photoacoustic;
 pub mod stream;
+mod synchronous_source;
 
 pub use daemon::AcquisitionDaemon;
 pub use file::FileSource;
@@ -29,6 +30,7 @@ pub use mock::MockSource;
 pub use realtime_daemon::RealTimeAcquisitionDaemon;
 pub use simulated_photoacoustic::SimulatedPhotoacousticRealtimeAudioSource;
 pub use stream::{AudioFrame, AudioStreamConsumer, SharedAudioStream, StreamStats};
+pub use synchronous_source::{SynchronousSimulator, SynchronousSource};
 
 use crate::config::PhotoacousticConfig;
 
@@ -36,6 +38,8 @@ use crate::config::PhotoacousticConfig;
 pub trait AudioSource: Send {
     /// Read the next frame of audio data from both channels
     /// Returns a tuple containing (channel_A, channel_B) data as `Vec<f32>`
+    ///
+    /// The other channels of the source are only given by [`RealTimeAudioSource`]
     fn read_frame(&mut self) -> Result<(Vec<f32>, Vec<f32>)>;
 
     /// Get the sample rate of this audio source
@@ -136,6 +140,8 @@ pub fn get_realtime_mock_audio_source(
 ///
 /// * "mock" - Uses the existing MockSource with simple correlation-based signal generation
 /// * "universal" - Uses the new SimulatedPhotoacousticRealtimeAudioSource with comprehensive physics simulation
+/// * "synchronous" - Uses [`SynchronousSource`]: exact signal, independent noise and the reference of
+///   the laser driver on the third channel, for the lock-in
 ///
 /// ### Arguments
 ///
@@ -186,9 +192,10 @@ pub fn get_realtime_simulated_photoacoustic_source(
                 simulation_config,
             )?))
         }
+        "synchronous" => Ok(Box::new(SynchronousSource::new(config, simulation_config)?)),
         other => {
             anyhow::bail!(
-                "Unknown simulated source type '{}'. Supported types: 'mock', 'universal'",
+                "Unknown simulated source type '{}'. Supported types: 'mock', 'universal', 'synchronous'",
                 other
             )
         }

@@ -560,6 +560,11 @@ Input registers (function code 4, read-only, 16 bits, unsigned except address 6)
 | 5 | - | Status: 0 = normal, 2 = error, do not use the values (no measurement, older than 30 s, or incomplete) |
 | 6 | ×100 | Signal amplitude (dB), signed |
 
+The amplitudes are in dB, full scale of the converter being 60 dB. When the analyzer cannot measure
+(saturated input, silent microphone, no line above the noise), the status is 2 at once and the missing
+values read 0. The concentration stops at `max_concentration_ppm`, and the slightly negative values
+that are normal without gas read 0.
+
 Holding registers (function codes 3, 6 and 16), common to every client:
 
 | Address | Range | Default | Description |

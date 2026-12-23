@@ -134,7 +134,7 @@
 //!     buffer_capacity: 200
 //!     monitored_nodes:
 //!       - "concentration_calculator"
-//!     amplitude_threshold: 0.8
+//!     amplitude_threshold: 58.0  # dB, full scale is 60 dB
 //!     driver:
 //!       type: "https_callback"
 //!       config:
@@ -300,6 +300,7 @@
 //! [
 //!   {
 //!     "concentration_ppm": 456.78,
+//!     "status": "valid",
 //!     "source_node_id": "concentration_calculator",
 //!     "peak_amplitude": 0.85,
 //!     "peak_frequency": 2000.5,
@@ -328,7 +329,7 @@
 //!   "configuration": {
 //!     "monitored_nodes": ["concentration_calculator"],
 //!     "concentration_threshold": 100.0,
-//!     "amplitude_threshold": 0.65,
+//!     "amplitude_threshold": 58.0,
 //!     "update_interval_ms": 5000
 //!   },
 //!   "driver_info": {
@@ -414,6 +415,7 @@
 //! let audio_frame = AudioFrame {
 //!     channel_a: vec![0.1, 0.2, 0.3, 0.4],
 //!     channel_b: vec![0.05, 0.15, 0.25, 0.35],
+//!     extra_channels: vec![],
 //!     sample_rate: 44100,
 //!     timestamp: 1000,
 //!     frame_number: 1,

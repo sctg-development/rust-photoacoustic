@@ -39,6 +39,7 @@ use serde::{Deserialize, Serialize};
 /// let pa_config = PhotoacousticConfig {
 ///     input_device: Some("first".to_string()),
 ///     input_file: None,
+///     input_channels: None,
 ///     frequency: 1000.0,
 ///     sample_rate: 48000,
 ///     bandwidth: 50.0,
@@ -59,6 +60,14 @@ pub struct PhotoacousticConfig {
     /// The input file to use for data acquisition mutually exclusive with input_device
     #[serde(skip_serializing_if = "Option::is_none")]
     pub input_file: Option<String>,
+
+    /// Number of channels to open on the input device, at the rate given by `sample_rate`
+    ///
+    /// Needed with more than two channels, for instance 3 for two microphones and the reference of
+    /// the lock-in: many drivers open such a device in stereo by default. Without it the device is
+    /// opened with its own default settings.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub input_channels: Option<u16>,
 
     /// Configuration for simulated photoacoustic sources
     ///
@@ -90,8 +99,11 @@ pub struct PhotoacousticConfig {
     /// Number of spectra to average
     pub averages: u16,
 
-    /// Sample rate of the input data (default is 48000 Hz)
-    #[serde(default = "default_sample_rate")]
+    /// Sample rate of the input data (default is 44100 Hz)
+    ///
+    /// The example configuration and the JSON schema call it `sampling_rate`: without the alias this
+    /// setting was ignored without any message.
+    #[serde(default = "default_sample_rate", alias = "sampling_rate")]
     pub sample_rate: u16,
 
     /// Sampling precision in bits (16 bits for standard PCM)
@@ -123,6 +135,7 @@ impl Default for PhotoacousticConfig {
         Self {
             input_device: Some("first".to_string()), // Default to the first CPAL device
             input_file: None,                        // No file by default
+            input_channels: None,                    // Default settings of the device
             simulated_source: None,                  // No simulation by default (use real hardware)
             frequency: 1000.0,                       // 1kHz default frequency
             bandwidth: 50.0,                         // 50Hz bandwidth

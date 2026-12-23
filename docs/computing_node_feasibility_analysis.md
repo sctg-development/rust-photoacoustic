@@ -104,11 +104,13 @@ impl ProcessingNode for PeakFinderNode {
 pub struct PeakResult {
     /// Detected peak frequency in Hz
     pub frequency: f32,
-    /// Detected peak amplitude (normalized, 0.0 to 1.0)
+    /// Linear amplitude (1.0 = full scale), NaN when the status is not usable
     pub amplitude: f32,
     /// Concentration in parts per million (ppm) derived from frequency
     pub concentration_ppm: Option<f32>,
-    /// Timestamp of when this peak was detected
+    /// Whether the values can be used, and otherwise why
+    pub status: MeasurementStatus,
+    /// Instant at which the sound was recorded
     pub timestamp: SystemTime,
 }
 
@@ -285,7 +287,7 @@ pub struct ConcentrationNode {
 
     /// Polynomial coefficients for concentration calculation [a₀, a₁, a₂, a₃, a₄]
     /// Concentration(ppm) = a₀ + a₁·A + a₂·A² + a₃·A³ + a₄·A⁴
-    /// where A is the normalized peak amplitude
+    /// where A is the linear peak amplitude (1.0 = full scale)
     polynomial_coefficients: [f64; 5],
 
     /// Enable temperature compensation for improved accuracy
@@ -327,10 +329,8 @@ impl ProcessingNode for ConcentrationNode {
 
         // Calcul de concentration si données disponibles
         if let Some(peak_data) = peak_result {
-            if peak_data.amplitude >= self.min_amplitude_threshold {
-                let concentration = self.calculate_concentration(peak_data.amplitude);
-                self.update_shared_state(&peak_data, concentration);
-            }
+            // Publie aussi l'absence de mesure : l'ancienne valeur ne doit jamais rester
+            self.publish_concentration(&peak_data);
         }
 
         // Transmission des données inchangées (pass-through)
@@ -348,15 +348,16 @@ C(ppm) = a₀ + a₁·A + a₂·A² + a₃·A³ + a₄·A⁴
 ```
 
 **Où** :
-- `A` = amplitude normalisée du pic détecté (0.0 à 1.0)
+- `A` = amplitude **linéaire** du pic détecté (1.0 = pleine échelle du convertisseur), jamais un niveau en dB
 - `C` = concentration en parties par million (ppm)
 - `[a₀, a₁, a₂, a₃, a₄]` = coefficients du polynôme de 4ème degré
 
 **Caractéristiques d'Implémentation** :
-- **Validation d'Amplitude** : Seuil minimum configurable (`min_amplitude_threshold`)
-- **Limitation de Sécurité** : Concentration maximale configurable (`max_concentration_ppm`)
+- **Validation d'Amplitude** : sous le seuil `min_amplitude_threshold`, aucune valeur n'est publiée (état `signal_too_low`)
+- **Limite de l'Étalonnage** : au-dessus de `max_concentration_ppm`, cette limite est publiée avec l'état `over_range`
+- **Valeurs Négatives** : conservées près de zéro, car les masquer fausserait les moyennes
 - **Précision Numérique** : Calculs en double précision (f64) avec conversion finale f32
-- **Compensation Thermique** : Support optionnel pour correction de température
+- **Compensation Thermique** : pas encore écrite ; la demander ne fait qu'écrire un avertissement dans le journal
 
 #### Avantages Multi-Instances - Cas d'Usage Validés
 

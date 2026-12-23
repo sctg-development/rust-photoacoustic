@@ -12,7 +12,12 @@
 //! # Features
 //!
 //! - **FFT-based spectral analysis**: Uses Fast Fourier Transform for frequency domain analysis
-//! - **Adaptive peak detection**: Configurable threshold-based peak detection algorithm
+//! - **Peak detection against the noise**: a line is accepted only if it stands out of the noise
+//!   measured around it
+//! - **Linear, calibrated amplitude**: 1.0 is a full-scale sine wave, whatever the FFT size and the
+//!   position of the frequency between two bins
+//! - **No value rather than a false one**: a saturated or silent input, or the absence of a line,
+//!   publishes a result without value and its reason (see [`MeasurementStatus`])
 //! - **Pass-through processing**: Original signal data flows unchanged to next node
 //! - **Shared state updates**: Peak detection results are stored in global shared state
 //! - **Temporal coherence filtering**: Eliminates spurious peaks through temporal consistency
@@ -25,7 +30,10 @@
 //! - `sample_rate` is automatically set from `photoacoustic.sample_rate` (global config)
 //! - `fft_size` is automatically set from `photoacoustic.frame_size` (global config)
 //! - Only node-specific parameters can be configured directly:
-//!   - `detection_threshold`: Minimum relative amplitude for peak detection (0.0-1.0)
+//!   - `detection_threshold`: Minimum amplitude relative to the strongest line of the whole
+//!     spectrum (0.0-1.0)
+//!   - `min_snr`: Minimum ratio between the line and the noise around it (default 5, 14 dB)
+//!   - `saturation_level`: Highest accepted level at the input of the converter (default 0.8)
 //!   - `frequency_min`: Lower bound of frequency range to analyze (Hz)
 //!   - `frequency_max`: Upper bound of frequency range to analyze (Hz)
 //!   - `smoothing_factor`: Moving average smoothing factor (0.0-1.0)
@@ -49,6 +57,7 @@
 //! let audio_frame = AudioFrame {
 //!     channel_a: vec![0.1, 0.2, 0.3, 0.4],
 //!     channel_b: vec![0.05, 0.15, 0.25, 0.35],
+//!     extra_channels: vec![],
 //!     sample_rate: 48000,
 //!     timestamp: 1000,
 //!     frame_number: 1,
@@ -68,7 +77,10 @@
 //! }
 //! ```
 
-use crate::processing::computing_nodes::{ComputingSharedData, PeakResult, SharedComputingState};
+use crate::processing::computing_nodes::{
+    amplitude_to_db, recorded_at, update_state, ComputingSharedData, MeasurementStatus, PeakResult,
+    SharedComputingState,
+};
 use crate::processing::nodes::ProcessingMetadata;
 use crate::processing::{ProcessingData, ProcessingNode};
 use anyhow::{anyhow, Result};
@@ -81,6 +93,31 @@ use std::sync::Arc;
 use std::time::SystemTime;
 use tokio::sync::RwLock;
 
+/// Default minimum ratio between a line and the noise around it.
+///
+/// Measured on pure noise with the usual search range (38 bins): the highest bin is about 2.4 times
+/// the median, and exceeds 5 times in 6 frames out of 10 000. The coherence filter then asks for
+/// several such frames in a row at the same frequency.
+const DEFAULT_MIN_SNR: f32 = 5.0;
+
+/// Default highest accepted input level, as a fraction of full scale.
+///
+/// The margin covers the resonances and shocks that last less than one frame: a converter near its
+/// limit already distorts, which lowers the amplitude without any visible sign.
+const DEFAULT_SATURATION_LEVEL: f32 = 0.8;
+
+/// Bins on each side of a line that belong to it. The main lobe of the Hann window is 2 bins wide on
+/// each side; the third one covers a line located between two bins.
+const LINE_HALF_WIDTH: usize = 3;
+
+/// Fewest bins used to estimate the noise. A narrow search range does not hold enough of them: the
+/// neighbours are then used too.
+const MIN_NOISE_BINS: usize = 16;
+
+/// Lines below this amplitude are rounding errors of the computation, not sound: it is 60 times less
+/// than the smallest step of a 24-bit converter.
+const NUMERICAL_FLOOR: f32 = 1e-9;
+
 /// A computing node that performs real-time peak detection in the frequency domain
 ///
 /// This node implements spectral analysis using FFT to detect frequency peaks in audio signals.
@@ -89,7 +126,8 @@ use tokio::sync::RwLock;
 ///
 /// The peak detection algorithm uses:
 /// - FFT-based spectral analysis with configurable window size
-/// - Threshold-based peak detection with amplitude filtering
+/// - Detection of the highest local maximum of the range, compared with the surrounding noise
+/// - Interpolation between bins for the frequency and the amplitude
 /// - Temporal coherence filtering to eliminate spurious detections
 /// - Moving average smoothing for stable frequency tracking
 /// - Frequency range limiting for focused analysis
@@ -97,8 +135,14 @@ pub struct PeakFinderNode {
     /// Unique identifier for this node
     id: String,
 
-    /// Minimum amplitude threshold for peak detection (0.0 to 1.0)
+    /// Minimum amplitude relative to the strongest line of the whole spectrum (0.0 to 1.0)
     detection_threshold: f32,
+
+    /// Minimum ratio between the line and the median of the noise around it
+    min_snr: f32,
+
+    /// Highest accepted level at the input of the converter (1.0 = full scale)
+    saturation_level: f32,
 
     /// Lower bound of frequency range to analyze (Hz)
     frequency_min: f32,
@@ -127,7 +171,7 @@ pub struct PeakFinderNode {
     /// Cached FFT instance
     fft: Option<Arc<dyn RealToComplex<f32>>>,
 
-    /// Buffer for accumulating audio samples
+    /// Latest samples, at most one FFT window: older ones would only delay the result
     sample_buffer: VecDeque<f32>,
 
     /// History of recent peak detections for coherence filtering
@@ -135,6 +179,16 @@ pub struct PeakFinderNode {
 
     /// Current smoothed peak frequency
     smoothed_frequency: Option<f32>,
+
+    /// Frames in a row without a validated line
+    misses: usize,
+
+    /// Fault of a recent frame, and how many good samples are still needed to push the bad ones out
+    /// of the FFT window
+    fault: Option<(MeasurementStatus, usize)>,
+
+    /// Status of the latest published result, to log the changes only
+    last_status: Option<MeasurementStatus>,
 
     /// Statistics for monitoring performance
     processing_count: u64,
@@ -145,7 +199,9 @@ impl PeakFinderNode {
     /// Create a new PeakFinder node with default parameters
     ///
     /// Default configuration:
-    /// - Detection threshold: 0.1 (10% of maximum amplitude)
+    /// - Detection threshold: 0.1 (10% of the strongest line of the spectrum)
+    /// - Minimum signal-to-noise ratio: 5
+    /// - Saturation level: 0.8 (80% of full scale)
     /// - Frequency range: 20 Hz to 20 kHz (full audio spectrum)
     /// - FFT size: 2048 samples
     /// - Sample rate: 48 kHz
@@ -167,6 +223,8 @@ impl PeakFinderNode {
         Self {
             id,
             detection_threshold: 0.1,
+            min_snr: DEFAULT_MIN_SNR,
+            saturation_level: DEFAULT_SATURATION_LEVEL,
             frequency_min: 20.0,
             frequency_max: 20000.0,
             fft_size,
@@ -179,6 +237,9 @@ impl PeakFinderNode {
             sample_buffer: VecDeque::with_capacity(fft_size * 2),
             peak_history: VecDeque::with_capacity(10),
             smoothed_frequency: None,
+            misses: 0,
+            fault: None,
+            last_status: None,
             processing_count: 0,
             last_detection_time: None,
         }
@@ -209,6 +270,8 @@ impl PeakFinderNode {
         Self {
             id,
             detection_threshold: 0.1,
+            min_snr: DEFAULT_MIN_SNR,
+            saturation_level: DEFAULT_SATURATION_LEVEL,
             frequency_min: 20.0,
             frequency_max: 20000.0,
             fft_size,
@@ -221,6 +284,9 @@ impl PeakFinderNode {
             sample_buffer: VecDeque::with_capacity(fft_size * 2),
             peak_history: VecDeque::with_capacity(10),
             smoothed_frequency: None,
+            misses: 0,
+            fault: None,
+            last_status: None,
             processing_count: 0,
             last_detection_time: None,
         }
@@ -230,13 +296,46 @@ impl PeakFinderNode {
     ///
     /// # Arguments
     ///
-    /// * `threshold` - Minimum relative amplitude (0.0 to 1.0) for peak detection
+    /// * `threshold` - Minimum amplitude (0.0 to 1.0) relative to the strongest line of the whole
+    ///   spectrum. It rejects the residue of a strong noise located outside the search range.
     ///
     /// # Returns
     ///
     /// Self for method chaining
     pub fn with_detection_threshold(mut self, threshold: f32) -> Self {
         self.detection_threshold = threshold.clamp(0.0, 1.0);
+        self
+    }
+
+    /// Set the minimum ratio between the line and the noise around it
+    ///
+    /// # Arguments
+    ///
+    /// * `ratio` - linear ratio to the median of the noise, at least 1. Lower values follow weaker
+    ///   signals but accept noise more often.
+    ///
+    /// # Returns
+    ///
+    /// Self for method chaining
+    pub fn with_min_snr(mut self, ratio: f32) -> Self {
+        self.min_snr = ratio.max(1.0);
+        self
+    }
+
+    /// Set the input level above which the measurement is refused
+    ///
+    /// It only acts inside a processing graph, which measures the level of the raw microphones.
+    ///
+    /// # Arguments
+    ///
+    /// * `level` - fraction of full scale, limited to 0.1..1.0. At 1.0 only a sample at full scale
+    ///   is refused.
+    ///
+    /// # Returns
+    ///
+    /// Self for method chaining
+    pub fn with_saturation_level(mut self, level: f32) -> Self {
+        self.saturation_level = level.clamp(0.1, 1.0);
         self
     }
 
@@ -270,6 +369,12 @@ impl PeakFinderNode {
             self.fft_size = size;
             self.fft = Some(self.fft_planner.plan_fft_forward(size));
             self.sample_buffer = VecDeque::with_capacity(size * 2);
+        } else {
+            // Silent, it would change the frequency resolution without any explanation.
+            warn!(
+                "Peak finder '{}': FFT size {} refused (power of two, at least 64): keeping {}",
+                self.id, size, self.fft_size
+            );
         }
         self
     }
@@ -312,99 +417,78 @@ impl PeakFinderNode {
         Arc::clone(&self.shared_state)
     }
 
-    /// Perform FFT-based spectral analysis on accumulated samples
-    ///
-    /// This method applies a Hann window to reduce spectral leakage, performs FFT,
-    /// calculates magnitude spectrum, and searches for peaks within the specified
-    /// frequency range.
+    /// Search the photoacoustic line in the latest FFT window
     ///
     /// # Returns
     ///
-    /// Result containing (peak_frequency, peak_amplitude) or None if no peak found
+    /// `(frequency in Hz, linear amplitude)` of the line, `None` when nothing stands out of the
+    /// noise. An error means that the FFT itself failed.
     fn analyze_spectrum(&mut self) -> Result<Option<(f32, f32)>> {
-        if self.sample_buffer.len() < self.fft_size {
+        let amplitudes = self.amplitude_spectrum()?;
+        let Some(bin) = self.find_line(&amplitudes) else {
             return Ok(None);
-        }
+        };
+        let (position, amplitude) = interpolate_hann(&amplitudes, bin);
+        let resolution = self.sample_rate as f32 / self.fft_size as f32;
+        Ok(Some((position * resolution, amplitude)))
+    }
 
-        // Extract samples for FFT
+    /// Amplitude of the sine wave that would explain each bin alone (1.0 = full scale)
+    ///
+    /// The division by the sum of the window makes the result independent of the FFT size. The same
+    /// calibration then stays valid when `frame_size` changes.
+    fn amplitude_spectrum(&self) -> Result<Vec<f32>> {
+        let n = self.fft_size;
+        let mut window_sum = 0.0f32;
+        // Hann window: it keeps a strong line from spreading over the whole spectrum.
         let mut samples: Vec<f32> = self
             .sample_buffer
-            .range(0..self.fft_size)
-            .cloned()
-            .collect();
-
-        // Apply Hann window to reduce spectral leakage
-        for (i, sample) in samples.iter_mut().enumerate() {
-            let window = 0.5
-                * (1.0
-                    - (2.0 * std::f32::consts::PI * i as f32 / (self.fft_size - 1) as f32).cos());
-            *sample *= window;
-        }
-
-        // Prepare FFT output buffer
-        let mut spectrum = vec![num_complex::Complex::new(0.0f32, 0.0f32); self.fft_size / 2 + 1];
-
-        // Perform FFT
-        if let Some(ref fft) = self.fft {
-            fft.process(&mut samples, &mut spectrum)
-                .map_err(|e| anyhow!("FFT processing failed: {:?}", e))?;
-        } else {
-            return Err(anyhow!("FFT not initialized"));
-        }
-
-        // Calculate magnitude spectrum
-        let magnitudes: Vec<f32> = spectrum.iter().map(|c| c.norm()).collect();
-
-        // Find frequency resolution
-        let freq_resolution = self.sample_rate as f32 / self.fft_size as f32;
-
-        // Convert frequency range to bin indices
-        let min_bin = (self.frequency_min / freq_resolution) as usize;
-        let max_bin = ((self.frequency_max / freq_resolution) as usize).min(magnitudes.len() - 1);
-
-        if min_bin >= max_bin {
-            return Ok(None);
-        }
-
-        // Find the peak within the frequency range
-        let mut peak_bin = min_bin;
-        let mut peak_magnitude = magnitudes[min_bin];
-
-        for i in min_bin..=max_bin {
-            if magnitudes[i] > peak_magnitude {
-                peak_magnitude = magnitudes[i];
-                peak_bin = i;
-            }
-        }
-
-        // Calculate amplitude in dB (20 * log10(magnitude))
-        // Use a reference value to avoid log(0) and provide meaningful dB scale
-        let reference_magnitude = 1e-6f32; // Small reference to avoid numerical issues
-        let peak_amplitude_db = if peak_magnitude > reference_magnitude {
-            20.0 * peak_magnitude.log10()
-        } else {
-            -120.0 // Very small signal, set to -120dB
-        };
-
-        // For threshold checking, still use normalized amplitude (relative to max in range)
-        let max_magnitude = magnitudes[min_bin..=max_bin]
             .iter()
-            .cloned()
-            .fold(0.0f32, f32::max);
-        let normalized_amplitude = if max_magnitude > 0.0 {
-            peak_magnitude / max_magnitude
-        } else {
-            0.0
-        };
+            .enumerate()
+            .map(|(i, x)| {
+                let phase = 2.0 * std::f32::consts::PI * i as f32 / n as f32;
+                let window = 0.5 * (1.0 - phase.cos());
+                window_sum += window;
+                x * window
+            })
+            .collect();
+        let mut spectrum = vec![num_complex::Complex::new(0.0f32, 0.0f32); n / 2 + 1];
+        self.fft
+            .as_ref()
+            .ok_or_else(|| anyhow!("FFT not initialized"))?
+            .process(&mut samples, &mut spectrum)
+            .map_err(|e| anyhow!("FFT processing failed: {:?}", e))?;
+        // Factor 2: a real sine wave shares its energy with the negative frequencies.
+        Ok(spectrum
+            .iter()
+            .map(|c| 2.0 * c.norm() / window_sum)
+            .collect())
+    }
 
-        // Check if peak meets threshold (using normalized amplitude)
-        if normalized_amplitude >= self.detection_threshold {
-            let peak_frequency = peak_bin as f32 * freq_resolution;
-            // Return frequency and dB amplitude
-            Ok(Some((peak_frequency, peak_amplitude_db)))
-        } else {
-            Ok(None)
+    /// Bin of the photoacoustic line, if there is one in the search range
+    ///
+    /// Only local maxima are considered. The highest bin of the range may otherwise be its edge,
+    /// raised by a strong noise located outside.
+    fn find_line(&self, amplitudes: &[f32]) -> Option<usize> {
+        let resolution = self.sample_rate as f32 / self.fft_size as f32;
+        // A local maximum needs a neighbour on each side. Bin 0 is the offset of the converter.
+        let min_bin = ((self.frequency_min / resolution) as usize).max(1);
+        let max_bin = ((self.frequency_max / resolution) as usize).min(amplitudes.len() - 2);
+        if min_bin >= max_bin {
+            return None;
         }
+        let bin = (min_bin..=max_bin)
+            .filter(|&k| amplitudes[k] >= amplitudes[k - 1] && amplitudes[k] >= amplitudes[k + 1])
+            .max_by(|&i, &j| amplitudes[i].total_cmp(&amplitudes[j]))?;
+        let amplitude = amplitudes[bin];
+
+        // The offset spreads to bin 1 because of the window: it is not a line either.
+        let strongest = amplitudes[2..].iter().copied().fold(0.0, f32::max);
+        let noise = noise_floor(amplitudes, min_bin..=max_bin, bin);
+        (amplitude > NUMERICAL_FLOOR
+            && amplitude >= self.detection_threshold * strongest
+            && amplitude >= self.min_snr * noise)
+            .then_some(bin)
     }
 
     /// Apply temporal coherence filtering to validate peak detections
@@ -483,43 +567,160 @@ impl PeakFinderNode {
         }
     }
 
-    /// Update the shared state with new peak detection results
+    /// Fault of the FFT window, if any of its samples cannot be trusted
+    ///
+    /// A bad frame stays in the window until enough good samples have replaced it: the fault lasts
+    /// as long, and not only during the bad frame.
     ///
     /// # Arguments
     ///
-    /// * `frequency` - Detected peak frequency
-    /// * `amplitude` - Peak amplitude in dB (20 * log10(magnitude))
-    fn update_shared_state(&mut self, frequency: f32, amplitude: f32) {
-        // Limit debug display to avoid flooding logs
+    /// * `samples` - the frame just added to the window
+    fn window_fault(&mut self, samples: &[f32]) -> Option<MeasurementStatus> {
+        // Absent outside a graph: a node used alone only sees the processed signal.
+        let level = update_state(&self.shared_state, |state| state.input_level).flatten();
+        let fault = if samples.iter().any(|x| !x.is_finite()) {
+            Some(MeasurementStatus::InvalidSamples)
+        } else {
+            match level {
+                Some(l) if l.peak >= self.saturation_level => Some(MeasurementStatus::Saturated),
+                Some(l) if l.silent => Some(MeasurementStatus::SilentInput),
+                _ => None,
+            }
+        };
+        self.fault = match (fault, self.fault) {
+            (Some(status), _) => Some((status, self.fft_size)),
+            (None, Some((status, left))) if left > samples.len() => {
+                Some((status, left - samples.len()))
+            }
+            _ => None,
+        };
+        self.fault.map(|(status, _)| status)
+    }
+
+    /// Publish a validated line
+    ///
+    /// # Arguments
+    ///
+    /// * `frequency` - frequency in Hz
+    /// * `amplitude` - linear amplitude (1.0 = full scale)
+    /// * `at` - instant at which the frame was recorded
+    fn publish_peak(&mut self, frequency: f32, amplitude: f32, at: SystemTime) {
+        self.misses = 0;
+        // Limit the display to avoid flooding the logs
         if self.processing_count % 100 == 0 {
             info!(
-                "Peak finder '{}': Detected peak at {:.2} Hz with amplitude {:.2} dB",
-                self.id, frequency, amplitude
+                "Peak finder '{}': peak at {:.2} Hz, amplitude {:.3e} ({:.2} dB)",
+                self.id,
+                frequency,
+                amplitude,
+                amplitude_to_db(amplitude)
             );
         }
-
-        match self.shared_state.try_write() {
-            Ok(mut state) => {
-                // Create new peak result
-                let peak_result = PeakResult {
-                    frequency,
-                    amplitude,
-                    concentration_ppm: None, // Will be calculated if needed
-                    timestamp: SystemTime::now(),
-                    coherence_score: 1.0, // Default coherence score
-                    processing_metadata: std::collections::HashMap::new(),
-                };
-
-                // Update using the new method that handles both HashMap and legacy fields
-                state.update_peak_result(self.id.clone(), peak_result);
-            }
-            Err(_) => {
-                warn!("Peak finder '{}': Failed to acquire write lock for shared state - frequency={:.2} Hz, amplitude={:.4}", 
-                      self.id, frequency, amplitude);
-            }
-        }
-        self.last_detection_time = Some(SystemTime::now());
+        self.last_detection_time = Some(at);
+        self.publish(PeakResult {
+            frequency,
+            amplitude,
+            concentration_ppm: None, // Written by the concentration node
+            status: MeasurementStatus::Valid,
+            timestamp: at,
+            coherence_score: 1.0, // The coherence filter accepts or refuses: there is no degree
+            processing_metadata: std::collections::HashMap::new(),
+        });
     }
+
+    /// Publish the absence of a measurement
+    ///
+    /// The previous value must not stay: a reader could not know that it is out of date. The history
+    /// is erased as well, so that the next line is judged and smoothed on its own.
+    fn publish_fault(&mut self, status: MeasurementStatus, at: SystemTime) {
+        self.peak_history.clear();
+        self.smoothed_frequency = None;
+        self.misses = 0;
+        self.publish(PeakResult::without_value(status, at));
+    }
+
+    /// Write a result in the shared state and log the changes of status
+    fn publish(&mut self, result: PeakResult) {
+        let status = result.status;
+        if self.last_status != Some(status) {
+            if status.is_usable() {
+                info!("Peak finder '{}': measurement available", self.id);
+            } else {
+                warn!("Peak finder '{}': no measurement ({})", self.id, status);
+            }
+            self.last_status = Some(status);
+        }
+        let id = self.id.clone();
+        if update_state(&self.shared_state, |s| s.update_peak_result(id, result)).is_none() {
+            // The previous result stays, with its own date: it will be seen as out of date if this
+            // lasts.
+            warn!(
+                "Peak finder '{}': shared state busy, result lost ({})",
+                self.id, status
+            );
+        }
+    }
+}
+
+/// Median amplitude of the bins around a line, used as the level of the noise
+///
+/// The median ignores the few bins of another gas line or of a harmonic, which a mean would take for
+/// noise.
+///
+/// # Arguments
+///
+/// * `amplitudes` - whole spectrum
+/// * `range` - search range; it is widened when it holds too few bins
+/// * `line` - bin of the line, excluded with its neighbours
+fn noise_floor(amplitudes: &[f32], range: std::ops::RangeInclusive<usize>, line: usize) -> f32 {
+    let (mut low, mut high) = (*range.start(), *range.end());
+    let last = amplitudes.len() - 1;
+    // The line itself takes 2 * LINE_HALF_WIDTH + 1 bins of this width.
+    let wanted = MIN_NOISE_BINS + 2 * LINE_HALF_WIDTH + 1;
+    while high - low + 1 < wanted && (low > 1 || high < last) {
+        low = low.saturating_sub(1).max(1);
+        high = (high + 1).min(last);
+    }
+    let mut noise: Vec<f32> = (low..=high)
+        .filter(|k| k.abs_diff(line) > LINE_HALF_WIDTH)
+        .map(|k| amplitudes[k])
+        .collect();
+    if noise.is_empty() {
+        return 0.0; // Spectrum of a few bins: there is nothing to compare with
+    }
+    let middle = noise.len() / 2;
+    *noise.select_nth_unstable_by(middle, f32::total_cmp).1
+}
+
+/// Position and amplitude of a sine wave located between two bins of a Hann-windowed spectrum
+///
+/// Read on the highest bin, the frequency would move by steps of one bin (12 Hz for 4096 points at
+/// 48 kHz) and the amplitude would drop by up to 15 % halfway between two bins. A drift of the
+/// resonance would then look like a change of the gas. The ratio of the two highest bins gives the
+/// exact position for this window.
+///
+/// # Arguments
+///
+/// * `amplitudes` - spectrum
+/// * `bin` - local maximum, neither the first nor the last bin
+///
+/// # Returns
+///
+/// `(position in bins, amplitude)`
+fn interpolate_hann(amplitudes: &[f32], bin: usize) -> (f32, f32) {
+    let (before, top, after) = (amplitudes[bin - 1], amplitudes[bin], amplitudes[bin + 1]);
+    let ratio = before.max(after) / top;
+    // Noise can move the ratio out of its theoretical range: the line stays within half a bin.
+    let offset = ((2.0 * ratio - 1.0) / (ratio + 1.0)).clamp(0.0, 0.5);
+    let x = std::f32::consts::PI * offset;
+    // Inverse of the attenuation of the window at this offset. sin(x)/x tends to 1 at x = 0.
+    let gain = if offset < 1e-4 {
+        1.0
+    } else {
+        x / x.sin() * (1.0 - offset * offset)
+    };
+    let side = if after >= before { 1.0 } else { -1.0 };
+    (bin as f32 + side * offset, top * gain)
 }
 
 impl ProcessingNode for PeakFinderNode {
@@ -539,128 +740,60 @@ impl ProcessingNode for PeakFinderNode {
     fn process(&mut self, input: ProcessingData) -> Result<ProcessingData> {
         self.processing_count += 1;
 
-        // Extract audio samples from both channels
-        let samples = match &input {
-            ProcessingData::AudioFrame(frame) => {
-                // Update sample rate if different
-                if frame.sample_rate != self.sample_rate {
-                    self.sample_rate = frame.sample_rate;
-                    self.frequency_max = self.frequency_max.min(frame.sample_rate as f32 / 2.0);
-                }
-
-                // Use channel A for analysis (could be made configurable)
-                frame.channel_a.clone()
-            }
+        // Channel A only: a graph with two microphones subtracts them before this node.
+        let (samples, sample_rate) = match &input {
+            ProcessingData::AudioFrame(frame) => (&frame.channel_a, frame.sample_rate),
             ProcessingData::SingleChannel {
                 samples,
                 sample_rate,
                 ..
-            } => {
-                if *sample_rate != self.sample_rate {
-                    self.sample_rate = *sample_rate;
-                    self.frequency_max = self.frequency_max.min(*sample_rate as f32 / 2.0);
-                }
-                samples.clone()
-            }
+            } => (samples, *sample_rate),
             ProcessingData::DualChannel {
                 channel_a,
                 sample_rate,
                 ..
-            } => {
-                if *sample_rate != self.sample_rate {
-                    self.sample_rate = *sample_rate;
-                    self.frequency_max = self.frequency_max.min(*sample_rate as f32 / 2.0);
-                }
-                channel_a.clone()
+            } => (channel_a, *sample_rate),
+            // For non-audio data, pass through without analysis
+            _ => return Ok(input),
+        };
+        if sample_rate != self.sample_rate {
+            self.sample_rate = sample_rate;
+            self.frequency_max = self.frequency_max.min(sample_rate as f32 / 2.0);
+            // A window made of two rates would have no meaning.
+            self.sample_buffer.clear();
+        }
+
+        // Keep the newest samples only: the result must describe the frame that dates it.
+        self.sample_buffer.extend(samples);
+        let excess = self.sample_buffer.len().saturating_sub(self.fft_size);
+        self.sample_buffer.drain(..excess);
+
+        let at = recorded_at(&input);
+        if let Some(fault) = self.window_fault(samples) {
+            self.publish_fault(fault, at);
+            return Ok(input);
+        }
+        if self.sample_buffer.len() < self.fft_size {
+            // Normal for the first frames: there is nothing to publish yet.
+            return Ok(input);
+        }
+
+        let peak = self.analyze_spectrum().unwrap_or_else(|e| {
+            warn!("Peak finder '{}': {}", self.id, e);
+            None
+        });
+        match (self.apply_coherence_filter(peak), peak) {
+            (Some(frequency), Some((_, amplitude))) => {
+                let frequency = self.apply_smoothing(frequency);
+                self.publish_peak(frequency, amplitude, at);
             }
             _ => {
-                // For non-audio data, pass through without analysis
-                return Ok(input);
-            }
-        };
-
-        // Accumulate samples in buffer
-        for sample in samples {
-            self.sample_buffer.push_back(sample);
-        }
-
-        // Maintain buffer size
-        while self.sample_buffer.len() > self.fft_size * 2 {
-            self.sample_buffer.pop_front();
-        }
-
-        // Perform spectral analysis if we have enough samples
-        if self.sample_buffer.len() >= self.fft_size {
-            // Debug logs every 50 processing cycles to avoid log flooding
-            let should_debug = self.processing_count % 50 == 0;
-
-            if should_debug {
-                debug!(
-                    "Peak finder '{}': Performing spectral analysis with {} samples (cycle {})",
-                    self.id,
-                    self.sample_buffer.len(),
-                    self.processing_count
-                );
-            }
-
-            if let Ok(detected_peak) = self.analyze_spectrum() {
-                // Apply coherence filtering
-                if let Some((raw_frequency, amplitude)) = detected_peak {
-                    if should_debug {
-                        debug!(
-                            "Peak finder '{}': Raw peak detected at {:.2} Hz with amplitude {:.4}",
-                            self.id, raw_frequency, amplitude
-                        );
-                    }
-
-                    if let Some(validated_frequency) =
-                        self.apply_coherence_filter(Some((raw_frequency, amplitude)))
-                    {
-                        // Apply smoothing
-                        let smoothed_frequency = self.apply_smoothing(validated_frequency);
-
-                        if should_debug {
-                            debug!(
-                                "Peak finder '{}': Validated and smoothed peak at {:.2} Hz",
-                                self.id, smoothed_frequency
-                            );
-                        }
-
-                        // Update shared state - always log state updates but less verbosely
-                        self.update_shared_state(smoothed_frequency, amplitude);
-                    } else {
-                        if should_debug {
-                            debug!(
-                                "Peak finder '{}': Peak at {:.2} Hz failed coherence filtering",
-                                self.id, raw_frequency
-                            );
-                        }
-                    }
-                } else {
-                    if should_debug {
-                        debug!(
-                            "Peak finder '{}': No peak detected in current frame",
-                            self.id
-                        );
-                    }
-                    // No peak detected, still update coherence filter
-                    self.apply_coherence_filter(None);
+                // One bad frame is not a fault: the previous result stays for a moment, with its own
+                // date. The same number of frames confirms a line and its loss.
+                self.misses += 1;
+                if self.misses >= self.coherence_threshold {
+                    self.publish_fault(MeasurementStatus::NoPeak, at);
                 }
-            } else {
-                if should_debug {
-                    debug!("Peak finder '{}': Spectral analysis failed", self.id);
-                }
-            }
-        } else {
-            // Only log insufficient samples occasionally as it's expected during startup
-            if self.processing_count % 100 == 0 {
-                debug!(
-                    "Peak finder '{}': Insufficient samples for analysis ({}/{}) - cycle {}",
-                    self.id,
-                    self.sample_buffer.len(),
-                    self.fft_size,
-                    self.processing_count
-                );
             }
         }
 
@@ -709,27 +842,40 @@ impl ProcessingNode for PeakFinderNode {
         self.sample_buffer.clear();
         self.peak_history.clear();
         self.smoothed_frequency = None;
+        self.misses = 0;
+        self.fault = None;
+        self.last_status = None;
         self.processing_count = 0;
         self.last_detection_time = None;
 
-        // Reset shared state
-        if let Ok(mut state) = self.shared_state.try_write() {
+        // The result of this node is removed too: after a reset nothing has been measured.
+        let cleared = update_state(&self.shared_state, |state| {
+            state.peak_results.remove(&self.id);
             state.peak_frequency = None;
             state.peak_amplitude = None;
             state.last_update = SystemTime::now();
+        });
+        if cleared.is_none() {
+            warn!("Peak finder '{}': shared state busy, not reset", self.id);
         }
     }
 
     /// Clone the node for graph reconfiguration
     fn clone_node(&self) -> Box<dyn ProcessingNode> {
-        Box::new(
-            PeakFinderNode::new(self.id.clone())
-                .with_detection_threshold(self.detection_threshold)
-                .with_frequency_range(self.frequency_min, self.frequency_max)
-                .with_fft_size(self.fft_size)
-                .with_sample_rate(self.sample_rate)
-                .with_smoothing_factor(self.smoothing_factor),
+        // The clone replaces this node in the graph: it must write to the same shared state.
+        let mut clone = PeakFinderNode::new_with_shared_state(
+            self.id.clone(),
+            Some(Arc::clone(&self.shared_state)),
         )
+        .with_detection_threshold(self.detection_threshold)
+        .with_min_snr(self.min_snr)
+        .with_saturation_level(self.saturation_level)
+        .with_fft_size(self.fft_size)
+        .with_sample_rate(self.sample_rate)
+        .with_frequency_range(self.frequency_min, self.frequency_max)
+        .with_smoothing_factor(self.smoothing_factor);
+        clone.coherence_threshold = self.coherence_threshold;
+        Box::new(clone)
     }
 
     /// Check if this node supports hot-reload configuration updates
@@ -741,6 +887,8 @@ impl ProcessingNode for PeakFinderNode {
     ///
     /// Supports updating:
     /// - `detection_threshold`: Peak detection threshold (0.0 to 1.0)
+    /// - `min_snr`: Minimum ratio between the line and the noise (at least 1)
+    /// - `saturation_level`: Highest accepted input level (0.1 to 1.0)
     /// - `frequency_min`: Lower frequency bound (Hz)
     /// - `frequency_max`: Upper frequency bound (Hz)
     /// - `fft_size`: FFT window size (must be power of 2)
@@ -764,6 +912,22 @@ impl ProcessingNode for PeakFinderNode {
                     self.detection_threshold = new_threshold;
                     updated = true;
                 }
+            }
+        }
+
+        if let Some(ratio) = parameters.get("min_snr").and_then(|v| v.as_f64()) {
+            let new_ratio = (ratio as f32).max(1.0);
+            if (new_ratio - self.min_snr).abs() > f32::EPSILON {
+                self.min_snr = new_ratio;
+                updated = true;
+            }
+        }
+
+        if let Some(level) = parameters.get("saturation_level").and_then(|v| v.as_f64()) {
+            let new_level = (level as f32).clamp(0.1, 1.0);
+            if (new_level - self.saturation_level).abs() > f32::EPSILON {
+                self.saturation_level = new_level;
+                updated = true;
             }
         }
 
@@ -958,6 +1122,7 @@ mod tests {
         let audio_frame = AudioFrame {
             channel_a: vec![0.1, 0.2, 0.3, 0.4],
             channel_b: vec![0.05, 0.15, 0.25, 0.35],
+            extra_channels: vec![],
             sample_rate: 48000,
             timestamp: 1000,
             frame_number: 1,
@@ -997,6 +1162,7 @@ mod tests {
         let audio_frame = AudioFrame {
             channel_a: signal,
             channel_b: vec![],
+            extra_channels: vec![],
             sample_rate: 48000,
             timestamp: 1000,
             frame_number: 1,
@@ -1013,17 +1179,15 @@ mod tests {
         let shared_state = peak_finder.get_shared_state();
         let state = shared_state.try_read().unwrap();
 
-        if let Some(detected_freq) = state.peak_frequency {
-            // Allow some tolerance due to FFT bin resolution
-            let freq_error = (detected_freq - test_frequency).abs();
-            let freq_tolerance = 48000.0 / 2048.0; // One FFT bin
-            assert!(
-                freq_error < freq_tolerance * 2.0,
-                "Detected frequency {} should be close to {}",
-                detected_freq,
-                test_frequency
-            );
-        }
+        // The bins are 23 Hz apart: only the interpolation reaches this accuracy.
+        let peak = state.get_peak_result("test").expect("a peak");
+        assert!(
+            (peak.frequency - test_frequency).abs() < 1.0,
+            "{} Hz",
+            peak.frequency
+        );
+        assert!((peak.amplitude - 1.0).abs() < 0.01, "{}", peak.amplitude);
+        assert_eq!(state.peak_frequency, Some(peak.frequency));
     }
 
     #[test]
@@ -1034,12 +1198,13 @@ mod tests {
             .with_detection_threshold(0.8) // High threshold
             .with_frequency_range(900.0, 1100.0);
 
-        // Generate a weak signal
-        let signal = generate_sine_wave(1000.0, 48000, 0.1, 0.1);
+        // A weak line in the range next to a strong one outside: 10 % of it, below the 80 % asked
+        let signal = generate_composite_signal(&[(1000.0, 0.1), (5000.0, 1.0)], 48000, 0.1);
 
         let audio_frame = AudioFrame {
             channel_a: signal,
             channel_b: vec![],
+            extra_channels: vec![],
             sample_rate: 48000,
             timestamp: 1000,
             frame_number: 1,
@@ -1056,9 +1221,11 @@ mod tests {
         let shared_state = peak_finder.get_shared_state();
         let state = shared_state.try_read().unwrap();
 
-        // Peak might be None or very different from input frequency due to noise
-        // Main thing is that processing doesn't crash
-        assert!(true); // Just ensure we reach here without panic
+        assert_eq!(state.peak_frequency, None);
+        assert_eq!(
+            state.get_peak_result("test").map(|p| p.status),
+            Some(MeasurementStatus::NoPeak)
+        );
     }
 
     #[test]
@@ -1075,6 +1242,7 @@ mod tests {
         let audio_frame = AudioFrame {
             channel_a: signal,
             channel_b: vec![],
+            extra_channels: vec![],
             sample_rate: 48000,
             timestamp: 1000,
             frame_number: 1,
@@ -1091,15 +1259,8 @@ mod tests {
         let shared_state = peak_finder.get_shared_state();
         let state = shared_state.try_read().unwrap();
 
-        if let Some(detected_freq) = state.peak_frequency {
-            // If anything is detected, it should be in the allowed range
-            // Allow small tolerance due to FFT bin resolution
-            assert!(
-                detected_freq >= 1895.0 && detected_freq <= 2105.0,
-                "Detected frequency {} should be approximately in range [1900, 2100]",
-                detected_freq
-            );
-        }
+        // Nothing at all: the edge of the range, raised by the strong line, is not a peak
+        assert_eq!(state.peak_frequency, None);
     }
 
     #[test]
@@ -1117,6 +1278,7 @@ mod tests {
         let audio_frame = AudioFrame {
             channel_a: signal,
             channel_b: vec![],
+            extra_channels: vec![],
             sample_rate: 48000,
             timestamp: 1000,
             frame_number: 1,
@@ -1132,15 +1294,9 @@ mod tests {
         let shared_state = peak_finder.get_shared_state();
         let state = shared_state.try_read().unwrap();
 
-        if let Some(detected_freq) = state.peak_frequency {
-            // Should detect the 1kHz component (strongest in allowed range)
-            let freq_error = (detected_freq - 1000.0).abs();
-            assert!(
-                freq_error < 50.0,
-                "Should detect 1kHz component, got {}",
-                detected_freq
-            );
-        }
+        // Should detect the 1kHz component (strongest in allowed range)
+        let detected_freq = state.peak_frequency.expect("a peak");
+        assert!((detected_freq - 1000.0).abs() < 1.0, "{detected_freq} Hz");
     }
 
     #[test]
@@ -1197,6 +1353,7 @@ mod tests {
         let audio_frame = AudioFrame {
             channel_a: signal,
             channel_b: vec![],
+            extra_channels: vec![],
             sample_rate: 48000,
             timestamp: 1000,
             frame_number: 1,
@@ -1268,6 +1425,7 @@ mod tests {
         let audio_frame = AudioFrame {
             channel_a: signal,
             channel_b: vec![],
+            extra_channels: vec![],
             sample_rate: 44100, // Different sample rate
             timestamp: 1000,
             frame_number: 1,

@@ -204,6 +204,7 @@ impl StreamingNode {
                 sample_rate: *sample_rate,
                 timestamp: *timestamp,
                 frame_number: *frame_number,
+                extra_channels: vec![],
             }),
             ProcessingData::SingleChannel {
                 samples,
@@ -215,6 +216,7 @@ impl StreamingNode {
                 Some(AudioFrame {
                     channel_a: samples.clone(),
                     channel_b: samples.clone(),
+                    extra_channels: vec![],
                     sample_rate: *sample_rate,
                     timestamp: *timestamp,
                     frame_number: *frame_number,
@@ -365,6 +367,7 @@ mod tests {
         let audio_frame = ProcessingData::AudioFrame(AudioFrame {
             channel_a: vec![1.0, 2.0],
             channel_b: vec![3.0, 4.0],
+            extra_channels: vec![],
             sample_rate: 44100,
             timestamp: 1000,
             frame_number: 0,
@@ -409,6 +412,7 @@ mod tests {
         let audio_frame = ProcessingData::AudioFrame(AudioFrame {
             channel_a: vec![1.0, 2.0],
             channel_b: vec![3.0, 4.0],
+            extra_channels: vec![],
             sample_rate: 44100,
             timestamp: 1000,
             frame_number: 0,
@@ -463,6 +467,7 @@ mod tests {
         let audio_frame = ProcessingData::AudioFrame(AudioFrame {
             channel_a: vec![1.0, 2.0],
             channel_b: vec![3.0, 4.0],
+            extra_channels: vec![],
             sample_rate: 44100,
             timestamp: 1000,
             frame_number: 0,

@@ -47,6 +47,7 @@ fn create_test_display_data() -> MeasurementData {
 
     MeasurementData {
         concentration_ppm: 42.0,
+        status: Default::default(),
         source_node_id: "ci_test_node".to_string(),
         peak_amplitude: 80.0,
         peak_frequency: 2200.0,

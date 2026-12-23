@@ -229,7 +229,8 @@ let display_node = UniversalActionNode::new("my_display".to_string())
 pub struct MeasurementData {
     pub concentration_ppm: f64,        // Concentration actuelle en ppm
     pub source_node_id: String,        // ID du nœud source
-    pub peak_amplitude: f32,           // Amplitude du pic (0.0-1.0)
+    pub status: MeasurementStatus,     // Validité ; sans mesure, les valeurs sont NaN (null en JSON)
+    pub peak_amplitude: f32,           // Amplitude linéaire du pic (1.0 = pleine échelle)
     pub peak_frequency: f32,           // Fréquence du pic en Hz
     pub timestamp: SystemTime,         // Timestamp de la mesure
     pub metadata: HashMap<String, Value>, // Métadonnées additionnelles
@@ -362,6 +363,7 @@ mod tests {
         let data = MeasurementData {
             concentration_ppm: 500.0,
             source_node_id: "test_node".to_string(),
+            status: MeasurementStatus::Valid,
             peak_amplitude: 0.5,
             peak_frequency: 2000.0,
             timestamp: SystemTime::now(),

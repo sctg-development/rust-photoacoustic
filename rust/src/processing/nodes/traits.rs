@@ -100,6 +100,7 @@ pub trait ProcessingNode: Send + Sync {
     /// let frame = AudioFrame {
     ///     channel_a: vec![0.1, 0.2],
     ///     channel_b: vec![0.3, 0.4],
+    ///     extra_channels: vec![],
     ///     sample_rate: 44100,
     ///     timestamp: 1000,
     ///     frame_number: 1,
@@ -299,6 +300,19 @@ pub trait ProcessingNode: Send + Sync {
     fn get_shared_computing_state(&self) -> Option<SharedComputingState> {
         // Default implementation: no shared computing state available
         None
+    }
+
+    /// See the raw data that enters the graph, before any node runs
+    ///
+    /// The nodes pass the microphones on, one after the other. A node that needs something else from
+    /// the source, such as the reference of a lock-in, copies it here. It must do nothing more: this
+    /// call is not part of the time measured for the node.
+    ///
+    /// ### Arguments
+    ///
+    /// * `input` - Data given to the input node, for the frame about to be processed
+    fn observe_graph_input(&mut self, _input: &ProcessingData) {
+        // Default implementation: most nodes only use the data of their connections
     }
 
     /// Get a reference to this node as Any for downcasting

@@ -5,6 +5,7 @@
 # This file demonstrates how to create custom actions for measurement processing
 
 import json
+import math
 import time
 from datetime import datetime
 
@@ -35,11 +36,18 @@ def on_measurement(data):
     global measurement_count, last_concentration
     
     measurement_count += 1
-    concentration = data.get("concentration_ppm", 0)
-    last_concentration = concentration
+    concentration = data.get("concentration_ppm", math.nan)
     node_id = data.get("source_node_id", "unknown")
     
     log_info(f"Processing measurement #{measurement_count} from {node_id}")
+    # Without a measurement the concentration is NaN: it must not be read as "no gas", and the
+    # comparisons below would all be false.
+    if math.isnan(concentration):
+        reason = data.get("status", "unknown")
+        log_warn(f"No measurement from {node_id}: {reason}")
+        return {"processed": True, "measurement_count": measurement_count, "status": reason}
+
+    last_concentration = concentration
     log_info(f"Concentration: {concentration:.2f} ppm")
     
     # Custom processing logic

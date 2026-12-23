@@ -201,6 +201,12 @@
           ],
           "description": "The input device to use for data acquisition use first to use the first available device (mutually exclusive with input_file)"
         },
+        "input_channels": {
+          "type": ["integer", "null"],
+          "minimum": 1,
+          "maximum": 64,
+          "description": "Number of channels to open on the input device, at exactly sampling_rate. Needed with more than two channels; without it the device uses its default settings"
+        },
         "input_file": {
           "type": [
             "string",
@@ -259,10 +265,11 @@
               "type": "string",
               "enum": [
                 "mock",
-                "universal"
+                "universal",
+                "synchronous"
               ],
               "default": "mock",
-              "description": "Source type: 'mock' for simple MockSource or 'universal' for full physics simulation"
+              "description": "Source type: 'mock' for simple MockSource 'universal' for full physics simulation, or 'synchronous' for an exact signal with the reference of the lock-in on a third channel"
             },
             "correlation": {
               "type": "number",
@@ -618,6 +625,7 @@
                       "record",
                       "streaming",
                       "computing_peak_finder",
+                      "computing_lock_in",
                       "computing_concentration",
                       "action_universal"
                     ],
@@ -893,7 +901,21 @@
                               "minimum": 0.0,
                               "maximum": 1.0,
                               "default": 0.1,
-                              "description": "Minimum relative amplitude (0.0 to 1.0) for peak detection"
+                              "description": "Minimum amplitude (0.0 to 1.0) relative to the strongest line of the whole spectrum"
+                            },
+                            "min_snr": {
+                              "type": "number",
+                              "minimum": 1.0,
+                              "maximum": 1000.0,
+                              "default": 5.0,
+                              "description": "Minimum ratio between the line and the median of the noise around it (linear, 5 = 14 dB)"
+                            },
+                            "saturation_level": {
+                              "type": "number",
+                              "minimum": 0.1,
+                              "maximum": 1.0,
+                              "default": 0.8,
+                              "description": "Level of the raw microphones (1.0 = full scale) from which the measurement is refused"
                             },
                             "frequency_min": {
                               "type": "number",
@@ -926,6 +948,60 @@
                     "if": {
                       "properties": {
                         "node_type": {
+                          "const": "computing_lock_in"
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "parameters": {
+                          "type": "object",
+                          "properties": {
+                            "harmonic": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 4,
+                              "default": 1,
+                              "description": "Multiple of the modulation frequency at which the signal is measured (2 for second harmonic detection)"
+                            },
+                            "reference_channel": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 64,
+                              "default": 3,
+                              "description": "Input channel of the signal in phase with the light, counted from 1 (3 = first channel after the two microphones)"
+                            },
+                            "averaging_seconds": {
+                              "type": "number",
+                              "minimum": 0.0,
+                              "maximum": 3600.0,
+                              "default": 5.0,
+                              "description": "Duration of the average. The noise decreases with its square root, the response slows down as much"
+                            },
+                            "phase_degrees": {
+                              "type": ["number", "null"],
+                              "minimum": -360.0,
+                              "maximum": 360.0,
+                              "default": null,
+                              "description": "Phase of the signal of the gas, read on a gas of known concentration. null publishes the modulus, which is never zero"
+                            },
+                            "saturation_level": {
+                              "type": "number",
+                              "minimum": 0.1,
+                              "maximum": 1.0,
+                              "default": 0.8,
+                              "description": "Level of the raw microphones (1.0 = full scale) from which the measurement is refused"
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "node_type": {
                           "const": "computing_concentration"
                         }
                       }
@@ -937,7 +1013,7 @@
                           "properties": {
                             "computing_peak_finder_id": {
                               "type": "string",
-                              "description": "ID of the PeakFinderNode to use as data source. If not specified, uses the most recent peak data available."
+                              "description": "ID of the peak finder or lock-in node to use as data source. If not specified, uses the most recent peak data available."
                             },
                             "polynomial_coefficients": {
                               "type": "array",
@@ -946,12 +1022,12 @@
                               },
                               "minItems": 5,
                               "maxItems": 5,
-                              "description": "Array of 5 coefficients [a₀, a₁, a₂, a₃, a₄] for polynomial concentration calculation: Concentration(ppm) = a₀ + a₁*A + a₂*A² + a₃*A³ + a₄*A⁴ where A is the peak amplitude"
+                              "description": "Array of 5 coefficients [a₀, a₁, a₂, a₃, a₄] for polynomial concentration calculation: Concentration(ppm) = a₀ + a₁*A + a₂*A² + a₃*A³ + a₄*A⁴ where A is the peak amplitude where A is the linear amplitude (1.0 = full scale), not a level in dB"
                             },
                             "temperature_compensation": {
                               "type": "boolean",
                               "default": false,
-                              "description": "Enable temperature compensation for improved accuracy"
+                              "description": "Not available yet: true only logs a warning, concentrations are not corrected"
                             },
                             "spectral_line_id": {
                               "type": "string",
@@ -962,14 +1038,14 @@
                               "minimum": 0.0,
                               "maximum": 10.0,
                               "default": 0.001,
-                              "description": "Minimum amplitude threshold for valid concentration calculation"
+                              "description": "Linear amplitude (1.0 = full scale) below which no concentration is published"
                             },
                             "max_concentration_ppm": {
                               "type": "number",
                               "minimum": 0.1,
                               "maximum": 1000000.0,
                               "default": 10000.0,
-                              "description": "Maximum concentration limit for safety/validation (ppm)"
+                              "description": "Upper limit of the calibration (ppm). Above it this limit is published with the status over_range"
                             }
                           },
                           "required": [
@@ -1017,7 +1093,7 @@
                               "type": "number",
                               "minimum": 0.0,
                               "maximum": 100,
-                              "description": "Amplitude threshold in dB for triggering signal strength alerts"
+                              "description": "Level in dB for triggering signal strength alerts (full scale is 60 dB)"
                             },
                             "update_interval_ms": {
                               "type": "integer",

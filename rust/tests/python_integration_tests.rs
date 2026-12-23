@@ -48,6 +48,7 @@ mod python_integration_tests {
 
         MeasurementData {
             concentration_ppm: concentration,
+            status: Default::default(),
             source_node_id: node_id.to_string(),
             peak_amplitude: 0.75,
             peak_frequency: 1200.0,

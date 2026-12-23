@@ -618,19 +618,57 @@ Where $m_k$ is the magnitude at bin $k$.
 
 ### Calibration Curve
 
-The relationship between PA signal and concentration is typically polynomial:
+The relationship between PA signal and concentration is typically polynomial, and almost linear at low
+concentration. $S$ is the **linear** amplitude of the line, 1.0 being the full scale of the converter. It
+depends neither on `frame_size` nor on the position of the line between two bins of the FFT.
+
+> The versions that applied the polynomial to decibels gave a concentration that hardly depended on the
+> gas. Their coefficients cannot be converted: a new calibration with a reference gas is needed.
 
 $$C = a_0 + a_1 \cdot S + a_2 \cdot S^2 + a_3 \cdot S^3 + a_4 \cdot S^4$$
 
 **Configuration example:**
 
 ```yaml
-photoacoustic:
-  concentration_coefficients: [0.0, 1.0, 0.001, -0.00001, 0.0]
-  min_concentration: 0.0
-  max_concentration: 10000.0
-  concentration_unit: "ppm"
+- id: "concentration_calculator"
+  node_type: "computing_concentration"
+  parameters:
+    computing_peak_finder_id: "peak_detector"
+    # Example values, not a calibration: 100 ppm at full scale
+    polynomial_coefficients: [0.0, 100.0, 0.0, 0.0, 0.0]
+    min_amplitude_threshold: 0.001   # linear: below it no concentration is published
+    max_concentration_ppm: 100.0     # upper limit of the calibration
 ```
+
+### Validity of a Measurement
+
+Every result carries a status and the instant at which the sound was recorded. A result without value is
+published as such; the last good value is never kept.
+
+| Status | Meaning | Value |
+|--------|---------|-------|
+| `valid` | Normal | yes |
+| `over_range` | Above `max_concentration_ppm` | this limit |
+| `saturated` | Raw microphone above `saturation_level` (0.8 of full scale) | no |
+| `silent_input` | Constant signal from a microphone that the graph needs | no |
+| `invalid_samples` | NaN or infinite samples | no |
+| `no_peak` | No line above `min_snr` times the noise during several frames | no |
+| `signal_too_low` | Line below `min_amplitude_threshold` | no |
+| `calculation_failed` | The polynomial gives no number | no |
+| `no_reference` | Lock-in: no usable signal in phase with the light (cable, channel, modulation stopped) | no |
+| `averaging` | Lock-in: less than half of the average is filled, after a start or a change | no |
+
+The JSON interfaces give `null` for a missing value, the Python scripts `nan`, the Modbus server the
+status 2. An action node raises a timeout alarm after 30 seconds without a usable value, and an
+alarm for each `over_range` result.
+
+Known limits:
+
+- with the peak finder there is no line without gas, so the status is `no_peak` and not 0 ppm. The
+  [lock-in](processing_module_guide.md#lockinnode) knows the frequency and the phase of the light: it
+  measures a zero;
+- the action nodes run with the audio frames. If the audio source stops, they stop too and raise no
+  alarm: the client must check the age of the measurement, as the Modbus status does.
 
 ### Environmental Corrections
 
@@ -638,7 +676,7 @@ Temperature and pressure affect the measurement:
 
 $$C_{corrected} = C_{measured} \cdot \frac{T}{T_{ref}} \cdot \frac{P_{ref}}{P}$$
 
-The system reads NTC thermistors for automatic temperature compensation.
+This correction is not applied yet: `temperature_compensation: true` only logs a warning.
 
 ## Simulation Model
 
@@ -3662,6 +3700,11 @@ outside the map gets exception 02 and changes nothing.
 | 4 | UINT16 | - | Instant of the measurement, high word |
 | 5 | UINT16 | - | Status code |
 | 6 | INT16 | ×100 | Signal amplitude (dB), signed |
+
+The amplitudes are in dB, full scale of the converter being 60 dB. When the analyzer cannot measure
+(saturated input, silent microphone, no line above the noise), the status is 2 at once and the missing
+values read 0. The concentration stops at `max_concentration_ppm`, and the slightly negative values
+that are normal without gas read 0.
 
 ### Holding Registers (Read/Write)
 

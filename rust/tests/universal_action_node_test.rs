@@ -70,6 +70,7 @@ fn computing_data(ppm: f64, amplitude: f32) -> ComputingSharedData {
             frequency: 2000.0,
             amplitude,
             concentration_ppm: None,
+            status: Default::default(),
             timestamp: SystemTime::now(),
             coherence_score: 1.0,
             processing_metadata: HashMap::new(),
@@ -79,6 +80,7 @@ fn computing_data(ppm: f64, amplitude: f32) -> ComputingSharedData {
         "conc".into(),
         ConcentrationResult {
             concentration_ppm: ppm,
+            status: Default::default(),
             source_peak_finder_id: "peak".into(),
             spectral_line_id: Some("H2O".into()),
             polynomial_coefficients: [0.0, 1.0, 0.0, 0.0, 0.0],

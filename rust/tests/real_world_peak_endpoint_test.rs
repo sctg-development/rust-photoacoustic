@@ -191,7 +191,8 @@ async fn test_real_world_peak_detection_endpoints() -> Result<()> {
 
     // Extract data from the peak detector result
     let peak_frequency = peak_detector_result["frequency"].as_f64();
-    let peak_amplitude = peak_detector_result["amplitude"].as_f64();
+    // In dB, full scale being 60 dB: the simulated signal is strong but does not saturate
+    let peak_amplitude = peak_detector_result["amplitude_db"].as_f64();
     let peak_concentration = peak_detector_result["concentration_ppm"].as_f64();
 
     println!("Peak frequency from peak_detector: {:?}", peak_frequency);
