@@ -28,17 +28,19 @@ class Rules:
     dropped: dict = field(default_factory=dict)  # {ref: reason}
     moved: dict = field(default_factory=dict)   # {"ref.pin" (original pin): reason}
     values: dict = field(default_factory=dict)  # {ref: {"new": value, "reason": text}}
+    # {ref: {original pin: "REF.pin REF.pin", "reason": text}}
+    split: dict = field(default_factory=dict)
 
     @classmethod
     def load(cls, table):
         """Builds the rules from a parsed TOML file and refuses an entry without a reason."""
-        unknown = set(table) - {"only", "pins", "dropped", "moved", "values"}
+        unknown = set(table) - {"only", "pins", "dropped", "moved", "values", "split"}
         if unknown:
             raise ValueError(f"unknown section: {', '.join(sorted(unknown))}")
         rules = cls(set(table.get("only", {}).get("refs", [])), table.get("pins", {}),
-                    table.get("dropped", {}), table.get("moved", {}), table.get("values", {}))
+                    table.get("dropped", {}), table.get("moved", {}), table.get("values", {}), table.get("split", {}))
         reasons = (list(rules.dropped.items()) + list(rules.moved.items())
-                   + [(ref, rule.get("reason", "")) for ref, rule in rules.values.items()])
+                   + [(ref, rule.get("reason", "")) for section in (rules.values, rules.split) for ref, rule in section.items()])
         for name, reason in reasons:
             if not str(reason).strip():
                 raise ValueError(f"{name}: a difference needs a reason")
@@ -66,9 +68,33 @@ def _exchangeable(part):
             and not part.package.startswith(POLARISED_PACKAGE))
 
 
+def _join_split(new_pins, rules):
+    """Rebuilds each original part that several new parts replace, so that it is compared like the others.
+
+    Dropping such a part would be simpler, but then nobody would check the wires of its successors.
+    Returns `(new pins with the rebuilt parts, problems)`.
+    """
+    joined, problems = dict(new_pins), []
+    for ref, rule in rules.split.items():
+        if ref in new_pins:
+            problems.append(f"{ref}: declared as split, but it is on the new board")
+        joined[ref] = {}
+        for pin, targets in rule.items():
+            if pin == "reason":
+                continue
+            nets = {new_pins.get(new, {}).get(number) for new, number in
+                    (target.split(".") for target in targets.split())}
+            # An original pin that becomes two pins, such as a common drain, is right only if they are joined.
+            if len(nets) != 1 or None in nets:
+                problems.append(f"{ref}.{pin}: {targets} are missing or not joined together")
+            else:
+                joined[ref][pin] = nets.pop()
+    return joined, problems
+
+
 def compare_nets(parts, new_pins, rules):
     """Returns the list of connection differences, as sentences. An empty list means identical."""
-    problems = []
+    new_pins, problems = _join_split(new_pins, rules)
     refs = {r for r in parts if r not in rules.dropped and (not rules.only or r in rules.only)}
     for ref in sorted(rules.dropped):
         if ref in new_pins:

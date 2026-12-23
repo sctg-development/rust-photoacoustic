@@ -5182,7 +5182,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000316")
+			(tstamps "00000000-0000-2000-0000-00000000031c")
 			(units
 				(unit
 					(name "A")
@@ -5236,7 +5236,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000317")
+			(tstamps "00000000-0000-2000-0000-00000000031d")
 			(units
 				(unit
 					(name "A")
@@ -5290,7 +5290,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000318")
+			(tstamps "00000000-0000-2000-0000-00000000031e")
 			(units
 				(unit
 					(name "A")
@@ -5344,7 +5344,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000319")
+			(tstamps "00000000-0000-2000-0000-00000000031f")
 			(units
 				(unit
 					(name "A")
@@ -5398,7 +5398,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000031a")
+			(tstamps "00000000-0000-2000-0000-000000000320")
 			(units
 				(unit
 					(name "A")
@@ -5452,7 +5452,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000031b")
+			(tstamps "00000000-0000-2000-0000-000000000321")
 			(units
 				(unit
 					(name "A")
@@ -5506,7 +5506,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000031c")
+			(tstamps "00000000-0000-2000-0000-000000000322")
 			(units
 				(unit
 					(name "A")
@@ -5560,7 +5560,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000031d")
+			(tstamps "00000000-0000-2000-0000-000000000323")
 			(units
 				(unit
 					(name "A")
@@ -5614,7 +5614,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000031e")
+			(tstamps "00000000-0000-2000-0000-000000000324")
 			(units
 				(unit
 					(name "A")
@@ -5668,7 +5668,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000031f")
+			(tstamps "00000000-0000-2000-0000-000000000325")
 			(units
 				(unit
 					(name "A")
@@ -5722,7 +5722,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000320")
+			(tstamps "00000000-0000-2000-0000-000000000326")
 			(units
 				(unit
 					(name "A")
@@ -5739,9 +5739,11 @@
 		)
 		(comp
 			(ref "C28")
-			(value "330p")
+			(value "150p")
 			(footprint "Capacitor_SMD:C_0805_2012Metric")
 			(fields
+				(field
+					(name "Dielectric") "C0G")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
 				(field
@@ -5755,6 +5757,10 @@
 				(lib "laser_driver")
 				(part "C")
 				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "Dielectric")
+				(value "C0G")
 			)
 			(property
 				(name "Sheetname")
@@ -5776,7 +5782,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000321")
+			(tstamps "00000000-0000-2000-0000-000000000327")
 			(units
 				(unit
 					(name "A")
@@ -5830,7 +5836,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000322")
+			(tstamps "00000000-0000-2000-0000-000000000328")
 			(units
 				(unit
 					(name "A")
@@ -5884,7 +5890,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000323")
+			(tstamps "00000000-0000-2000-0000-000000000329")
 			(units
 				(unit
 					(name "A")
@@ -5938,7 +5944,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000324")
+			(tstamps "00000000-0000-2000-0000-00000000032a")
 			(units
 				(unit
 					(name "A")
@@ -5992,7 +5998,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000325")
+			(tstamps "00000000-0000-2000-0000-00000000032b")
 			(units
 				(unit
 					(name "A")
@@ -6046,7 +6052,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000326")
+			(tstamps "00000000-0000-2000-0000-00000000032c")
 			(units
 				(unit
 					(name "A")
@@ -6100,7 +6106,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000327")
+			(tstamps "00000000-0000-2000-0000-00000000032d")
 			(units
 				(unit
 					(name "A")
@@ -6154,7 +6160,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000328")
+			(tstamps "00000000-0000-2000-0000-00000000032e")
 			(units
 				(unit
 					(name "A")
@@ -6208,7 +6214,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000329")
+			(tstamps "00000000-0000-2000-0000-00000000032f")
 			(units
 				(unit
 					(name "A")
@@ -6262,7 +6268,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000032a")
+			(tstamps "00000000-0000-2000-0000-000000000330")
 			(units
 				(unit
 					(name "A")
@@ -6316,7 +6322,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000032b")
+			(tstamps "00000000-0000-2000-0000-000000000331")
 			(units
 				(unit
 					(name "A")
@@ -6370,7 +6376,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000032c")
+			(tstamps "00000000-0000-2000-0000-000000000332")
 			(units
 				(unit
 					(name "A")
@@ -6424,7 +6430,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000032d")
+			(tstamps "00000000-0000-2000-0000-000000000333")
 			(units
 				(unit
 					(name "A")
@@ -6478,7 +6484,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000032e")
+			(tstamps "00000000-0000-2000-0000-000000000334")
 			(units
 				(unit
 					(name "A")
@@ -6532,7 +6538,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000032f")
+			(tstamps "00000000-0000-2000-0000-000000000335")
 			(units
 				(unit
 					(name "A")
@@ -6586,7 +6592,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000330")
+			(tstamps "00000000-0000-2000-0000-000000000336")
 			(units
 				(unit
 					(name "A")
@@ -6596,6 +6602,242 @@
 						)
 						(pin
 							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "Q71")
+			(value "AOD4185")
+			(footprint "Package_TO_SOT_SMD:TO-252-2")
+			(fields
+				(field
+					(name "MPN") "AOD4185")
+				(field
+					(name "Footprint") "Package_TO_SOT_SMD:TO-252-2")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "laser_driver")
+				(part "PMOS_GDS")
+				(description "P-MOSFET transistor, gate/drain/source")
+			)
+			(property
+				(name "MPN")
+				(value "AOD4185")
+			)
+			(property
+				(name "Sheetname")
+				(value "Laser temperature (TEC)")
+			)
+			(property
+				(name "Sheetfile")
+				(value "tec.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "transistor PMOS P-MOS P-MOSFET")
+			)
+			(sheetpath
+				(names "/Laser temperature (TEC)/")
+				(tstamps "/00000000-0000-2000-0000-000000000004/")
+			)
+			(tstamps "00000000-0000-2000-0000-000000000337")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "Q72")
+			(value "AOD4184A")
+			(footprint "Package_TO_SOT_SMD:TO-252-2")
+			(fields
+				(field
+					(name "MPN") "AOD4184A")
+				(field
+					(name "Footprint") "Package_TO_SOT_SMD:TO-252-2")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "laser_driver")
+				(part "NMOS_GDS")
+				(description "N-MOSFET transistor, gate/drain/source")
+			)
+			(property
+				(name "MPN")
+				(value "AOD4184A")
+			)
+			(property
+				(name "Sheetname")
+				(value "Laser temperature (TEC)")
+			)
+			(property
+				(name "Sheetfile")
+				(value "tec.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "transistor NMOS N-MOS N-MOSFET")
+			)
+			(sheetpath
+				(names "/Laser temperature (TEC)/")
+				(tstamps "/00000000-0000-2000-0000-000000000004/")
+			)
+			(tstamps "00000000-0000-2000-0000-000000000338")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "Q81")
+			(value "AOD4185")
+			(footprint "Package_TO_SOT_SMD:TO-252-2")
+			(fields
+				(field
+					(name "MPN") "AOD4185")
+				(field
+					(name "Footprint") "Package_TO_SOT_SMD:TO-252-2")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "laser_driver")
+				(part "PMOS_GDS")
+				(description "P-MOSFET transistor, gate/drain/source")
+			)
+			(property
+				(name "MPN")
+				(value "AOD4185")
+			)
+			(property
+				(name "Sheetname")
+				(value "Laser temperature (TEC)")
+			)
+			(property
+				(name "Sheetfile")
+				(value "tec.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "transistor PMOS P-MOS P-MOSFET")
+			)
+			(sheetpath
+				(names "/Laser temperature (TEC)/")
+				(tstamps "/00000000-0000-2000-0000-000000000004/")
+			)
+			(tstamps "00000000-0000-2000-0000-000000000339")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "Q82")
+			(value "AOD4184A")
+			(footprint "Package_TO_SOT_SMD:TO-252-2")
+			(fields
+				(field
+					(name "MPN") "AOD4184A")
+				(field
+					(name "Footprint") "Package_TO_SOT_SMD:TO-252-2")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "laser_driver")
+				(part "NMOS_GDS")
+				(description "N-MOSFET transistor, gate/drain/source")
+			)
+			(property
+				(name "MPN")
+				(value "AOD4184A")
+			)
+			(property
+				(name "Sheetname")
+				(value "Laser temperature (TEC)")
+			)
+			(property
+				(name "Sheetfile")
+				(value "tec.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "transistor NMOS N-MOS N-MOSFET")
+			)
+			(sheetpath
+				(names "/Laser temperature (TEC)/")
+				(tstamps "/00000000-0000-2000-0000-000000000004/")
+			)
+			(tstamps "00000000-0000-2000-0000-00000000033a")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
 						)
 					)
 				)
@@ -6646,7 +6888,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000034a")
+			(tstamps "00000000-0000-2000-0000-000000000354")
 			(units
 				(unit
 					(name "A")
@@ -6706,7 +6948,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000331")
+			(tstamps "00000000-0000-2000-0000-00000000033b")
 			(units
 				(unit
 					(name "A")
@@ -6766,7 +7008,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000332")
+			(tstamps "00000000-0000-2000-0000-00000000033c")
 			(units
 				(unit
 					(name "A")
@@ -6826,7 +7068,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000333")
+			(tstamps "00000000-0000-2000-0000-00000000033d")
 			(units
 				(unit
 					(name "A")
@@ -6886,7 +7128,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000334")
+			(tstamps "00000000-0000-2000-0000-00000000033e")
 			(units
 				(unit
 					(name "A")
@@ -6903,7 +7145,7 @@
 		)
 		(comp
 			(ref "R28")
-			(value "10k")
+			(value "22k")
 			(footprint "Resistor_SMD:R_0805_2012Metric")
 			(fields
 				(field
@@ -6946,7 +7188,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000335")
+			(tstamps "00000000-0000-2000-0000-00000000033f")
 			(units
 				(unit
 					(name "A")
@@ -7006,7 +7248,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000336")
+			(tstamps "00000000-0000-2000-0000-000000000340")
 			(units
 				(unit
 					(name "A")
@@ -7066,7 +7308,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000337")
+			(tstamps "00000000-0000-2000-0000-000000000341")
 			(units
 				(unit
 					(name "A")
@@ -7126,7 +7368,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000338")
+			(tstamps "00000000-0000-2000-0000-000000000342")
 			(units
 				(unit
 					(name "A")
@@ -7186,7 +7428,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000339")
+			(tstamps "00000000-0000-2000-0000-000000000343")
 			(units
 				(unit
 					(name "A")
@@ -7246,7 +7488,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000033a")
+			(tstamps "00000000-0000-2000-0000-000000000344")
 			(units
 				(unit
 					(name "A")
@@ -7306,7 +7548,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000033b")
+			(tstamps "00000000-0000-2000-0000-000000000345")
 			(units
 				(unit
 					(name "A")
@@ -7366,7 +7608,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000033c")
+			(tstamps "00000000-0000-2000-0000-000000000346")
 			(units
 				(unit
 					(name "A")
@@ -7426,7 +7668,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000033d")
+			(tstamps "00000000-0000-2000-0000-000000000347")
 			(units
 				(unit
 					(name "A")
@@ -7486,7 +7728,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000033e")
+			(tstamps "00000000-0000-2000-0000-000000000348")
 			(units
 				(unit
 					(name "A")
@@ -7546,7 +7788,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000033f")
+			(tstamps "00000000-0000-2000-0000-000000000349")
 			(units
 				(unit
 					(name "A")
@@ -7606,7 +7848,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000340")
+			(tstamps "00000000-0000-2000-0000-00000000034a")
 			(units
 				(unit
 					(name "A")
@@ -7666,7 +7908,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000341")
+			(tstamps "00000000-0000-2000-0000-00000000034b")
 			(units
 				(unit
 					(name "A")
@@ -7726,7 +7968,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000342")
+			(tstamps "00000000-0000-2000-0000-00000000034c")
 			(units
 				(unit
 					(name "A")
@@ -7786,7 +8028,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000343")
+			(tstamps "00000000-0000-2000-0000-00000000034d")
 			(units
 				(unit
 					(name "A")
@@ -7846,7 +8088,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000344")
+			(tstamps "00000000-0000-2000-0000-00000000034e")
 			(units
 				(unit
 					(name "A")
@@ -7906,7 +8148,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000345")
+			(tstamps "00000000-0000-2000-0000-00000000034f")
 			(units
 				(unit
 					(name "A")
@@ -7966,7 +8208,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000346")
+			(tstamps "00000000-0000-2000-0000-000000000350")
 			(units
 				(unit
 					(name "A")
@@ -8026,7 +8268,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000347")
+			(tstamps "00000000-0000-2000-0000-000000000351")
 			(units
 				(unit
 					(name "A")
@@ -8086,7 +8328,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000348")
+			(tstamps "00000000-0000-2000-0000-000000000352")
 			(units
 				(unit
 					(name "A")
@@ -8146,7 +8388,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000349")
+			(tstamps "00000000-0000-2000-0000-000000000353")
 			(units
 				(unit
 					(name "A")
@@ -8198,7 +8440,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000034b")
+			(tstamps "00000000-0000-2000-0000-000000000355")
 			(units
 				(unit
 					(name "A")
@@ -8268,7 +8510,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000350")
+			(tstamps "00000000-0000-2000-0000-00000000035a")
 			(units
 				(unit
 					(name "A")
@@ -8296,128 +8538,6 @@
 						)
 						(pin
 							(num "6")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "U7")
-			(value "FDD8424H")
-			(footprint "Package_TO_SOT_SMD:TO-252-4")
-			(fields
-				(field
-					(name "MPN") "FDD8424H")
-				(field
-					(name "Footprint") "Package_TO_SOT_SMD:TO-252-4")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "laser_driver")
-				(part "FDD8424H")
-				(description "Half bridge, TO-252-4L: 1 S N, 2 G N, 3 S P, 4 G P, 5 common drain")
-			)
-			(property
-				(name "MPN")
-				(value "FDD8424H")
-			)
-			(property
-				(name "Sheetname")
-				(value "Laser temperature (TEC)")
-			)
-			(property
-				(name "Sheetfile")
-				(value "tec.kicad_sch")
-			)
-			(sheetpath
-				(names "/Laser temperature (TEC)/")
-				(tstamps "/00000000-0000-2000-0000-000000000004/")
-			)
-			(tstamps "00000000-0000-2000-0000-000000000351")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "3")
-						)
-						(pin
-							(num "4")
-						)
-						(pin
-							(num "2")
-						)
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "5")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "U8")
-			(value "FDD8424H")
-			(footprint "Package_TO_SOT_SMD:TO-252-4")
-			(fields
-				(field
-					(name "MPN") "FDD8424H")
-				(field
-					(name "Footprint") "Package_TO_SOT_SMD:TO-252-4")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "laser_driver")
-				(part "FDD8424H")
-				(description "Half bridge, TO-252-4L: 1 S N, 2 G N, 3 S P, 4 G P, 5 common drain")
-			)
-			(property
-				(name "MPN")
-				(value "FDD8424H")
-			)
-			(property
-				(name "Sheetname")
-				(value "Laser temperature (TEC)")
-			)
-			(property
-				(name "Sheetfile")
-				(value "tec.kicad_sch")
-			)
-			(sheetpath
-				(names "/Laser temperature (TEC)/")
-				(tstamps "/00000000-0000-2000-0000-000000000004/")
-			)
-			(tstamps "00000000-0000-2000-0000-000000000352")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "3")
-						)
-						(pin
-							(num "4")
-						)
-						(pin
-							(num "2")
-						)
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "5")
 						)
 					)
 				)
@@ -8460,7 +8580,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000353")
+			(tstamps "00000000-0000-2000-0000-00000000035b")
 			(units
 				(unit
 					(name "A")
@@ -8530,7 +8650,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000034c")
+			(tstamps "00000000-0000-2000-0000-000000000356")
 			(units
 				(unit
 					(name "A")
@@ -8600,7 +8720,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000034d")
+			(tstamps "00000000-0000-2000-0000-000000000357")
 			(units
 				(unit
 					(name "A")
@@ -8730,7 +8850,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000034e")
+			(tstamps "00000000-0000-2000-0000-000000000358")
 			(units
 				(unit
 					(name "A")
@@ -8800,7 +8920,7 @@
 				(names "/Laser temperature (TEC)/")
 				(tstamps "/00000000-0000-2000-0000-000000000004/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000034f")
+			(tstamps "00000000-0000-2000-0000-000000000359")
 			(units
 				(unit
 					(name "A")
@@ -8878,7 +8998,7 @@
 				(names "/Laser supply converter/")
 				(tstamps "/00000000-0000-2000-0000-000000000005/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000003b3")
+			(tstamps "00000000-0000-2000-0000-0000000003bb")
 			(units
 				(unit
 					(name "A")
@@ -8938,7 +9058,7 @@
 				(names "/Laser supply converter/")
 				(tstamps "/00000000-0000-2000-0000-000000000005/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000003b4")
+			(tstamps "00000000-0000-2000-0000-0000000003bc")
 			(units
 				(unit
 					(name "A")
@@ -8998,7 +9118,7 @@
 				(names "/Laser supply converter/")
 				(tstamps "/00000000-0000-2000-0000-000000000005/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000003b5")
+			(tstamps "00000000-0000-2000-0000-0000000003bd")
 			(units
 				(unit
 					(name "A")
@@ -9058,7 +9178,7 @@
 				(names "/Laser supply converter/")
 				(tstamps "/00000000-0000-2000-0000-000000000005/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000003b6")
+			(tstamps "00000000-0000-2000-0000-0000000003be")
 			(units
 				(unit
 					(name "A")
@@ -9118,7 +9238,7 @@
 				(names "/Laser supply converter/")
 				(tstamps "/00000000-0000-2000-0000-000000000005/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000003b7")
+			(tstamps "00000000-0000-2000-0000-0000000003bf")
 			(units
 				(unit
 					(name "A")
@@ -9178,7 +9298,7 @@
 				(names "/Laser supply converter/")
 				(tstamps "/00000000-0000-2000-0000-000000000005/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000003b8")
+			(tstamps "00000000-0000-2000-0000-0000000003c0")
 			(units
 				(unit
 					(name "A")
@@ -9238,7 +9358,7 @@
 				(names "/Laser supply converter/")
 				(tstamps "/00000000-0000-2000-0000-000000000005/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000003b9")
+			(tstamps "00000000-0000-2000-0000-0000000003c1")
 			(units
 				(unit
 					(name "A")
@@ -9298,7 +9418,7 @@
 				(names "/Laser supply converter/")
 				(tstamps "/00000000-0000-2000-0000-000000000005/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000003ba")
+			(tstamps "00000000-0000-2000-0000-0000000003c2")
 			(units
 				(unit
 					(name "A")
@@ -9358,7 +9478,7 @@
 				(names "/Laser supply converter/")
 				(tstamps "/00000000-0000-2000-0000-000000000005/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000003bb")
+			(tstamps "00000000-0000-2000-0000-0000000003c3")
 			(units
 				(unit
 					(name "A")
@@ -9418,7 +9538,7 @@
 				(names "/Laser supply converter/")
 				(tstamps "/00000000-0000-2000-0000-000000000005/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000003bc")
+			(tstamps "00000000-0000-2000-0000-0000000003c4")
 			(units
 				(unit
 					(name "A")
@@ -9478,7 +9598,7 @@
 				(names "/Laser supply converter/")
 				(tstamps "/00000000-0000-2000-0000-000000000005/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000003bd")
+			(tstamps "00000000-0000-2000-0000-0000000003c5")
 			(units
 				(unit
 					(name "A")
@@ -9538,7 +9658,7 @@
 				(names "/Laser supply converter/")
 				(tstamps "/00000000-0000-2000-0000-000000000005/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000003be")
+			(tstamps "00000000-0000-2000-0000-0000000003c6")
 			(units
 				(unit
 					(name "A")
@@ -9598,7 +9718,7 @@
 				(names "/Laser supply converter/")
 				(tstamps "/00000000-0000-2000-0000-000000000005/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000003bf")
+			(tstamps "00000000-0000-2000-0000-0000000003c7")
 			(units
 				(unit
 					(name "A")
@@ -9658,7 +9778,7 @@
 				(names "/Laser supply converter/")
 				(tstamps "/00000000-0000-2000-0000-000000000005/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000003c0")
+			(tstamps "00000000-0000-2000-0000-0000000003c8")
 			(units
 				(unit
 					(name "A")
@@ -9718,7 +9838,7 @@
 				(names "/Laser supply converter/")
 				(tstamps "/00000000-0000-2000-0000-000000000005/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000003c1")
+			(tstamps "00000000-0000-2000-0000-0000000003c9")
 			(units
 				(unit
 					(name "A")
@@ -9778,7 +9898,7 @@
 				(names "/Laser supply converter/")
 				(tstamps "/00000000-0000-2000-0000-000000000005/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000003c2")
+			(tstamps "00000000-0000-2000-0000-0000000003ca")
 			(units
 				(unit
 					(name "A")
@@ -9838,7 +9958,7 @@
 				(names "/Laser supply converter/")
 				(tstamps "/00000000-0000-2000-0000-000000000005/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000003c3")
+			(tstamps "00000000-0000-2000-0000-0000000003cb")
 			(units
 				(unit
 					(name "A")
@@ -9898,7 +10018,7 @@
 				(names "/Laser supply converter/")
 				(tstamps "/00000000-0000-2000-0000-000000000005/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000003c4")
+			(tstamps "00000000-0000-2000-0000-0000000003cc")
 			(units
 				(unit
 					(name "A")
@@ -9958,7 +10078,7 @@
 				(names "/Laser supply converter/")
 				(tstamps "/00000000-0000-2000-0000-000000000005/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000003c5")
+			(tstamps "00000000-0000-2000-0000-0000000003cd")
 			(units
 				(unit
 					(name "A")
@@ -10018,7 +10138,7 @@
 				(names "/Laser supply converter/")
 				(tstamps "/00000000-0000-2000-0000-000000000005/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000003c6")
+			(tstamps "00000000-0000-2000-0000-0000000003ce")
 			(units
 				(unit
 					(name "A")
@@ -10070,7 +10190,7 @@
 				(names "/Laser supply converter/")
 				(tstamps "/00000000-0000-2000-0000-000000000005/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000003c7")
+			(tstamps "00000000-0000-2000-0000-0000000003cf")
 			(units
 				(unit
 					(name "A")
@@ -10163,7 +10283,7 @@
 				(names "/Power input and laser connector/")
 				(tstamps "/00000000-0000-2000-0000-000000000006/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000465")
+			(tstamps "00000000-0000-2000-0000-00000000046d")
 			(units
 				(unit
 					(name "A")
@@ -10217,7 +10337,7 @@
 				(names "/Power input and laser connector/")
 				(tstamps "/00000000-0000-2000-0000-000000000006/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000466")
+			(tstamps "00000000-0000-2000-0000-00000000046e")
 			(units
 				(unit
 					(name "A")
@@ -10271,7 +10391,7 @@
 				(names "/Power input and laser connector/")
 				(tstamps "/00000000-0000-2000-0000-000000000006/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000464")
+			(tstamps "00000000-0000-2000-0000-00000000046c")
 			(units
 				(unit
 					(name "A")
@@ -10325,7 +10445,7 @@
 				(names "/Power input and laser connector/")
 				(tstamps "/00000000-0000-2000-0000-000000000006/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000467")
+			(tstamps "00000000-0000-2000-0000-00000000046f")
 			(units
 				(unit
 					(name "A")
@@ -10379,7 +10499,7 @@
 				(names "/Power input and laser connector/")
 				(tstamps "/00000000-0000-2000-0000-000000000006/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000468")
+			(tstamps "00000000-0000-2000-0000-000000000470")
 			(units
 				(unit
 					(name "A")
@@ -10433,7 +10553,7 @@
 				(names "/Power input and laser connector/")
 				(tstamps "/00000000-0000-2000-0000-000000000006/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000469")
+			(tstamps "00000000-0000-2000-0000-000000000471")
 			(units
 				(unit
 					(name "A")
@@ -10487,7 +10607,7 @@
 				(names "/Power input and laser connector/")
 				(tstamps "/00000000-0000-2000-0000-000000000006/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000046a")
+			(tstamps "00000000-0000-2000-0000-000000000472")
 			(units
 				(unit
 					(name "A")
@@ -10547,7 +10667,7 @@
 				(names "/Power input and laser connector/")
 				(tstamps "/00000000-0000-2000-0000-000000000006/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000046b")
+			(tstamps "00000000-0000-2000-0000-000000000473")
 			(units
 				(unit
 					(name "A")
@@ -10593,7 +10713,7 @@
 				(names "/Power input and laser connector/")
 				(tstamps "/00000000-0000-2000-0000-000000000006/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000046c")
+			(tstamps "00000000-0000-2000-0000-000000000474")
 			(units
 				(unit
 					(name "A")
@@ -10639,7 +10759,7 @@
 				(names "/Power input and laser connector/")
 				(tstamps "/00000000-0000-2000-0000-000000000006/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000046d")
+			(tstamps "00000000-0000-2000-0000-000000000475")
 			(units
 				(unit
 					(name "A")
@@ -10699,7 +10819,7 @@
 				(names "/Power input and laser connector/")
 				(tstamps "/00000000-0000-2000-0000-000000000006/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000046e")
+			(tstamps "00000000-0000-2000-0000-000000000476")
 			(units
 				(unit
 					(name "A")
@@ -10759,7 +10879,7 @@
 				(names "/Power input and laser connector/")
 				(tstamps "/00000000-0000-2000-0000-000000000006/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000046f")
+			(tstamps "00000000-0000-2000-0000-000000000477")
 			(units
 				(unit
 					(name "A")
@@ -10813,7 +10933,7 @@
 				(names "/Power input and laser connector/")
 				(tstamps "/00000000-0000-2000-0000-000000000006/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000470")
+			(tstamps "00000000-0000-2000-0000-000000000478")
 			(units
 				(unit
 					(name "A")
@@ -10891,7 +11011,7 @@
 				(names "/Power input and laser connector/")
 				(tstamps "/00000000-0000-2000-0000-000000000006/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000471")
+			(tstamps "00000000-0000-2000-0000-000000000479")
 			(units
 				(unit
 					(name "A")
@@ -10951,7 +11071,7 @@
 				(names "/Power input and laser connector/")
 				(tstamps "/00000000-0000-2000-0000-000000000006/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000472")
+			(tstamps "00000000-0000-2000-0000-00000000047a")
 			(units
 				(unit
 					(name "A")
@@ -11011,7 +11131,7 @@
 				(names "/Power input and laser connector/")
 				(tstamps "/00000000-0000-2000-0000-000000000006/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000473")
+			(tstamps "00000000-0000-2000-0000-00000000047b")
 			(units
 				(unit
 					(name "A")
@@ -11071,7 +11191,7 @@
 				(names "/Power input and laser connector/")
 				(tstamps "/00000000-0000-2000-0000-000000000006/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000474")
+			(tstamps "00000000-0000-2000-0000-00000000047c")
 			(units
 				(unit
 					(name "A")
@@ -11131,7 +11251,7 @@
 				(names "/Power input and laser connector/")
 				(tstamps "/00000000-0000-2000-0000-000000000006/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000475")
+			(tstamps "00000000-0000-2000-0000-00000000047d")
 			(units
 				(unit
 					(name "A")
@@ -11194,7 +11314,7 @@
 				(names "/Power input and laser connector/")
 				(tstamps "/00000000-0000-2000-0000-000000000006/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000476")
+			(tstamps "00000000-0000-2000-0000-00000000047e")
 			(units
 				(unit
 					(name "A")
@@ -11254,7 +11374,7 @@
 				(names "/Power input and laser connector/")
 				(tstamps "/00000000-0000-2000-0000-000000000006/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000477")
+			(tstamps "00000000-0000-2000-0000-00000000047f")
 			(units
 				(unit
 					(name "A")
@@ -11314,7 +11434,7 @@
 				(names "/Power input and laser connector/")
 				(tstamps "/00000000-0000-2000-0000-000000000006/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000478")
+			(tstamps "00000000-0000-2000-0000-000000000480")
 			(units
 				(unit
 					(name "A")
@@ -11374,7 +11494,7 @@
 				(names "/Power input and laser connector/")
 				(tstamps "/00000000-0000-2000-0000-000000000006/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000479")
+			(tstamps "00000000-0000-2000-0000-000000000481")
 			(units
 				(unit
 					(name "A")
@@ -11434,7 +11554,7 @@
 				(names "/Power input and laser connector/")
 				(tstamps "/00000000-0000-2000-0000-000000000006/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000047a")
+			(tstamps "00000000-0000-2000-0000-000000000482")
 			(units
 				(unit
 					(name "A")
@@ -11494,7 +11614,7 @@
 				(names "/Power input and laser connector/")
 				(tstamps "/00000000-0000-2000-0000-000000000006/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000047b")
+			(tstamps "00000000-0000-2000-0000-000000000483")
 			(units
 				(unit
 					(name "A")
@@ -11554,7 +11674,7 @@
 				(names "/Power input and laser connector/")
 				(tstamps "/00000000-0000-2000-0000-000000000006/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000047c")
+			(tstamps "00000000-0000-2000-0000-000000000484")
 			(units
 				(unit
 					(name "A")
@@ -11614,7 +11734,7 @@
 				(names "/Power input and laser connector/")
 				(tstamps "/00000000-0000-2000-0000-000000000006/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000047d")
+			(tstamps "00000000-0000-2000-0000-000000000485")
 			(units
 				(unit
 					(name "A")
@@ -11674,7 +11794,7 @@
 				(names "/Power input and laser connector/")
 				(tstamps "/00000000-0000-2000-0000-000000000006/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000047e")
+			(tstamps "00000000-0000-2000-0000-000000000486")
 			(units
 				(unit
 					(name "A")
@@ -11734,7 +11854,7 @@
 				(names "/Power input and laser connector/")
 				(tstamps "/00000000-0000-2000-0000-000000000006/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000047f")
+			(tstamps "00000000-0000-2000-0000-000000000487")
 			(units
 				(unit
 					(name "A")
@@ -11794,7 +11914,7 @@
 				(names "/Power input and laser connector/")
 				(tstamps "/00000000-0000-2000-0000-000000000006/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000480")
+			(tstamps "00000000-0000-2000-0000-000000000488")
 			(units
 				(unit
 					(name "A")
@@ -11863,7 +11983,7 @@
 				(names "/Power input and laser connector/")
 				(tstamps "/00000000-0000-2000-0000-000000000006/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000481")
+			(tstamps "00000000-0000-2000-0000-000000000489")
 			(units
 				(unit
 					(name "A")
@@ -11920,7 +12040,7 @@
 				(names "/Laser key and hardware limits/")
 				(tstamps "/00000000-0000-2000-0000-000000000007/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000004de")
+			(tstamps "00000000-0000-2000-0000-0000000004e6")
 			(units
 				(unit
 					(name "A")
@@ -11974,7 +12094,7 @@
 				(names "/Laser key and hardware limits/")
 				(tstamps "/00000000-0000-2000-0000-000000000007/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000004df")
+			(tstamps "00000000-0000-2000-0000-0000000004e7")
 			(units
 				(unit
 					(name "A")
@@ -12028,7 +12148,7 @@
 				(names "/Laser key and hardware limits/")
 				(tstamps "/00000000-0000-2000-0000-000000000007/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000004e0")
+			(tstamps "00000000-0000-2000-0000-0000000004e8")
 			(units
 				(unit
 					(name "A")
@@ -12082,7 +12202,7 @@
 				(names "/Laser key and hardware limits/")
 				(tstamps "/00000000-0000-2000-0000-000000000007/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000004e1")
+			(tstamps "00000000-0000-2000-0000-0000000004e9")
 			(units
 				(unit
 					(name "A")
@@ -12136,7 +12256,7 @@
 				(names "/Laser key and hardware limits/")
 				(tstamps "/00000000-0000-2000-0000-000000000007/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000004e2")
+			(tstamps "00000000-0000-2000-0000-0000000004ea")
 			(units
 				(unit
 					(name "A")
@@ -12188,7 +12308,7 @@
 				(names "/Laser key and hardware limits/")
 				(tstamps "/00000000-0000-2000-0000-000000000007/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000004e3")
+			(tstamps "00000000-0000-2000-0000-0000000004eb")
 			(units
 				(unit
 					(name "A")
@@ -12272,7 +12392,7 @@
 				(names "/Laser key and hardware limits/")
 				(tstamps "/00000000-0000-2000-0000-000000000007/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000004e4")
+			(tstamps "00000000-0000-2000-0000-0000000004ec")
 			(units
 				(unit
 					(name "A")
@@ -12332,7 +12452,7 @@
 				(names "/Laser key and hardware limits/")
 				(tstamps "/00000000-0000-2000-0000-000000000007/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000004e5")
+			(tstamps "00000000-0000-2000-0000-0000000004ed")
 			(units
 				(unit
 					(name "A")
@@ -12392,7 +12512,7 @@
 				(names "/Laser key and hardware limits/")
 				(tstamps "/00000000-0000-2000-0000-000000000007/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000004e6")
+			(tstamps "00000000-0000-2000-0000-0000000004ee")
 			(units
 				(unit
 					(name "A")
@@ -12452,7 +12572,7 @@
 				(names "/Laser key and hardware limits/")
 				(tstamps "/00000000-0000-2000-0000-000000000007/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000004e7")
+			(tstamps "00000000-0000-2000-0000-0000000004ef")
 			(units
 				(unit
 					(name "A")
@@ -12512,7 +12632,7 @@
 				(names "/Laser key and hardware limits/")
 				(tstamps "/00000000-0000-2000-0000-000000000007/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000004e8")
+			(tstamps "00000000-0000-2000-0000-0000000004f0")
 			(units
 				(unit
 					(name "A")
@@ -12572,7 +12692,7 @@
 				(names "/Laser key and hardware limits/")
 				(tstamps "/00000000-0000-2000-0000-000000000007/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000004e9")
+			(tstamps "00000000-0000-2000-0000-0000000004f1")
 			(units
 				(unit
 					(name "A")
@@ -12632,7 +12752,7 @@
 				(names "/Laser key and hardware limits/")
 				(tstamps "/00000000-0000-2000-0000-000000000007/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000004ea")
+			(tstamps "00000000-0000-2000-0000-0000000004f2")
 			(units
 				(unit
 					(name "A")
@@ -12692,7 +12812,7 @@
 				(names "/Laser key and hardware limits/")
 				(tstamps "/00000000-0000-2000-0000-000000000007/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000004eb")
+			(tstamps "00000000-0000-2000-0000-0000000004f3")
 			(units
 				(unit
 					(name "A")
@@ -12752,7 +12872,7 @@
 				(names "/Laser key and hardware limits/")
 				(tstamps "/00000000-0000-2000-0000-000000000007/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000004ec")
+			(tstamps "00000000-0000-2000-0000-0000000004f4")
 			(units
 				(unit
 					(name "A")
@@ -12804,7 +12924,7 @@
 				(names "/Laser key and hardware limits/")
 				(tstamps "/00000000-0000-2000-0000-000000000007/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000004ed")
+			(tstamps "00000000-0000-2000-0000-0000000004f5")
 			(units
 				(unit
 					(name "A")
@@ -12874,7 +12994,7 @@
 				(names "/Laser key and hardware limits/")
 				(tstamps "/00000000-0000-2000-0000-000000000007/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000004ee")
+			(tstamps "00000000-0000-2000-0000-0000000004f6")
 			(units
 				(unit
 					(name "A")
@@ -12946,7 +13066,7 @@
 				(names "/Processor and USB/")
 				(tstamps "/00000000-0000-2000-0000-000000000008/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000005f7")
+			(tstamps "00000000-0000-2000-0000-0000000005ff")
 			(units
 				(unit
 					(name "A")
@@ -13000,7 +13120,7 @@
 				(names "/Processor and USB/")
 				(tstamps "/00000000-0000-2000-0000-000000000008/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000005f8")
+			(tstamps "00000000-0000-2000-0000-000000000600")
 			(units
 				(unit
 					(name "A")
@@ -13054,7 +13174,7 @@
 				(names "/Processor and USB/")
 				(tstamps "/00000000-0000-2000-0000-000000000008/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000005f9")
+			(tstamps "00000000-0000-2000-0000-000000000601")
 			(units
 				(unit
 					(name "A")
@@ -13108,7 +13228,7 @@
 				(names "/Processor and USB/")
 				(tstamps "/00000000-0000-2000-0000-000000000008/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000005fa")
+			(tstamps "00000000-0000-2000-0000-000000000602")
 			(units
 				(unit
 					(name "A")
@@ -13162,7 +13282,7 @@
 				(names "/Processor and USB/")
 				(tstamps "/00000000-0000-2000-0000-000000000008/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000005fb")
+			(tstamps "00000000-0000-2000-0000-000000000603")
 			(units
 				(unit
 					(name "A")
@@ -13216,7 +13336,7 @@
 				(names "/Processor and USB/")
 				(tstamps "/00000000-0000-2000-0000-000000000008/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000005fc")
+			(tstamps "00000000-0000-2000-0000-000000000604")
 			(units
 				(unit
 					(name "A")
@@ -13270,7 +13390,7 @@
 				(names "/Processor and USB/")
 				(tstamps "/00000000-0000-2000-0000-000000000008/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000005fd")
+			(tstamps "00000000-0000-2000-0000-000000000605")
 			(units
 				(unit
 					(name "A")
@@ -13324,7 +13444,7 @@
 				(names "/Processor and USB/")
 				(tstamps "/00000000-0000-2000-0000-000000000008/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000005fe")
+			(tstamps "00000000-0000-2000-0000-000000000606")
 			(units
 				(unit
 					(name "A")
@@ -13378,7 +13498,7 @@
 				(names "/Processor and USB/")
 				(tstamps "/00000000-0000-2000-0000-000000000008/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000005ff")
+			(tstamps "00000000-0000-2000-0000-000000000607")
 			(units
 				(unit
 					(name "A")
@@ -13432,7 +13552,7 @@
 				(names "/Processor and USB/")
 				(tstamps "/00000000-0000-2000-0000-000000000008/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000600")
+			(tstamps "00000000-0000-2000-0000-000000000608")
 			(units
 				(unit
 					(name "A")
@@ -13486,7 +13606,7 @@
 				(names "/Processor and USB/")
 				(tstamps "/00000000-0000-2000-0000-000000000008/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000601")
+			(tstamps "00000000-0000-2000-0000-000000000609")
 			(units
 				(unit
 					(name "A")
@@ -13540,7 +13660,7 @@
 				(names "/Processor and USB/")
 				(tstamps "/00000000-0000-2000-0000-000000000008/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000602")
+			(tstamps "00000000-0000-2000-0000-00000000060a")
 			(units
 				(unit
 					(name "A")
@@ -13594,7 +13714,7 @@
 				(names "/Processor and USB/")
 				(tstamps "/00000000-0000-2000-0000-000000000008/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000603")
+			(tstamps "00000000-0000-2000-0000-00000000060b")
 			(units
 				(unit
 					(name "A")
@@ -13648,7 +13768,7 @@
 				(names "/Processor and USB/")
 				(tstamps "/00000000-0000-2000-0000-000000000008/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000604")
+			(tstamps "00000000-0000-2000-0000-00000000060c")
 			(units
 				(unit
 					(name "A")
@@ -13702,7 +13822,7 @@
 				(names "/Processor and USB/")
 				(tstamps "/00000000-0000-2000-0000-000000000008/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000605")
+			(tstamps "00000000-0000-2000-0000-00000000060d")
 			(units
 				(unit
 					(name "A")
@@ -13762,7 +13882,7 @@
 				(names "/Processor and USB/")
 				(tstamps "/00000000-0000-2000-0000-000000000008/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000606")
+			(tstamps "00000000-0000-2000-0000-00000000060e")
 			(units
 				(unit
 					(name "A")
@@ -13822,7 +13942,7 @@
 				(names "/Processor and USB/")
 				(tstamps "/00000000-0000-2000-0000-000000000008/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000607")
+			(tstamps "00000000-0000-2000-0000-00000000060f")
 			(units
 				(unit
 					(name "A")
@@ -13882,7 +14002,7 @@
 				(names "/Processor and USB/")
 				(tstamps "/00000000-0000-2000-0000-000000000008/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000608")
+			(tstamps "00000000-0000-2000-0000-000000000610")
 			(units
 				(unit
 					(name "A")
@@ -13928,7 +14048,7 @@
 				(names "/Processor and USB/")
 				(tstamps "/00000000-0000-2000-0000-000000000008/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000609")
+			(tstamps "00000000-0000-2000-0000-000000000611")
 			(units
 				(unit
 					(name "A")
@@ -13988,7 +14108,7 @@
 				(names "/Processor and USB/")
 				(tstamps "/00000000-0000-2000-0000-000000000008/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000060a")
+			(tstamps "00000000-0000-2000-0000-000000000612")
 			(units
 				(unit
 					(name "A")
@@ -14042,7 +14162,7 @@
 				(names "/Processor and USB/")
 				(tstamps "/00000000-0000-2000-0000-000000000008/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000060b")
+			(tstamps "00000000-0000-2000-0000-000000000613")
 			(units
 				(unit
 					(name "A")
@@ -14097,7 +14217,7 @@
 				(names "/Processor and USB/")
 				(tstamps "/00000000-0000-2000-0000-000000000008/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000060c")
+			(tstamps "00000000-0000-2000-0000-000000000614")
 			(units
 				(unit
 					(name "A")
@@ -14202,7 +14322,7 @@
 				(names "/Processor and USB/")
 				(tstamps "/00000000-0000-2000-0000-000000000008/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000060d")
+			(tstamps "00000000-0000-2000-0000-000000000615")
 			(units
 				(unit
 					(name "A")
@@ -14262,7 +14382,7 @@
 				(names "/Processor and USB/")
 				(tstamps "/00000000-0000-2000-0000-000000000008/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000060e")
+			(tstamps "00000000-0000-2000-0000-000000000616")
 			(units
 				(unit
 					(name "A")
@@ -14322,7 +14442,7 @@
 				(names "/Processor and USB/")
 				(tstamps "/00000000-0000-2000-0000-000000000008/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000060f")
+			(tstamps "00000000-0000-2000-0000-000000000617")
 			(units
 				(unit
 					(name "A")
@@ -14382,7 +14502,7 @@
 				(names "/Processor and USB/")
 				(tstamps "/00000000-0000-2000-0000-000000000008/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000610")
+			(tstamps "00000000-0000-2000-0000-000000000618")
 			(units
 				(unit
 					(name "A")
@@ -14442,7 +14562,7 @@
 				(names "/Processor and USB/")
 				(tstamps "/00000000-0000-2000-0000-000000000008/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000611")
+			(tstamps "00000000-0000-2000-0000-000000000619")
 			(units
 				(unit
 					(name "A")
@@ -14502,7 +14622,7 @@
 				(names "/Processor and USB/")
 				(tstamps "/00000000-0000-2000-0000-000000000008/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000612")
+			(tstamps "00000000-0000-2000-0000-00000000061a")
 			(units
 				(unit
 					(name "A")
@@ -14562,7 +14682,7 @@
 				(names "/Processor and USB/")
 				(tstamps "/00000000-0000-2000-0000-000000000008/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000613")
+			(tstamps "00000000-0000-2000-0000-00000000061b")
 			(units
 				(unit
 					(name "A")
@@ -14622,7 +14742,7 @@
 				(names "/Processor and USB/")
 				(tstamps "/00000000-0000-2000-0000-000000000008/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000614")
+			(tstamps "00000000-0000-2000-0000-00000000061c")
 			(units
 				(unit
 					(name "A")
@@ -14682,7 +14802,7 @@
 				(names "/Processor and USB/")
 				(tstamps "/00000000-0000-2000-0000-000000000008/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000615")
+			(tstamps "00000000-0000-2000-0000-00000000061d")
 			(units
 				(unit
 					(name "A")
@@ -14742,7 +14862,7 @@
 				(names "/Processor and USB/")
 				(tstamps "/00000000-0000-2000-0000-000000000008/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000616")
+			(tstamps "00000000-0000-2000-0000-00000000061e")
 			(units
 				(unit
 					(name "A")
@@ -14802,7 +14922,7 @@
 				(names "/Processor and USB/")
 				(tstamps "/00000000-0000-2000-0000-000000000008/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000617")
+			(tstamps "00000000-0000-2000-0000-00000000061f")
 			(units
 				(unit
 					(name "A")
@@ -14858,7 +14978,7 @@
 				(names "/Processor and USB/")
 				(tstamps "/00000000-0000-2000-0000-000000000008/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000618")
+			(tstamps "00000000-0000-2000-0000-000000000620")
 			(units
 				(unit
 					(name "A")
@@ -14914,7 +15034,7 @@
 				(names "/Processor and USB/")
 				(tstamps "/00000000-0000-2000-0000-000000000008/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000619")
+			(tstamps "00000000-0000-2000-0000-000000000621")
 			(units
 				(unit
 					(name "A")
@@ -14966,7 +15086,7 @@
 				(names "/Processor and USB/")
 				(tstamps "/00000000-0000-2000-0000-000000000008/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000061a")
+			(tstamps "00000000-0000-2000-0000-000000000622")
 			(units
 				(unit
 					(name "A")
@@ -15183,7 +15303,7 @@
 				(names "/Processor and USB/")
 				(tstamps "/00000000-0000-2000-0000-000000000008/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000061b")
+			(tstamps "00000000-0000-2000-0000-000000000623")
 			(units
 				(unit
 					(name "A")
@@ -15253,7 +15373,7 @@
 				(names "/Processor and USB/")
 				(tstamps "/00000000-0000-2000-0000-000000000008/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000061c")
+			(tstamps "00000000-0000-2000-0000-000000000624")
 			(units
 				(unit
 					(name "A")
@@ -15325,7 +15445,7 @@
 				(names "/Processor and USB/")
 				(tstamps "/00000000-0000-2000-0000-000000000008/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000061d")
+			(tstamps "00000000-0000-2000-0000-000000000625")
 			(units
 				(unit
 					(name "A")
@@ -15386,7 +15506,7 @@
 				(names "/Processor and USB/")
 				(tstamps "/00000000-0000-2000-0000-000000000008/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000061e")
+			(tstamps "00000000-0000-2000-0000-000000000626")
 			(units
 				(unit
 					(name "A")
@@ -15446,7 +15566,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000711")
+			(tstamps "00000000-0000-2000-0000-000000000719")
 			(units
 				(unit
 					(name "A")
@@ -15500,7 +15620,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000712")
+			(tstamps "00000000-0000-2000-0000-00000000071a")
 			(units
 				(unit
 					(name "A")
@@ -15554,7 +15674,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000713")
+			(tstamps "00000000-0000-2000-0000-00000000071b")
 			(units
 				(unit
 					(name "A")
@@ -15608,7 +15728,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000714")
+			(tstamps "00000000-0000-2000-0000-00000000071c")
 			(units
 				(unit
 					(name "A")
@@ -15662,7 +15782,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000715")
+			(tstamps "00000000-0000-2000-0000-00000000071d")
 			(units
 				(unit
 					(name "A")
@@ -15716,7 +15836,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000716")
+			(tstamps "00000000-0000-2000-0000-00000000071e")
 			(units
 				(unit
 					(name "A")
@@ -15770,7 +15890,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000717")
+			(tstamps "00000000-0000-2000-0000-00000000071f")
 			(units
 				(unit
 					(name "A")
@@ -15824,7 +15944,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000718")
+			(tstamps "00000000-0000-2000-0000-000000000720")
 			(units
 				(unit
 					(name "A")
@@ -15884,7 +16004,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000719")
+			(tstamps "00000000-0000-2000-0000-000000000721")
 			(units
 				(unit
 					(name "A")
@@ -15944,7 +16064,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000071a")
+			(tstamps "00000000-0000-2000-0000-000000000722")
 			(units
 				(unit
 					(name "A")
@@ -16004,7 +16124,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000071b")
+			(tstamps "00000000-0000-2000-0000-000000000723")
 			(units
 				(unit
 					(name "A")
@@ -16058,7 +16178,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000071c")
+			(tstamps "00000000-0000-2000-0000-000000000724")
 			(units
 				(unit
 					(name "A")
@@ -16112,7 +16232,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000071d")
+			(tstamps "00000000-0000-2000-0000-000000000725")
 			(units
 				(unit
 					(name "A")
@@ -16166,7 +16286,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000071e")
+			(tstamps "00000000-0000-2000-0000-000000000726")
 			(units
 				(unit
 					(name "A")
@@ -16220,7 +16340,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000071f")
+			(tstamps "00000000-0000-2000-0000-000000000727")
 			(units
 				(unit
 					(name "A")
@@ -16280,7 +16400,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000720")
+			(tstamps "00000000-0000-2000-0000-000000000728")
 			(units
 				(unit
 					(name "A")
@@ -16334,7 +16454,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000721")
+			(tstamps "00000000-0000-2000-0000-000000000729")
 			(units
 				(unit
 					(name "A")
@@ -16388,7 +16508,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000722")
+			(tstamps "00000000-0000-2000-0000-00000000072a")
 			(units
 				(unit
 					(name "A")
@@ -16442,7 +16562,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000723")
+			(tstamps "00000000-0000-2000-0000-00000000072b")
 			(units
 				(unit
 					(name "A")
@@ -16502,7 +16622,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000724")
+			(tstamps "00000000-0000-2000-0000-00000000072c")
 			(units
 				(unit
 					(name "A")
@@ -16562,7 +16682,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000725")
+			(tstamps "00000000-0000-2000-0000-00000000072d")
 			(units
 				(unit
 					(name "A")
@@ -16622,7 +16742,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000726")
+			(tstamps "00000000-0000-2000-0000-00000000072e")
 			(units
 				(unit
 					(name "A")
@@ -16682,7 +16802,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000727")
+			(tstamps "00000000-0000-2000-0000-00000000072f")
 			(units
 				(unit
 					(name "A")
@@ -16742,7 +16862,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000728")
+			(tstamps "00000000-0000-2000-0000-000000000730")
 			(units
 				(unit
 					(name "A")
@@ -16802,7 +16922,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000729")
+			(tstamps "00000000-0000-2000-0000-000000000731")
 			(units
 				(unit
 					(name "A")
@@ -16862,7 +16982,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000072a")
+			(tstamps "00000000-0000-2000-0000-000000000732")
 			(units
 				(unit
 					(name "A")
@@ -16922,7 +17042,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000072b")
+			(tstamps "00000000-0000-2000-0000-000000000733")
 			(units
 				(unit
 					(name "A")
@@ -16982,7 +17102,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000072c")
+			(tstamps "00000000-0000-2000-0000-000000000734")
 			(units
 				(unit
 					(name "A")
@@ -17042,7 +17162,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000072d")
+			(tstamps "00000000-0000-2000-0000-000000000735")
 			(units
 				(unit
 					(name "A")
@@ -17102,7 +17222,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000072e")
+			(tstamps "00000000-0000-2000-0000-000000000736")
 			(units
 				(unit
 					(name "A")
@@ -17162,7 +17282,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000072f")
+			(tstamps "00000000-0000-2000-0000-000000000737")
 			(units
 				(unit
 					(name "A")
@@ -17222,7 +17342,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000730")
+			(tstamps "00000000-0000-2000-0000-000000000738")
 			(units
 				(unit
 					(name "A")
@@ -17282,7 +17402,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000731")
+			(tstamps "00000000-0000-2000-0000-000000000739")
 			(units
 				(unit
 					(name "A")
@@ -17342,7 +17462,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000732")
+			(tstamps "00000000-0000-2000-0000-00000000073a")
 			(units
 				(unit
 					(name "A")
@@ -17402,7 +17522,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000733")
+			(tstamps "00000000-0000-2000-0000-00000000073b")
 			(units
 				(unit
 					(name "A")
@@ -17462,7 +17582,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000734")
+			(tstamps "00000000-0000-2000-0000-00000000073c")
 			(units
 				(unit
 					(name "A")
@@ -17522,7 +17642,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000735")
+			(tstamps "00000000-0000-2000-0000-00000000073d")
 			(units
 				(unit
 					(name "A")
@@ -17582,7 +17702,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000736")
+			(tstamps "00000000-0000-2000-0000-00000000073e")
 			(units
 				(unit
 					(name "A")
@@ -17642,7 +17762,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000737")
+			(tstamps "00000000-0000-2000-0000-00000000073f")
 			(units
 				(unit
 					(name "A")
@@ -17702,7 +17822,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000738")
+			(tstamps "00000000-0000-2000-0000-000000000740")
 			(units
 				(unit
 					(name "A")
@@ -17762,7 +17882,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000739")
+			(tstamps "00000000-0000-2000-0000-000000000741")
 			(units
 				(unit
 					(name "A")
@@ -17822,7 +17942,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000073a")
+			(tstamps "00000000-0000-2000-0000-000000000742")
 			(units
 				(unit
 					(name "A")
@@ -17882,7 +18002,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000073b")
+			(tstamps "00000000-0000-2000-0000-000000000743")
 			(units
 				(unit
 					(name "A")
@@ -17942,7 +18062,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000073c")
+			(tstamps "00000000-0000-2000-0000-000000000744")
 			(units
 				(unit
 					(name "A")
@@ -18002,7 +18122,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000073d")
+			(tstamps "00000000-0000-2000-0000-000000000745")
 			(units
 				(unit
 					(name "A")
@@ -18054,7 +18174,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000073e")
+			(tstamps "00000000-0000-2000-0000-000000000746")
 			(units
 				(unit
 					(name "A")
@@ -18130,7 +18250,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000073f")
+			(tstamps "00000000-0000-2000-0000-000000000747")
 			(units
 				(unit
 					(name "A")
@@ -18206,7 +18326,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000740")
+			(tstamps "00000000-0000-2000-0000-000000000748")
 			(units
 				(unit
 					(name "A")
@@ -18312,7 +18432,7 @@
 				(names "/Measurements, modulation and commands/")
 				(tstamps "/00000000-0000-2000-0000-000000000009/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000741")
+			(tstamps "00000000-0000-2000-0000-000000000749")
 			(units
 				(unit
 					(name "A")
@@ -18426,7 +18546,7 @@
 				(names "/Raspberry Pi and its supply/")
 				(tstamps "/00000000-0000-2000-0000-00000000000a/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000007ca")
+			(tstamps "00000000-0000-2000-0000-0000000007d2")
 			(units
 				(unit
 					(name "A")
@@ -18486,7 +18606,7 @@
 				(names "/Raspberry Pi and its supply/")
 				(tstamps "/00000000-0000-2000-0000-00000000000a/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000007cb")
+			(tstamps "00000000-0000-2000-0000-0000000007d3")
 			(units
 				(unit
 					(name "A")
@@ -18546,7 +18666,7 @@
 				(names "/Raspberry Pi and its supply/")
 				(tstamps "/00000000-0000-2000-0000-00000000000a/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000007cc")
+			(tstamps "00000000-0000-2000-0000-0000000007d4")
 			(units
 				(unit
 					(name "A")
@@ -18606,7 +18726,7 @@
 				(names "/Raspberry Pi and its supply/")
 				(tstamps "/00000000-0000-2000-0000-00000000000a/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000007cd")
+			(tstamps "00000000-0000-2000-0000-0000000007d5")
 			(units
 				(unit
 					(name "A")
@@ -18666,7 +18786,7 @@
 				(names "/Raspberry Pi and its supply/")
 				(tstamps "/00000000-0000-2000-0000-00000000000a/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000007ce")
+			(tstamps "00000000-0000-2000-0000-0000000007d6")
 			(units
 				(unit
 					(name "A")
@@ -18726,7 +18846,7 @@
 				(names "/Raspberry Pi and its supply/")
 				(tstamps "/00000000-0000-2000-0000-00000000000a/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000007cf")
+			(tstamps "00000000-0000-2000-0000-0000000007d7")
 			(units
 				(unit
 					(name "A")
@@ -18786,7 +18906,7 @@
 				(names "/Raspberry Pi and its supply/")
 				(tstamps "/00000000-0000-2000-0000-00000000000a/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000007d0")
+			(tstamps "00000000-0000-2000-0000-0000000007d8")
 			(units
 				(unit
 					(name "A")
@@ -18852,7 +18972,7 @@
 				(names "/Raspberry Pi and its supply/")
 				(tstamps "/00000000-0000-2000-0000-00000000000a/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000007d1")
+			(tstamps "00000000-0000-2000-0000-0000000007d9")
 			(units
 				(unit
 					(name "A")
@@ -18918,7 +19038,7 @@
 				(names "/Raspberry Pi and its supply/")
 				(tstamps "/00000000-0000-2000-0000-00000000000a/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000007d2")
+			(tstamps "00000000-0000-2000-0000-0000000007da")
 			(units
 				(unit
 					(name "A")
@@ -18978,7 +19098,7 @@
 				(names "/Raspberry Pi and its supply/")
 				(tstamps "/00000000-0000-2000-0000-00000000000a/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000007d3")
+			(tstamps "00000000-0000-2000-0000-0000000007db")
 			(units
 				(unit
 					(name "A")
@@ -19038,7 +19158,7 @@
 				(names "/Raspberry Pi and its supply/")
 				(tstamps "/00000000-0000-2000-0000-00000000000a/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000007d4")
+			(tstamps "00000000-0000-2000-0000-0000000007dc")
 			(units
 				(unit
 					(name "A")
@@ -19098,7 +19218,7 @@
 				(names "/Raspberry Pi and its supply/")
 				(tstamps "/00000000-0000-2000-0000-00000000000a/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000007d5")
+			(tstamps "00000000-0000-2000-0000-0000000007dd")
 			(units
 				(unit
 					(name "A")
@@ -19144,7 +19264,7 @@
 				(names "/Raspberry Pi and its supply/")
 				(tstamps "/00000000-0000-2000-0000-00000000000a/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000007d6")
+			(tstamps "00000000-0000-2000-0000-0000000007de")
 			(units
 				(unit
 					(name "A")
@@ -19318,7 +19438,7 @@
 				(names "/Raspberry Pi and its supply/")
 				(tstamps "/00000000-0000-2000-0000-00000000000a/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000007d7")
+			(tstamps "00000000-0000-2000-0000-0000000007df")
 			(units
 				(unit
 					(name "A")
@@ -19378,7 +19498,7 @@
 				(names "/Raspberry Pi and its supply/")
 				(tstamps "/00000000-0000-2000-0000-00000000000a/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000007d8")
+			(tstamps "00000000-0000-2000-0000-0000000007e0")
 			(units
 				(unit
 					(name "A")
@@ -19434,7 +19554,7 @@
 				(names "/Raspberry Pi and its supply/")
 				(tstamps "/00000000-0000-2000-0000-00000000000a/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000007d9")
+			(tstamps "00000000-0000-2000-0000-0000000007e1")
 			(units
 				(unit
 					(name "A")
@@ -19497,7 +19617,7 @@
 				(names "/Raspberry Pi and its supply/")
 				(tstamps "/00000000-0000-2000-0000-00000000000a/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000007da")
+			(tstamps "00000000-0000-2000-0000-0000000007e2")
 			(units
 				(unit
 					(name "A")
@@ -19557,7 +19677,7 @@
 				(names "/Raspberry Pi and its supply/")
 				(tstamps "/00000000-0000-2000-0000-00000000000a/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000007db")
+			(tstamps "00000000-0000-2000-0000-0000000007e3")
 			(units
 				(unit
 					(name "A")
@@ -19617,7 +19737,7 @@
 				(names "/Raspberry Pi and its supply/")
 				(tstamps "/00000000-0000-2000-0000-00000000000a/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000007dc")
+			(tstamps "00000000-0000-2000-0000-0000000007e4")
 			(units
 				(unit
 					(name "A")
@@ -19677,7 +19797,7 @@
 				(names "/Raspberry Pi and its supply/")
 				(tstamps "/00000000-0000-2000-0000-00000000000a/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000007dd")
+			(tstamps "00000000-0000-2000-0000-0000000007e5")
 			(units
 				(unit
 					(name "A")
@@ -19737,7 +19857,7 @@
 				(names "/Raspberry Pi and its supply/")
 				(tstamps "/00000000-0000-2000-0000-00000000000a/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000007de")
+			(tstamps "00000000-0000-2000-0000-0000000007e6")
 			(units
 				(unit
 					(name "A")
@@ -19797,7 +19917,7 @@
 				(names "/Raspberry Pi and its supply/")
 				(tstamps "/00000000-0000-2000-0000-00000000000a/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000007df")
+			(tstamps "00000000-0000-2000-0000-0000000007e7")
 			(units
 				(unit
 					(name "A")
@@ -19857,7 +19977,7 @@
 				(names "/Raspberry Pi and its supply/")
 				(tstamps "/00000000-0000-2000-0000-00000000000a/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000007e0")
+			(tstamps "00000000-0000-2000-0000-0000000007e8")
 			(units
 				(unit
 					(name "A")
@@ -19917,7 +20037,7 @@
 				(names "/Raspberry Pi and its supply/")
 				(tstamps "/00000000-0000-2000-0000-00000000000a/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000007e1")
+			(tstamps "00000000-0000-2000-0000-0000000007e9")
 			(units
 				(unit
 					(name "A")
@@ -19977,7 +20097,7 @@
 				(names "/Raspberry Pi and its supply/")
 				(tstamps "/00000000-0000-2000-0000-00000000000a/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000007e2")
+			(tstamps "00000000-0000-2000-0000-0000000007ea")
 			(units
 				(unit
 					(name "A")
@@ -20037,7 +20157,7 @@
 				(names "/Raspberry Pi and its supply/")
 				(tstamps "/00000000-0000-2000-0000-00000000000a/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000007e3")
+			(tstamps "00000000-0000-2000-0000-0000000007eb")
 			(units
 				(unit
 					(name "A")
@@ -20097,7 +20217,7 @@
 				(names "/Raspberry Pi and its supply/")
 				(tstamps "/00000000-0000-2000-0000-00000000000a/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000007e4")
+			(tstamps "00000000-0000-2000-0000-0000000007ec")
 			(units
 				(unit
 					(name "A")
@@ -20157,7 +20277,7 @@
 				(names "/Raspberry Pi and its supply/")
 				(tstamps "/00000000-0000-2000-0000-00000000000a/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000007e5")
+			(tstamps "00000000-0000-2000-0000-0000000007ed")
 			(units
 				(unit
 					(name "A")
@@ -20209,7 +20329,7 @@
 				(names "/Raspberry Pi and its supply/")
 				(tstamps "/00000000-0000-2000-0000-00000000000a/")
 			)
-			(tstamps "00000000-0000-2000-0000-0000000007e6")
+			(tstamps "00000000-0000-2000-0000-0000000007ee")
 			(units
 				(unit
 					(name "A")
@@ -20290,7 +20410,7 @@
 				(names "/Gas cell temperature/")
 				(tstamps "/00000000-0000-2000-0000-00000000000b/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000859")
+			(tstamps "00000000-0000-2000-0000-000000000861")
 			(units
 				(unit
 					(name "A")
@@ -20350,7 +20470,7 @@
 				(names "/Gas cell temperature/")
 				(tstamps "/00000000-0000-2000-0000-00000000000b/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000085a")
+			(tstamps "00000000-0000-2000-0000-000000000862")
 			(units
 				(unit
 					(name "A")
@@ -20410,7 +20530,7 @@
 				(names "/Gas cell temperature/")
 				(tstamps "/00000000-0000-2000-0000-00000000000b/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000085b")
+			(tstamps "00000000-0000-2000-0000-000000000863")
 			(units
 				(unit
 					(name "A")
@@ -20470,7 +20590,7 @@
 				(names "/Gas cell temperature/")
 				(tstamps "/00000000-0000-2000-0000-00000000000b/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000085c")
+			(tstamps "00000000-0000-2000-0000-000000000864")
 			(units
 				(unit
 					(name "A")
@@ -20530,7 +20650,7 @@
 				(names "/Gas cell temperature/")
 				(tstamps "/00000000-0000-2000-0000-00000000000b/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000085d")
+			(tstamps "00000000-0000-2000-0000-000000000865")
 			(units
 				(unit
 					(name "A")
@@ -20590,7 +20710,7 @@
 				(names "/Gas cell temperature/")
 				(tstamps "/00000000-0000-2000-0000-00000000000b/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000085e")
+			(tstamps "00000000-0000-2000-0000-000000000866")
 			(units
 				(unit
 					(name "A")
@@ -20650,7 +20770,7 @@
 				(names "/Gas cell temperature/")
 				(tstamps "/00000000-0000-2000-0000-00000000000b/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000085f")
+			(tstamps "00000000-0000-2000-0000-000000000867")
 			(units
 				(unit
 					(name "A")
@@ -20710,7 +20830,7 @@
 				(names "/Gas cell temperature/")
 				(tstamps "/00000000-0000-2000-0000-00000000000b/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000860")
+			(tstamps "00000000-0000-2000-0000-000000000868")
 			(units
 				(unit
 					(name "A")
@@ -20770,7 +20890,7 @@
 				(names "/Gas cell temperature/")
 				(tstamps "/00000000-0000-2000-0000-00000000000b/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000861")
+			(tstamps "00000000-0000-2000-0000-000000000869")
 			(units
 				(unit
 					(name "A")
@@ -20830,7 +20950,7 @@
 				(names "/Gas cell temperature/")
 				(tstamps "/00000000-0000-2000-0000-00000000000b/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000862")
+			(tstamps "00000000-0000-2000-0000-00000000086a")
 			(units
 				(unit
 					(name "A")
@@ -20890,7 +21010,7 @@
 				(names "/Gas cell temperature/")
 				(tstamps "/00000000-0000-2000-0000-00000000000b/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000863")
+			(tstamps "00000000-0000-2000-0000-00000000086b")
 			(units
 				(unit
 					(name "A")
@@ -20950,7 +21070,7 @@
 				(names "/Gas cell temperature/")
 				(tstamps "/00000000-0000-2000-0000-00000000000b/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000864")
+			(tstamps "00000000-0000-2000-0000-00000000086c")
 			(units
 				(unit
 					(name "A")
@@ -20996,7 +21116,7 @@
 				(names "/Gas cell temperature/")
 				(tstamps "/00000000-0000-2000-0000-00000000000b/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000865")
+			(tstamps "00000000-0000-2000-0000-00000000086d")
 			(units
 				(unit
 					(name "A")
@@ -21068,7 +21188,7 @@
 				(names "/Gas cell temperature/")
 				(tstamps "/00000000-0000-2000-0000-00000000000b/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000866")
+			(tstamps "00000000-0000-2000-0000-00000000086e")
 			(units
 				(unit
 					(name "A")
@@ -21134,7 +21254,7 @@
 				(names "/Gas cell temperature/")
 				(tstamps "/00000000-0000-2000-0000-00000000000b/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000867")
+			(tstamps "00000000-0000-2000-0000-00000000086f")
 			(units
 				(unit
 					(name "A")
@@ -21194,7 +21314,7 @@
 				(names "/Gas cell temperature/")
 				(tstamps "/00000000-0000-2000-0000-00000000000b/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000868")
+			(tstamps "00000000-0000-2000-0000-000000000870")
 			(units
 				(unit
 					(name "A")
@@ -21250,7 +21370,7 @@
 				(names "/Gas cell temperature/")
 				(tstamps "/00000000-0000-2000-0000-00000000000b/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000869")
+			(tstamps "00000000-0000-2000-0000-000000000871")
 			(units
 				(unit
 					(name "A")
@@ -21309,7 +21429,7 @@
 				(names "/Gas cell temperature/")
 				(tstamps "/00000000-0000-2000-0000-00000000000b/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000086a")
+			(tstamps "00000000-0000-2000-0000-000000000872")
 			(units
 				(unit
 					(name "A")
@@ -21368,7 +21488,7 @@
 				(names "/Gas cell temperature/")
 				(tstamps "/00000000-0000-2000-0000-00000000000b/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000086b")
+			(tstamps "00000000-0000-2000-0000-000000000873")
 			(units
 				(unit
 					(name "A")
@@ -21431,7 +21551,7 @@
 				(names "/Gas cell temperature/")
 				(tstamps "/00000000-0000-2000-0000-00000000000b/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000086c")
+			(tstamps "00000000-0000-2000-0000-000000000874")
 			(units
 				(unit
 					(name "A")
@@ -21491,7 +21611,7 @@
 				(names "/Gas cell temperature/")
 				(tstamps "/00000000-0000-2000-0000-00000000000b/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000086d")
+			(tstamps "00000000-0000-2000-0000-000000000875")
 			(units
 				(unit
 					(name "A")
@@ -21551,7 +21671,7 @@
 				(names "/Gas cell temperature/")
 				(tstamps "/00000000-0000-2000-0000-00000000000b/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000086e")
+			(tstamps "00000000-0000-2000-0000-000000000876")
 			(units
 				(unit
 					(name "A")
@@ -21611,7 +21731,7 @@
 				(names "/Gas cell temperature/")
 				(tstamps "/00000000-0000-2000-0000-00000000000b/")
 			)
-			(tstamps "00000000-0000-2000-0000-00000000086f")
+			(tstamps "00000000-0000-2000-0000-000000000877")
 			(units
 				(unit
 					(name "A")
@@ -21671,7 +21791,7 @@
 				(names "/Gas cell temperature/")
 				(tstamps "/00000000-0000-2000-0000-00000000000b/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000870")
+			(tstamps "00000000-0000-2000-0000-000000000878")
 			(units
 				(unit
 					(name "A")
@@ -21731,7 +21851,7 @@
 				(names "/Gas cell temperature/")
 				(tstamps "/00000000-0000-2000-0000-00000000000b/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000871")
+			(tstamps "00000000-0000-2000-0000-000000000879")
 			(units
 				(unit
 					(name "A")
@@ -21791,7 +21911,7 @@
 				(names "/Gas cell temperature/")
 				(tstamps "/00000000-0000-2000-0000-00000000000b/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000872")
+			(tstamps "00000000-0000-2000-0000-00000000087a")
 			(units
 				(unit
 					(name "A")
@@ -21851,7 +21971,7 @@
 				(names "/Gas cell temperature/")
 				(tstamps "/00000000-0000-2000-0000-00000000000b/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000873")
+			(tstamps "00000000-0000-2000-0000-00000000087b")
 			(units
 				(unit
 					(name "A")
@@ -21911,7 +22031,7 @@
 				(names "/Gas cell temperature/")
 				(tstamps "/00000000-0000-2000-0000-00000000000b/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000874")
+			(tstamps "00000000-0000-2000-0000-00000000087c")
 			(units
 				(unit
 					(name "A")
@@ -21971,7 +22091,7 @@
 				(names "/Gas cell temperature/")
 				(tstamps "/00000000-0000-2000-0000-00000000000b/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000875")
+			(tstamps "00000000-0000-2000-0000-00000000087d")
 			(units
 				(unit
 					(name "A")
@@ -22031,7 +22151,7 @@
 				(names "/Gas cell temperature/")
 				(tstamps "/00000000-0000-2000-0000-00000000000b/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000876")
+			(tstamps "00000000-0000-2000-0000-00000000087e")
 			(units
 				(unit
 					(name "A")
@@ -22083,7 +22203,7 @@
 				(names "/Gas cell temperature/")
 				(tstamps "/00000000-0000-2000-0000-00000000000b/")
 			)
-			(tstamps "00000000-0000-2000-0000-000000000877")
+			(tstamps "00000000-0000-2000-0000-00000000087f")
 			(units
 				(unit
 					(name "A")
@@ -22838,52 +22958,6 @@
 				(pin
 					(num "2")
 					(name "A")
-					(type "passive")
-				)
-			)
-		)
-		(libpart
-			(lib "laser_driver")
-			(part "FDD8424H")
-			(description "Half bridge, TO-252-4L: 1 S N, 2 G N, 3 S P, 4 G P, 5 common drain")
-			(fields
-				(field
-					(name "Reference") "U")
-				(field
-					(name "Value") "FDD8424H")
-				(field
-					(name "Footprint")
-				)
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description") "Half bridge, TO-252-4L: 1 S N, 2 G N, 3 S P, 4 G P, 5 common drain")
-			)
-			(pins
-				(pin
-					(num "1")
-					(name "S_N")
-					(type "passive")
-				)
-				(pin
-					(num "2")
-					(name "G_N")
-					(type "input")
-				)
-				(pin
-					(num "3")
-					(name "S_P")
-					(type "passive")
-				)
-				(pin
-					(num "4")
-					(name "G_P")
-					(type "input")
-				)
-				(pin
-					(num "5")
-					(name "D")
 					(type "passive")
 				)
 			)
@@ -24134,6 +24208,42 @@
 					(num "20")
 					(name "DVDD")
 					(type "power_in")
+				)
+			)
+		)
+		(libpart
+			(lib "laser_driver")
+			(part "PMOS_GDS")
+			(description "P-MOSFET transistor, gate/drain/source")
+			(fields
+				(field
+					(name "Reference") "Q")
+				(field
+					(name "Value") "Q_PMOS_GDS")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "P-MOSFET transistor, gate/drain/source")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "G")
+					(type "input")
+				)
+				(pin
+					(num "2")
+					(name "D")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "S")
+					(type "passive")
 				)
 			)
 		)
@@ -25811,6 +25921,18 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "Q71")
+				(pin "3")
+				(pinfunction "S_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q81")
+				(pin "3")
+				(pinfunction "S_3")
+				(pintype "passive")
+			)
+			(node
 				(ref "R65")
 				(pin "1")
 				(pintype "passive")
@@ -25841,18 +25963,6 @@
 				(pin "8")
 				(pinfunction "VCCA_8")
 				(pintype "power_in")
-			)
-			(node
-				(ref "U7")
-				(pin "3")
-				(pinfunction "S_P_3")
-				(pintype "passive")
-			)
-			(node
-				(ref "U8")
-				(pin "3")
-				(pinfunction "S_P_3")
-				(pintype "passive")
 			)
 			(node
 				(ref "U9")
@@ -29492,6 +29602,153 @@
 		)
 		(net
 			(code "106")
+			(name "Net-(Q71-D)")
+			(class "Default")
+			(node
+				(ref "L2")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q71")
+				(pin "2")
+				(pinfunction "D_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q72")
+				(pin "2")
+				(pinfunction "D_2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "107")
+			(name "Net-(Q71-G)")
+			(class "Default")
+			(node
+				(ref "Q71")
+				(pin "1")
+				(pinfunction "G_1")
+				(pintype "input")
+			)
+			(node
+				(ref "U9")
+				(pin "7")
+				(pinfunction "OUTA_7")
+				(pintype "output")
+			)
+		)
+		(net
+			(code "108")
+			(name "Net-(Q72-G)")
+			(class "Default")
+			(node
+				(ref "Q72")
+				(pin "1")
+				(pinfunction "G_1")
+				(pintype "input")
+			)
+			(node
+				(ref "U10")
+				(pin "7")
+				(pinfunction "OUTA_7")
+				(pintype "output")
+			)
+		)
+		(net
+			(code "109")
+			(name "Net-(Q72-S)")
+			(class "Default")
+			(node
+				(ref "Q72")
+				(pin "3")
+				(pinfunction "S_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q82")
+				(pin "3")
+				(pinfunction "S_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "R33")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R64")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U11")
+				(pin "19")
+				(pinfunction "CS+_19")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "110")
+			(name "Net-(Q81-D)")
+			(class "Default")
+			(node
+				(ref "L3")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q81")
+				(pin "2")
+				(pinfunction "D_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q82")
+				(pin "2")
+				(pinfunction "D_2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "111")
+			(name "Net-(Q81-G)")
+			(class "Default")
+			(node
+				(ref "Q81")
+				(pin "1")
+				(pinfunction "G_1")
+				(pintype "input")
+			)
+			(node
+				(ref "U10")
+				(pin "5")
+				(pinfunction "OUTB_5")
+				(pintype "output")
+			)
+		)
+		(net
+			(code "112")
+			(name "Net-(Q82-G)")
+			(class "Default")
+			(node
+				(ref "Q82")
+				(pin "1")
+				(pinfunction "G_1")
+				(pintype "input")
+			)
+			(node
+				(ref "U9")
+				(pin "5")
+				(pinfunction "OUTB_5")
+				(pintype "output")
+			)
+		)
+		(net
+			(code "113")
 			(name "Net-(Q212-D)")
 			(class "Default")
 			(node
@@ -29508,7 +29765,7 @@
 			)
 		)
 		(net
-			(code "107")
+			(code "114")
 			(name "Net-(Q401-G)")
 			(class "Default")
 			(node
@@ -29529,7 +29786,7 @@
 			)
 		)
 		(net
-			(code "108")
+			(code "115")
 			(name "Net-(Q431-G)")
 			(class "Default")
 			(node
@@ -29550,7 +29807,7 @@
 			)
 		)
 		(net
-			(code "109")
+			(code "116")
 			(name "Net-(Q432-G)")
 			(class "Default")
 			(node
@@ -29571,7 +29828,7 @@
 			)
 		)
 		(net
-			(code "110")
+			(code "117")
 			(name "Net-(Q433-D)")
 			(class "Default")
 			(node
@@ -29593,7 +29850,7 @@
 			)
 		)
 		(net
-			(code "111")
+			(code "118")
 			(name "Net-(R11-Pad2)")
 			(class "Default")
 			(node
@@ -29614,7 +29871,7 @@
 			)
 		)
 		(net
-			(code "112")
+			(code "119")
 			(name "Net-(R81-Pad2)")
 			(class "Default")
 			(node
@@ -29634,7 +29891,7 @@
 			)
 		)
 		(net
-			(code "113")
+			(code "120")
 			(name "Net-(R122-Pad1)")
 			(class "Default")
 			(node
@@ -29649,7 +29906,7 @@
 			)
 		)
 		(net
-			(code "114")
+			(code "121")
 			(name "Net-(R123-Pad1)")
 			(class "Default")
 			(node
@@ -29664,7 +29921,7 @@
 			)
 		)
 		(net
-			(code "115")
+			(code "122")
 			(name "Net-(R201-Pad2)")
 			(class "Default")
 			(node
@@ -29679,7 +29936,7 @@
 			)
 		)
 		(net
-			(code "116")
+			(code "123")
 			(name "Net-(R202-Pad2)")
 			(class "Default")
 			(node
@@ -29694,7 +29951,7 @@
 			)
 		)
 		(net
-			(code "117")
+			(code "124")
 			(name "Net-(R203-Pad2)")
 			(class "Default")
 			(node
@@ -29709,7 +29966,7 @@
 			)
 		)
 		(net
-			(code "118")
+			(code "125")
 			(name "Net-(R204-Pad2)")
 			(class "Default")
 			(node
@@ -29724,7 +29981,7 @@
 			)
 		)
 		(net
-			(code "119")
+			(code "126")
 			(name "Net-(R302-Pad1)")
 			(class "Default")
 			(node
@@ -29740,7 +29997,7 @@
 			)
 		)
 		(net
-			(code "120")
+			(code "127")
 			(name "Net-(R305-Pad1)")
 			(class "Default")
 			(node
@@ -29756,7 +30013,7 @@
 			)
 		)
 		(net
-			(code "121")
+			(code "128")
 			(name "Net-(R306-Pad1)")
 			(class "Default")
 			(node
@@ -29772,7 +30029,7 @@
 			)
 		)
 		(net
-			(code "122")
+			(code "129")
 			(name "Net-(U1-VOUT)")
 			(class "Default")
 			(node
@@ -29788,7 +30045,7 @@
 			)
 		)
 		(net
-			(code "123")
+			(code "130")
 			(name "Net-(U6--)")
 			(class "Default")
 			(node
@@ -29809,75 +30066,7 @@
 			)
 		)
 		(net
-			(code "124")
-			(name "Net-(U7-D)")
-			(class "Default")
-			(node
-				(ref "L2")
-				(pin "1")
-				(pinfunction "1_1")
-				(pintype "passive")
-			)
-			(node
-				(ref "U7")
-				(pin "5")
-				(pinfunction "D_5")
-				(pintype "passive")
-			)
-		)
-		(net
-			(code "125")
-			(name "Net-(U7-G_P)")
-			(class "Default")
-			(node
-				(ref "U7")
-				(pin "4")
-				(pinfunction "G_P_4")
-				(pintype "input")
-			)
-			(node
-				(ref "U9")
-				(pin "7")
-				(pinfunction "OUTA_7")
-				(pintype "output")
-			)
-		)
-		(net
-			(code "126")
-			(name "Net-(U8-D)")
-			(class "Default")
-			(node
-				(ref "L3")
-				(pin "1")
-				(pinfunction "1_1")
-				(pintype "passive")
-			)
-			(node
-				(ref "U8")
-				(pin "5")
-				(pinfunction "D_5")
-				(pintype "passive")
-			)
-		)
-		(net
-			(code "127")
-			(name "Net-(U8-G_N)")
-			(class "Default")
-			(node
-				(ref "U8")
-				(pin "2")
-				(pinfunction "G_N_2")
-				(pintype "input")
-			)
-			(node
-				(ref "U9")
-				(pin "5")
-				(pinfunction "OUTB_5")
-				(pintype "output")
-			)
-		)
-		(net
-			(code "128")
+			(code "131")
 			(name "Net-(U10-INA)")
 			(class "Default")
 			(node
@@ -29894,7 +30083,7 @@
 			)
 		)
 		(net
-			(code "129")
+			(code "132")
 			(name "Net-(U10-INB)")
 			(class "Default")
 			(node
@@ -29911,41 +30100,7 @@
 			)
 		)
 		(net
-			(code "130")
-			(name "Net-(U10-OUTA)")
-			(class "Default")
-			(node
-				(ref "U10")
-				(pin "7")
-				(pinfunction "OUTA_7")
-				(pintype "output")
-			)
-			(node
-				(ref "U7")
-				(pin "2")
-				(pinfunction "G_N_2")
-				(pintype "input")
-			)
-		)
-		(net
-			(code "131")
-			(name "Net-(U10-OUTB)")
-			(class "Default")
-			(node
-				(ref "U10")
-				(pin "5")
-				(pinfunction "OUTB_5")
-				(pintype "output")
-			)
-			(node
-				(ref "U8")
-				(pin "4")
-				(pinfunction "G_P_4")
-				(pintype "input")
-			)
-		)
-		(net
-			(code "132")
+			(code "133")
 			(name "Net-(U11-CNTRL)")
 			(class "Default")
 			(node
@@ -29974,39 +30129,6 @@
 				(pin "7")
 				(pinfunction "OUT_7")
 				(pintype "output")
-			)
-		)
-		(net
-			(code "133")
-			(name "Net-(U11-CS+)")
-			(class "Default")
-			(node
-				(ref "R33")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
-				(ref "R64")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
-				(ref "U11")
-				(pin "19")
-				(pinfunction "CS+_19")
-				(pintype "passive")
-			)
-			(node
-				(ref "U7")
-				(pin "1")
-				(pinfunction "S_N_1")
-				(pintype "passive")
-			)
-			(node
-				(ref "U8")
-				(pin "1")
-				(pinfunction "S_N_1")
-				(pintype "passive")
 			)
 		)
 		(net

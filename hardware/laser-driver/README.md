@@ -12,6 +12,7 @@ manufacture.
 | `work/` | the scripts that draw the schematic: `sheets.py` holds the parts, their place and their wires |
 | `kicad/` | the generated KiCad project, its net list and a PDF; never edit these files by hand |
 | `parity/` | the check against the original board |
+| [`../../firmware/laser-driver`](../../firmware/laser-driver/README.md) | the program of its processor |
 
 ## Drawing
 
@@ -53,6 +54,7 @@ Every wanted difference is written in `parity/rules.toml` with its reason:
 | `[pins]` | the new package numbers its pins differently: `RL1 = {1 = 2, 2 = 5}` |
 | `[dropped]` | an original part that the new board does not have |
 | `[moved]` | a pin that is connected elsewhere on purpose: `"JP2.1" = "reason"` |
+| `[split]` | an original part replaced by several: `U7 = {1 = "Q72.3", 5 = "Q71.2 Q72.2", reason = "..."}` |
 | `[values]` | another value: `R101 = {new = "15k", reason = "..."}` |
 
 What this check does not prove: that the pins of a symbol match the real package when the original part is replaced,

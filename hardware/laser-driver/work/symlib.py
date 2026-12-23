@@ -31,6 +31,8 @@ STOCK = {
     "OPAMP_SOT23_5": ("Amplifier_Operational", "OPA376xxDBV"),
     # TO-220 power MOSFET: 1 gate, 2 drain (and tab), 3 source.
     "NMOS_GDS": ("Transistor_FET", "Q_NMOS_GDS"),
+    # Same pins for a P channel; the stock drawing has its source at the bottom, like the N channel.
+    "PMOS_GDS": ("Transistor_FET", "Q_PMOS_GDS"),
     "BS170": ("Transistor_FET", "BS170"),
     "Jumper_3": ("Jumper", "Jumper_3_Open"),
     "L": ("Device", "L"),
@@ -269,9 +271,6 @@ def _tec_symbols():
                [(1, "INA", -10, -6, logic), (2, "GNDA", -10, -2, supply), (3, "INB", -10, 2, logic),
                 (4, "GNDB", -10, 6, supply), (8, "VCCA", 10, -6, supply), (7, "OUTA", 10, -2, out),
                 (6, "VCCB", 10, 2, supply), (5, "OUTB", 10, 6, out)]),
-        _block("FDD8424H", "Half bridge, TO-252-4L: 1 S N, 2 G N, 3 S P, 4 G P, 5 common drain", 8, -8, 8,
-               [(3, "S P", -10, -6, passive), (4, "G P", -10, -2, logic), (2, "G N", -10, 2, logic),
-                (1, "S N", -10, 6, passive), (5, "D", 10, 0, passive)]),
     ]
 
 

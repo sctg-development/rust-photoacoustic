@@ -11,14 +11,17 @@ The loop, following the signal:
 3. U12 amplifies the difference by 1 + R36/R10, about 10, around VREF1.  U14 copies it for the ADC: DELTA_T.
 4. The error amplifier of U11 integrates it.  C36 and C46 with R34 set the speed of the loop, which depends on the mass
    to regulate: C46 is an option for slow loads such as the gas cell.
-5. U11 turns the result into two PWM signals.  U9 and U10 drive the gates, U7 and U8 form the bridge, so the current can
-   flow both ways, to cool or to heat.  L2, L3, C17 and C18 smooth it: a TEC lasts longer without ripple.
+5. U11 turns the result into two PWM signals.  U9 and U10 drive the gates, Q71, Q72, Q81 and Q82 form the bridge, so the
+   current can flow both ways, to cool or to heat.  L2, L3, C17 and C18 smooth it: a TEC lasts longer without ripple.
 6. R33 and R64 in parallel (0.05 ohm) measure the current of the bridge for the limit of U11; R59 (0.1 ohm) measures
    the current of the TEC itself, sent to the ADC by U6: I_READ_TEC.
 
 Limits to respect when a part or a laser changes:
 
 - U9 and U10 accept 13.2 V at most, so +12V_PUIS_TEC1 must be a true 12 V supply, not the 15 V of the laser input;
+- the two transistors of one side must never conduct together: they would short the 12 V supply.  U11 waits between them
+  for R28 (kohm) x 5.75 ns + 35 ns = 161 ns.  The AOD4185 needs about 85 ns to turn off, and more with a 12 V gate, so
+  the 10k of the original (92 ns) left no margin.  R28 x C28 is unchanged, and so is the frequency, 227 kHz;
 - the current limit is set by R62 and R63 for one kind of TEC.  A fibre diode accepts 1.6 A and a large module 3 A:
   the laser key adds its own resistor to R63 (sheet_key.py), and without a key the bridge gives no current;
 - VTHERM too high or too low (thermistor cut or shorted) must stop the TEC: a cut thermistor reads as "very cold", and
@@ -35,14 +38,14 @@ R2512 = "Resistor_SMD:R_2512_6332Metric"
 # Reference: value, tolerance.  The parts at 0.1 % set the temperature read, hence the wavelength.
 RESISTORS = {
     "R9": ("15k", "0.1 %"), "R10": ("1k", "1 %"), "R11": ("45k", "1 %"), "R26": ("5.6k", "1 %"), "R27": ("5.6k", "1 %"),
-    "R28": ("10k", "1 %"), "R29": ("10k", "1 %"), "R30": ("120k", "1 %"), "R31": ("10k", "1 %"), "R32": ("10k", "1 %"),
+    "R28": ("22k", "1 %"), "R29": ("10k", "1 %"), "R30": ("120k", "1 %"), "R31": ("10k", "1 %"), "R32": ("10k", "1 %"),
     "R34": ("1M", "0.1 %"), "R35": ("100M", "5 %"), "R36": ("9.09k", "1 %"), "R37": ("10k", "0.1 %"),
     "R38": ("10k", "0.1 %"), "R39": ("1k", "1 %"), "R47": ("10k", "0.1 %"), "R48": ("10k", "1 %"),
     "R49": ("10k", "1 %"), "R50": ("1k", "1 %"), "R58": ("1k", "1 %"), "R62": ("100k", "1 %"), "R63": ("100k", "1 %"),
 }
 CAPACITORS = {
     "100n": ("C19", "C20", "C21", "C27", "C30", "C31", "C32", "C33", "C35", "C38", "C44"),
-    "1u": ("C25", "C26", "C34", "C42", "C77"), "330p": ("C28",), "1n": ("C39",),
+    "1u": ("C25", "C26", "C34", "C42", "C77"), "1n": ("C39",),
 }
 
 
@@ -60,6 +63,8 @@ def tec_parts():
             add(ref, "C", value, C0805)
     for ref in ("C17", "C18", "C22", "C23", "C24", "C36"):
         add(ref, "C", "10u", C1210)
+    # It sets the frequency: X7R would let it drift with the temperature.
+    add("C28", "C", "150p", C0805, Dielectric="C0G")
     # Not fitted for a laser.  Film only: the leakage of another kind would shift the integrator.
     add("C46", "C", "10u film (NF)", "Capacitor_THT:C_Rect_L31.5mm_W11.0mm_P27.50mm_MKS4")
     for ref in ("R33", "R64", "R59"):
@@ -74,8 +79,11 @@ def tec_parts():
         add(ref, "OPAMP_SO8", "AD820AR", SO8, MPN="AD820ARZ")
     for ref in ("U9", "U10"):
         add(ref, "LTC1693_1", "LTC1693-1", SO8, MPN="LTC1693-1CS8#PBF")
-    for ref in ("U7", "U8"):
-        add(ref, "FDD8424H", "FDD8424H", "Package_TO_SOT_SMD:TO-252-4", MPN="FDD8424H")
+    # They replace U7 and U8, two FDD8424H (one N and one P in a package), no longer made.  Two common parts instead:
+    # several makers have them, and each one has its own copper to cool it.  40 V, because D5 lets a surge rise to 24 V.
+    for side in ("7", "8"):
+        add(f"Q{side}1", "PMOS_GDS", "AOD4185", "Package_TO_SOT_SMD:TO-252-2", MPN="AOD4185")
+        add(f"Q{side}2", "NMOS_GDS", "AOD4184A", "Package_TO_SOT_SMD:TO-252-2", MPN="AOD4184A")
     return parts
 
 
@@ -235,29 +243,31 @@ def tec(sh):
 
     # ---------------------------------------------------------------- bridge
     title("H BRIDGE", 206, 0)
-    for ref, y in (("U7", 24), ("U8", 60)):
-        place(ref, 216, y, text=((-10, -12, "left"), (0, -12, "left")))
-        sh.rail(f"{ref}.3", "+12V_PUIS_TEC1", length=G, turn=[(3, 8 * G), (0, 8 * G), (3, G)])
+    for side, y in (("Q7", 24), ("Q8", 60)):
+        # Turned over, so that the source of the P transistor is at the top, on the supply.
+        place(f"{side}1", 214, y - 6, 180, mirror=True, text="R")
+        place(f"{side}2", 214, y + 6, text="R")
+        sh.rail(f"{side}1.3", "+12V_PUIS_TEC1")
     # Each driver commands one side of both half bridges: this crossing is wanted, it is on the original board.
-    net("GATE_P1", "U9.7 U7.4", [(182, 22), (206, 22)])
-    net("GATE_N1", "U10.7 U7.2", [(182, 58), (190, 58), (190, 26), (206, 26)])
-    net("GATE_N2", "U9.5 U8.2", [(182, 30), (198, 30), (198, 62), (206, 62)])
-    net("GATE_P2", "U10.5 U8.4", [(182, 66), (194, 66), (194, 58), (206, 58)])
+    net("GATE_P1", "U9.7 Q71.1", [(182, 22), (206, 22), (206, 18), (210, 18)])
+    net("GATE_N1", "U10.7 Q72.1", [(182, 58), (190, 58), (190, 26), (206, 26), (206, 30), (210, 30)])
+    net("GATE_N2", "U9.5 Q82.1", [(182, 30), (198, 30), (198, 62), (206, 62), (206, 66), (210, 66)])
+    net("GATE_P2", "U10.5 Q81.1", [(182, 66), (194, 66), (194, 58), (206, 58), (206, 54), (210, 54)])
     # The return of the bridge goes to R33 and R64, not to the ground: on the board these pads need a Kelvin connection.
     place("R33", 146, 83)
     place("R64", 158, 83)
-    net("I_BRIDGE", "U11.19 R33.1 R64.1 U7.1 U8.1", [(114, 50), (138, 50), (138, 76), (202, 76), (202, 30), (206, 30)],
-        [(202, 66), (206, 66)], [(146, 76), (146, 80)], [(158, 76), (158, 80)])
+    net("I_BRIDGE", "U11.19 R33.1 R64.1 Q72.3 Q82.3", [(114, 50), (138, 50), (138, 76), (202, 76), (202, 34), (216, 34)],
+        [(202, 70), (216, 70)], [(146, 76), (146, 80)], [(158, 76), (158, 80)])
     ground("R33.2 R64.2")
     # Output filters, and dividers by 6.6 that bring the voltages of the TEC in the range of U11.
     for y, bridge, coil, cap, upper, lower, switch, output, sense in (
-            (24, "U7", "L2", "C18", "R26", "R58", "S1", "TEC-", "V_TEC-"),
-            (60, "U8", "L3", "C17", "R27", "R50", "S2", "S_TEC1+", "V_TEC+")):
+            (24, "Q7", "L2", "C18", "R26", "R58", "S1", "TEC-", "V_TEC-"),
+            (60, "Q8", "L3", "C17", "R27", "R50", "S2", "S_TEC1+", "V_TEC+")):
         place(coil, 234, y, 90, text="T")
         place(cap, 244, y + 7)
         place(upper, 254, y + 7)
         place(lower, 254, y + 17)
-        net(switch, f"{bridge}.5 {coil}.1", [(226, y), (231, y)])
+        net(switch, f"{bridge}1.2 {bridge}2.2 {coil}.1", [(216, y), (231, y)], [(216, y - 2), (216, y + 2)])
         net(output, f"{coil}.2 {cap}.1 {upper}.1", [(237, y), (254, y), (254, y + 4)], [(244, y), (244, y + 4)])
         net(sense, f"{upper}.2 {lower}.1", [(254, y + 10), (254, y + 14)])
         ground(f"{cap}.2 {lower}.2")
@@ -270,7 +280,7 @@ def tec(sh):
     net("TEC-", "", [(254, 24), (276, 24)])
     net("S_TEC1+", "R59.1", [(254, 60), (259, 60)])
     net("TEC+", "R59.2", [(265, 60), (276, 60)])
-    # Drawn together, but each one belongs next to the pins it feeds: C19, C23: U7; C20, C24: U8; C21, C22: U9, U10.
+    # Drawn together, but each one belongs next to the pins it feeds: C19, C23: Q71, Q72; C20, C24: Q81, Q82; C21, C22: U9, U10.
     # Far from them the bridge would ring at each edge, and this noise would reach the laser current.
     bank = ("C19", "C23", "C20", "C24", "C21", "C22")
     for i, ref in enumerate(bank):
@@ -280,7 +290,7 @@ def tec(sh):
         if ref != "C19":
             net("+12V_PUIS_TEC1", f"{ref}.1", [(x - 12, 116), (x, 116), (x, 119)])
     sh.rail("C19.1", "+12V_PUIS_TEC1", length=6 * G)
-    sh.note("C19, C23 at U7    C20, C24 at U8    C21, C22 at U9 and U10", *at(204, 134))
+    sh.note("C19, C23 at Q71, Q72    C20, C24 at Q81, Q82    C21, C22 at U9 and U10", *at(204, 134))
 
     # ---------------------------------------------------------------- readback of the TEC current
     place("U6", 140, 118, text=((3, 3.6, "left"), (3, 5.8, "left")))

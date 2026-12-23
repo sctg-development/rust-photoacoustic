@@ -87,10 +87,11 @@ class Placed:
     """A placed unit of a part on a sheet."""
 
     def __init__(self, part, unit, x, y, rot, geo, texts, mirror=False):
-        """mirror=True flips the unit left-right (KiCad "mirror y"); only used with rot = 0."""
+        """mirror=True flips the unit left-right (KiCad "mirror y"); used with rot = 0, or 180 to turn the unit upside down."""
         self.part, self.unit, self.x, self.y, self.rot, self.geo, self.texts = part, unit, x, y, rot, geo, texts
         self.mirror = mirror
-        assert not (mirror and rot), "mirror is only supported at rotation 0"
+        # At a quarter turn the result depends on the order of the two operations, and KiCad has its own.
+        assert not (mirror and rot % 180), "mirror is only supported at rotations 0 and 180"
 
     def _sx(self, px):
         """Symbol-space x after the optional left-right mirror."""
@@ -496,7 +497,8 @@ class Sheet:
             fa = {0: 0, 90: 270, 180: 0, 270: 90}[p.rot]
             for k, v, tx, ty, tj, hide in props:
                 # KiCad mirrors the alignment of the text with the part: store the opposite, to display the one asked.
-                if p.mirror:
+                # A half turn does the same, so nothing is left to correct for an upside-down part.
+                if p.mirror and not p.rot:
                     tj = {"left": "right", "right": "left"}.get(tj, tj)
                 j = f" (justify {tj})" if tj in ("left", "right") else ""
                 h = " (hide yes)" if hide else ""

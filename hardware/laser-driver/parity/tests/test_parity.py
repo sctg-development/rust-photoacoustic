@@ -96,6 +96,19 @@ class Nets(unittest.TestCase):
         self.assertTrue(differences(new))
         self.assertEqual(differences(new, pins={"U1": {"1": 5}}), [])
 
+    def test_split_part_is_still_checked(self):
+        """The successors of a part are compared pin by pin, and its double pins must really be joined."""
+        split = {"U1": {"1": "Q1.1", "2": "Q1.2 Q2.2", "3": "Q2.3", "reason": "test"}}
+        new = {ref: pins for ref, pins in NEW.items() if ref != "U1"}
+        new |= {"Q1": {"1": "a", "2": "b"}, "Q2": {"2": "b", "3": "c"}}
+        self.assertEqual(differences(new, split=split), [])
+        for ref, pin in (("Q1", "1"), ("Q1", "2"), ("Q2", "2"), ("Q2", "3")):
+            with self.subTest(pin=f"{ref}.{pin}"):
+                wrong = copy.deepcopy(new)
+                wrong[ref][pin] = "elsewhere"
+                self.assertTrue(differences(wrong, split=split))
+        self.assertTrue(differences({**new, "U1": NEW["U1"]}, split=split))
+
     def test_reason_is_required(self):
         """A difference without a reason is refused."""
         with self.assertRaises(ValueError):

@@ -79,6 +79,7 @@ def main():
     bad += show("values that differ", differences)
     show("original drawing and bill of materials that disagree (to check by hand)", notes)
     wanted = [f"{k}: {v}" for k, v in {**rules.dropped, **rules.moved}.items()]
+    wanted += [f"{k}: split ({v['reason']})" for k, v in rules.split.items()]
     wanted += [f"{k}: {v['new']} ({v['reason']})" for k, v in rules.values.items()]
     show("wanted differences", wanted)
     print(f"\n{'DIFFERENT' if bad else 'IDENTICAL, except the wanted differences'}")
