@@ -304,7 +304,7 @@ Ce budget de 320 k€ couvre la phase 1 de notre feuille de route et nous amène
 
 ### L'Équipe Fondatrice
 
-**Emmanuel Morizot** : 25 ans d’expérience en tant que manager dans l’analyse industrielle 
+**Cofondateur** : 25 ans d’expérience en tant que manager dans l’analyse industrielle 
 **Ronan Le Meillat** : 25 ans d’expérience dans le pilotage de projets mêlant électronique et logiciel pour l’industrie. 
 
 ### Demande de Financement

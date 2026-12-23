@@ -1,6 +1,6 @@
-"""KiCad port of the DTL100-A03 schematic (QCNOSE TEC / laser driver, 4 pages).
+"""KiCad port of the DTL100-A03 schematic (TEC / laser driver, 4 pages).
 
-Source: hardware/doc/resources/SCH_QCNOSE-DTL100-A03.PDF (Aerovia 2015-2016, revision A03; the
+Source: original schematic (2015-2016, revision A03), kept outside this repository (the
 IP now belongs to the project owners). The port is transcribed by hand from the PDF, page by
 page, and checked with ERC and a netlist comparison; the original PCB layout and BOM are not
 available, so footprints are reasonable approximations and part numbers are those printed on
@@ -23,7 +23,7 @@ from dtl_common import J3_PINS, J5_PINS
 PROJECT = "dtl100-a03"
 TITLE = "DTL100-A03 TEC / laser driver (port)"
 COMPANY = "SCTG Development"
-COMMENT = "Port of PCB_QCNOSE-DTL100-A03 (4 pages)"
+COMMENT = "Port of the original DTL100-A03 (4 pages)"
 
 SHEETS = [
     ("conn", "connectique_alim.kicad_sch", "Page 1: connectors and power"),
@@ -33,7 +33,7 @@ SHEETS = [
 ]
 
 NOTES = (
-    "KiCad port of the DTL100-A03 schematic (original: Aerovia, 2015-2016, revision A03).\n"
+    "KiCad port of the DTL100-A03 schematic (original: 2015-2016, revision A03).\n"
     "Hand transcription, verified by ERC and netlist comparison. Footprints are approximations.")
 
 kit = Kit()

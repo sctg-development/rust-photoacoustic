@@ -6,10 +6,10 @@
   (paper "A2")
   (title_block
     (title "Page 3: laser supplies and relays")
-    (date "2026-12-17")
+    (date "2026-12-22")
     (rev "0.1")
     (company "SCTG Development")
-    (comment 1 "Port of PCB_QCNOSE-DTL100-A03 (4 pages)")
+    (comment 1 "Port of the original DTL100-A03 (4 pages)")
     (comment 2 "Sheet: Page 3: laser supplies and relays"))
   (lib_symbols
     (symbol "Connector_Generic:Conn_01x01"

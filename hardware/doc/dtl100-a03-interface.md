@@ -1,7 +1,7 @@
 # DTL100-A03 TEC / laser driver: interface specification
 
-Reverse-engineered from the schematic `resources/SCH_QCNOSE-DTL100-A03.PDF` (4 pages,
-"PCB_QCNOSE-DTL100-A03", version A03, 2016) and the LTC2641 datasheet
+Reverse-engineered from the original DTL100-A03 schematic (4 pages, version A03, 2016, kept
+outside this repository) and the LTC2641 datasheet
 `resources/ltc2641-ltc2642.pdf`. This is what a host (microcontroller, Raspberry Pi, test
 bench) must do to drive the board. Items marked **[verify]** could not be settled from the
 documents and must be checked on the bench or against another datasheet.

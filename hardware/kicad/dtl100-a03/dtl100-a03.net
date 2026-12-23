@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/Users/rlemeill/Development/gas-analyzers/rust-photoacoustic/hardware/kicad/dtl100-a03/dtl100-a03.kicad_sch")
-		(date "2026-12-17T18:12:33")
+		(date "2026-12-22T18:50:25")
 		(tool "Eeschema 10.0.9")
 		(sheet
 			(number "1")
@@ -12,11 +12,11 @@
 				(title "DTL100-A03 TEC / laser driver (port)")
 				(company "SCTG Development")
 				(rev "0.1")
-				(date "2026-12-17")
+				(date "2026-12-22")
 				(source "dtl100-a03.kicad_sch")
 				(comment
 					(number "1")
-					(value "Port of PCB_QCNOSE-DTL100-A03 (4 pages)")
+					(value "Port of the original DTL100-A03 (4 pages)")
 				)
 				(comment
 					(number "2")
@@ -60,11 +60,11 @@
 				(title "Page 1: connectors and power")
 				(company "SCTG Development")
 				(rev "0.1")
-				(date "2026-12-17")
+				(date "2026-12-22")
 				(source "connectique_alim.kicad_sch")
 				(comment
 					(number "1")
-					(value "Port of PCB_QCNOSE-DTL100-A03 (4 pages)")
+					(value "Port of the original DTL100-A03 (4 pages)")
 				)
 				(comment
 					(number "2")
@@ -108,11 +108,11 @@
 				(title "Page 2: TEC regulation")
 				(company "SCTG Development")
 				(rev "0.1")
-				(date "2026-12-17")
+				(date "2026-12-22")
 				(source "regulation_tec.kicad_sch")
 				(comment
 					(number "1")
-					(value "Port of PCB_QCNOSE-DTL100-A03 (4 pages)")
+					(value "Port of the original DTL100-A03 (4 pages)")
 				)
 				(comment
 					(number "2")
@@ -156,11 +156,11 @@
 				(title "Page 3: laser supplies and relays")
 				(company "SCTG Development")
 				(rev "0.1")
-				(date "2026-12-17")
+				(date "2026-12-22")
 				(source "alimentation_laser.kicad_sch")
 				(comment
 					(number "1")
-					(value "Port of PCB_QCNOSE-DTL100-A03 (4 pages)")
+					(value "Port of the original DTL100-A03 (4 pages)")
 				)
 				(comment
 					(number "2")
@@ -204,11 +204,11 @@
 				(title "Page 4: laser current source")
 				(company "SCTG Development")
 				(rev "0.1")
-				(date "2026-12-17")
+				(date "2026-12-22")
 				(source "modulation_laser.kicad_sch")
 				(comment
 					(number "1")
-					(value "Port of PCB_QCNOSE-DTL100-A03 (4 pages)")
+					(value "Port of the original DTL100-A03 (4 pages)")
 				)
 				(comment
 					(number "2")

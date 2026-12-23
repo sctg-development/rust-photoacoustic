@@ -304,7 +304,7 @@ This €320k budget covers phase 1 of our roadmap and brings us to full technolo
 
 ### Founding Team
 
-**Emmanuel Morizot:** 25 years' experience as a manager in industrial analysis
+**Co-founder:** 25 years' experience as a manager in industrial analysis
 **Ronan Le Meillat:** 25 years' experience managing projects combining electronics and software for industry.
 
 ### Funding Request

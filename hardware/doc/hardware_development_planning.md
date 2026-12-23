@@ -590,7 +590,7 @@ gantt
    ├── 03_USB_Interface.SchDoc         "(du Pro Micro)"
    ├── 04_ADC_ADS1115_Control.SchDoc   "(du module ADS1115)"
    ├── 05_ADC_ADS122C04_Signal.SchDoc  "(datasheet + app note)"
-   ├── 06_ConnexionDL150.SchDoc        "(du PCB_QCNOSE_DTL100-A03)"
+   ├── 06_ConnexionDL150.SchDoc        "(du PCB DTL100-A03)"
    ├── 07_I2C_Bus.SchDoc               "(connexions validées)"
    ├── 08_SPI_Bus.SchDoc               "(connexions validées)"
    └── 09_GPIO_Protection.SchDoc       "(circuit de test)"
