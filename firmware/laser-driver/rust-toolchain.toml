@@ -1,0 +1,7 @@
+# Compiler of this project. The public toolchain archive (see README.md) contains the same one and
+# does not read this file, which only matters for an installation made with rustup.
+[toolchain]
+channel = "1.100.1"
+components = ["rustfmt", "clippy", "llvm-tools", "rust-src"]
+targets = ["thumbv6m-none-eabi"]
+profile = "minimal"

@@ -242,6 +242,10 @@ rust-photoacoustic/
 │   │   └── contexts/             # React contexts
 │   └── package.json
 │
+├── firmware/                      # 🔌 Embedded programs
+│   ├── laser-driver/             # RP2040 of the digital laser / TEC driver
+│   └── laser-driver-core/        # Its logic and link protocol, tested on a computer
+│
 ├── hardware/                      # ⚡ Hardware Designs
 │   └── 6C47543F-DEE8-4421-881E-CF5E1C8FF55D/  # Laser+Smart
 │       ├── *.SchDoc              # Altium schematics
@@ -661,6 +665,7 @@ cd web && npm run dev:env
 - **[Acquisition Daemon Guide](acquisition_daemon_guide_en.md)** - Audio acquisition system
 - **[JWT Tokens](jwt_tokens.md)** - Authentication details
 - **[Hardware Analysis](../hardware/doc/driver-analysis-doc.md)** - Laser+Smart interface
+- **[Laser / TEC driver board](../hardware/laser-driver/README.md)** and **[its firmware](../firmware/laser-driver/README.md)** - Digital driver (draft)
 
 ---
 

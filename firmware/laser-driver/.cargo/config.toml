@@ -1,0 +1,14 @@
+[build]
+target = "thumbv6m-none-eabi"
+
+[target.thumbv6m-none-eabi]
+# flip-link puts the stack below the variables: a stack that grows too much stops the program at
+# once, and the watchdog restarts it with the laser off, instead of changing variables silently.
+linker = "flip-link"
+rustflags = [
+    "-C", "link-arg=-Tlink.x",
+    # Places the second stage of the boot, provided by embassy-rp.
+    "-C", "link-arg=-Tlink-rp.x",
+]
+# `cargo run` writes the program through a debug probe on J301 (SWD).
+runner = "probe-rs run --chip RP2040"

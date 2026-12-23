@@ -1,0 +1,22 @@
+# Logic of the laser driver firmware, without any access to the hardware.
+#
+# Separate from the firmware so that it runs on a computer: the rules that protect a laser are
+# tested there at each change, without a board and without a laser. The programs that talk to
+# the board (USB client, analyser) use the same crate for the messages.
+[package]
+name = "laser-driver-core"
+version = "0.1.0"
+edition = "2024"
+description = "Hardware-free logic and link protocol of the digital laser / TEC driver"
+license = "SCTG-Non-Commercial-1.0"
+publish = false
+
+# Its own workspace: the server of the repository must not be rebuilt with it.
+[workspace]
+
+[dependencies]
+# f32 functions (ln, sin...) for a processor without floating point unit.
+libm = "0.2.16"
+# Compact binary messages, no allocator needed.
+postcard = { version = "1.2.0", default-features = false }
+serde = { version = "1.0.228", default-features = false, features = ["derive"] }
