@@ -49,7 +49,7 @@ Odd pins of J5 and J3 are all connected to ground (every signal has a ground pin
 
 | Pin | Signal | Dir | Function |
 |---|---|---|---|
-| 2 | `ON/OFF_REG` | in | Laser rail shutdown. Drives Q13 (gate, 1 k in series, 10 k pull-down): high pulls the LM1084 adjust node to ground and the rail collapses to about 1.25 V. Low (default) = rail on. Polarity confirmed by the KiCad port (Q13 pulls the adjust node down when its gate is high) |
+| 2 | `ON/OFF_REG` | in | Laser rail shutdown. Drives Q13 (gate, 1 k in series, 10 k pull-down): high pulls the LM1084 adjust node to ground and the rail collapses to about 1.25 V. Low (default) = rail on. Polarity confirmed by transcribing the schematic (Q13 pulls the adjust node down when its gate is high) |
 | 4 | `LASER_OFF` | in | Fast laser inhibit. High turns Q3 on, which forces the current-loop op-amp off: the laser current goes to zero. Independent of the relays |
 | 6 | `DIN_TEC` | in | SPI data to U1 (TEC DAC) |
 | 8 | `CLK_TEC` | in | SPI clock to U1 |
@@ -72,7 +72,7 @@ the two DIN lines together and the two CLK lines together, and use the two chip 
 |---|---|---|---|
 | 2 | `MODUL_LASER-1` | in | Laser modulation input, summed into the current setpoint through R25 120 k (R6 3.9 k to ground on the input side) |
 | 4 | `THERMISTOR` | out | Thermistor node of the bridge VREF1 - R38 (10 k) - thermistor - ground |
-| 6 | `THERMISTOR-` | - | Not a signal: ground side of the laser's built-in thermistor (which sits between GND and `THERMISTOR`), tied to ground on the DTL100 (confirmed by the port). The interface boards use the ADC input that would read it for a **second, independent thermistor** |
+| 6 | `THERMISTOR-` | - | Not a signal: ground side of the laser's built-in thermistor (which sits between GND and `THERMISTOR`), tied to ground on the DTL100 (confirmed by transcribing the schematic). The interface boards use the ADC input that would read it for a **second, independent thermistor** |
 | 8 | `DELTA_T` | out | Buffer (U14 AD820) of the LTC1923 `CNTRL` node, i.e. the temperature error signal. Transfer **[verify]** with the LTC1923 datasheet |
 | 10 | `RESERVE PI NUM` | out | Reserved; no connection on this schematic |
 | 12 | `LASER1+` | out | Laser anode voltage through a 15 k / 10 k divider: **x 0.4** (note "Gain 0.4: 12 V -> 4.8 V") |
