@@ -207,7 +207,7 @@ impl MicrophoneSource {
                     .supported_input_configs()
                     .context("Failed to list the input configurations")?,
                 channels,
-                u32::from(config.sample_rate),
+                config.sample_rate,
             )?,
             None => device
                 .default_input_config()

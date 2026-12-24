@@ -103,8 +103,10 @@ pub struct PhotoacousticConfig {
     ///
     /// The example configuration and the JSON schema call it `sampling_rate`: without the alias this
     /// setting was ignored without any message.
+    ///
+    /// 32 bits because many converters work at 96 or 192 kHz, which a 16-bit number cannot hold.
     #[serde(default = "default_sample_rate", alias = "sampling_rate")]
-    pub sample_rate: u16,
+    pub sample_rate: u32,
 
     /// Sampling precision in bits (16 bits for standard PCM)
     #[serde(default = "default_precision")]
@@ -122,7 +124,7 @@ pub struct PhotoacousticConfig {
     pub record_file: String,
 }
 
-fn default_sample_rate() -> u16 {
+fn default_sample_rate() -> u32 {
     44100 // Default sample rate in Hz
 }
 

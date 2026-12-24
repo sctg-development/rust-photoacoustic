@@ -1081,34 +1081,10 @@ impl ProcessingGraph {
                 )))
             }
             "channel_mixer" => {
-                // Extract mix strategy parameters
-                let mix_strategy = if let Some(params) = config.parameters.as_object() {
-                    if let Some(strategy_value) = params.get("strategy") {
-                        match strategy_value.as_str() {
-                            Some("add") => MixStrategy::Add,
-                            Some("subtract") => MixStrategy::Subtract,
-                            Some("average") => MixStrategy::Average,
-                            Some("weighted") => {
-                                let a_weight = params
-                                    .get("a_weight")
-                                    .and_then(|v| v.as_f64())
-                                    .unwrap_or(0.5)
-                                    as f32;
-                                let b_weight = params
-                                    .get("b_weight")
-                                    .and_then(|v| v.as_f64())
-                                    .unwrap_or(0.5)
-                                    as f32;
-                                MixStrategy::Weighted { a_weight, b_weight }
-                            }
-                            _ => MixStrategy::Average, // Default
-                        }
-                    } else {
-                        MixStrategy::Average // Default
-                    }
-                } else {
-                    MixStrategy::Average // Default
-                };
+                // An absent strategy keeps the default of the older versions; a wrong one stops the
+                // start, because the measurement would be wrong without any visible sign.
+                let mix_strategy = MixStrategy::from_parameters(&config.parameters)?
+                    .unwrap_or(MixStrategy::Average);
 
                 Ok(Box::new(ChannelMixerNode::new(
                     config.id.clone(),
@@ -1399,7 +1375,7 @@ impl ProcessingGraph {
                 );
 
                 // Use global photoacoustic parameters for sample_rate and fft_size (frame_size)
-                peak_finder = peak_finder.with_sample_rate(photoacoustic_config.sample_rate as u32);
+                peak_finder = peak_finder.with_sample_rate(photoacoustic_config.sample_rate);
                 peak_finder = peak_finder.with_fft_size(photoacoustic_config.frame_size as usize);
 
                 if let Some(params) = config.parameters.as_object() {

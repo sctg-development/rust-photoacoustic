@@ -340,6 +340,82 @@ pub enum MixStrategy {
     Weighted { a_weight: f32, b_weight: f32 }, // A * a_weight + B * b_weight
 }
 
+impl MixStrategy {
+    /// Read the strategy of a node, from the configuration file or from the web API
+    ///
+    /// Both used to have their own names: `strategy: subtract` in the file, `mix_strategy:
+    /// "Subtract"` in the API. The name of the other one was ignored, and an unknown value silently
+    /// gave the average. The gas signal has opposite signs on the two microphones, so that averaging
+    /// cancels it: the instrument then reads "no gas" for ever. All the spellings are now accepted,
+    /// and anything else is refused.
+    ///
+    /// ### Parameters
+    ///
+    /// * `parameters` - Parameters of the node: `strategy` or `mix_strategy`, a name in any case or
+    ///   an object with the two weights; `a_weight` and `b_weight` beside a name `weighted`
+    ///
+    /// ### Returns
+    ///
+    /// `None` when no strategy is given
+    ///
+    /// ### Errors
+    ///
+    /// Unknown name, weight that is not a number, or both names present with different values
+    ///
+    /// ### Example
+    ///
+    /// ```
+    /// use rust_photoacoustic::processing::nodes::MixStrategy;
+    /// use serde_json::json;
+    ///
+    /// let read = |parameters| MixStrategy::from_parameters(&parameters);
+    /// assert!(matches!(read(json!({"strategy": "Subtract"})), Ok(Some(MixStrategy::Subtract))));
+    /// assert!(read(json!({"strategy": "substract"})).is_err());
+    /// ```
+    pub fn from_parameters(parameters: &serde_json::Value) -> Result<Option<Self>> {
+        let value = match (parameters.get("strategy"), parameters.get("mix_strategy")) {
+            (Some(a), Some(b)) if a != b => {
+                anyhow::bail!("strategy and mix_strategy are the same setting: give only one")
+            }
+            (Some(value), _) | (None, Some(value)) => value,
+            (None, None) => return Ok(None),
+        };
+        if value.is_object() {
+            return Self::weighted(value, None).map(Some);
+        }
+        let name = value.as_str().ok_or_else(|| {
+            anyhow::anyhow!("the strategy of a mixer must be a name, not {value}")
+        })?;
+        Ok(Some(match name.to_ascii_lowercase().as_str() {
+            "add" => Self::Add,
+            "subtract" => Self::Subtract,
+            "average" => Self::Average,
+            // Half of each channel is the documented default of the file.
+            "weighted" => Self::weighted(parameters, Some(0.5))?,
+            _ => anyhow::bail!(
+                "unknown strategy '{name}' for a mixer: use add, subtract, average or weighted"
+            ),
+        }))
+    }
+
+    /// Read `a_weight` and `b_weight`; without `default`, both are required.
+    fn weighted(source: &serde_json::Value, default: Option<f64>) -> Result<Self> {
+        let weight = |name: &str| match source.get(name) {
+            Some(value) => value
+                .as_f64()
+                .map(|weight| weight as f32)
+                .ok_or_else(|| anyhow::anyhow!("{name} must be a number, not {value}")),
+            None => default.map(|weight| weight as f32).ok_or_else(|| {
+                anyhow::anyhow!("a weighted mixer requires both a_weight and b_weight")
+            }),
+        };
+        Ok(Self::Weighted {
+            a_weight: weight("a_weight")?,
+            b_weight: weight("b_weight")?,
+        })
+    }
+}
+
 impl ChannelMixerNode {
     /// Create a new channel mixer node
     ///
@@ -436,63 +512,14 @@ impl ProcessingNode for ChannelMixerNode {
     }
 
     fn update_config(&mut self, parameters: &serde_json::Value) -> Result<bool> {
-        use serde_json::Value;
-
-        // Parse the parameters and update compatible ones
-        if let Value::Object(params) = parameters {
-            if let Some(strategy_value) = params.get("mix_strategy") {
-                match strategy_value {
-                    Value::String(strategy_str) => {
-                        match strategy_str.as_str() {
-                            "Add" => {
-                                self.mix_strategy = MixStrategy::Add;
-                                return Ok(true); // Hot-reload successful
-                            }
-                            "Subtract" => {
-                                self.mix_strategy = MixStrategy::Subtract;
-                                return Ok(true); // Hot-reload successful
-                            }
-                            "Average" => {
-                                self.mix_strategy = MixStrategy::Average;
-                                return Ok(true); // Hot-reload successful
-                            }
-                            other => {
-                                anyhow::bail!("Invalid mix_strategy string: '{}'. Valid values are 'Add', 'Subtract', 'Average', or use object format for 'Weighted'", other);
-                            }
-                        }
-                    }
-                    Value::Object(strategy_obj) => {
-                        // Handle Weighted strategy
-                        if let (Some(a_weight), Some(b_weight)) =
-                            (strategy_obj.get("a_weight"), strategy_obj.get("b_weight"))
-                        {
-                            if let (Some(a_val), Some(b_val)) =
-                                (a_weight.as_f64(), b_weight.as_f64())
-                            {
-                                self.mix_strategy = MixStrategy::Weighted {
-                                    a_weight: a_val as f32,
-                                    b_weight: b_val as f32,
-                                };
-                                return Ok(true); // Hot-reload successful
-                            } else {
-                                anyhow::bail!("Weighted mix_strategy requires numeric a_weight and b_weight values");
-                            }
-                        } else {
-                            anyhow::bail!(
-                                "Weighted mix_strategy requires both a_weight and b_weight fields"
-                            );
-                        }
-                    }
-                    _ => {
-                        anyhow::bail!("mix_strategy must be a string ('Add', 'Subtract', 'Average') or an object with a_weight and b_weight for Weighted strategy");
-                    }
-                }
+        anyhow::ensure!(parameters.is_object(), "Parameters must be a JSON object");
+        match MixStrategy::from_parameters(parameters)? {
+            Some(strategy) => {
+                self.mix_strategy = strategy;
+                Ok(true)
             }
-        } else {
-            anyhow::bail!("Parameters must be a JSON object");
+            None => Ok(false), // Nothing here that can change while the graph runs
         }
-
-        Ok(false) // No matching parameters found for hot-reload
     }
 
     fn as_any(&self) -> &dyn std::any::Any {
