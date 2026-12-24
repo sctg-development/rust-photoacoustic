@@ -2,10 +2,7 @@
 // This file is part of the rust-photoacoustic project and is licensed under the
 // SCTG Development Non-Commercial License v2.0 (see LICENSE.md for details).
 
-use rocket::{
-    config::LogLevel,
-    http::{Header, Status},
-};
+use rocket::http::{Header, Status};
 use rust_photoacoustic::config::{AccessConfig, VisualizationConfig};
 use std::sync::Arc;
 use tokio::sync::RwLock;
@@ -14,7 +11,7 @@ fn get_figment() -> rocket::figment::Figment {
     rocket::Config::figment()
         .merge(("port", 8080))
         .merge(("address", "127.0.0.1"))
-        .merge(("log_level", LogLevel::Debug))
+        .merge(("log_level", "debug"))
         .merge((
             "hmac_secret",
             "test-hmac-secret-key-for-testing".to_string(),

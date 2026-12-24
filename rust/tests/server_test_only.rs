@@ -2,7 +2,7 @@
 
 use base64::{engine::general_purpose, Engine as _};
 use rocket::{
-    config::{self, LogLevel},
+    config,
     http::{ContentType, Status},
     local::asynchronous::Client,
 };
@@ -17,7 +17,7 @@ fn get_figment() -> rocket::figment::Figment {
     rocket::Config::figment()
         .merge(("port", 8080))
         .merge(("address", "127.0.0.1"))
-        .merge(("log_level", LogLevel::Debug))
+        .merge(("log_level", "debug"))
         .merge((
             "visualization_config",
             rust_photoacoustic::config::VisualizationConfig::default(),

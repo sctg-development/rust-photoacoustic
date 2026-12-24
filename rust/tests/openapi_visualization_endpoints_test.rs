@@ -24,7 +24,7 @@ async fn test_openapi_json_contains_visualization_endpoints() -> Result<()> {
     let figment = rocket::Config::figment()
         .merge(("address", "127.0.0.1"))
         .merge(("port", 0))
-        .merge(("log_level", rocket::config::LogLevel::Off));
+        .merge(("log_level", "off"));
     // satisfy request guards that extract access_config
     let figment = figment.merge(("access_config", AccessConfig::default()));
 
@@ -52,7 +52,9 @@ async fn test_openapi_json_contains_visualization_endpoints() -> Result<()> {
         Some(computing_state),
     )
     .await;
-    let client = Client::tracked(rocket).await?;
+    let client = Client::tracked(rocket)
+        .await
+        .map_err(|e| anyhow::anyhow!("{e}"))?;
 
     let response = client.get("/openapi.json").dispatch().await;
     assert_eq!(

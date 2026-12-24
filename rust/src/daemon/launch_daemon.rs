@@ -33,10 +33,7 @@ use crate::visualization::server::{build_rocket, build_rocket_for_daemon};
 use crate::visualization::shared_state::SharedVisualizationState;
 use crate::{config::Config, modbus::PhotoacousticModbusServer};
 use base64::prelude::*;
-use rocket::{
-    config::LogLevel,
-    data::{Limits, ToByteUnit},
-};
+use rocket::data::{Limits, ToByteUnit};
 
 /// Wait until the program is asked to stop.
 ///
@@ -336,7 +333,7 @@ impl Daemon {
             .merge(("limits", Limits::new().limit("json", 2.mebibytes())))
             .merge(("address", visualization_address))
             .merge(("port", visualization_port))
-            .merge(("log_level", LogLevel::Normal))
+            .merge(("log_level", "info"))
             .merge(("secret_key", session_secret));
 
         // Add RS256 keys to figment
@@ -383,10 +380,10 @@ impl Daemon {
         self.oxide_state = Some(oxide_state);
 
         // Ignited here and not in the task: an unusable certificate stops the start with an error.
-        let rocket = rocket.ignite().await?;
+        let rocket = rocket.ignite().await.map_err(server_error)?;
         self.web_shutdown = Some(rocket.shutdown());
         let task = tokio::spawn(async move {
-            rocket.launch().await?;
+            rocket.launch().await.map_err(server_error)?;
             Ok(())
         });
 
@@ -1647,4 +1644,12 @@ impl Daemon {
 
         Ok(())
     }
+}
+
+/// Convert an error of the web server for `anyhow`.
+///
+/// Since Rocket 0.6 its error cannot be shared between threads, which `anyhow` requires. Only the
+/// text is kept: nothing here reads the details of the error, it goes to the log.
+fn server_error(error: rocket::Error) -> anyhow::Error {
+    anyhow::anyhow!("web server: {error}")
 }

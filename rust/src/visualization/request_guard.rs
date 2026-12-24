@@ -219,8 +219,8 @@ impl<'r> FromRequest<'r> for ConnectionInfo<'r> {
             .client_ip()
             .unwrap_or(Ipv4Addr::new(127, 0, 0, 1).into());
         let real_ip = req.real_ip();
-        let remote = req.remote();
-        let scheme = if req.rocket().config().tls_enabled() {
+        let remote = req.remote().and_then(|remote| remote.socket_addr());
+        let scheme = if req.rocket().figment().contains("tls") {
             "https".to_string()
         } else {
             "http".to_string()

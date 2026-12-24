@@ -28,7 +28,7 @@ fn get_test_figment() -> rocket::figment::Figment {
     rocket::Config::figment()
         .merge(("port", 0)) // Use random port for testing
         .merge(("address", "127.0.0.1"))
-        .merge(("log_level", rocket::config::LogLevel::Debug))
+        .merge(("log_level", "debug"))
         .merge((
             "visualization_config",
             rust_photoacoustic::config::VisualizationConfig::default(),

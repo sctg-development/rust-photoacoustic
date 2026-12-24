@@ -65,7 +65,7 @@ COPY --from=python /usr/local/bin/python${PYTHON_SHORT_VERSION} /usr/local/bin/p
 COPY --from=python /usr/local/bin/pip /usr/local/bin/pip
 
 RUN rm /usr/lib/libexpat.so* || true
-RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain 1.91.1
+RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain 1.95.0
 RUN rustup target add $(cat /tmp/rust_target.txt)
 
 # Set Cargo build target based on TARGETPLATFORM

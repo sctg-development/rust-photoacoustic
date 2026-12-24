@@ -479,7 +479,7 @@ graph LR
 
 | Category | Technology | Version |
 |----------|------------|---------|
-| Web Framework | Rocket | 0.5.1 |
+| Web Framework | Rocket | 0.6.0-rc.1 |
 | Async Runtime | Tokio | 1.45 |
 | Audio | CPAL | 0.17 |
 | FFT | RustFFT | 6.4 |

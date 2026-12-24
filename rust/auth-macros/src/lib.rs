@@ -105,14 +105,14 @@ fn protect_universal_impl(args: TokenStream, input: TokenStream, http_method: &s
         quote! {
             #(#fn_attrs)*
             #rocket_attr
-            #fn_vis #fn_asyncness fn #fn_name(#fn_inputs) -> rocket::Either<rocket::response::status::Forbidden<&'static str>, #return_type> {
+            #fn_vis #fn_asyncness fn #fn_name(#fn_inputs) -> rocket::either::Either<rocket::response::status::Forbidden<&'static str>, #return_type> {
                 // Check permission first
                 if !bearer.has_permission(#permission) {
-                    return rocket::Either::Left(rocket::response::status::Forbidden("Permission denied"));
+                    return rocket::either::Either::Left(rocket::response::status::Forbidden("Permission denied"));
                 }
 
                 // Call original function and wrap in Either::Right
-                rocket::Either::Right(#fn_block)
+                rocket::either::Either::Right(#fn_block)
             }
         }
     } else {
@@ -124,14 +124,14 @@ fn protect_universal_impl(args: TokenStream, input: TokenStream, http_method: &s
             #fn_vis #fn_asyncness fn #fn_name(
                 bearer: crate::visualization::auth::guards::OAuthBearer,
                 #fn_inputs
-            ) -> rocket::Either<rocket::response::status::Forbidden<&'static str>, #return_type> {
+            ) -> rocket::either::Either<rocket::response::status::Forbidden<&'static str>, #return_type> {
                 // Check permission
                 if !bearer.has_permission(#permission) {
-                    return rocket::Either::Left(rocket::response::status::Forbidden("Permission denied"));
+                    return rocket::either::Either::Left(rocket::response::status::Forbidden("Permission denied"));
                 }
 
                 // Call original function and wrap in Either::Right - the bearer variable is now available in scope
-                rocket::Either::Right(#fn_block)
+                rocket::either::Either::Right(#fn_block)
             }
         }
     };
@@ -143,7 +143,7 @@ fn protect_universal_impl(args: TokenStream, input: TokenStream, http_method: &s
 ///
 /// This macro automatically adds Bearer token validation and permission checking
 /// to Rocket route handlers. If the user doesn't have the required permission,
-/// it returns HTTP 403 Forbidden. The macro uses `rocket::Either` to handle
+/// it returns HTTP 403 Forbidden. The macro uses `rocket::either::Either` to handle
 /// both success and error responses properly.
 ///
 /// ### Syntax
@@ -531,14 +531,14 @@ fn openapi_protect_universal_impl(
             #(#fn_attrs)*
             #openapi_attr
             #rocket_attr
-            #fn_vis #fn_asyncness fn #fn_name(#fn_inputs) -> rocket::Either<rocket::response::status::Forbidden<&'static str>, #return_type> {
+            #fn_vis #fn_asyncness fn #fn_name(#fn_inputs) -> rocket::either::Either<rocket::response::status::Forbidden<&'static str>, #return_type> {
                 // Check permission first
                 if !bearer.has_permission(#permission) {
-                    return rocket::Either::Left(rocket::response::status::Forbidden("Permission denied"));
+                    return rocket::either::Either::Left(rocket::response::status::Forbidden("Permission denied"));
                 }
 
                 // Call original function and wrap in Either::Right
-                rocket::Either::Right(#fn_block)
+                rocket::either::Either::Right(#fn_block)
             }
         }
     } else {
@@ -552,14 +552,14 @@ fn openapi_protect_universal_impl(
             #fn_vis #fn_asyncness fn #fn_name(
                 bearer: crate::visualization::auth::guards::OAuthBearer,
                 #fn_inputs
-            ) -> rocket::Either<rocket::response::status::Forbidden<&'static str>, #return_type> {
+            ) -> rocket::either::Either<rocket::response::status::Forbidden<&'static str>, #return_type> {
                 // Check permission
                 if !bearer.has_permission(#permission) {
-                    return rocket::Either::Left(rocket::response::status::Forbidden("Permission denied"));
+                    return rocket::either::Either::Left(rocket::response::status::Forbidden("Permission denied"));
                 }
 
                 // Call original function and wrap in Either::Right - the bearer variable is now available in scope
-                rocket::Either::Right(#fn_block)
+                rocket::either::Either::Right(#fn_block)
             }
         }
     };
@@ -621,7 +621,7 @@ fn openapi_protect_universal_impl(
 /// - Supports all Rocket route attributes for advanced routing
 /// - Adds permission checking logic
 /// - Returns HTTP 403 Forbidden if permission is denied
-/// - Uses `rocket::Either` for proper response type handling
+/// - Uses `rocket::either::Either` for proper response type handling
 ///
 /// ### Examples
 ///
@@ -690,7 +690,7 @@ pub fn openapi_protect_get(args: TokenStream, input: TokenStream) -> TokenStream
 /// - Supports optional tag parameter for OpenAPI documentation organization
 /// - Adds permission checking logic
 /// - Returns HTTP 403 Forbidden if permission is denied
-/// - Uses `rocket::Either` for proper response type handling
+/// - Uses `rocket::either::Either` for proper response type handling
 #[proc_macro_attribute]
 pub fn openapi_protect_post(args: TokenStream, input: TokenStream) -> TokenStream {
     openapi_protect_universal_impl(args, input, "post")
@@ -732,7 +732,7 @@ pub fn openapi_protect_post(args: TokenStream, input: TokenStream) -> TokenStrea
 /// - Supports optional tag parameter for OpenAPI documentation organization
 /// - Adds permission checking logic
 /// - Returns HTTP 403 Forbidden if permission is denied
-/// - Uses `rocket::Either` for proper response type handling
+/// - Uses `rocket::either::Either` for proper response type handling
 #[proc_macro_attribute]
 pub fn openapi_protect_put(args: TokenStream, input: TokenStream) -> TokenStream {
     openapi_protect_universal_impl(args, input, "put")
@@ -774,7 +774,7 @@ pub fn openapi_protect_put(args: TokenStream, input: TokenStream) -> TokenStream
 /// - Supports optional tag parameter for OpenAPI documentation organization
 /// - Adds permission checking logic
 /// - Returns HTTP 403 Forbidden if permission is denied
-/// - Uses `rocket::Either` for proper response type handling
+/// - Uses `rocket::either::Either` for proper response type handling
 #[proc_macro_attribute]
 pub fn openapi_protect_delete(args: TokenStream, input: TokenStream) -> TokenStream {
     openapi_protect_universal_impl(args, input, "delete")
@@ -816,7 +816,7 @@ pub fn openapi_protect_delete(args: TokenStream, input: TokenStream) -> TokenStr
 /// - Supports optional tag parameter for OpenAPI documentation organization
 /// - Adds permission checking logic
 /// - Returns HTTP 403 Forbidden if permission is denied
-/// - Uses `rocket::Either` for proper response type handling
+/// - Uses `rocket::either::Either` for proper response type handling
 #[proc_macro_attribute]
 pub fn openapi_protect_patch(args: TokenStream, input: TokenStream) -> TokenStream {
     openapi_protect_universal_impl(args, input, "patch")

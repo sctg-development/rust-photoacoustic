@@ -42,7 +42,6 @@
 
 use oxide_auth::primitives::grant::{Extensions, Grant};
 use oxide_auth::primitives::issuer::Issuer;
-use rocket::config::LogLevel;
 use rocket::http::{Header, Status};
 use rust_photoacoustic::config::access::Client;
 use rust_photoacoustic::config::{AccessConfig, Config, User, VisualizationConfig};
@@ -66,7 +65,7 @@ fn test_figment() -> rocket::figment::Figment {
     rocket::Config::figment()
         .merge(("port", 0))
         .merge(("address", "127.0.0.1"))
-        .merge(("log_level", LogLevel::Off))
+        .merge(("log_level", "off"))
         .merge(("hmac_secret", TEST_HMAC_SECRET.to_string()))
         .merge(("secret_key", "/qCJ7RyQIugza05wgFNN6R+c2/afrKlG5jJfZ0oQPis="))
         .merge(("access_config", AccessConfig::default()))

@@ -152,7 +152,4 @@ pub mod jwt;
 use crate::{config::Config, AnalysisResult};
 use anyhow::Result;
 use base64::{self, Engine};
-use rocket::{
-    config::LogLevel,
-    data::{Limits, ToByteUnit},
-};
+use rocket::data::{Limits, ToByteUnit};

@@ -523,6 +523,9 @@ async fn build_rocket_inner(
             ],
         )
         .mount("/", vite_dev_proxy::get_vite_dev_routes())
+        // Since Rocket 0.6 `/client` and `/client/` are two addresses. Bookmarks and programs of
+        // the users rely on both.
+        .attach(rocket::fairing::AdHoc::uri_normalizer())
         .manage(oxide_state) // Rocket owns OxideState; State<OxideState> works in handlers
         .manage(jwt_validator)
         .manage(config.clone()); // Add config as managed state for future dynamic configuration
@@ -931,7 +934,7 @@ fn add_openapi_documentation(
 
     rocket_builder
         .mount(
-            "/api/doc/",
+            "/api/doc",
             make_rapidoc_with_vite_assets(&RapiDocConfig {
                 title: Some("SCTG rust-photoacoustic API Doc".to_owned()),
                 custom_html: Some(include_str!("../../../resources/rapidoc_helper/dist/index.html").to_owned()),
@@ -969,20 +972,21 @@ fn add_compression(rocket_builder: Rocket<Build>, compression_enabled: bool) -> 
         if cfg!(debug_assertions) {
             warn!("Compression is enabled in debug mode, this may affect performance");
         }
-        rocket_builder.attach(CachedCompression {
-            cached_path_prefixes: vec!["/api/doc/".to_owned(), "/client/".to_owned()],
-            cached_path_suffixes: vec![
-                ".otf".to_owned(),
-                ".js".to_owned(),
-                ".css".to_owned(),
-                ".html".to_owned(),
-                ".json".to_owned(),
-                ".wasm".to_owned(),
-                ".svg".to_owned(),
-                ".map".to_owned(),
-            ],
-            ..Default::default()
-        })
+        rocket_builder.attach(
+            CachedCompression::builder()
+                .cached_path_prefixes(vec!["/api/doc/".to_owned(), "/client/".to_owned()])
+                .cached_path_suffixes(vec![
+                    ".otf".to_owned(),
+                    ".js".to_owned(),
+                    ".css".to_owned(),
+                    ".html".to_owned(),
+                    ".json".to_owned(),
+                    ".wasm".to_owned(),
+                    ".svg".to_owned(),
+                    ".map".to_owned(),
+                ])
+                .build(),
+        )
     } else {
         debug!("Compression is disabled in configuration");
         rocket_builder
@@ -1019,7 +1023,7 @@ pub fn build_rocket_test_instance() -> Rocket<Build> {
     let rocket_config = Config::figment()
         .merge(("address", "localhost"))
         .merge(("port", 0)) // Random port for tests
-        .merge(("log_level", rocket::config::LogLevel::Off));
+        .merge(("log_level", "off"));
 
     let access_config = crate::config::AccessConfig::default();
 

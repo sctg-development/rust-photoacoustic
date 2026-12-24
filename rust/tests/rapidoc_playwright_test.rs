@@ -9,7 +9,6 @@
 //! that should appear in the rendered output.
 
 use playwright::Playwright;
-use rocket::config::LogLevel;
 use rust_photoacoustic::config::{AccessConfig, VisualizationConfig};
 use serde_json;
 use std::sync::Arc;
@@ -21,7 +20,7 @@ fn get_figment() -> rocket::figment::Figment {
     rocket::Config::figment()
         .merge(("port", 8082))
         .merge(("address", "127.0.0.1"))
-        .merge(("log_level", LogLevel::Critical))
+        .merge(("log_level", "error"))
         .merge((
             "hmac_secret",
             "test-hmac-secret-key-for-testing".to_string(),

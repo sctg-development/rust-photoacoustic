@@ -8,7 +8,6 @@ use jsonwebtoken::jwk::PublicKeyUse;
 use jsonwebtoken::{Algorithm, DecodingKey};
 use log::debug;
 use oxide_auth::endpoint::Issuer;
-use rocket::config::LogLevel;
 use rocket::http::{ContentType, Status};
 use rsa::pkcs1::{EncodeRsaPrivateKey, EncodeRsaPublicKey};
 use rust_photoacoustic::config::AccessConfig;
@@ -37,7 +36,7 @@ fn get_test_figment() -> rocket::figment::Figment {
     rocket::Config::figment()
         .merge(("port", 0)) // Use random port for testing
         .merge(("address", "127.0.0.1"))
-        .merge(("log_level", LogLevel::Debug))
+        .merge(("log_level", "debug"))
 }
 
 /// Generate test RS256 key pair for JWT signing and verification

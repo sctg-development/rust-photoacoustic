@@ -42,7 +42,7 @@ async fn server(config: Config, address: &str) -> Client {
     let figment = rocket::Config::figment()
         .merge(("address", address))
         .merge(("port", 0))
-        .merge(("log_level", rocket::config::LogLevel::Off))
+        .merge(("log_level", "off"))
         .merge(("secret_key", config.visualization.session_secret.clone()));
     // Shared and locked as in the real program, where the web API changes it while running.
     let config = Arc::new(RwLock::new(config));
@@ -234,7 +234,9 @@ async fn the_local_access_cannot_be_borrowed() {
         ),
     ];
     for (remote, header, expected) in cases {
-        let mut request = client.get(PROTECTED).remote(remote.parse().unwrap());
+        let mut request = client
+            .get(PROTECTED)
+            .remote(remote.parse::<std::net::SocketAddr>().unwrap());
         if let Some((name, value)) = header {
             request.add_header(Header::new(name, value));
             if name == "Host" {
@@ -246,6 +248,45 @@ async fn the_local_access_cannot_be_borrowed() {
         // 401 and not 403: the server does not know who is calling.
         let status = request.dispatch().await.status();
         assert_eq!(status, expected, "from {remote} with {header:?}");
+    }
+}
+
+/// The access without a token must not hide the user who signs in from the same computer: the web
+/// console compares the name of `/userinfo` with the one of its token, and refuses a difference.
+#[tokio::test]
+async fn a_token_wins_over_the_local_access() {
+    let mut config = Config::default();
+    config.visualization.enable_local_visualization = true;
+    // A secret of its own: the server replaces the published one.
+    config.visualization.hmac_secret = "a-secret-known-by-this-test-only-0123456789".to_string();
+    let genuine = forged_token("admin", &config.visualization.hmac_secret);
+    // Same user and same rights, so the signature is the only difference.
+    let forged = forged_token("admin", "another-secret-0123456789-0123456789");
+    let client = server(config, "127.0.0.1").await;
+
+    // (token, expected answer: the name given by the server, or the refusal)
+    for (token, expected) in [
+        (None, Ok("local")),
+        (Some(&genuine), Ok("admin")),
+        // Falling back on the local access would hide an expired session from the console.
+        (Some(&forged), Err(Status::Unauthorized)),
+    ] {
+        // Same computer in the three cases: only the token may change the answer.
+        let local: std::net::SocketAddr = "127.0.0.1:5000".parse().unwrap();
+        let mut request = client.get("/userinfo").remote(local);
+        if let Some(token) = token {
+            request.add_header(Header::new("Authorization", format!("Bearer {token}")));
+        }
+        let response = request.dispatch().await;
+        match expected {
+            Ok(name) => {
+                // `sub` is the field that the web console compares with its token.
+                let user: serde_json::Value = response.into_json().await.unwrap();
+                assert_eq!(user["sub"], name);
+            }
+            // 401 is what makes the console ask for a new sign-in.
+            Err(status) => assert_eq!(response.status(), status),
+        }
     }
 }
 
