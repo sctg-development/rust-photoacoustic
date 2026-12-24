@@ -133,6 +133,8 @@ impl RealTimeAudioSource for FileSource {
                     break;
                 }
             }
+            // Otherwise the end of the file would look like a source still in service.
+            streaming.store(false, Ordering::Relaxed);
         });
 
         self.stream_handle = Some(handle);

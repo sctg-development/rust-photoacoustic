@@ -15,6 +15,7 @@ use tokio::task::JoinHandle;
 use tokio::time;
 
 use crate::acquisition::record_consumer::RecordConsumer;
+use crate::acquisition::stream::stream_buffer_frames;
 use crate::acquisition::{
     get_default_realtime_audio_source, get_realtime_audio_source_from_device,
     get_realtime_audio_source_from_file, get_realtime_simulated_photoacoustic_source,
@@ -765,7 +766,6 @@ impl Daemon {
         // === PHASE 1: Real-Time Audio Source Selection ===
         // Clone the necessary data from config before dropping the read lock
         let photoacoustic_config = config_read.photoacoustic.clone();
-        let buffer_size: usize = config_read.photoacoustic.frame_size.into();
         drop(config_read);
 
         // Select and initialize the appropriate real-time audio source based on configuration
@@ -793,6 +793,11 @@ impl Daemon {
 
         // === PHASE 2: Real-Time Acquisition Daemon Creation ===
         // Create the real-time acquisition daemon with the selected source
+        // The rate comes from the source: a sound card or a file imposes its own.
+        let buffer_size = stream_buffer_frames(
+            photoacoustic_config.frame_size.into(),
+            audio_source.sample_rate(),
+        );
         let mut realtime_daemon = RealTimeAcquisitionDaemon::new(audio_source, buffer_size);
 
         // === PHASE 3: Stream Connection ===
