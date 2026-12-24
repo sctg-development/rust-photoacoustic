@@ -16,6 +16,9 @@ use std::io::BufReader;
 use std::path::Path;
 
 /// Unicode block characters for vertical bar charts (U+2580-U+258F)
+/// Characters of the chart, from empty to full
+///
+/// Eight heights in one character: ten lines of text then show eighty levels.
 const CHART_CHARS: [char; 9] = [
     ' ', // U+0020 - Empty
     '▁', // U+2581 - Lower one eighth block
@@ -29,12 +32,26 @@ const CHART_CHARS: [char; 9] = [
 ];
 
 /// Convert a normalized value (0.0-1.0) to a vertical bar character
+///
+/// ### Parameters
+///
+/// * `value` - Height between 0.0 and 1.0; a larger one gives the full block
 fn value_to_chart_char(value: f32) -> char {
     let index = (value * (CHART_CHARS.len() - 1) as f32).round() as usize;
     CHART_CHARS[index.min(CHART_CHARS.len() - 1)]
 }
 
 /// Display spectrum as a vertical bar chart with 10 lines height
+///
+/// ### Parameters
+///
+/// * `power_spectrum` - Power of each line, not in dB
+/// * `freq_resolution` - Distance between two lines, in Hz
+/// * `start_bin`, `end_bin` - Part to draw, both included
+/// * `noise_floor` - Power taken as 0 dB
+/// * `max_bin` - Strongest line, marked P
+/// * `target_bin` - Expected line, marked T unless it is also the strongest
+/// * `target_frequency` - Written in the legend
 fn display_spectrum_chart(
     power_spectrum: &[f32],
     freq_resolution: f32,
@@ -64,6 +81,8 @@ fn display_spectrum_chart(
     }
 
     // Extend range slightly for better visualization
+    // The height of the chart is always the same, so its scale depends on the signal: two charts
+    // can only be compared with the values written on their left.
     let range_db = max_db - min_db;
     println!(
         "Power range: {:.1} to {:.1} dB (relative to noise floor)",
@@ -73,6 +92,7 @@ fn display_spectrum_chart(
 
     // Calculate how many bins to display (max 80 characters wide)
     let total_bins = end_bin - start_bin + 1;
+    // The usual width of a terminal: a longer line would be cut and unreadable.
     let max_display_width = 80;
     let bin_step = if total_bins <= max_display_width {
         1
@@ -93,6 +113,8 @@ fn display_spectrum_chart(
         }
 
         // Average power over the bin_step range for smoother display
+        // Several lines share a column. Their powers are averaged before the conversion to dB, as the
+        // average of values in dB has no physical meaning.
         let mut avg_power = 0.0;
         let mut count = 0;
         for i in 0..bin_step {
@@ -120,6 +142,7 @@ fn display_spectrum_chart(
         if display_pos % 10 == 0 || bin_index == max_bin || bin_index == target_bin {
             freq_labels.push((display_pos, freq));
         } // Mark important points
+          // A column may contain both lines. The peak wins, as it is the result of the measurement.
         if bin_index <= max_bin && max_bin < bin_index + bin_step {
             markers.push((display_pos, "P")); // Peak
         } else if bin_index <= target_bin && target_bin < bin_index + bin_step {
@@ -127,9 +150,11 @@ fn display_spectrum_chart(
         }
     }
 
+    // A terminal only writes downwards, so each line of text must know the height of all the bars.
     // Display the chart from top to bottom (line by line) with scale on the left
     for line in (0..chart_height).rev() {
         // Calculate the dB value for this line
+        // The middle of the line, hence the half.
         let db_value = min_db + (line as f32 + 0.5) * range_db / chart_height as f32;
 
         // Build the chart line
@@ -141,6 +166,7 @@ fn display_spectrum_chart(
             if full_blocks > line {
                 // Full block
                 chart_line.push('█');
+            // Only the top of a bar uses the partial blocks.
             } else if full_blocks == line && partial_eighths > 0 {
                 // Partial block at the top of this line
                 chart_line.push(CHART_CHARS[partial_eighths]);
@@ -186,6 +212,7 @@ fn display_spectrum_chart(
         };
 
         let current_start = *pos;
+        // Two labels that would touch each other are written side by side instead of overlapping.
         let spacing_needed = current_start.saturating_sub(prev_end);
 
         if i > 0 && spacing_needed > 0 {
@@ -234,6 +261,15 @@ struct Args {
     position: Option<f32>,
 }
 
+/// Measure the line of a recording and tell if it can be distinguished from the noise
+///
+/// The verdict only helps to check a recording by hand. The analyzer uses its own detection, which
+/// averages many frames.
+///
+/// ### Errors
+///
+/// Returns an error if the file cannot be read, is not in 16 bits, is too short, or if the options
+/// do not fit its sample rate.
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args = Args::parse();
 
@@ -267,28 +303,42 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let samples: Vec<f32> = if spec.channels == 1 {
         wav_reader
             .samples::<i16>()
-            .map(|s| s.unwrap() as f32 / 32768.0)
-            .collect()
+            .map(|s| s.map(|s| s as f32 / 32768.0))
+            .collect::<Result<_, _>>()?
     } else {
         wav_reader
             .samples::<i16>()
             .enumerate()
+            // The channels are interleaved: L, R, L, R...
             .filter(|(i, _)| i % spec.channels as usize == 0) // Take only left channel
-            .map(|(_, s)| s.unwrap() as f32 / 32768.0)
-            .collect()
+            .map(|(_, s)| s.map(|s| s as f32 / 32768.0))
+            .collect::<Result<_, _>>()?
     };
 
+    // One channel is enough here: this tool checks a recording. `differential` gives the difference
+    // of the microphones, whose file can be analyzed in the same way.
     let duration = samples.len() as f32 / spec.sample_rate as f32;
     println!("  Duration: {:.2} seconds", duration);
     println!("  Total samples: {}", samples.len());
-    println!(); // Perform FFT analysis
+    println!();
+
+    // Perform FFT analysis
+    // A short file is analyzed whole, with a lower resolution.
     let fft_size = args.fft_size.min(samples.len());
+    // These cases would divide by zero or read outside the spectrum further down.
+    if fft_size < 4 {
+        return Err("The file or the FFT size is too short to be analyzed".into());
+    }
+    if args.target_frequency < 0.0 || args.target_frequency >= spec.sample_rate as f32 / 2.0 {
+        return Err("The target frequency must be between 0 and half the sample rate".into());
+    }
     let mut planner = FftPlanner::new();
     let fft = planner.plan_fft_forward(fft_size); // Calculate start sample based on position or use middle of signal
     let start_sample = if let Some(position_sec) = args.position {
         let position_sample = (position_sec * spec.sample_rate as f32) as usize;
 
         // Validate that the analysis window fits within the file
+        // Refused rather than completed with zeros, which would lower the measured level.
         if position_sample + fft_size > samples.len() {
             let max_position_sec =
                 (samples.len().saturating_sub(fft_size)) as f32 / spec.sample_rate as f32;
@@ -327,6 +377,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
 
     // Apply Hann window and prepare complex input
+    // The Hann window avoids the false lines that a signal cut in the middle of a period gives.
     let mut buffer: Vec<Complex<f32>> = (0..fft_size)
         .map(|i| {
             let sample = if start_sample + i < samples.len() {
@@ -335,6 +386,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 0.0
             };
             // Apply Hann window
+            // It halves the amplitude of every line. The noise is reduced too, and only their
+            // ratio is used below, so no correction is needed.
             let window_val =
                 0.5 * (1.0 - (2.0 * std::f32::consts::PI * i as f32 / (fft_size - 1) as f32).cos());
             Complex::new(sample * window_val, 0.0)
@@ -345,6 +398,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     fft.process(&mut buffer);
 
     // Calculate power spectrum
+    // The second half of an FFT only repeats the first one, as the samples have no imaginary part.
     let power_spectrum: Vec<f32> = buffer
         .iter()
         .take(fft_size / 2) // Only positive frequencies
@@ -352,13 +406,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .collect();
 
     // Calculate frequency bins
+    // A longer FFT separates closer lines, but needs a longer recording.
     let freq_resolution = spec.sample_rate as f32 / fft_size as f32;
     println!("Frequency resolution: {:.2} Hz", freq_resolution);
 
     // Find peak in target frequency range
-    let target_bin = (args.target_frequency / freq_resolution) as usize;
+    // The nearest line: truncating would search next to the target.
+    let target_bin = (args.target_frequency / freq_resolution).round() as usize;
     let range_bins = (args.range / freq_resolution) as usize;
 
+    // Close to zero the range is cut instead of wrapping around to the highest frequencies.
     let start_bin = target_bin.saturating_sub(range_bins);
     let end_bin = (target_bin + range_bins).min(power_spectrum.len() - 1);
 
@@ -369,11 +426,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
 
     // Find the peak in the target range
+    // The strongest line, and not the one of the target: the resonance of a real cell moves with
+    // the temperature.
     let mut max_power = 0.0f32;
     let mut max_bin = start_bin;
     let mut noise_floor = 0.0f32;
 
     // Calculate noise floor (average power excluding the peak region)
+    // Measured outside the range: the line itself would otherwise count as noise.
     let mut noise_samples = 0;
     for i in 0..power_spectrum.len() {
         if i < start_bin || i > end_bin {
@@ -381,9 +441,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             noise_samples += 1;
         }
     }
+    if noise_samples == 0 {
+        return Err(
+            "The range covers the whole spectrum: nothing is left to measure the noise".into(),
+        );
+    }
     noise_floor /= noise_samples as f32;
 
     // Find peak in target range
+    // Its precision is one line of the spectrum: for a finer value, increase the FFT size.
     for i in start_bin..=end_bin {
         if power_spectrum[i] > max_power {
             max_power = power_spectrum[i];
@@ -391,8 +457,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     }
 
+    // The ratio compares one line with the average of the others: a larger FFT increases it, as the
+    // noise is then shared between more lines. Two recordings must be compared with the same
+    // `--fft-size`.
     let peak_frequency = max_bin as f32 * freq_resolution;
     let snr_linear = max_power / noise_floor;
+    // 10 and not 20: these are powers, not amplitudes.
     let snr_db = 10.0 * snr_linear.log10();
 
     println!();
@@ -403,7 +473,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("  SNR: {:.1} dB", snr_db);
 
     let freq_error = (peak_frequency - args.target_frequency).abs();
-    println!("  Frequency error: {:.1} Hz", freq_error); // Check if signal is detectable
+    println!("  Frequency error: {:.1} Hz", freq_error);
+
+    // Check if signal is detectable
+    //
+    // The thresholds suppose a noise with the same power everywhere. A hum of the mains outside the
+    // range raises the average, so the verdict is then too severe rather than too optimistic.
+    // 6 dB is four times the average noise. Below, a random peak of the noise looks the same.
     if snr_db > 6.0 {
         println!("  Status: ✓ Signal clearly detectable!");
     } else if snr_db > 3.0 {
@@ -417,6 +493,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("{}", "-".repeat(40));
 
     // Show spectrum around the target frequency, with a reasonable range
+    // The values are printed even without the chart, to be copied in a spreadsheet.
     let display_range = 10; // Show ±10 bins around the target
     let target_display_start = target_bin.saturating_sub(display_range).max(start_bin);
     let target_display_end = (target_bin + display_range)
@@ -438,6 +515,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             freq, power, power_db, marker
         );
     } // If peak is outside the displayed range, show spectrum around peak too
+      // A line far from the target is the interesting case: it is shown too.
     if max_bin < target_display_start || max_bin > target_display_end {
         println!();
         println!("Spectrum around detected peak:");

@@ -53,7 +53,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
     );
     let response = ctx
         .read_input_registers(args.input_register, args.quantity)
-        .await?;
+        .await??;
 
     // Display raw results
     println!("Raw register values: {:?}", response);

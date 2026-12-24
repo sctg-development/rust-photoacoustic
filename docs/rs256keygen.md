@@ -28,13 +28,17 @@ Generate with custom paths and key length:
 rs256keygen --out-pub-key ./jwt_public.pem --out-private-key ./jwt_private.pem --length 2048
 ```
 
+The private key is only readable by the current user. An existing private key is never replaced
+unless `--force` is given: every token signed with it would be refused. Keys shorter than 2048 bits
+are refused.
+
 ## Using with Configuration Files
 
 After generating the keys, you can Base64 encode them for use in configuration files:
 
 ```bash
-cat private.key | base64
-cat pub.key | base64
+base64 < private.key | tr -d '\n'
+base64 < pub.key | tr -d '\n'
 ```
 
 Then add the Base64 encoded keys to your configuration file.

@@ -125,7 +125,6 @@ async fn daemon_runs_is_reconfigured_live_and_shuts_down() {
 
     // Accessors expose the shared state of every subsystem.
     // The thermal one is read further: it proves that its service is running, not only created.
-    let _ = daemon.get_data_source();
     let _ = daemon.get_computing_state();
     let _ = daemon.get_audio_stream();
     let _ = daemon.get_visualization_state();

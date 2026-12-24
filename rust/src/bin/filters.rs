@@ -314,7 +314,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             result
         }
         // Filter all channels
-        _ => {
+        // Filtering everything instead would destroy the channel that must stay untouched.
+        Some(ch) => {
+            return Err(format!(
+                "Channel {ch} does not exist: the file has {channels} channel(s), counted from 0"
+            )
+            .into())
+        }
+        None => {
             println!("Filtering all channels");
             channel_samples
                 .iter()
@@ -331,7 +338,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         for ch in 0..channels {
             // Apply gain and convert to i16, with clipping protection
             let sample = filtered_channels[ch][i] * args.gain;
-            let value = (sample * 32767.0).clamp(-32768.0, 32767.0) as i16;
+            // Same scale as the reading: with another one, a filter that lets everything pass would
+            // still change the file.
+            let value = (sample * 32768.0).clamp(-32768.0, 32767.0) as i16;
             output_samples.push(value);
         }
     }

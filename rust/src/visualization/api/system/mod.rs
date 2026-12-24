@@ -317,10 +317,11 @@ fn assess_system_health(
     }
 
     // Thread count assessment
-    if system_stats.thread_count > system_stats.total_cpu_cores * 4 {
-        issues.push("High thread count relative to CPU cores".to_string());
-        recommendations
-            .push("Review threading strategy to avoid context switching overhead".to_string());
+    // Sleeping threads cost nothing, and this program has dozens of them. Hundreds mean that some
+    // are created and never end.
+    if system_stats.thread_count.is_some_and(|count| count > 300) {
+        issues.push("Abnormally high number of threads".to_string());
+        recommendations.push("Restart the program and report the problem".to_string());
     }
 
     // Processing pipeline assessment
@@ -390,7 +391,7 @@ mod tests {
             cpu_usage_percent: 25.0,
             memory_usage_mb: 512,
             virtual_memory_mb: 1024,
-            thread_count: 4,
+            thread_count: Some(4),
             total_cpu_cores: 4,
             available_memory_mb: 3584,
             uptime_seconds: 86400,
@@ -418,7 +419,7 @@ mod tests {
             cpu_usage_percent: 75.0, // High CPU
             memory_usage_mb: 2048,
             virtual_memory_mb: 4096,
-            thread_count: 8,
+            thread_count: Some(8),
             total_cpu_cores: 4,
             available_memory_mb: 2048,
             uptime_seconds: 86400,
@@ -437,7 +438,7 @@ mod tests {
             cpu_usage_percent: 95.0, // Extremely high CPU
             memory_usage_mb: 4096,
             virtual_memory_mb: 8192,
-            thread_count: 20,
+            thread_count: Some(400),
             total_cpu_cores: 4,
             available_memory_mb: 512,
             uptime_seconds: 86400,
@@ -482,7 +483,7 @@ mod tests {
             cpu_usage_percent: 1.0,
             memory_usage_mb: 100,
             virtual_memory_mb: 100,
-            thread_count: 4,
+            thread_count: Some(4),
             total_cpu_cores: 4,
             available_memory_mb: 4000,
             uptime_seconds: 100,

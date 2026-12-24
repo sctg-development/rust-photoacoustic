@@ -4,12 +4,19 @@
 
 //! Example demonstrating system statistics collection and integration
 //! with the processing pipeline monitoring.
+//!
+//! ```text
+//! cargo run --example system_stats_example
+//! ```
+//!
+//! It lasts about ten seconds and needs neither a sound card nor a configuration file.
 
 use anyhow::Result;
 use log::info;
 use rust_photoacoustic::utility::system_stats::{SystemMonitor, SystemStats};
 use std::time::Duration;
 
+/// Show the three ways of reading the statistics: once, periodically, and next to the processing
 #[tokio::main]
 async fn main() -> Result<()> {
     env_logger::init();
@@ -18,6 +25,8 @@ async fn main() -> Result<()> {
 
     // 1. Simple one-time statistics collection
     println!("1. Current system statistics:");
+    // `current` shares one collector in the whole program, which is enough for most uses. Its first
+    // CPU usage is approximate, as there is no previous reading to compare with.
     let current_stats = SystemStats::current()?;
     println!("{}\n", current_stats);
     println!(
@@ -27,6 +36,7 @@ async fn main() -> Result<()> {
 
     // 2. Check system health thresholds
     println!("2. System health checks:");
+    // Percentages of the whole computer, not of one core.
     if current_stats.is_cpu_high(80.0) {
         println!(
             "⚠️  High CPU usage detected: {:.1}%",
@@ -52,7 +62,8 @@ async fn main() -> Result<()> {
     }
 
     println!(
-        "Threads: {} (on {} CPU cores)",
+        // Only Linux gives the number of threads.
+        "Threads: {:?} (on {} CPU cores)",
         current_stats.thread_count, current_stats.total_cpu_cores
     );
 
@@ -62,6 +73,7 @@ async fn main() -> Result<()> {
     let mut monitor = SystemMonitor::new(Duration::from_secs(2))?;
 
     // Create a monitoring task that runs for a limited time
+    // In its own task, because `start_monitoring` never returns.
     let monitoring_task = tokio::spawn(async move {
         let mut samples = 0;
         let max_samples = 5; // 10 seconds with 2-second intervals
@@ -109,12 +121,18 @@ async fn main() -> Result<()> {
 }
 
 /// Simulate how system statistics would integrate with processing pipeline monitoring
+///
+/// ### Errors
+///
+/// Returns an error if the graph is wrong, or if the statistics cannot be read.
 async fn simulate_processing_with_system_monitoring() -> Result<()> {
     use rust_photoacoustic::acquisition::AudioFrame;
     use rust_photoacoustic::processing::nodes::{GainNode, InputNode, ProcessingData};
     use rust_photoacoustic::processing::ProcessingGraph;
 
     // Create a simple processing graph
+    // Two nodes are enough: the goal is to see both kinds of statistics side by side, not a real
+    // measurement.
     let mut graph = ProcessingGraph::new();
 
     let input_node = Box::new(InputNode::new("input".to_string()));
@@ -132,6 +150,8 @@ async fn simulate_processing_with_system_monitoring() -> Result<()> {
     println!("Simulating processing pipeline with system monitoring...");
 
     // Simulate processing multiple frames while monitoring system stats
+    // Two readings closer than a fraction of a second are identical: the CPU usage needs some time
+    // to be measured. The values before and after a very fast frame are therefore often the same.
     for i in 1..=5 {
         // Collect system stats before processing
         let stats_before = system_collector.collect_stats()?;
@@ -163,6 +183,7 @@ async fn simulate_processing_with_system_monitoring() -> Result<()> {
         );
 
         // Simulate some processing delay
+        // Otherwise the loop would end before the CPU usage can be measured once.
         tokio::time::sleep(Duration::from_millis(100)).await;
     }
 
@@ -195,7 +216,7 @@ async fn simulate_processing_with_system_monitoring() -> Result<()> {
         final_system_stats.memory_usage_mb,
         final_system_stats.memory_usage_percent()
     );
-    println!("  - Active threads: {}", final_system_stats.thread_count);
+    println!("  - Active threads: {:?}", final_system_stats.thread_count);
 
     Ok(())
 }

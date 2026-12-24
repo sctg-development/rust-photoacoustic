@@ -319,8 +319,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             std::process::exit(1);
         }
 
-        if args.pulse_frequency <= 0.0 {
-            eprintln!("Error: Pulse frequency must be greater than 0");
+        // Above half the sample rate, the file would contain another frequency.
+        if args.pulse_frequency <= 0.0 || args.pulse_frequency >= args.sample_rate as f32 / 2.0 {
+            eprintln!("Error: Pulse frequency must be between 0 and half the sample rate");
             std::process::exit(1);
         }
     }

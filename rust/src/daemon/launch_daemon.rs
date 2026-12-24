@@ -27,7 +27,6 @@ use crate::processing::{ProcessingConsumer, ProcessingGraph};
 use crate::thermal_regulation::{
     create_shared_thermal_state, SharedThermalState, ThermalRegulationSystemDaemon,
 };
-use crate::utility::PhotoacousticDataSource;
 use crate::visualization::auth::OxideState;
 use crate::visualization::server::{build_rocket, build_rocket_for_daemon};
 use crate::visualization::shared_state::SharedVisualizationState;
@@ -68,15 +67,14 @@ async fn wait_for_stop(running: Arc<AtomicBool>) {
 /// The `config` is also wrapped in an `Arc` to enable efficient sharing of configuration
 /// data across all daemon components while supporting future dynamic configuration updates.
 ///
-/// The `data_source` provides measurement data that can be accessed by multiple
-/// components including the web API, visualizations, and Modbus server.
+/// The `computing_state` provides the measurement to the web API, the visualizations and the Modbus
+/// server.
 pub struct Daemon {
     /// Running tasks with the name shown in the log and in the health report
     tasks: Vec<(&'static str, JoinHandle<Result<()>>)>,
     /// Asks the web server to stop. It does not look at `running` by itself.
     web_shutdown: Option<rocket::Shutdown>,
     running: Arc<AtomicBool>,
-    data_source: Arc<PhotoacousticDataSource>,
     #[allow(dead_code)]
     modbus_server: Option<Arc<PhotoacousticModbusServer>>,
     /// Shared audio stream for real-time streaming to web clients
@@ -141,7 +139,6 @@ impl Daemon {
             tasks: Vec::new(),
             web_shutdown: None,
             running: Arc::new(AtomicBool::new(true)),
-            data_source: Arc::new(PhotoacousticDataSource::new()),
             modbus_server: None,
             audio_stream: None,
             realtime_acquisition_daemon: None,
@@ -436,50 +433,6 @@ impl Daemon {
         Ok(())
     }
 
-    /// **DEPRECATED**: Start photoacoustic computation task
-    ///
-    /// This method is obsolete and should not be used. The photoacoustic computation
-    /// is now handled by the ProcessingConsumer and computing nodes (like peak_finder)
-    /// which provide real-time data processing and update the SharedComputingState.
-    ///
-    /// This old implementation was writing fake data to PhotoacousticDataSource
-    /// which was interfering with the real data from the processing graph.
-    #[allow(dead_code)]
-    async fn start_photoacoustic_computation(&mut self) -> Result<()> {
-        info!("Starting photoacoustic computation task");
-        // Use the shared config from the daemon
-        let config = Arc::clone(&self.config);
-        let interval_ms = config.read().await.acquisition.interval_ms;
-
-        let running = self.running.clone();
-        let data_source_clone = self.data_source.clone();
-
-        let task = tokio::spawn(async move {
-            let now = SystemTime::now();
-            while running.load(Ordering::SeqCst) {
-                // Perform computation
-                // This would integrate with our computation module
-
-                debug!("Performing computation... currently simulated");
-                // Simulate computation
-                // Simulate data acquisition
-                let timestamp = SystemTime::now()
-                    .duration_since(now)
-                    .expect("Time went backwards")
-                    .as_secs();
-                data_source_clone.update_data(
-                    (1234 + timestamp) as f32,
-                    (5678 + timestamp) as f32,
-                    (1000 + timestamp) as f32,
-                );
-                time::sleep(Duration::from_millis(interval_ms)).await;
-            }
-            Ok(())
-        });
-
-        self.register("photoacoustic computation", task);
-        Ok(())
-    }
     /// Start a heartbeat task that logs system status periodically
     ///
     /// Initializes and launches a background task that periodically emits a heartbeat
@@ -1222,15 +1175,6 @@ impl Daemon {
         } else {
             Err(anyhow::anyhow!("Thermal regulation system is not running"))
         }
-    }
-
-    /// Get the shared data source
-    ///
-    /// ### Returns
-    ///
-    /// A reference to the shared data source that can be used by other components
-    pub fn get_data_source(&self) -> Arc<PhotoacousticDataSource> {
-        self.data_source.clone()
     }
 
     /// Get the shared computing state
