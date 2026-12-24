@@ -8,7 +8,7 @@ name = "laser-driver-core"
 version = "0.2.0"
 edition = "2024"
 description = "Hardware-free logic and link protocol of the digital laser / TEC driver"
-license = "SCTG-Non-Commercial-1.0"
+license = "SCTG-Non-Commercial-2.0"
 publish = false
 
 # Its own workspace: the server of the repository must not be rebuilt with it.

@@ -3,7 +3,7 @@
 [![codecov](https://codecov.io/github/sctg-development/rust-photoacoustic/branch/main/graph/badge.svg)](https://codecov.io/github/sctg-development/rust-photoacoustic)
 ![Rust](https://img.shields.io/badge/Rust-1.75+-orange.svg)
 ![React](https://img.shields.io/badge/React-19.x-blue.svg)
-![License](https://img.shields.io/badge/License-SCTG--NC--1.0-green.svg)
+![License](https://img.shields.io/badge/License-SCTG--NC--2.0-green.svg)
 
 > **Flexible Gas Analyzer using Laser Photoacoustic Spectroscopy**
 >
@@ -4118,7 +4118,7 @@ export RUST_LOG="rust_photoacoustic=debug,rocket=info,tokio=warn"
 ## Appendix C: License
 
 ```
-SCTG Development Non-Commercial License v1.0
+SCTG Development Non-Commercial License v2.0
 
 Copyright (c) 2024-2025 Ronan LE MEILLAT, SCTG Development
 

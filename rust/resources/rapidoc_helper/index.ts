@@ -7,7 +7,7 @@
  * @module index
  * @version 1.0.0
  * @copyright 2024-2025 Ronan LE MEILLAT
- * @license AGPL-3.0-or-later
+ * @license SCTG Development Non-Commercial License v2.0 (see LICENSE.md for details)
  */
 
 import type { paths, components } from 'openapi3';

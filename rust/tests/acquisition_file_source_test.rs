@@ -1,6 +1,6 @@
 // Copyright (c) 2025 Ronan LE MEILLAT, SCTG Development
 // This file is part of the rust-photoacoustic project and is licensed under the
-// SCTG Development Non-Commercial License v1.0 (see LICENSE.md for details).
+// SCTG Development Non-Commercial License v2.0 (see LICENSE.md for details).
 
 //! Replaying a recorded WAV file as an acquisition source: sample decoding, end of
 //! file, real-time pacing, streaming to subscribers, and refusal of files that cannot be

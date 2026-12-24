@@ -1,6 +1,6 @@
 // Copyright (c) 2025 Ronan LE MEILLAT, SCTG Development
 // This file is part of the rust-photoacoustic project and is licensed under the
-// SCTG Development Non-Commercial License v1.0 (    /// * `config` - Application configuration as `Arc<RwLock<Config>>` for shared access
+// SCTG Development Non-Commercial License v2.0 (    /// * `config` - Application configuration as `Arc<RwLock<Config>>` for shared access
 ///   across all daemon components, enabling dynamic configuration support.e LICENSE.md for details).
 use anyhow::Result;
 use log::{debug, error, info, warn};

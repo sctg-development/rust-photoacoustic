@@ -1,6 +1,6 @@
 // Copyright (c) 2025 Ronan LE MEILLAT, SCTG Development
 // This file is part of the rust-photoacoustic project and is licensed under the
-// SCTG Development Non-Commercial License v1.0 (see LICENSE.md for details).
+// SCTG Development Non-Commercial License v2.0 (see LICENSE.md for details).
 
 //! Build script: prepares everything that must exist before the crate is compiled
 //!
@@ -106,7 +106,7 @@ fn get_packages_info() -> Result<Vec<PackageInfo>> {
 /// this files contains a constant with a string showing a license notice
 /// This license notice is like:
 /// ```text
-/// This software is licensed under the SCTG Development Non-Commercial License v1.0.
+/// This software is licensed under the SCTG Development Non-Commercial License v2.0.
 /// For more information, see the LICENSE.md file in the root of this project.
 /// (c) Ronan LE MEILLAT, SCTG Development
 /// ---
@@ -131,7 +131,7 @@ fn generate_license_notice() -> Result<()> {
     let mut notice = String::new();
     let mut oss_licenses: Vec<String> = vec![];
     notice.push_str(
-        "This software is licensed under the SCTG Development Non-Commercial License v1.0.\n",
+        "This software is licensed under the SCTG Development Non-Commercial License v2.0.\n",
     );
     notice.push_str("For more information, see the LICENSE.md file in the root of this project.\n");
     notice.push_str("© Ronan LE MEILLAT, SCTG Development\n");

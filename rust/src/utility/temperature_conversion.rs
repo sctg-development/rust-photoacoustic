@@ -1,20 +1,18 @@
 // Copyright (c) 2025 Ronan LE MEILLAT, SCTG Development
 // This file is part of the rust-photoacoustic project and is licensed under the
-// SCTG Development Non-Commercial License v1.0 (see LICENSE.md for details).
+// SCTG Development Non-Commercial License v2.0 (see LICENSE.md for details).
 
-// TODO: Rewrite this using `meval` instead of `evalexpr` due to licensing issues
+// `evalexpr` must stay on version 11: later ones are under AGPL-3.0, which conflicts with
+// the licence of this project. Version 11 is under MIT and gives the same results.
 
 use anyhow::{anyhow, Result};
-use evalexpr::{
-    eval_with_context, Context, ContextWithMutableVariables, DefaultNumericTypes, HashMapContext,
-    Value,
-};
+use evalexpr::{eval_with_context, ContextWithMutableVariables, HashMapContext, Value};
 
 /// Convert voltage to temperature using a configurable mathematical formula
 ///
 /// This function evaluates a mathematical expression where 'voltage' is available as a variable.
 /// The formula should return temperature in Kelvin.
-/// The formula use [evalexpr syntax](https://docs.rs/evalexpr/12.0.2/evalexpr/index.html) for evaluation.
+/// The formula use [evalexpr syntax](https://docs.rs/evalexpr/11.3.1/evalexpr/index.html) for evaluation.
 ///
 /// # Arguments
 /// * `formula` - Mathematical expression as string (e.g., "1.0 / (1.0 / 298.15 + math::ln(10000.0 * voltage / (5.0 - voltage) / 10000.0) / 3977.0)")
@@ -50,8 +48,7 @@ pub fn convert_voltage_to_temperature(formula: String, voltage: f32) -> Result<f
     }
 
     // Create evaluation context with voltage variable
-    let mut context = HashMapContext::<DefaultNumericTypes>::new();
-    context.set_builtin_functions_disabled(false).unwrap();
+    let mut context = HashMapContext::new();
     context.set_value("voltage".into(), Value::Float(voltage as f64))?;
 
     // Evaluate the formula

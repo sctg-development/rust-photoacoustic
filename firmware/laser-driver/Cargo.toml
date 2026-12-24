@@ -7,7 +7,7 @@ name = "laser-driver"
 version = "0.2.0"
 edition = "2024"
 description = "Firmware of the digital laser / TEC driver"
-license = "SCTG-Non-Commercial-1.0"
+license = "SCTG-Non-Commercial-2.0"
 publish = false
 
 # Its own workspace: another target and other profiles than the server of the repository.

@@ -4,7 +4,7 @@
 [![codecov](https://codecov.io/github/sctg-development/rust-photoacoustic/branch/main/graph/badge.svg)](https://codecov.io/github/sctg-development/rust-photoacoustic)
 ![Rust](https://img.shields.io/badge/Rust-1.75+-orange.svg)
 ![React](https://img.shields.io/badge/React-19.x-blue.svg)
-![License](https://img.shields.io/badge/License-SCTG--NC--1.0-green.svg)
+![License](https://img.shields.io/badge/License-SCTG--NC--2.0-green.svg)
 
 # 🔬 Rust-Photoacoustic
 
@@ -678,13 +678,16 @@ cd web && npm run dev:env
 
 ## 📜 License
 
-This project is licensed under the **SCTG Non-Commercial License 1.0**.
+This project is licensed under the **SCTG Development Non-Commercial License v2.0**.
 
-- ✅ Free for research and education
-- ✅ Open source contributions welcome
-- ❌ Commercial use requires separate license
+- ✅ Free for personal use, teaching and academic research
+- ✅ Contributions welcome
+- ❌ Commercial use, including manufacturing devices, requires a written permission
 
-See [LICENSE](../LICENSE) for details.
+Third-party components keep their own licenses. Dependencies under GPL or AGPL must not be
+added: these licenses do not allow a non-commercial condition.
+
+See [LICENSE.md](LICENSE.md) for details.
 
 ---
 

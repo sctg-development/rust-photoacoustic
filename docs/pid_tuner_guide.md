@@ -394,4 +394,4 @@ impl MyCustomCalculator {
 
 Copyright (c) 2025 Ronan LE MEILLAT, SCTG Development
 
-This documentation is part of the rust-photoacoustic project and is licensed under the SCTG Development Non-Commercial License v1.0.
+This documentation is part of the rust-photoacoustic project and is licensed under the SCTG Development Non-Commercial License v2.0.

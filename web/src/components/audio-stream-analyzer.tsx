@@ -1,6 +1,6 @@
 /**
  * @copyright Copyright (c) 2024-2025 Ronan LE MEILLAT
- * @license SCTG Development Non-Commercial License v1.0
+ * @license SCTG Development Non-Commercial License v2.0
  *
  * AudioStreamAnalyzer Component - Reusable audio streaming dashboard
  *
