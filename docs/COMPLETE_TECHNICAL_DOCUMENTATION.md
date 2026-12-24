@@ -659,16 +659,39 @@ published as such; the last good value is never kept.
 | `averaging` | Lock-in: less than half of the average is filled, after a start or a change | no |
 
 The JSON interfaces give `null` for a missing value, the Python scripts `nan`, the Modbus server the
-status 2. An action node raises a timeout alarm after 30 seconds without a usable value, and an
-alarm for each `over_range` result.
+status 2. For `over_range`, or above the 6553.5 ppm that a register can hold, Modbus shows the limit with
+the status 1: the true value is higher.
+
+### Alarms
+
+The action node sends **one** message per event, not one per audio frame:
+
+| Alarm | Starts | Ends | Repeated |
+|---|---|---|---|
+| Concentration | above `concentration_threshold`, or `over_range` | below 95 % of the threshold | every 60 s |
+| Level | above `amplitude_threshold` | 1 dB below the threshold | every 60 s |
+| Missing data | 30 s without a usable value, even if the sound card is unplugged | first usable value | every 30 s |
+
+A missing value never ends a concentration alarm: a fault does not mean that the gas has gone.
+
+The driver connects when its first message is ready, so checking a configuration contacts nobody. If the
+connection fails, it is tried again after 1 s, 2 s, 4 s... up to one minute; the last 100 alarms wait,
+and only the latest value of each source.
+
+### Health and Stop
+
+`GET /api/system/health` answers `Critical` when a part of the program has stopped (for example the web
+or Modbus port is occupied), or when no node gives a usable measurement for a reason other than a weak
+signal or an average in progress. The log gives the same reasons.
+
+Ctrl+C and SIGTERM, which a service manager sends, stop every task within about five seconds and close the
+recording correctly.
 
 Known limits:
 
 - with the peak finder there is no line without gas, so the status is `no_peak` and not 0 ppm. The
   [lock-in](processing_module_guide.md#lockinnode) knows the frequency and the phase of the light: it
-  measures a zero;
-- the action nodes run with the audio frames. If the audio source stops, they stop too and raise no
-  alarm: the client must check the age of the measurement, as the Modbus status does.
+  measures a zero.
 
 ### Environmental Corrections
 
@@ -1284,7 +1307,7 @@ flowchart LR
         IR1["1: Amplitude (×1000)"]
         IR2["2: Concentration (ppm×10)"]
         IR3["3-4: Measurement instant (low/high)"]
-        IR5["5: Status Code"]
+        IR5["5: Status (0 normal, 1 over range, 2 error)"]
         IR6["6: Amplitude, signed (dB×100)"]
     end
     

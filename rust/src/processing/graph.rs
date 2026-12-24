@@ -796,6 +796,15 @@ impl ProcessingGraph {
         }
     }
 
+    /// Tell every node that the audio source gives nothing any more
+    ///
+    /// See [`ProcessingNode::on_silence`]. To be called from time to time, while it lasts.
+    pub fn notify_silence(&mut self) {
+        for node in self.nodes.values_mut() {
+            node.on_silence();
+        }
+    }
+
     /// Execute the processing graph with the given input data
     pub fn execute(&mut self, input_data: ProcessingData) -> Result<Vec<ProcessingData>> {
         let graph_start_time = Instant::now();

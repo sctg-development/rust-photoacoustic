@@ -231,11 +231,11 @@ use crate::processing::nodes::{ProcessingData, ProcessingNode};
 use anyhow::{anyhow, Result};
 use log::{debug, error, info, warn};
 use serde_json::json;
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use std::sync::mpsc;
 use std::sync::{Arc, Mutex};
 use std::thread;
-use std::time::SystemTime;
+use std::time::{Duration, Instant, SystemTime};
 
 /// Messages sent to the action processing thread
 #[derive(Debug, Clone)]
@@ -260,6 +260,165 @@ struct NodeWatch {
     status: Option<MeasurementStatus>,
     /// When the last timeout alarm was sent, to repeat it from time to time and not at each frame.
     last_alarm: Option<SystemTime>,
+    /// Concentration above the threshold or above the measuring range.
+    concentration_alarm: AlarmLatch,
+    /// Signal level above the threshold.
+    amplitude_alarm: AlarmLatch,
+}
+
+/// Part of the threshold under which the concentration must fall to end the alarm.
+const CONCENTRATION_RELEASE: f64 = 0.95;
+/// Same for the level: 1 dB under the threshold.
+const AMPLITUDE_RELEASE_DB: f32 = 1.0;
+/// An alarm that lasts is repeated at this interval, in case the first message was lost.
+const ALARM_REMINDER: Duration = Duration::from_secs(60);
+
+/// Memory of one alarm, so that one event gives one message
+///
+/// A result comes with each frame, about ten times per second. Sending an alarm for each of them
+/// floods the receiver, who ends up ignoring them all. And noise around the threshold would start
+/// and end the alarm continuously, hence a release level lower than the threshold.
+#[derive(Debug, Clone, Default)]
+struct AlarmLatch {
+    /// Instant of the last message, `None` when there is no alarm.
+    sent: Option<SystemTime>,
+}
+
+impl AlarmLatch {
+    /// Follow a new result and tell whether a message must be sent
+    ///
+    /// ### Parameters
+    ///
+    /// * `above` - The value exceeds the threshold
+    /// * `released` - The value is under the release level. Between both, nothing changes. Both are
+    ///   false for a missing value: a fault of the measurement does not mean that the gas has gone.
+    /// * `at` - Instant of the result
+    fn update(&mut self, above: bool, released: bool, at: SystemTime) -> bool {
+        if released {
+            self.sent = None;
+        }
+        if !above {
+            return false;
+        }
+        let due = self.sent.is_none_or(|sent| {
+            // An error means that the clock went back: better one message too many.
+            at.duration_since(sent)
+                .map_or(true, |elapsed| elapsed >= ALARM_REMINDER)
+        });
+        if due {
+            self.sent = Some(at);
+        }
+        due
+    }
+}
+
+/// Thread that talks to the outside world, so that a slow server never delays the measurement.
+mod driver_thread {
+    use super::*;
+    use std::sync::mpsc::{Receiver, RecvTimeoutError};
+
+    /// First delay before trying again to connect; doubled each time up to [`LAST_RETRY`].
+    pub const FIRST_RETRY: Duration = Duration::from_secs(1);
+    /// A server that is down for the night must not fill the log.
+    const LAST_RETRY: Duration = Duration::from_secs(60);
+    /// Alarms kept while the server cannot be reached. The oldest ones are lost beyond.
+    const MAX_WAITING_ALERTS: usize = 100;
+
+    /// Connect the driver, whatever the time it takes, then deliver the messages until the node
+    /// disappears
+    ///
+    /// A driver that failed at the start used to be abandoned for ever: after a power cut the
+    /// analyzer often starts before the network, and its alarms were then lost for months.
+    pub fn run(
+        node_id: &str,
+        mut driver: Box<dyn ActionDriver>,
+        receiver: &Receiver<ActionMessage>,
+        first_retry: Duration,
+    ) {
+        let rt = match tokio::runtime::Runtime::new() {
+            Ok(rt) => rt,
+            Err(e) => {
+                error!("Display thread [{node_id}]: Failed to create tokio runtime: {e}");
+                return;
+            }
+        };
+        let mut batch = Batch::default();
+        let mut retry = first_retry;
+        while let Err(e) = rt.block_on(driver.initialize()) {
+            error!("Display thread [{node_id}]: Failed to initialize driver: {e}. Next attempt in {retry:?}");
+            let deadline = Instant::now() + retry;
+            loop {
+                match receiver.recv_timeout(deadline.saturating_duration_since(Instant::now())) {
+                    Ok(message) => batch.add(message),
+                    Err(RecvTimeoutError::Timeout) => break,
+                    Err(RecvTimeoutError::Disconnected) => batch.shutdown = true,
+                }
+                if batch.shutdown {
+                    return;
+                }
+            }
+            retry = (retry * 2).min(LAST_RETRY);
+        }
+        info!("Display thread [{node_id}]: Driver initialized successfully");
+
+        loop {
+            // What arrived while the previous message was sent is taken at once: a server slower
+            // than the measurement would otherwise receive values older and older.
+            batch.fill(receiver);
+            for alert in std::mem::take(&mut batch.alerts) {
+                match rt.block_on(driver.show_alert(&alert)) {
+                    Ok(()) => debug!("Display thread [{node_id}]: alert shown: {}", alert.message),
+                    Err(e) => error!("Display thread [{node_id}]: Failed to show alert: {e}"),
+                }
+            }
+            for data in std::mem::take(&mut batch.updates) {
+                if let Err(e) = rt.block_on(driver.update_action(&data)) {
+                    error!("Display thread [{node_id}]: Failed to update action: {e}");
+                }
+            }
+            if batch.shutdown {
+                info!("Display thread [{node_id}]: Shutting down");
+                return;
+            }
+            match receiver.recv() {
+                Ok(message) => batch.add(message),
+                Err(_) => return, // The node was dropped
+            }
+        }
+    }
+
+    /// Messages waiting to be sent: every alarm, but only the latest value of each source.
+    #[derive(Default)]
+    struct Batch {
+        alerts: VecDeque<AlertData>,
+        updates: Vec<MeasurementData>,
+        shutdown: bool,
+    }
+
+    impl Batch {
+        fn add(&mut self, message: ActionMessage) {
+            match message {
+                ActionMessage::Alert(alert) => {
+                    if self.alerts.len() == MAX_WAITING_ALERTS {
+                        self.alerts.pop_front();
+                    }
+                    self.alerts.push_back(alert);
+                }
+                ActionMessage::Update(data) => {
+                    self.updates
+                        .retain(|old| old.source_node_id != data.source_node_id);
+                    self.updates.push(data);
+                }
+                ActionMessage::Shutdown => self.shutdown = true,
+            }
+        }
+
+        fn fill(&mut self, receiver: &Receiver<ActionMessage>) {
+            while let Ok(message) = receiver.try_recv() {
+                self.add(message);
+            }
+        }
+    }
 }
 
 impl NodeWatch {
@@ -270,6 +429,8 @@ impl NodeWatch {
             last_recorded: None,
             status: None,
             last_alarm: None,
+            concentration_alarm: AlarmLatch::default(),
+            amplitude_alarm: AlarmLatch::default(),
         }
     }
 }
@@ -338,6 +499,8 @@ impl NodeWatch {
 /// architectural changes to the core processing pipeline.
 #[derive(Debug)]
 pub struct UniversalActionNode {
+    /// Driver that has not received any message yet, see `start_driver`
+    pending_driver: Option<Box<dyn ActionDriver>>,
     /// Channel sender for sending messages to the action processing thread
     action_sender: Option<mpsc::Sender<ActionMessage>>,
     /// Handle to the action processing thread
@@ -409,6 +572,7 @@ impl UniversalActionNode {
     pub fn new(id: String) -> Self {
         Self {
             id,
+            pending_driver: None,
             action_sender: None,                    // No thread started yet
             action_thread_handle: None,             // No thread started yet
             history_buffer: CircularBuffer::new(1), // Minimal buffer - MUST configure with with_history_buffer_capacity()
@@ -449,6 +613,7 @@ impl UniversalActionNode {
     pub fn new_with_shared_state(id: String, shared_state: Option<SharedComputingState>) -> Self {
         Self {
             id,
+            pending_driver: None,
             action_sender: None,                    // No thread started yet
             action_thread_handle: None,             // No thread started yet
             history_buffer: CircularBuffer::new(1), // Minimal buffer - MUST configure with with_history_buffer_capacity()
@@ -612,105 +777,35 @@ impl UniversalActionNode {
     ///     .with_history_buffer_capacity(100)
     ///     .with_driver(Box::new(http_driver));
     /// ```
-    pub fn with_driver(mut self, mut driver: Box<dyn ActionDriver>) -> Self {
-        // Create channel for communicating with the action thread
-        let (sender, receiver) = mpsc::channel::<ActionMessage>();
-
-        // Start the action processing thread
-        let node_id = self.id.clone();
-        let handle = thread::spawn(move || {
-            let rt = match tokio::runtime::Runtime::new() {
-                Ok(rt) => rt,
-                Err(e) => {
-                    error!(
-                        "Display thread [{}]: Failed to create tokio runtime: {}",
-                        node_id, e
-                    );
-                    return;
-                }
-            };
-
-            // Initialize the driver
-            if let Err(e) = rt.block_on(driver.initialize()) {
-                error!(
-                    "Display thread [{}]: Failed to initialize driver: {}",
-                    node_id, e
-                );
-                return;
-            }
-
-            info!(
-                "Display thread [{}]: Driver initialized successfully",
-                node_id
-            );
-
-            // Process messages
-            while let Ok(message) = receiver.recv() {
-                match message {
-                    ActionMessage::Update(data) => {
-                        if let Err(e) = rt.block_on(driver.update_action(&data)) {
-                            error!(
-                                "Display thread [{}]: Failed to update action: {}",
-                                node_id, e
-                            );
-                        } else {
-                            debug!(
-                                "Display thread [{}]: Successfully updated action with {:.2} ppm",
-                                node_id, data.concentration_ppm
-                            );
-                        }
-                    }
-                    ActionMessage::Alert(alert) => {
-                        if let Err(e) = rt.block_on(driver.show_alert(&alert)) {
-                            error!("Display thread [{}]: Failed to show alert: {}", node_id, e);
-                        } else {
-                            debug!(
-                                "Display thread [{}]: Successfully showed alert: {}",
-                                node_id, alert.message
-                            );
-                        }
-                    }
-                    ActionMessage::Shutdown => {
-                        info!("Display thread [{}]: Shutting down", node_id);
-                        break;
-                    }
-                }
-            }
-
-            info!("Display thread [{}]: Thread terminated", node_id);
-        });
-
-        self.action_sender = Some(sender);
-        self.action_thread_handle = Some(handle);
+    pub fn with_driver(mut self, driver: Box<dyn ActionDriver>) -> Self {
+        self.pending_driver = Some(driver);
         self
     }
 
-    /// Initialize the configured driver
+    /// Start the thread of the driver when the first message is ready for it
     ///
-    /// # PATTERN: Driver initialization method
-    /// This method should be called after configuring the node with a driver.
-    /// It initializes the driver's connection and prepares it for operation.
-    ///
-    /// # Returns
-    /// * `Ok(())` - Driver initialized successfully
-    /// * `Err(anyhow::Error)` - Driver initialization failed
-    ///
-    /// # Example
-    /// ```rust,ignore
-    /// let mut node = UniversalActionNode::new("action".to_string())
-    ///     .with_history_buffer_capacity(100)
-    ///     .with_driver(Box::new(http_driver));
-    ///
-    /// // Initialize the driver before using the node
-    /// node.initialize_driver().await?;
-    /// ```
-    /// Check if a driver is configured and thread is running
+    /// Not in `with_driver`: checking a configuration file also builds the graph, and used to
+    /// connect to the real servers of the site, or to run the real script, only to answer "valid".
+    fn start_driver(&mut self) {
+        let Some(driver) = self.pending_driver.take() else {
+            return;
+        };
+        let (sender, receiver) = mpsc::channel::<ActionMessage>();
+        let node_id = self.id.clone();
+        self.action_thread_handle = Some(thread::spawn(move || {
+            driver_thread::run(&node_id, driver, &receiver, driver_thread::FIRST_RETRY);
+        }));
+        self.action_sender = Some(sender);
+    }
+
+    /// Check if a driver is configured, whether or not it has already received a message
     pub fn has_driver(&self) -> bool {
-        self.action_sender.is_some() && self.action_thread_handle.is_some()
+        self.pending_driver.is_some() || self.action_sender.is_some()
     }
 
     /// Send a action update message to the processing thread
-    fn send_action_update(&self, data: MeasurementData) {
+    fn send_action_update(&mut self, data: MeasurementData) {
+        self.start_driver();
         if let Some(ref sender) = self.action_sender {
             if let Err(e) = sender.send(ActionMessage::Update(data)) {
                 error!("Failed to send action update to thread: {}", e);
@@ -719,7 +814,8 @@ impl UniversalActionNode {
     }
 
     /// Send an alert message to the processing thread
-    fn send_alert(&self, alert: AlertData) {
+    fn send_alert(&mut self, alert: AlertData) {
+        self.start_driver();
         if let Some(ref sender) = self.action_sender {
             if let Err(e) = sender.send(ActionMessage::Alert(alert)) {
                 error!("Failed to send alert to thread: {}", e);
@@ -1121,6 +1217,11 @@ impl ProcessingNode for UniversalActionNode {
         Box::new(cloned)
     }
 
+    /// The age of the last result grows, until the alarm of missing data.
+    fn on_silence(&mut self) {
+        self.try_update_from_shared_state();
+    }
+
     fn supports_hot_reload(&self) -> bool {
         true
     }
@@ -1295,13 +1396,25 @@ impl ActionNode for UniversalActionNode {
                         metadata: HashMap::new(),
                     });
 
-                    if result.status == MeasurementStatus::OverRange {
-                        over_range.push((node_id.clone(), result.concentration_ppm));
-                    }
-                    if let Some(threshold) = self.concentration_threshold {
-                        if usable && result.concentration_ppm > threshold {
+                    let ppm = result.concentration_ppm;
+                    let beyond_range = result.status == MeasurementStatus::OverRange;
+                    let threshold = self.concentration_threshold;
+                    let above = usable && threshold.is_some_and(|limit| ppm > limit);
+                    // Without a threshold, only the measuring range can raise this alarm: any
+                    // normal value then ends it.
+                    let released = usable
+                        && !beyond_range
+                        && threshold.is_none_or(|limit| ppm < limit * CONCENTRATION_RELEASE);
+                    if watch.concentration_alarm.update(
+                        above || beyond_range,
+                        released,
+                        result.timestamp,
+                    ) {
+                        if beyond_range {
+                            over_range.push((node_id.clone(), ppm));
+                        } else if let Some(threshold) = threshold {
                             triggers.push(ActionTrigger::ConcentrationThreshold {
-                                value: result.concentration_ppm,
+                                value: ppm,
                                 threshold,
                                 source_node_id: node_id.clone(),
                             });
@@ -1310,7 +1423,11 @@ impl ActionNode for UniversalActionNode {
                     if let (Some(threshold), Some(peak)) = (self.amplitude_threshold, peak) {
                         // Without a measurement the level is NaN: the comparison is false.
                         let level = amplitude_to_db(peak.amplitude);
-                        if level > threshold {
+                        if watch.amplitude_alarm.update(
+                            level > threshold,
+                            level < threshold - AMPLITUDE_RELEASE_DB,
+                            result.timestamp,
+                        ) {
                             triggers.push(ActionTrigger::AmplitudeThreshold {
                                 value: level,
                                 threshold,
@@ -1858,5 +1975,141 @@ mod tests {
         assert!(action_node.set_buffer_size(0).is_err());
 
         Ok(())
+    }
+}
+
+/// Alarms and connection of the driver.
+#[cfg(test)]
+mod delivery_tests {
+    use super::*;
+    use std::sync::atomic::{AtomicU32, Ordering};
+
+    /// One message at the start, silence while it lasts, a reminder, and a new message only after a
+    /// real return under the release level.
+    #[test]
+    fn one_event_gives_one_alarm() {
+        let start = SystemTime::UNIX_EPOCH;
+        let mut alarm = AlarmLatch::default();
+        // (seconds, value, message expected) for a threshold of 100 released under 95
+        for (at, value, expected) in [
+            (0.0, 90.0, false),
+            (0.1, 101.0, true),
+            (0.2, 102.0, false),
+            (0.3, 98.0, false),
+            (0.4, 101.0, false),
+            (0.5, f64::NAN, false),
+            (0.6, 101.0, false),
+            (60.1, 101.0, true),
+            (60.2, 94.0, false),
+            (60.3, 101.0, true),
+        ] {
+            let at = start + Duration::from_secs_f64(at);
+            assert_eq!(
+                alarm.update(value > 100.0, value < 95.0, at),
+                expected,
+                "{value} at {at:?}"
+            );
+        }
+    }
+
+    /// Driver whose server is unreachable for the first attempts.
+    #[derive(Debug)]
+    struct LateServer {
+        attempts: Arc<AtomicU32>,
+        received: mpsc::Sender<String>,
+    }
+
+    #[async_trait::async_trait]
+    impl ActionDriver for LateServer {
+        async fn initialize(&mut self) -> Result<()> {
+            let attempt = self.attempts.fetch_add(1, Ordering::SeqCst);
+            anyhow::ensure!(attempt >= 2, "connection refused");
+            Ok(())
+        }
+        async fn update_action(&mut self, data: &MeasurementData) -> Result<()> {
+            Ok(self.received.send(format!("{}", data.concentration_ppm))?)
+        }
+        async fn show_alert(&mut self, alert: &AlertData) -> Result<()> {
+            Ok(self.received.send(alert.message.clone())?)
+        }
+        async fn clear_action(&mut self) -> Result<()> {
+            Ok(())
+        }
+        async fn get_status(&self) -> Result<serde_json::Value> {
+            Ok(json!({}))
+        }
+        fn driver_type(&self) -> &str {
+            "late"
+        }
+    }
+
+    /// The alarms of the waiting time arrive, but only the latest value: the others are outdated.
+    #[test]
+    fn a_driver_that_fails_at_the_start_is_tried_again() {
+        let attempts = Arc::new(AtomicU32::new(0));
+        let (received, output) = mpsc::channel();
+        let driver = Box::new(LateServer {
+            attempts: Arc::clone(&attempts),
+            received,
+        });
+        let (sender, receiver) = mpsc::channel();
+        for ppm in [1.0, 2.0, 3.0] {
+            let data = MeasurementData {
+                concentration_ppm: ppm,
+                status: MeasurementStatus::Valid,
+                source_node_id: "gas".to_string(),
+                peak_amplitude: 0.1,
+                peak_frequency: 2000.0,
+                timestamp: SystemTime::now(),
+                metadata: HashMap::new(),
+            };
+            sender.send(ActionMessage::Update(data)).unwrap();
+        }
+        let alert = AlertData {
+            alert_type: "threshold_exceeded".to_string(),
+            severity: "warning".to_string(),
+            message: "leak".to_string(),
+            data: HashMap::new(),
+            timestamp: SystemTime::now(),
+        };
+        sender.send(ActionMessage::Alert(alert)).unwrap();
+        let thread = thread::spawn(move || {
+            driver_thread::run("test", driver, &receiver, Duration::from_millis(5));
+        });
+        // Read before the end of the node, which stops the attempts.
+        let messages: Vec<String> = output.iter().take(2).collect();
+        assert_eq!(messages, ["leak", "3"]);
+        drop(sender);
+        thread.join().unwrap();
+        assert_eq!(attempts.load(Ordering::SeqCst), 3);
+    }
+
+    /// Checking a configuration builds the node, and must not reach the real server.
+    #[test]
+    fn building_a_node_does_not_start_its_driver() {
+        let attempts = Arc::new(AtomicU32::new(0));
+        let driver = Box::new(LateServer {
+            attempts: Arc::clone(&attempts),
+            received: mpsc::channel().0,
+        });
+        let node = UniversalActionNode::new("node".to_string()).with_driver(driver);
+        assert!(node.has_driver() && node.action_thread_handle.is_none());
+        drop(node);
+        assert_eq!(attempts.load(Ordering::SeqCst), 0);
+    }
+
+    /// The sound card is unplugged: no frame comes any more, and the alarm must still leave.
+    #[test]
+    fn the_silence_of_the_source_raises_the_alarm() {
+        let state = Arc::new(tokio::sync::RwLock::new(ComputingSharedData::default()));
+        let mut node = UniversalActionNode::new_with_shared_state("node".to_string(), Some(state))
+            .with_monitored_node("gas".to_string());
+        node.on_silence();
+        assert_eq!(node.actions_triggered, 0, "the watch has just begun");
+        let watch = node.watches.get_mut("gas").unwrap();
+        watch.last_usable = SystemTime::now() - MAX_RESULT_AGE - Duration::from_secs(1);
+        node.on_silence();
+        node.on_silence();
+        assert_eq!(node.actions_triggered, 1);
     }
 }

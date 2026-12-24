@@ -280,7 +280,7 @@ async fn main() -> Result<()> {
 
     println!("\n✅ All examples completed successfully!");
     println!("\nNext steps:");
-    println!("- Initialize drivers with .initialize_driver().await");
+    println!("- Nothing to initialize: the driver connects with its first message");
     println!("- Add nodes to a ProcessingGraph for data processing");
     println!("- Configure monitoring and alerting thresholds");
     println!("- Connect to real data sources for live operation");

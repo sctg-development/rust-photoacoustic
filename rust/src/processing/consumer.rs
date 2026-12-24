@@ -21,6 +21,9 @@ use std::sync::{
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tokio::sync::{broadcast, RwLock};
 
+/// Without sound for this time, the nodes that watch the measurement are called all the same
+const SILENCE_CHECK: Duration = Duration::from_secs(1);
+
 /// Processing consumer that applies a processing graph to audio frames
 pub struct ProcessingConsumer {
     /// Audio stream to consume from
@@ -305,7 +308,14 @@ impl ProcessingConsumer {
         while self.running.load(Ordering::Relaxed) {
             // Get the next frame from the audio stream
             if let Some(ref mut consumer) = self.consumer {
-                match consumer.next_frame().await {
+                let next = match tokio::time::timeout(SILENCE_CHECK, consumer.next_frame()).await {
+                    Ok(next) => next,
+                    Err(_) => {
+                        self.processing_graph.write().await.notify_silence();
+                        continue;
+                    }
+                };
+                match next {
                     Some(frame) => {
                         let start_time = Instant::now();
 
