@@ -93,8 +93,11 @@ use std::time::{SystemTime, UNIX_EPOCH};
 /// When `max_size` is exceeded, the node will:
 /// 1. Close the current file
 /// 2. Create a new file with timestamp suffix
-/// 3. Optionally delete the old file if `auto_delete` is true
-/// 4. If `total_limit` is set, manage rolling deletion to stay within disk space limit
+/// 3. If `total_limit` is set, manage rolling deletion to stay within disk space limit, the files of
+///    the previous runs included
+///
+/// At the start, a file that already has the configured name is replaced if `auto_delete` is true.
+/// Otherwise it is kept and the new recording gets a dated name.
 ///
 /// The rolling file management works as follows:
 /// - Each completed file is tracked with its size
@@ -152,12 +155,15 @@ pub struct RecordNode {
     record_file: PathBuf,
     /// Maximum file size in kilobytes
     max_size_kb: usize,
-    /// Whether to automatically delete old files
+    /// Whether the recording of the previous run, which has the same name, can be replaced
     auto_delete: bool,
     /// Maximum total disk space in kilobytes for rolling files (optional)
     total_limit: Option<usize>,
     /// Current WAV writer (if recording)
     wav_writer: Option<WavWriter<BufWriter<File>>>,
+    /// File being written. Kept, because its name contains the date of its creation and cannot be
+    /// computed again afterwards.
+    current_file: Option<PathBuf>,
     /// Current recording specifications
     current_spec: Option<WavSpec>,
     /// Current file size in bytes
@@ -176,7 +182,7 @@ impl RecordNode {
     /// * `id` - Unique identifier for this node
     /// * `record_file` - Path where recordings will be saved
     /// * `max_size_kb` - Maximum file size in kilobytes before rotation
-    /// * `auto_delete` - Whether to automatically delete old files
+    /// * `auto_delete` - Replace the file of the previous run that has the same name
     /// * `total_limit` - Optional maximum total disk space in kilobytes for rolling files
     ///
     /// ### Examples
@@ -207,6 +213,7 @@ impl RecordNode {
             auto_delete,
             total_limit,
             wav_writer: None,
+            current_file: None,
             current_spec: None,
             current_size_bytes: 0,
             created_files: Vec::new(),
@@ -238,31 +245,17 @@ impl RecordNode {
                 info!("Finalized recording file");
             }
 
-            // If we just finished a file, add it to our rolling management
-            if self.file_index > 0 {
-                let completed_file = self.get_current_file_path();
-                let completed_size_kb = self.current_size_bytes / 1024;
-
-                // Handle auto_delete for same-name files
-                if self.auto_delete && completed_file.exists() {
-                    if let Err(e) = fs::remove_file(&completed_file) {
-                        warn!(
-                            "Failed to delete file for auto_delete {:?}: {}",
-                            completed_file, e
-                        );
-                    } else {
-                        debug!("Auto-deleted file: {:?}", completed_file);
-                    }
-                } else {
-                    // Add to rolling management if not auto-deleted
-                    self.manage_rolling_files(completed_file, completed_size_kb)?;
-                }
+            if let Some(completed_file) = self.current_file.take() {
+                self.manage_rolling_files(completed_file, self.current_size_bytes / 1024)?;
             }
+        }
+        if self.file_index == 0 {
+            self.adopt_previous_files();
         }
 
         // Increment file index for new file
         self.file_index += 1;
-        let new_file_path = self.get_current_file_path();
+        let new_file_path = self.new_file_path();
 
         // Create directory if it doesn't exist
         if let Some(parent_dir) = new_file_path.parent() {
@@ -282,38 +275,83 @@ impl RecordNode {
         );
 
         self.wav_writer = Some(writer);
+        self.current_file = Some(new_file_path);
         self.current_spec = Some(spec);
         self.current_size_bytes = 0;
 
         Ok(())
     }
 
-    /// Get the current file path with index/timestamp
-    fn get_current_file_path(&self) -> PathBuf {
-        if self.file_index == 1 {
-            // First file uses original name
-            self.record_file.clone()
-        } else {
-            // Subsequent files get timestamp suffix
-            let timestamp = SystemTime::now()
-                .duration_since(UNIX_EPOCH)
-                .unwrap_or_default()
-                .as_secs();
-
-            let stem = self
-                .record_file
-                .file_stem()
-                .and_then(|s| s.to_str())
-                .unwrap_or("recording");
-            let extension = self
-                .record_file
-                .extension()
-                .and_then(|s| s.to_str())
-                .unwrap_or("wav");
-
-            self.record_file
-                .with_file_name(format!("{}_{}.{}", stem, timestamp, extension))
+    /// Choose the name of a new file, which never replaces an existing recording by accident
+    ///
+    /// The first file takes the name of the configuration. When it already exists, from the previous
+    /// run, `auto_delete` tells whether it can be replaced. The others get a date, and a number when
+    /// two files are created in the same second.
+    fn new_file_path(&self) -> PathBuf {
+        if self.file_index == 1 && (self.auto_delete || !self.record_file.exists()) {
+            return self.record_file.clone();
         }
+        let timestamp = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_secs();
+        let (stem, extension) = self.name_parts();
+        let named = |suffix: String| {
+            self.record_file
+                .with_file_name(format!("{stem}_{timestamp}{suffix}.{extension}"))
+        };
+        let mut path = named(String::new());
+        let mut number = 1;
+        while path.exists() {
+            path = named(format!("_{number}"));
+            number += 1;
+        }
+        path
+    }
+
+    /// Name and extension of the configured file, which all its files share.
+    fn name_parts(&self) -> (&str, &str) {
+        let stem = self.record_file.file_stem().and_then(|s| s.to_str());
+        let extension = self.record_file.extension().and_then(|s| s.to_str());
+        (stem.unwrap_or("recording"), extension.unwrap_or("wav"))
+    }
+
+    /// Count the files of the previous runs in `total_limit`
+    ///
+    /// The list only lived in memory: each restart began a new quota beside the old files, until
+    /// the disk was full. Only names made by this node are taken (`name_<date>.wav`), since a file
+    /// of the list may be deleted.
+    fn adopt_previous_files(&mut self) {
+        let (stem, extension) = self.name_parts();
+        let directory = match self.record_file.parent() {
+            Some(parent) if !parent.as_os_str().is_empty() => parent,
+            _ => std::path::Path::new("."),
+        };
+        let Ok(entries) = fs::read_dir(directory) else {
+            return; // Created with the first file
+        };
+        let mut files: Vec<(PathBuf, usize)> = entries
+            .flatten()
+            .filter(|entry| {
+                entry
+                    .file_name()
+                    .to_str()
+                    .and_then(|name| name.strip_prefix(stem)?.strip_prefix('_'))
+                    .and_then(|name| name.strip_suffix(extension)?.strip_suffix('.'))
+                    .is_some_and(|date| {
+                        date.starts_with(|c: char| c.is_ascii_digit())
+                            && date.chars().all(|c| c.is_ascii_digit() || c == '_')
+                    })
+            })
+            .filter_map(|entry| {
+                let size = entry.metadata().ok().filter(|m| m.is_file())?.len();
+                Some((entry.path(), size as usize / 1024))
+            })
+            .collect();
+        // Seconds since 1970 have the same number of digits until 2286: the order of the names is
+        // the order of the dates.
+        files.sort();
+        self.created_files = files;
     }
 
     /// Manage rolling files to respect total_limit
@@ -510,16 +548,10 @@ impl Drop for RecordNode {
             } else {
                 debug!("WAV file finalized in Drop for node '{}'", self.id);
 
-                // Add the final file to rolling management
-                if self.file_index > 0 {
-                    let final_file = self.get_current_file_path();
+                // The last recording stays: it is the one somebody looks for after an incident.
+                if let Some(final_file) = self.current_file.take() {
                     let final_size_kb = self.current_size_bytes / 1024;
-
-                    if self.auto_delete && final_file.exists() {
-                        if let Err(e) = fs::remove_file(&final_file) {
-                            warn!("Failed to auto-delete final file {:?}: {}", final_file, e);
-                        }
-                    } else if let Err(e) = self.manage_rolling_files(final_file, final_size_kb) {
+                    if let Err(e) = self.manage_rolling_files(final_file, final_size_kb) {
                         error!("Failed to manage rolling files in Drop: {}", e);
                     }
                 }
@@ -896,5 +928,51 @@ mod tests {
         // The cloned node should have the same configuration
         assert_eq!(cloned.node_id(), "test_clone");
         assert_eq!(cloned.node_type(), "record");
+    }
+
+    /// Record one frame of a little more than 1 kB, the maximum size of the files in these tests.
+    fn record_one_file(node: &mut RecordNode) {
+        let frame = ProcessingData::SingleChannel {
+            samples: vec![0.1; 600],
+            sample_rate: 48_000,
+            timestamp: 0,
+            frame_number: 1,
+        };
+        node.process(frame).unwrap();
+    }
+
+    /// Without this limit the disk fills up in a few weeks, and the analyzer stops.
+    #[test]
+    fn the_disk_quota_covers_all_the_files() {
+        let folder = TempDir::new().unwrap();
+        let path = folder.path().join("gas.wav");
+        // Not made by the node: it must survive.
+        fs::write(folder.path().join("gas_reference.wav"), [0; 9000]).unwrap();
+        let count = || fs::read_dir(folder.path()).unwrap().count();
+        for _run in 0..2 {
+            let mut node = RecordNode::new("r".to_string(), path.clone(), 1, false, Some(3));
+            for _ in 0..8 {
+                record_one_file(&mut node);
+            }
+        }
+        // Three files of 1 kB, the first one of the first run at most, and the foreign file.
+        assert!(count() <= 5, "{} files", count());
+        assert!(folder.path().join("gas_reference.wav").exists());
+    }
+
+    /// A restart after an incident must not erase the recording of the incident.
+    #[test]
+    fn a_restart_keeps_the_previous_recording() {
+        for (auto_delete, files) in [(false, 2), (true, 1)] {
+            let folder = TempDir::new().unwrap();
+            let path = folder.path().join("gas.wav");
+            for _run in 0..2 {
+                let mut node =
+                    RecordNode::new("r".to_string(), path.clone(), 100, auto_delete, None);
+                record_one_file(&mut node);
+            }
+            let count = fs::read_dir(folder.path()).unwrap().count();
+            assert_eq!(count, files, "auto_delete: {auto_delete}");
+        }
     }
 }
