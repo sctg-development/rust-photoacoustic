@@ -171,8 +171,13 @@ impl<'r> FromRequest<'r> for OAuthBearer {
 
         let config = config_state.read().await.clone();
 
-        // Local loopback bypass only when explicitly enabled by config
-        if config.visualization.enable_local_visualization && is_local_request(request) {
+        // Local loopback bypass only when explicitly enabled by config, and only for a request that
+        // does not say who is calling. Otherwise `/userinfo` would answer "local" to a signed-in
+        // user, and the web console refuses to open a session for somebody else.
+        if config.visualization.enable_local_visualization
+            && auth_header.is_none()
+            && is_local_request(request)
+        {
             let user_info = UserSysInfo {
                 user_id: "local".to_string(),
                 client_id: "local".to_string(),

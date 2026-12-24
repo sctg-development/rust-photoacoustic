@@ -178,6 +178,10 @@ embedded in the program at build time. The server cannot recognize it: generate 
 Only the address of the connection is trusted, never a header such as `X-Real-IP`. The access is
 refused to a request that carries a proxy header, a foreign `Origin` or a foreign `Host`.
 
+It only concerns the requests without an `Authorization` header. A token that is presented is always
+checked, so a user can sign in from this computer and keeps their own name and permissions. An invalid
+token is refused, even from this computer.
+
 ### Supported Algorithms
 
 - `HS256`, `HS384`, `HS512`: HMAC with SHA-256, SHA-384, SHA-512
