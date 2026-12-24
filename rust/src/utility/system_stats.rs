@@ -46,6 +46,8 @@ pub struct SystemStats {
 pub struct SystemStatsCollector {
     system: System,
     current_pid: Pid,
+    /// Time and CPU milliseconds of the previous reading, from which the CPU usage is counted
+    reference: (Instant, u64),
     /// Last result, given again when a new reading would come too soon
     last: Option<(Instant, SystemStats)>,
 }
@@ -58,9 +60,14 @@ impl SystemStatsCollector {
         let mut collector = Self {
             system: System::new(),
             current_pid,
+            reference: (Instant::now(), 0),
             last: None,
         };
         collector.refresh();
+        // Without it, the first result would count the CPU time since the start of the program.
+        if let Some(process) = collector.system.process(current_pid) {
+            collector.reference = (Instant::now(), process.accumulated_cpu_time());
+        }
         Ok(collector)
     }
 
@@ -82,7 +89,8 @@ impl SystemStatsCollector {
     /// ### Returns
     ///
     /// The statistics. Two calls closer than the interval that the CPU usage needs (a fraction of a
-    /// second) give the same result. The CPU usage of the first call is approximate.
+    /// second) give the same result. Right after the creation of the collector, the CPU usage is the
+    /// average since the start of the program.
     pub fn collect_stats(&mut self) -> Result<SystemStats> {
         if let Some((read_at, stats)) = &self.last {
             if read_at.elapsed() < sysinfo::MINIMUM_CPU_UPDATE_INTERVAL {
@@ -96,9 +104,24 @@ impl SystemStatsCollector {
             .ok_or_else(|| anyhow::anyhow!("Cannot find current process"))?;
         let cores = std::thread::available_parallelism().map_or(1, |cores| cores.get());
 
+        // `Process::cpu_usage` is not used: on Windows, its second reading is an average since the
+        // start of the computer, so a busy program seems idle. This counter is right everywhere.
+        let now = Instant::now();
+        let cpu_ms = process.accumulated_cpu_time();
+        let (read_at, previous_ms) = self.reference;
+        let elapsed = now.duration_since(read_at);
+        let (used_ms, period_ms) = if elapsed >= sysinfo::MINIMUM_CPU_UPDATE_INTERVAL {
+            (cpu_ms.saturating_sub(previous_ms), elapsed.as_millis())
+        } else {
+            // Just created: the counter has not moved enough. The average since the start of the
+            // program is the best known value. Its duration is in whole seconds, maybe zero.
+            (cpu_ms, u128::from(process.run_time().max(1)) * 1000)
+        };
+        self.reference = (now, cpu_ms);
+
         let stats = SystemStats {
-            // The library counts 100 % per core. Divided, 100 % means that the computer is full.
-            cpu_usage_percent: process.cpu_usage() / cores as f32,
+            // Each core brings its own milliseconds. Divided, 100 % means that the computer is full.
+            cpu_usage_percent: (used_ms as f64 * 100.0 / period_ms as f64 / cores as f64) as f32,
             memory_usage_mb: process.memory() / 1024 / 1024,
             virtual_memory_mb: process.virtual_memory() / 1024 / 1024,
             thread_count: process.tasks().map(|tasks| tasks.len()),
@@ -361,6 +384,10 @@ mod tests {
         let stats = collector.collect_stats().unwrap();
         assert!(stats.process_uptime_seconds >= 1);
         // Never above the whole computer, with a margin for the precision of the system.
-        assert!((0.1..=110.0).contains(&stats.cpu_usage_percent), "{stats}");
+        assert!(stats.cpu_usage_percent <= 110.0, "{stats}");
+        // One core was busy: about 100 % of it, or less if other programs wanted it too. An average
+        // since the start of the computer, as on Windows before, would be close to zero.
+        let of_one_core = stats.cpu_usage_percent * stats.total_cpu_cores as f32;
+        assert!(of_one_core >= 20.0, "{stats}");
     }
 }
