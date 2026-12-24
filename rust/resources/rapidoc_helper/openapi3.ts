@@ -2764,7 +2764,7 @@ export interface components {
              * Format: uint
              * @description Number of threads in the current process
              */
-            thread_count: number;
+            thread_count?: number | null;
             /**
              * Format: uint
              * @description Total number of CPU cores in the system

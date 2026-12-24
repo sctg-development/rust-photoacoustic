@@ -151,8 +151,6 @@ pub struct ThermalProperties {
     peltier_dimensions_mm: (f64, f64),
     /// Heating resistor maximum power (W) - DBK HPG-1/10-60x35-12-24V
     heater_max_power: f64,
-    /// Thermal time constant (seconds)
-    thermal_time_constant: f64,
 }
 
 impl Default for ThermalProperties {
@@ -174,7 +172,6 @@ impl Default for ThermalProperties {
             peltier_max_power: PELTIER_MAX_POWER_W,
             peltier_dimensions_mm: (PELTIER_LENGTH_MM, PELTIER_WIDTH_MM),
             heater_max_power: HEATER_MAX_POWER_W,
-            thermal_time_constant: 90.0, // seconds (reduced for faster response with 60W heater)
         }
     }
 }
@@ -1009,11 +1006,9 @@ impl ThermalCellSimulation {
         let thermal_mass = (self.properties.mass_g / 1000.0) * self.properties.specific_heat; // J/K (mass converted from g to kg)
         let temp_change = total_heat_rate * dt / thermal_mass; // K
 
-        // Apply first-order thermal lag using time constant
-        let thermal_lag_factor = 1.0 - (-dt / self.properties.thermal_time_constant).exp();
-        let effective_temp_change = temp_change * thermal_lag_factor;
-
-        self.temperature + effective_temp_change
+        // The mass and the losses already make the response slow, by about 15 minutes. Another
+        // factor applied to each step would make the speed depend on the number of readings.
+        self.temperature + temp_change
     }
 
     /// Set Peltier power (-100 to +100%)
@@ -1421,5 +1416,23 @@ mod tests {
 
         let cooled_temp = sim.get_temperature();
         assert!(cooled_temp < heated_temp);
+    }
+
+    /// Reading the temperature more often must not change it: a tool that reads each second used to
+    /// see a cell almost frozen.
+    #[test]
+    fn the_simulated_heating_does_not_depend_on_the_reading_rate() {
+        let after_a_minute = |step: f64| {
+            let mut cell = ThermalCellSimulation::new();
+            cell.set_heater_power(50.0);
+            for _ in 0..(60.0 / step) as usize {
+                cell.temperature = cell.calculate_next_temperature(step);
+            }
+            cell.temperature
+        };
+        // 30 W during a minute in one kilogram of steel: 3.5 °C, less the losses.
+        let (fast, slow) = (after_a_minute(0.1), after_a_minute(5.0));
+        assert!((fast - slow).abs() < 0.02, "{fast} {slow}");
+        assert!((28.0..28.6).contains(&fast), "{fast}");
     }
 }

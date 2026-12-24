@@ -25,7 +25,6 @@
 //!     "path/to/certificate.pem",     // Certificate output path
 //!     "path/to/private_key.pem",     // Private key output path
 //!     "localhost",                   // Common name
-//!     None,                          // Use default key length
 //!     None,                          // Use default alternative names
 //! );
 //! ```
@@ -40,7 +39,7 @@
 use anyhow::{Context, Result};
 use rcgen::string::Ia5String;
 use rcgen::{CertificateParams, DnType, DnValue, IsCa, KeyPair, KeyUsagePurpose, SanType};
-use std::fs::{self, File};
+use std::fs::{self, File, OpenOptions};
 use std::io::Write;
 use std::path::Path;
 
@@ -59,7 +58,6 @@ use std::path::Path;
 /// * `cert_path` - File path where the PEM-encoded certificate will be saved
 /// * `key_path` - File path where the PEM-encoded private key will be saved
 /// * `common_name` - The common name (CN) for the certificate (e.g., "localhost", "example.com")
-/// * `key_length` - Optional key length in bits (e.g., 2048, 4096). If None, uses the default length
 /// * `alt_names` - Optional list of subject alternative names (DNS names or IP addresses)
 ///
 /// ### Returns
@@ -86,7 +84,6 @@ use std::path::Path;
 ///     "cert.pem",             // Certificate output path
 ///     "key.pem",              // Private key output path
 ///     "localhost",            // Common name
-///     None,                   // Use default key length
 ///     None,                   // Use default alternative names
 /// );
 /// ```
@@ -107,7 +104,6 @@ use std::path::Path;
 ///     "server.crt",           // Certificate output path
 ///     "server.key",           // Private key output path
 ///     "example.com",          // Common name
-///     Some(4096),             // Use 4096-bit key
 ///     Some(alt_names),        // Use custom alternative names
 /// );
 /// ```
@@ -116,7 +112,6 @@ pub fn create_self_signed_cert(
     cert_path: &str,
     key_path: &str,
     common_name: &str,
-    key_length: Option<u32>,
     alt_names: Option<Vec<String>>,
 ) -> Result<()> {
     // Create directory if it doesn't exist
@@ -143,9 +138,11 @@ pub fn create_self_signed_cert(
                     .subject_alt_names
                     .push(SanType::IpAddress(name.parse().unwrap()));
             } else {
-                params
-                    .subject_alt_names
-                    .push(SanType::DnsName(Ia5String::try_from(name).unwrap()));
+                params.subject_alt_names.push(SanType::DnsName(
+                    Ia5String::try_from(name.as_str()).with_context(|| {
+                        format!("'{name}' is not a valid name: accents must be written in punycode")
+                    })?,
+                ));
             }
         }
     } else {
@@ -170,16 +167,8 @@ pub fn create_self_signed_cert(
         KeyUsagePurpose::KeyEncipherment,
     ];
 
-    // Generate key pair with specified length or default
-    let key_pair = match key_length {
-        Some(bits) => {
-            // Note: Custom key length implementation would go here
-            // The rcgen crate doesn't directly expose key length configuration,
-            // so we're using the default for now
-            KeyPair::generate().context("Failed to generate key pair")?
-        }
-        None => KeyPair::generate().context("Failed to generate key pair")?,
-    };
+    // Always an elliptic curve key (P-256): as strong as RSA 3072 and faster for a small computer.
+    let key_pair = KeyPair::generate().context("Failed to generate key pair")?;
 
     // Generate self-signed certificate
     let cert = params
@@ -197,11 +186,43 @@ pub fn create_self_signed_cert(
         .context("Failed to write certificate to file")?;
 
     // Write private key to file
-    let mut key_file = File::create(key_path).context("Failed to create key file")?;
-    key_file
-        .write_all(key_pem.as_bytes())
-        .context("Failed to write key to file")?;
+    write_private_file(Path::new(key_path), key_pem.as_bytes(), true)
+        .context("Failed to write the private key")?;
 
+    Ok(())
+}
+
+/// Write a file that only the current user can read
+///
+/// The other accounts of the computer could otherwise read a private key and sign in as anybody.
+///
+/// ### Parameters
+///
+/// * `path` - File to write
+/// * `content` - Its new content
+/// * `replace` - Accept to replace an existing file. A lost key cannot be recovered, so tools used
+///   by hand should give `false`.
+///
+/// ### Errors
+///
+/// Returns an error if the file exists and `replace` is false, or if it cannot be written.
+/// On Windows the rights of the folder apply: they cannot be chosen here.
+pub fn write_private_file(path: &Path, content: &[u8], replace: bool) -> Result<()> {
+    if replace {
+        // The rights are only applied to a new file: an old one, readable by all, would stay so.
+        match fs::remove_file(path) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(e.into()),
+            _ => {}
+        }
+    }
+    let mut options = OpenOptions::new();
+    options.write(true).create_new(true);
+    #[cfg(unix)]
+    std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
+    options
+        .open(path)
+        .with_context(|| format!("Cannot create {}", path.display()))?
+        .write_all(content)?;
     Ok(())
 }
 
@@ -225,7 +246,6 @@ mod tests {
             cert_path.to_str().unwrap(),
             key_path.to_str().unwrap(),
             "localhost",
-            None,
             None,
         )
         .unwrap();
@@ -256,7 +276,6 @@ mod tests {
             cert_path.to_str().unwrap(),
             key_path.to_str().unwrap(),
             "example.com",
-            None,
             Some(alt_names.clone()),
         )
         .unwrap();
@@ -295,5 +314,25 @@ mod tests {
 
         assert!(san_found.contains(&"example.com".to_string()));
         assert!(san_found.contains(&"127.0.0.1".to_string()));
+    }
+
+    /// The key must stay private, and a mistake in a name must not stop the program.
+    #[test]
+    fn the_key_is_private_and_a_wrong_name_is_an_error() {
+        let dir = tempdir().unwrap();
+        let path = |name: &str| dir.path().join(name).to_str().unwrap().to_string();
+        let create = |names| create_self_signed_cert(30, &path("c"), &path("k"), "x", names);
+
+        // An old key, readable by all, is replaced.
+        fs::write(path("k"), "old").unwrap();
+        create(None).unwrap();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mode = fs::metadata(path("k")).unwrap().permissions().mode();
+            assert_eq!(mode & 0o777, 0o600);
+        }
+        assert!(create(Some(vec!["\u{e9}t\u{e9}".to_string()])).is_err());
+        assert!(write_private_file(Path::new(&path("k")), b"new", false).is_err());
     }
 }

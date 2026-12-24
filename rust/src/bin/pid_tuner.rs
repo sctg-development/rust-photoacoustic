@@ -10,7 +10,7 @@
 
 use anyhow::{anyhow, Result};
 use clap::{Parser, ValueEnum};
-use log::info;
+use log::{info, warn};
 use rust_photoacoustic::config::{
     thermal_regulation::{I2CBusType, ThermalRegulatorConfig},
     Config,
@@ -77,43 +77,69 @@ pub struct Args {
 }
 
 /// Main tuning result structure
+///
+/// It keeps the recording next to the parameters: a report without its curve could not be checked.
 #[derive(Debug, Clone)]
 pub struct TuningResult {
+    /// Proportional gain, in percent of power per °C
     pub kp: f64,
+    /// Integral gain, in percent of power per °C and per second
     pub ki: f64,
+    /// Derivative gain, in percent of power for a change of 1 °C per second
     pub kd: f64,
+    /// Name of the method, shown in the report
     pub algorithm: String,
+    /// Recording used by the calculation, drawn in the report
     pub step_response: StepResponseData,
+    /// Description of the process found in the recording
     pub performance_metrics: PerformanceMetrics,
 }
 
 /// Performance metrics for the tuning
+///
+/// The first four describe the recording. The formulas only use the last three.
 #[derive(Debug, Clone)]
 pub struct PerformanceMetrics {
+    /// Time from 10 % to 90 % of the response, in seconds
     pub rise_time: f64,
+    /// Time after which the temperature stays within 2 % of its change, in seconds
     pub settling_time: f64,
+    /// Part of the response above its final value, in percent
     pub overshoot: f64,
+    /// Distance between the expected and the final temperature, in percent of the expected change
     pub steady_state_error: f64,
+    /// Change of temperature per percent of power
     pub process_gain: f64,
+    /// Time to reach 63.2 % of the response, counted after the dead time, in seconds
     pub time_constant: f64,
+    /// Time during which the temperature does not answer yet, in seconds
     pub dead_time: f64,
 }
 
 /// Step response data for plotting
 #[derive(Debug, Clone)]
 pub struct StepResponseData {
+    /// Seconds since the step, negative before it
     pub time: Vec<f64>,
+    /// Measured temperature in °C
     pub temperature: Vec<f64>,
+    /// Expected temperature in °C
     pub setpoint: Vec<f64>,
+    /// Applied power, from -100 to 100 %
     pub control_output: Vec<f64>,
 }
 
+/// Run the test, compute the parameters and write the report
+///
+/// Nothing is written in the configuration file: the operator reads the parameters, judges them and
+/// copies them.
 #[tokio::main]
 async fn main() -> Result<()> {
     let args = Args::parse();
 
     // Initialize logging
     let log_level = if args.verbose { "debug" } else { "info" };
+    // Set before the logger reads it. A level given by the user in the environment is replaced.
     std::env::set_var("RUST_LOG", log_level);
     env_logger::init();
 
@@ -128,6 +154,8 @@ async fn main() -> Result<()> {
     // Find the specified regulator
     let regulator_config = find_regulator_config(&config, &args.regulator_id)?;
 
+    // The test applies a constant power without any regulation: real electronics must be asked for
+    // explicitly, by someone standing next to them.
     if !args.real_regulator {
         // Verify it's using a mock driver for safety
         verify_mock_driver(&config, regulator_config)?;
@@ -175,6 +203,8 @@ async fn main() -> Result<()> {
 }
 
 /// Load configuration from file
+///
+/// Only the thermal part is used, so the other settings are not validated here.
 async fn load_config(config_path: &PathBuf) -> Result<Config> {
     let config_content = tokio::fs::read_to_string(config_path)
         .await
@@ -191,6 +221,10 @@ async fn load_config(config_path: &PathBuf) -> Result<Config> {
 }
 
 /// Find the specified regulator configuration
+///
+/// ### Errors
+///
+/// Returns an error if no regulator has this identifier.
 fn find_regulator_config<'a>(
     config: &'a Config,
     regulator_id: &str,
@@ -205,6 +239,10 @@ fn find_regulator_config<'a>(
 }
 
 /// Verify that the regulator is using a mock driver for safety
+///
+/// ### Errors
+///
+/// Returns an error if the bus is missing, or if it drives real electronics.
 fn verify_mock_driver(config: &Config, regulator_config: &ThermalRegulatorConfig) -> Result<()> {
     let thermal_config = &config.thermal_regulation;
 
@@ -225,6 +263,8 @@ fn verify_mock_driver(config: &Config, regulator_config: &ThermalRegulatorConfig
 }
 
 /// Perform Ziegler-Nichols tuning
+///
+/// Fast but aggressive: the temperature overshoots before it settles.
 async fn perform_ziegler_nichols_tuning(
     config: &Config,
     regulator_config: &ThermalRegulatorConfig,
@@ -254,6 +294,8 @@ async fn perform_ziegler_nichols_tuning(
 }
 
 /// Perform Cohen-Coon tuning
+///
+/// Better than the other method when the dead time is long compared to the time constant.
 async fn perform_cohen_coon_tuning(
     config: &Config,
     regulator_config: &ThermalRegulatorConfig,
@@ -282,100 +324,80 @@ async fn perform_cohen_coon_tuning(
     })
 }
 
-/// Analyze step response to extract key metrics
+/// Identify the process from its response to a step of power
+///
+/// The process is described by three numbers: gain, dead time and time constant. The response is
+/// first brought between 0 (before the step) and 1 (at the end), so that heating and cooling are
+/// analyzed in the same way.
+///
+/// ### Errors
+///
+/// Returns an error if the recording is empty, or if the temperature did not move enough to tell the
+/// response from the noise: any parameter computed from it would be a random number.
 fn analyze_step_response(data: &StepResponseData) -> Result<PerformanceMetrics> {
-    if data.time.is_empty() || data.temperature.is_empty() {
+    /// Smallest change that can be analyzed, in °C
+    const SMALLEST_CHANGE: f64 = 0.5;
+
+    // The step is at the time zero.
+    let step = data.time.iter().position(|&t| t >= 0.0).unwrap_or(0);
+    let (time, temperature) = (&data.time[step..], &data.temperature[step..]);
+    let (Some(&final_temp), Some(&output), Some(&setpoint), Some(&end)) = (
+        temperature.last(),
+        data.control_output.last(),
+        data.setpoint.last(),
+        time.last(),
+    ) else {
         return Err(anyhow!("Empty step response data"));
+    };
+    // The average of the rest is more precise than one reading.
+    let initial_temp = match step {
+        0 => temperature[0],
+        _ => data.temperature[..step].iter().sum::<f64>() / step as f64,
+    };
+    let change = final_temp - initial_temp;
+    if change.abs() < SMALLEST_CHANGE {
+        return Err(anyhow!(
+            "The temperature only changed by {change:.2} °C: increase the step or the duration"
+        ));
     }
 
-    // Find steady-state values
-    let final_temp = data.temperature.last().unwrap();
-    let initial_temp = data.temperature.first().unwrap();
-    let setpoint = data.setpoint.last().unwrap();
-
-    // Calculate process gain
-    let process_gain = (final_temp - initial_temp) / (setpoint - initial_temp);
-
-    // Find 63.2% of steady-state response for time constant
-    let target_63_2 = initial_temp + 0.632 * (final_temp - initial_temp);
-    let time_constant =
-        find_time_for_value(&data.time, &data.temperature, target_63_2).unwrap_or(60.0); // Default fallback
-
-    // Find dead time (time to reach 5% of final value)
-    let target_5_percent = initial_temp + 0.05 * (final_temp - initial_temp);
-    let dead_time =
-        find_time_for_value(&data.time, &data.temperature, target_5_percent).unwrap_or(0.0);
-
-    // Calculate rise time (10% to 90%)
-    let target_10 = initial_temp + 0.1 * (final_temp - initial_temp);
-    let target_90 = initial_temp + 0.9 * (final_temp - initial_temp);
-    let t10 = find_time_for_value(&data.time, &data.temperature, target_10).unwrap_or(0.0);
-    let t90 = find_time_for_value(&data.time, &data.temperature, target_90).unwrap_or(60.0);
-    let rise_time = t90 - t10;
-
-    // Calculate overshoot
-    let max_temp = data
-        .temperature
+    let response: Vec<f64> = temperature
         .iter()
-        .fold(f64::NEG_INFINITY, |a, &b| a.max(b));
-    let overshoot = if max_temp > *final_temp {
-        100.0 * (max_temp - final_temp) / (final_temp - initial_temp)
-    } else {
-        0.0
+        .map(|t| (t - initial_temp) / change)
+        .collect();
+    // The last value is 1 by definition, so every level below is always reached.
+    let reached = |level: f64| {
+        let index = response.iter().position(|&r| r >= level);
+        index.map_or(end, |i| time[i])
     };
 
-    // Calculate settling time (time to stay within 2% of final value)
-    let settling_time = find_settling_time(&data.time, &data.temperature, *final_temp, 0.02)
-        .unwrap_or(data.time.last().unwrap() * 0.8);
+    // The formulas need the final temperature. A test stopped too early gives a gain and a time
+    // constant that are both too small, without any other sign of it.
+    let before_the_end = response[response.len() * 9 / 10];
+    if (1.0 - before_the_end).abs() > 0.02 {
+        warn!("The temperature is still changing at the end: use a longer --duration");
+    }
 
-    // Calculate steady-state error
-    let steady_state_error = (setpoint - final_temp).abs() / setpoint * 100.0;
+    let dead_time = reached(0.05);
+    let highest = response.iter().copied().fold(1.0, f64::max);
+    // From the last value outside ±2 % of the change, not of the temperature itself.
+    let settling_time = match response.iter().rposition(|r| (r - 1.0).abs() > 0.02) {
+        Some(i) => time[(i + 1).min(time.len() - 1)],
+        None => 0.0,
+    };
 
     Ok(PerformanceMetrics {
-        rise_time,
+        rise_time: reached(0.9) - reached(0.1),
         settling_time,
-        overshoot,
-        steady_state_error,
-        process_gain,
-        time_constant,
+        overshoot: 100.0 * (highest - 1.0),
+        steady_state_error: 100.0 * ((setpoint - final_temp) / (setpoint - initial_temp)).abs(),
+        // In °C per percent of power, the output of the regulator. Divided by the expected change of
+        // temperature instead, the parameters would not depend on the power that was applied.
+        process_gain: change / output,
+        // Counted after the dead time, as the tuning formulas expect.
+        time_constant: reached(0.632) - dead_time,
         dead_time,
     })
-}
-
-/// Find the time when temperature reaches a specific value
-fn find_time_for_value(time: &[f64], temperature: &[f64], target: f64) -> Option<f64> {
-    for (i, &temp) in temperature.iter().enumerate() {
-        if temp >= target {
-            return Some(time[i]);
-        }
-    }
-    None
-}
-
-/// Find settling time (time to stay within tolerance of final value)
-fn find_settling_time(
-    time: &[f64],
-    temperature: &[f64],
-    final_value: f64,
-    tolerance: f64,
-) -> Option<f64> {
-    let tolerance_band = final_value * tolerance;
-
-    // Look backwards from the end to find when it last left the tolerance band
-    for (i, &temp) in temperature.iter().enumerate().rev() {
-        if (temp - final_value).abs() > tolerance_band {
-            return Some(time.get(i + 1).copied().unwrap_or(*time.last().unwrap()));
-        }
-    }
-
-    // If never outside tolerance, settling time is the time to first reach it
-    for (i, &temp) in temperature.iter().enumerate() {
-        if (temp - final_value).abs() <= tolerance_band {
-            return Some(time[i]);
-        }
-    }
-
-    None
 }
 
 /// Display tuning results to console
@@ -439,4 +461,48 @@ fn display_tuning_results(result: &TuningResult) {
 fn generate_html_report(result: &TuningResult, output_path: &PathBuf) -> Result<()> {
     let report_generator = HtmlReportGenerator::new()?;
     report_generator.generate_report(result, output_path)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Response of a known process: gain, dead time and time constant are chosen here.
+    fn recorded(gain: f64, dead: f64, tau: f64, output: f64) -> StepResponseData {
+        let time: Vec<f64> = (-10..600).map(f64::from).collect();
+        let temperature = time
+            .iter()
+            .map(|t| 25.0 + gain * output * (1.0 - (-(t - dead).max(0.0) / tau).exp()))
+            .collect();
+        StepResponseData {
+            temperature,
+            setpoint: vec![25.0 + output / 10.0; time.len()],
+            control_output: time
+                .iter()
+                .map(|&t| if t < 0.0 { 0.0 } else { output })
+                .collect(),
+            time,
+        }
+    }
+
+    /// The tuner must find again the process that produced the data, heating or cooling.
+    #[test]
+    fn a_known_process_is_identified() {
+        for output in [50.0, -50.0] {
+            let found = analyze_step_response(&recorded(0.2, 10.0, 60.0, output)).unwrap();
+            assert!((found.process_gain - 0.2).abs() < 0.01, "{found:?}");
+            // 5 % of the response is reached a little after the true dead time.
+            assert!((found.dead_time - 13.0).abs() < 2.0, "{found:?}");
+            assert!((found.time_constant - 57.0).abs() < 3.0, "{found:?}");
+            assert!(
+                found.overshoot < 0.1 && found.settling_time > 200.0,
+                "{found:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_response_without_change_is_refused() {
+        assert!(analyze_step_response(&recorded(0.001, 10.0, 60.0, 50.0)).is_err());
+    }
 }

@@ -499,18 +499,24 @@ impl SpectralAnalyzer for FFTAnalyzer {
             self.previous_spectra.remove(0);
         }
 
-        // Average spectra
-        let mut avg_spectrum = vec![Complex32::new(0.0, 0.0); self.frame_size];
-
-        for spectrum in &self.previous_spectra {
-            for (i, &complex_val) in spectrum.iter().enumerate() {
-                avg_spectrum[i] += complex_val;
-            }
-        }
-
-        for complex_val in &mut avg_spectrum {
-            *complex_val /= Complex32::new(self.previous_spectra.len() as f32, 0.0);
-        }
+        // Averages the powers and not the complex values: the phase of the signal differs from one
+        // frame to the next, so the values would cancel each other and hide a strong line. The
+        // phase is the one of the last frame.
+        let count = self.previous_spectra.len() as f32;
+        // The window reduces the signal, by half for a Hann one. Its average gives the exact loss.
+        let window_gain = self
+            .apply_window(&vec![1.0; self.frame_size])
+            .iter()
+            .sum::<f32>()
+            / self.frame_size as f32;
+        let avg_spectrum: Vec<Complex32> = fft_result
+            .iter()
+            .enumerate()
+            .map(|(i, last)| {
+                let power: f32 = self.previous_spectra.iter().map(|s| s[i].norm_sqr()).sum();
+                Complex32::from_polar((power / count).sqrt() / window_gain, last.arg())
+            })
+            .collect();
 
         // Convert to spectrum data
         let spectrum = self.fft_to_spectrum(&avg_spectrum, sample_rate);
@@ -700,5 +706,21 @@ mod tests {
         }
         let amp = analyzer.get_amplitude_at(freq).unwrap();
         assert!((amp - 1.0).abs() < 2e-2);
+    }
+
+    /// Frames cut anywhere in the signal, as those of a sound card.
+    #[test]
+    fn averaging_does_not_cancel_a_line_whose_phase_changes() {
+        let (rate, size) = (48_000, 4096);
+        // On an exact line of the spectrum, for an amplitude without any loss.
+        let frequency = 180.0 * rate as f32 / size as f32;
+        let signal = create_sine(0.5, frequency, rate, size * 2);
+        let mut analyzer = FFTAnalyzer::new(size, 4);
+        // Offsets of a quarter of a period or so: four phases that cancel each other.
+        for offset in [0, 6, 11, 17] {
+            analyzer.analyze(&signal[offset..], rate).unwrap();
+        }
+        let amplitude = analyzer.get_amplitude_at(frequency).unwrap();
+        assert!((amplitude - 0.5).abs() < 0.05, "{amplitude}");
     }
 }

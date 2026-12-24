@@ -51,6 +51,7 @@ use anyhow::{Context, Result};
 use clap::Parser;
 use rsa::pkcs1::{EncodeRsaPrivateKey, EncodeRsaPublicKey};
 use rsa::{RsaPrivateKey, RsaPublicKey};
+use rust_photoacoustic::utility::certificate_utilities::write_private_file;
 
 /// Command line arguments for the RSA256 key generation utility.
 ///
@@ -88,6 +89,12 @@ struct Args {
     /// applications.
     #[clap(long, default_value = "4096")]
     length: usize,
+
+    /// Replace the private key if the file exists
+    ///
+    /// Every token signed with the old key is refused afterwards, and the old key is lost.
+    #[clap(long)]
+    force: bool,
 }
 
 /// Main entry point for the RS256 key generation utility.
@@ -108,6 +115,8 @@ struct Args {
 fn main() -> Result<()> {
     let args = Args::parse();
 
+    // Shorter keys can be broken, and the libraries that verify the tokens refuse them.
+    anyhow::ensure!(args.length >= 2048, "An RSA key needs at least 2048 bits");
     println!("Generating RSA key pair with {} bits...", args.length);
 
     // Flag to indicate when key generation is complete
@@ -153,15 +162,10 @@ fn main() -> Result<()> {
         .context("Failed to encode public key to PEM")?;
 
     // Write private key to file
-    let mut private_file = File::create(&args.out_private_key).with_context(|| {
-        format!(
-            "Failed to create private key file at {:?}",
-            args.out_private_key
-        )
-    })?;
-    private_file
-        .write_all(private_pem.as_bytes())
-        .context("Failed to write private key to file")?;
+    write_private_file(&args.out_private_key, private_pem.as_bytes(), args.force).context(
+        "Failed to write the private key. If the file exists, its tokens would stop working: use \
+         --force to replace it",
+    )?;
 
     // Write public key to file
     let mut public_file = File::create(&args.out_pub_key)
@@ -175,8 +179,9 @@ fn main() -> Result<()> {
     println!();
     println!("You can use these keys for JWT RS256 signing in your application.");
     println!("To use them in the config.yaml, you can Base64 encode them with:");
-    println!("cat {} | base64", args.out_private_key.display());
-    println!("cat {} | base64", args.out_pub_key.display());
+    // Some versions of base64 cut the text in lines, which breaks the YAML file.
+    println!("base64 < {} | tr -d '\\n'", args.out_private_key.display());
+    println!("base64 < {} | tr -d '\\n'", args.out_pub_key.display());
 
     Ok(())
 }

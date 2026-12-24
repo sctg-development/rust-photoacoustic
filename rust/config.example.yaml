@@ -177,7 +177,8 @@ photoacoustic:
     # # Gas flow noise factor [0.0, 1.0] - turbulent flow effects
     # gas_flow_noise_factor: 0.05
     
-    # # Signal-to-noise ratio factor [0.1, 100.0] - measurement quality
+    # # Ratio in dB between a full-scale signal and the noise left after the difference of the
+    # # microphones [0.1, 100.0]. A weaker signal has a lower ratio.
     # snr_factor: 10.0
     
     # # Laser modulation mode: 'amplitude' (continuous) or 'pulsed' (discrete)

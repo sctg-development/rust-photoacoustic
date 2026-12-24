@@ -112,6 +112,49 @@ pub struct NoiseGenerator {
     /// Internal state of the XORShift random number generator.
     /// This value evolves with each random number generation.
     rng_state: u32,
+
+    /// What must continue from one call to the next, as the sources ask for one frame at a time
+    #[serde(default)]
+    state: SimulationState,
+}
+
+/// Memory of the simulated signals between two calls
+///
+/// Without it every frame would start again from the phase zero. The jump between two frames spreads
+/// the line over the whole spectrum, which no real cell does.
+#[derive(Serialize, Deserialize, Debug, Clone, Copy)]
+struct SimulationState {
+    /// Samples already generated, for the pulses and the hum of the mains
+    position: u64,
+    /// Phase of the laser, in turns between 0 and 1. In `f64`: an error would add up for hours.
+    laser_turns: f64,
+    /// Amplitude of the current pulse in each microphone
+    pulse_amplitudes: [f32; 2],
+    /// Gas concentration, 1.0 being the nominal one
+    concentration: f32,
+    /// Phase error between the microphones due to the temperature, in radians
+    phase_drift: f32,
+    /// Distance to the nominal resonance, in Hz
+    frequency_drift: f32,
+    /// Memory of the filter that turns white noise into pink noise
+    pink_noise: [f32; 6],
+    /// Slow part of the pink noise, which a microphone does not transmit
+    slow_noise: f32,
+}
+
+impl Default for SimulationState {
+    fn default() -> Self {
+        Self {
+            position: 0,
+            laser_turns: 0.0,
+            pulse_amplitudes: [0.0; 2],
+            concentration: 1.0,
+            phase_drift: 0.0,
+            frequency_drift: 0.0,
+            pink_noise: [0.0; 6],
+            slow_noise: 0.0,
+        }
+    }
 }
 
 impl NoiseGenerator {
@@ -138,7 +181,11 @@ impl NoiseGenerator {
     /// let generator = NoiseGenerator::new(12345);
     /// ```
     pub fn new(seed: u32) -> Self {
-        Self { rng_state: seed }
+        Self {
+            // This kind of generator stays at zero forever when it starts from zero.
+            rng_state: if seed == 0 { 0x9E37_79B9 } else { seed },
+            state: SimulationState::default(),
+        }
     }
 
     /// Creates a new noise generator with a seed derived from the system time.
@@ -458,47 +505,16 @@ impl NoiseGenerator {
     ) -> Vec<i16> {
         // Generate the white noise background
         let mut result = self.generate_mono(num_samples, noise_amplitude);
-
-        // Calculate number of samples in one pulse cycle
-        let samples_per_cycle = sample_rate as f32 / pulse_frequency;
-
-        // Calculate number of samples in the pulse width
-        let samples_per_pulse = (pulse_width * sample_rate as f32) as u32;
-
-        // Amplitude range for random pulse amplitude
-        let pulse_amplitude_range = max_pulse_amplitude - min_pulse_amplitude;
-
-        let mut cycle_position: u32 = 0;
-        let mut current_pulse_amplitude = 0.0f32;
-
-        // Iterate through all samples
-        for i in 0..num_samples as usize {
-            // Start of a new cycle
-            if cycle_position == 0 {
-                // Generate a random pulse amplitude for this cycle
-                current_pulse_amplitude =
-                    min_pulse_amplitude + pulse_amplitude_range * self.random_float().abs();
-            }
-
-            // Check if we're within a pulse
-            if cycle_position < samples_per_pulse {
-                // Generate sine wave pulse
-                let phase = 2.0 * std::f32::consts::PI * pulse_frequency * (i as f32)
-                    / (sample_rate as f32);
-                let pulse = phase.sin() * current_pulse_amplitude;
-
-                // Add pulse to noise
-                let sample_value = result[i] as f32 / 32767.0;
-                let combined = sample_value + pulse;
-
-                // Clamp and convert back to i16
-                result[i] = (combined * 32767.0).clamp(-32768.0, 32767.0) as i16;
-            }
-
-            // Update cycle position
-            cycle_position = (cycle_position + 1) % samples_per_cycle as u32;
-        }
-
+        let range = (min_pulse_amplitude, max_pulse_amplitude);
+        self.add_pulses(
+            &mut result,
+            1,
+            sample_rate,
+            pulse_frequency,
+            pulse_width,
+            range,
+            None,
+        );
         result
     }
 
@@ -553,58 +569,16 @@ impl NoiseGenerator {
     ) -> Vec<i16> {
         // Generate the white noise background (stereo)
         let mut result = self.generate_stereo(num_samples, noise_amplitude);
-
-        // Calculate number of samples in one pulse cycle
-        let samples_per_cycle = sample_rate as f32 / pulse_frequency;
-
-        // Calculate number of samples in the pulse width
-        let samples_per_pulse = (pulse_width * sample_rate as f32) as u32;
-
-        // Amplitude range for random pulse amplitude
-        let pulse_amplitude_range = max_pulse_amplitude - min_pulse_amplitude;
-
-        let mut cycle_position: u32 = 0;
-        let mut left_pulse_amplitude = 0.0f32;
-        let mut right_pulse_amplitude = 0.0f32;
-
-        // Iterate through all samples (interleaved L/R)
-        for i in 0..num_samples as usize {
-            // Start of a new cycle
-            if cycle_position == 0 {
-                // Generate random pulse amplitudes for left and right channels
-                left_pulse_amplitude =
-                    min_pulse_amplitude + pulse_amplitude_range * self.random_float().abs();
-                right_pulse_amplitude =
-                    min_pulse_amplitude + pulse_amplitude_range * self.random_float().abs();
-            }
-
-            // Check if we're within a pulse
-            if cycle_position < samples_per_pulse {
-                // Generate sine wave pulse
-                let phase = 2.0 * std::f32::consts::PI * pulse_frequency * (i as f32)
-                    / (sample_rate as f32);
-                let pulse_shape = phase.sin();
-
-                // Add pulse to both left and right channels
-                // Left channel (even indices)
-                let left_index = i * 2;
-                let left_value = result[left_index] as f32 / 32767.0;
-                let combined_left = left_value + pulse_shape * left_pulse_amplitude;
-                result[left_index] = (combined_left * 32767.0).clamp(-32768.0, 32767.0) as i16;
-
-                // Right channel (odd indices)
-                let right_index = left_index + 1;
-                let right_value = result[right_index] as f32 / 32767.0;
-                let combined_right = right_value + pulse_shape * right_pulse_amplitude;
-                result[right_index] = (combined_right * 32767.0).clamp(-32768.0, 32767.0) as i16;
-            }
-
-            // Update cycle position - once per stereo pair
-            if i % 2 == 1 {
-                cycle_position = (cycle_position + 1) % samples_per_cycle as u32;
-            }
-        }
-
+        let range = (min_pulse_amplitude, max_pulse_amplitude);
+        self.add_pulses(
+            &mut result,
+            2,
+            sample_rate,
+            pulse_frequency,
+            pulse_width,
+            range,
+            None,
+        );
         result
     }
 
@@ -661,73 +635,78 @@ impl NoiseGenerator {
     ) -> Vec<i16> {
         // Generate the correlated white noise background
         let mut result = self.generate_correlated_stereo(num_samples, noise_amplitude, correlation);
+        let range = (min_pulse_amplitude, max_pulse_amplitude);
+        let link = Some(correlation);
+        self.add_pulses(
+            &mut result,
+            2,
+            sample_rate,
+            pulse_frequency,
+            pulse_width,
+            range,
+            link,
+        );
+        result
+    }
 
-        // Calculate number of samples in one pulse cycle
-        let samples_per_cycle = sample_rate as f32 / pulse_frequency;
+    /// Add a train of sine pulses to a noise that was already generated
+    ///
+    /// The three "mock" signals share it, so that they have the same pulses.
+    ///
+    /// ### Arguments
+    ///
+    /// * `buffer` - Interleaved samples, modified in place
+    /// * `channels` - 1 or 2
+    /// * `sample_rate` - In Hz
+    /// * `frequency` - Pulses per second, also the frequency of the sine inside a pulse
+    /// * `width` - Duration of a pulse in seconds. Longer than a period, the sine never stops.
+    /// * `range` - Lowest and highest amplitude, drawn again for each pulse
+    /// * `correlation` - Link between the amplitudes of the two channels, or `None` to draw them
+    ///   independently
+    #[allow(clippy::too_many_arguments)]
+    fn add_pulses(
+        &mut self,
+        buffer: &mut [i16],
+        channels: usize,
+        sample_rate: u32,
+        frequency: f32,
+        width: f32,
+        (min, max): (f32, f32),
+        correlation: Option<f32>,
+    ) {
+        // At least one sample: a frequency above the sample rate would otherwise divide by zero.
+        let period = ((sample_rate as f32 / frequency) as u64).max(1);
+        let width = (width * sample_rate as f32) as u64;
+        let turns_per_sample = frequency as f64 / sample_rate as f64;
 
-        // Calculate number of samples in the pulse width
-        let samples_per_pulse = (pulse_width * sample_rate as f32) as u32;
+        for frame in buffer.chunks_exact_mut(channels) {
+            let position = self.state.position;
+            self.state.position += 1;
 
-        // Amplitude range for random pulse amplitude
-        let pulse_amplitude_range = max_pulse_amplitude - min_pulse_amplitude;
-
-        // Square root term used in correlation calculation
-        let sqrt_one_minus_corr_squared = (1.0 - correlation * correlation).sqrt();
-
-        let mut cycle_position: u32 = 0;
-        let mut base_pulse_amplitude = 0.0f32;
-
-        // Iterate through all samples (by sample pairs)
-        for i in 0..num_samples as usize {
-            // Start of a new cycle
-            if cycle_position == 0 {
-                // Generate a base random pulse amplitude
-                base_pulse_amplitude =
-                    min_pulse_amplitude + pulse_amplitude_range * self.random_float().abs();
+            if position % period == 0 {
+                for channel in 0..channels {
+                    self.state.pulse_amplitudes[channel] =
+                        min + (max - min) * self.random_float().abs();
+                }
+            }
+            if position % period >= width {
+                continue;
             }
 
-            // Check if we're within a pulse
-            if cycle_position < samples_per_pulse {
-                // Generate sine wave pulse with correlation
-                let phase = 2.0 * std::f32::consts::PI * pulse_frequency * (i as f32)
-                    / (sample_rate as f32);
-                let pulse_shape = phase.sin();
-
-                // Generate correlated pulse amplitudes
-                let left_pulse_amplitude = base_pulse_amplitude;
-
-                // Generate an independent component for right channel
-                let independent_component = pulse_amplitude_range * self.random_float().abs();
-
-                // Apply correlation to right channel amplitude
-                let right_pulse_amplitude = correlation * base_pulse_amplitude
-                    + sqrt_one_minus_corr_squared * independent_component;
-
-                // Clamp to valid range
-                let right_pulse_amplitude =
-                    right_pulse_amplitude.clamp(min_pulse_amplitude, max_pulse_amplitude);
-
-                // Add pulse to both left and right channels
-                // Left channel (even indices)
-                let left_index = i * 2;
-                let left_value = result[left_index] as f32 / 32767.0;
-                let combined_left = left_value + pulse_shape * left_pulse_amplitude;
-                result[left_index] = (combined_left * 32767.0).clamp(-32768.0, 32767.0) as i16;
-
-                // Right channel (odd indices)
-                let right_index = left_index + 1;
-                let right_value = result[right_index] as f32 / 32767.0;
-                let combined_right = right_value + pulse_shape * right_pulse_amplitude;
-                result[right_index] = (combined_right * 32767.0).clamp(-32768.0, 32767.0) as i16;
+            let mut amplitudes = self.state.pulse_amplitudes;
+            if let Some(correlation) = correlation {
+                let independent = (max - min) * self.random_float().abs();
+                amplitudes[1] = (correlation * amplitudes[0]
+                    + (1.0 - correlation * correlation).sqrt() * independent)
+                    .clamp(min, max);
             }
-
-            // Update cycle position - once per stereo pair
-            if i % 2 == 1 {
-                cycle_position = (cycle_position + 1) % samples_per_cycle as u32;
+            let turns = (position as f64 * turns_per_sample).fract();
+            let shape = (2.0 * std::f64::consts::PI * turns).sin() as f32;
+            for (sample, amplitude) in frame.iter_mut().zip(amplitudes) {
+                let value = *sample as f32 / 32767.0 + shape * amplitude;
+                *sample = (value * 32767.0).clamp(-32768.0, 32767.0) as i16;
             }
         }
-
-        result
     }
 
     /// Generates a stereo modulated photoacoustic signal simulating a Helmholtz resonance cell system.
@@ -754,7 +733,7 @@ impl NoiseGenerator {
     /// * `phase_opposition_degrees` - Phase difference between mics in degrees (180° = perfect opposition)
     /// * `temperature_drift_factor` - Factor affecting phase and frequency stability [0.0, 0.1]
     /// * `gas_flow_noise_factor` - Factor controlling 1/f gas flow noise characteristics [0.0, 1.0]
-    /// * `snr_factor` - Signal-to-noise ratio factor for the output signal in dB
+    /// * `snr_factor` - Signal-to-noise ratio of a signal at full scale, in dB
     ///
     /// ### Returns
     ///
@@ -770,7 +749,7 @@ impl NoiseGenerator {
     /// - **Temperature Effects**: Slight variations in resonance frequency and phase
     /// - **Environmental Perturbations**: External acoustic interference
     /// - **Laser Modulation**: Periodic modulation creating the photoacoustic effect
-    /// - **Molecular Concentration**: Random walk variations simulating changing analyte concentration (10%-200% of nominal)
+    /// - **Molecular Concentration**: Random walk variations simulating changing analyte concentration (90%-110% of nominal)
     ///
     /// ### Examples
     ///
@@ -807,158 +786,22 @@ impl NoiseGenerator {
         gas_flow_noise_factor: f32,
         snr_factor: f32,
     ) -> Vec<i16> {
-        let mut result = Vec::with_capacity((num_samples * 2) as usize);
-
-        // Physical constants and system parameters
-        let dt = 1.0 / sample_rate as f32;
-        let pi = std::f32::consts::PI;
-        let phase_opposition_rad = phase_opposition_degrees * pi / 180.0;
-
-        // Initialize state variables for realistic simulation
-        let mut concentration_level = 1.0f32; // Relative concentration (100% nominal)
-        let mut temperature_phase_drift = 0.0f32;
-        let mut frequency_drift = 0.0f32;
-
-        // Parameters for random walk concentration simulation (90% to 110% of nominal)
-        let concentration_walk_rate = 0.00005; // Slower concentration changes
-        let min_concentration = 0.9;
-        let max_concentration = 1.1;
-
-        // Frequency drift limits to prevent excessive wandering
-        let max_frequency_drift = resonance_frequency * 0.05; // ±5% maximum drift
-
-        // Pink noise filter state for gas flow noise (6-stage IIR)
-        // 1/f noise state variables for gas flow simulation
-        let mut pink_noise_state = [0.0f32; 6];
-
-        // Helmholtz resonance characteristics
-        let q_factor = 50.0; // Quality factor of the resonance
-
-        // Calculate target SNR from snr_factor (assuming it's in dB)
-        let target_snr_linear = 10.0f32.powf(snr_factor / 10.0);
-
-        for i in 0..num_samples {
-            let t = i as f32 * dt;
-
-            // === 1. MOLECULAR CONCENTRATION VARIATION (Random Walk) ===
-            // Simulate changing analyte concentration over time
-            let concentration_change = (self.random_gaussian() * concentration_walk_rate).tanh();
-            concentration_level += concentration_change;
-            concentration_level = concentration_level.clamp(min_concentration, max_concentration);
-
-            // === 2. TEMPERATURE EFFECTS ===
-            // Temperature affects both phase relationships and resonance frequency
-            let temp_variation = self.random_gaussian() * temperature_drift_factor;
-            temperature_phase_drift += temp_variation * 0.001; // Much slower phase drift
-
-            // Apply frequency drift with mean reversion to prevent excessive wandering
-            let drift_change = temp_variation * 0.1; // Smaller frequency changes
-            frequency_drift += drift_change;
-            // Mean reversion: gradually pull frequency_drift back to zero
-            frequency_drift *= 0.9999; // Slow decay back to center frequency
-                                       // Hard limit to prevent excessive drift
-            frequency_drift = frequency_drift.clamp(-max_frequency_drift, max_frequency_drift);
-
-            // Current effective resonance frequency with bounded drift
-            let current_resonance_freq = resonance_frequency + frequency_drift;
-
-            // === 3. GAS FLOW NOISE (1/f characteristics) ===
-            // Generate pink noise for realistic gas flow turbulence
-            let white_input = self.random_gaussian() * gas_flow_noise_factor;
-
-            // Pink noise filter implementation (approximates 1/f spectrum)
-            // @see https://www.firstpr.com.au/dsp/pink-noise/
-            pink_noise_state[0] = 0.99886 * pink_noise_state[0] + white_input * 0.0555179;
-            pink_noise_state[1] = 0.99332 * pink_noise_state[1] + white_input * 0.0750759;
-            pink_noise_state[2] = 0.96900 * pink_noise_state[2] + white_input * 0.1538520;
-            pink_noise_state[3] = 0.86650 * pink_noise_state[3] + white_input * 0.3104856;
-            pink_noise_state[4] = 0.55000 * pink_noise_state[4] + white_input * 0.5329522;
-            pink_noise_state[5] = -0.7616 * pink_noise_state[5] + white_input * 0.0168700;
-
-            let gas_flow_state = pink_noise_state.iter().sum::<f32>() + white_input * 0.5362;
-            let gas_flow_noise = gas_flow_state * background_noise_amplitude;
-
-            // === 4. LASER MODULATION ===
-            // Generate the photoacoustic signal from laser modulation
-            let modulation_phase = 2.0 * pi * current_resonance_freq * t;
-            let laser_signal = (modulation_phase.sin() * laser_modulation_depth).sin();
-
-            // === 5. HELMHOLTZ RESONANCE ENHANCEMENT ===
-            // Apply resonance characteristics - enhanced response at resonance frequency
-            let resonance_response = {
-                // Simple second-order resonance filter response
-                let freq_deviation = (current_resonance_freq - resonance_frequency).abs();
-                let normalized_deviation = freq_deviation / (resonance_frequency / q_factor);
-                let resonance_gain = 1.0 / (1.0 + normalized_deviation.powi(2)).sqrt();
-                laser_signal * resonance_gain
-            };
-
-            // === 6. PHOTOACOUSTIC SIGNAL ===
-            // Combine concentration-dependent signal with resonance
-            let photoacoustic_signal = resonance_response * concentration_level * signal_amplitude;
-
-            // === 7. ENVIRONMENTAL PERTURBATIONS ===
-            // Add low-frequency external acoustic interference
-            let environmental_noise = {
-                let low_freq_noise = (2.0 * pi * 50.0 * t).sin() * 0.1 * self.random_gaussian();
-                let mid_freq_noise = (2.0 * pi * 150.0 * t).sin() * 0.05 * self.random_gaussian();
-                (low_freq_noise + mid_freq_noise) * background_noise_amplitude
-            };
-
-            // === 8. BACKGROUND WHITE NOISE ===
-            let white_noise = self.random_gaussian() * background_noise_amplitude * 0.3;
-
-            // === 9. COMBINE ALL NOISE SOURCES ===
-            let total_background = gas_flow_noise + environmental_noise + white_noise;
-
-            // === 10. MICROPHONE SIGNALS WITH PHASE OPPOSITION ===
-            // Calculate actual phase opposition including temperature drift
-            let actual_phase_opposition = phase_opposition_rad + temperature_phase_drift;
-
-            // Microphone 1 (reference)
-            let mic1_signal = photoacoustic_signal + total_background;
-
-            // Microphone 2 (phase-shifted, simulating opposite position in cell).
-            // The photoacoustic signal is multiplied by cos(phase_opposition): at 180 degrees
-            // (the documented default is 175) it is inverted, so the differential
-            // `mic1 - mic2` doubles the signal, while the background stays in phase
-            // (common mode) and cancels. An extra minus sign here used to invert the
-            // inversion, which put the signals in phase and cancelled them in the difference.
-            let mic2_signal =
-                photoacoustic_signal * actual_phase_opposition.cos() + total_background * 0.95;
-
-            // === 11. APPLY SNR CONTROL ===
-            // Calculate the actual differential signal (what we want to control)
-            let differential_signal = mic1_signal - mic2_signal;
-            let signal_component = 2.0 * photoacoustic_signal; // Expected differential signal
-            let noise_component = total_background * 0.05; // Remaining noise after differential
-
-            // Scale the entire signal to achieve target SNR
-            let current_signal_power = signal_component.abs();
-            let current_noise_power = noise_component.abs().max(f32::MIN_POSITIVE); // Avoid division by zero
-            let desired_noise_amplitude = current_signal_power / target_snr_linear;
-            let noise_scale = if current_noise_power > 0.0 {
-                desired_noise_amplitude / current_noise_power
-            } else {
-                1.0
-            };
-
-            // Apply noise scaling to both channels
-            let final_mic1 = photoacoustic_signal + total_background * noise_scale;
-            let final_mic2 = photoacoustic_signal * actual_phase_opposition.cos()
-                + total_background * noise_scale * 0.95;
-
-            // === 12. CONVERT TO 16-BIT INTEGER SAMPLES ===
-            // Apply soft clipping to prevent harsh distortion
-            let mic1_clipped = (final_mic1.tanh() * 32767.0) as i16;
-            let mic2_clipped = (final_mic2.tanh() * 32767.0) as i16;
-
-            // === 13. INTERLEAVE STEREO SAMPLES ===
-            result.push(mic1_clipped); // Left channel
-            result.push(mic2_clipped); // Right channel
-        }
-
-        result
+        // The continuous laser is one of the two modes of the universal simulation.
+        self.generate_universal_photoacoustic_stereo(
+            num_samples,
+            sample_rate,
+            background_noise_amplitude,
+            resonance_frequency,
+            laser_modulation_depth,
+            signal_amplitude,
+            phase_opposition_degrees,
+            temperature_drift_factor,
+            gas_flow_noise_factor,
+            snr_factor,
+            "amplitude",
+            0.0,
+            0.0,
+        )
     }
 
     /// Universal Photoacoustic Signal Generator for Helmholtz Resonance Cell Simulation
@@ -989,7 +832,7 @@ impl NoiseGenerator {
     /// ### Photoacoustic Signal Generation
     /// The core photoacoustic signal follows:
     /// ```text
-    /// S_PA(t) = A_sig · C(t) · f_mod(2πf_eff(t)·t, mode, depth)
+    /// S_PA(t) = A_sig · C(t) · f_mod(φ(t), mode, depth), φ(t) = 2π·∫f_eff(t)dt
     /// ```
     /// Where:
     /// - `A_sig`: Signal amplitude scaling factor
@@ -1008,11 +851,11 @@ impl NoiseGenerator {
     /// The microphone signals are modeled as:
     /// ```text
     /// Mic₁(t) = S_PA(t) + N_total(t)
-    /// Mic₂(t) = -S_PA(t)·cos(θ_opp(t)) + N_total(t)·0.95
+    /// Mic₂(t) = S_PA(t)·cos(θ_opp(t)) + N_total(t)·0.95
     /// ```
     /// Resulting differential signal:
     /// ```text
-    /// S_diff(t) = Mic₁(t) - Mic₂(t) = S_PA(t)·(1 + cos(θ_opp(t))) + N_total(t)·0.05
+    /// S_diff(t) = Mic₁(t) - Mic₂(t) = S_PA(t)·(1 - cos(θ_opp(t))) + N_total(t)·0.05
     /// ```
     ///
     /// ## Parameters
@@ -1026,7 +869,9 @@ impl NoiseGenerator {
     /// * `phase_opposition_degrees` - Microphone phase offset (degrees), ideal ~180°
     /// * `temperature_drift_factor` - Thermal stability coefficient (0.0-0.1)
     /// * `gas_flow_noise_factor` - 1/f noise intensity from gas circulation (0.0-1.0)
-    /// * `snr_factor` - Target signal-to-noise ratio (dB)
+    /// * `snr_factor` - Ratio in dB between a signal at full scale and the noise left in the difference
+    ///   of the channels. The noise does not depend on `signal_amplitude`: a weaker signal has a
+    ///   lower ratio, as in a real cell.
     /// * `modulation_mode` - Laser modulation type: "amplitude" or "pulsed"
     /// * `pulse_width_seconds` - For pulsed mode: pulse duration (seconds)
     /// * `pulse_frequency_hz` - For pulsed mode: pulse repetition rate (Hz)
@@ -1139,183 +984,102 @@ impl NoiseGenerator {
         pulse_width_seconds: f32,
         pulse_frequency_hz: f32,
     ) -> Vec<i16> {
-        // Pre-allocate result vector for stereo output (2 channels)
-        let mut result = Vec::with_capacity((num_samples * 2) as usize);
+        const PI: f32 = std::f32::consts::PI;
+        /// Quality factor of the cell
+        const Q_FACTOR: f32 = 50.0;
+        /// Part of the noise that the second microphone does not share with the first one. It is
+        /// all that remains after the difference of the channels.
+        const UNSHARED_NOISE: f32 = 0.05;
 
-        // === PHYSICAL CONSTANTS AND SYSTEM PARAMETERS ===
-        let dt = 1.0 / sample_rate as f32; // Time step (seconds)
-        let pi = std::f32::consts::PI; // Pi constant
-        let phase_opposition_rad = phase_opposition_degrees * pi / 180.0; // Convert to radians
+        let mut result = Vec::with_capacity(num_samples as usize * 2);
+        let nominal_opposition = phase_opposition_degrees * PI / 180.0;
+        let max_frequency_drift = resonance_frequency * 0.05;
 
-        // === HELMHOLTZ RESONANCE CHARACTERISTICS ===
-        let q_factor = 50.0; // Quality factor (dimensionless)
+        // The level of the noise never depends on the signal: a cell without gas must show the noise
+        // alone, otherwise the detection limit would look perfect. The ratio is therefore the one of
+        // a signal at full scale, measured on the difference of the channels.
+        let noise_scale = 10.0f32.powf(-snr_factor / 20.0) / UNSHARED_NOISE;
 
-        // Convert SNR from dB to linear scale for amplitude calculations
-        let target_snr_linear = 10.0f32.powf(snr_factor / 10.0);
+        /// Lowest frequency transmitted by the microphones, in Hz
+        const LOWEST_FREQUENCY: f32 = 20.0;
+        let microphone_cut = 1.0 - (-2.0 * PI * LOWEST_FREQUENCY / sample_rate as f32).exp();
 
-        // === STATE VARIABLES FOR PHYSICAL SIMULATION ===
+        let pulsed = modulation_mode == "pulsed" && pulse_frequency_hz > 0.0;
+        // At least one sample, for a pulse frequency above the sample rate.
+        let pulse_period = ((sample_rate as f32 / pulse_frequency_hz) as u64).max(1);
+        let pulse_width = (pulse_width_seconds * sample_rate as f32) as u64;
 
-        // Molecular concentration simulation (relative to nominal)
-        let mut concentration_level = 1.0f32; // 100% nominal concentration
-        let concentration_walk_rate = 0.00005; // Random walk step size
-        let min_concentration = 0.9; // 90% minimum
-        let max_concentration = 1.1; // 110% maximum
+        for _ in 0..num_samples {
+            let position = self.state.position;
+            self.state.position += 1;
 
-        // Thermal effects on system parameters
-        let mut temperature_phase_drift = 0.0f32; // Accumulated phase drift (radians)
-        let mut frequency_drift = 0.0f32; // Frequency deviation from nominal (Hz)
-        let max_frequency_drift = resonance_frequency * 0.05; // ±5% maximum drift
+            // Slow random walk of the concentration, between 90 % and 110 % of the nominal one.
+            let step = (self.random_gaussian() * 0.00005).tanh();
+            self.state.concentration = (self.state.concentration + step).clamp(0.9, 1.1);
 
-        // Pink noise filter state for gas flow simulation (6-stage IIR)
-        let mut pink_noise_state = [0.0f32; 6];
+            // The temperature moves the phase, and the resonance around its nominal frequency.
+            let temperature = self.random_gaussian() * temperature_drift_factor;
+            // The factor brings both back slowly, as the regulation of a real cell does. Without it,
+            // the opposition of the microphones would be lost after some hours.
+            self.state.phase_drift = (self.state.phase_drift + temperature * 0.001) * 0.9999;
+            self.state.frequency_drift = ((self.state.frequency_drift + temperature * 0.1)
+                * 0.9999)
+                .clamp(-max_frequency_drift, max_frequency_drift);
+            let frequency = resonance_frequency + self.state.frequency_drift;
 
-        // Pulsed mode parameters
-        let pulse_period_samples = if pulse_frequency_hz > 0.0 {
-            (sample_rate as f32 / pulse_frequency_hz) as u32
-        } else {
-            u32::MAX // Effectively disable pulsing if frequency is 0
-        };
-        let pulse_width_samples = (pulse_width_seconds * sample_rate as f32) as u32;
+            // Noise of the gas flow, in 1/f: the filter of Paul Kellet applied to a white noise.
+            let white = self.random_gaussian() * gas_flow_noise_factor;
+            const POLES: [(f32, f32); 6] = [
+                (0.99886, 0.0555179),
+                (0.99332, 0.0750759),
+                (0.96900, 0.1538520),
+                (0.86650, 0.3104856),
+                (0.55000, 0.5329522),
+                (-0.7616, 0.0168700),
+            ];
+            for (memory, (pole, gain)) in self.state.pink_noise.iter_mut().zip(POLES) {
+                *memory = pole * *memory + white * gain;
+            }
+            let turbulence = self.state.pink_noise.iter().sum::<f32>() + white * 0.5362;
+            // A 1/f noise is strongest near zero, where it moves the whole signal away from its
+            // centre. Microphones do not transmit these slow changes.
+            self.state.slow_noise += (turbulence - self.state.slow_noise) * microphone_cut;
+            let gas_flow = turbulence - self.state.slow_noise;
 
-        // === MAIN GENERATION LOOP ===
-        for i in 0..num_samples {
-            let t = i as f32 * dt; // Current time (seconds)
-
-            // === 1. MOLECULAR CONCENTRATION VARIATION ===
-            // Simulate changing analyte concentration using bounded random walk
-            // This models real-world variations in sample composition
-            let concentration_change = (self.random_gaussian() * concentration_walk_rate).tanh();
-            concentration_level += concentration_change;
-            concentration_level = concentration_level.clamp(min_concentration, max_concentration);
-
-            // === 2. THERMAL EFFECTS ON SYSTEM PARAMETERS ===
-            // Temperature affects both phase relationships and resonance frequency
-            let temp_variation = self.random_gaussian() * temperature_drift_factor;
-
-            // Phase drift accumulation (much slower than frequency changes)
-            temperature_phase_drift += temp_variation * 0.001;
-
-            // Frequency drift with mean reversion to prevent excessive wandering
-            let drift_change = temp_variation * 0.1;
-            frequency_drift += drift_change;
-            frequency_drift *= 0.9999; // Exponential decay toward center
-            frequency_drift = frequency_drift.clamp(-max_frequency_drift, max_frequency_drift);
-
-            // Current effective resonance frequency
-            let current_resonance_freq = resonance_frequency + frequency_drift;
-
-            // === 3. GAS FLOW NOISE (1/f CHARACTERISTICS) ===
-            // Generate pink noise to simulate gas circulation turbulence
-            let white_input = self.random_gaussian() * gas_flow_noise_factor;
-
-            // 6-stage IIR filter for pink noise generation
-            // Coefficients from Voss-McCartney algorithm for 1/f spectrum
-            pink_noise_state[0] = 0.99886 * pink_noise_state[0] + white_input * 0.0555179;
-            pink_noise_state[1] = 0.99332 * pink_noise_state[1] + white_input * 0.0750759;
-            pink_noise_state[2] = 0.96900 * pink_noise_state[2] + white_input * 0.1538520;
-            pink_noise_state[3] = 0.86650 * pink_noise_state[3] + white_input * 0.3104856;
-            pink_noise_state[4] = 0.55000 * pink_noise_state[4] + white_input * 0.5329522;
-            pink_noise_state[5] = -0.7616 * pink_noise_state[5] + white_input * 0.0168700;
-
-            let gas_flow_state = pink_noise_state.iter().sum::<f32>() + white_input * 0.5362;
-            let gas_flow_noise = gas_flow_state * background_noise_amplitude;
-
-            // === 4. LASER MODULATION (AMPLITUDE OR PULSED MODE) ===
-            let modulation_signal = match modulation_mode {
-                "amplitude" => {
-                    // Continuous amplitude modulation at resonance frequency
-                    let modulation_phase = 2.0 * pi * current_resonance_freq * t;
-                    (modulation_phase.sin() * laser_modulation_depth).sin()
-                }
-                "pulsed" => {
-                    // Pulsed operation: rectangular pulses at specified frequency
-                    let sample_in_period = i % pulse_period_samples;
-                    if sample_in_period < pulse_width_samples {
-                        // During pulse: modulated signal
-                        let pulse_phase = 2.0 * pi * current_resonance_freq * t;
-                        (pulse_phase.sin() * laser_modulation_depth).sin()
-                    } else {
-                        // Between pulses: no signal
-                        0.0
-                    }
-                }
-                _ => {
-                    // Default to amplitude modulation for unknown modes
-                    let modulation_phase = 2.0 * pi * current_resonance_freq * t;
-                    (modulation_phase.sin() * laser_modulation_depth).sin()
-                }
-            };
-
-            // === 5. HELMHOLTZ RESONANCE ENHANCEMENT ===
-            // Apply frequency-selective amplification characteristic of resonance cell
-            let resonance_response = {
-                let freq_deviation = (current_resonance_freq - resonance_frequency).abs();
-                let normalized_deviation = freq_deviation / (resonance_frequency / q_factor);
-                let resonance_gain = 1.0 / (1.0 + normalized_deviation.powi(2)).sqrt();
-                modulation_signal * resonance_gain
-            };
-
-            // === 6. PHOTOACOUSTIC SIGNAL ASSEMBLY ===
-            // Combine all signal components with concentration-dependent scaling
-            let photoacoustic_signal = resonance_response * concentration_level * signal_amplitude;
-
-            // === 7. ENVIRONMENTAL PERTURBATIONS ===
-            // Add low-frequency external acoustic interference
-            let environmental_noise = {
-                let low_freq_component = (2.0 * pi * 50.0 * t).sin() * 0.1 * self.random_gaussian();
-                let mid_freq_component =
-                    (2.0 * pi * 150.0 * t).sin() * 0.05 * self.random_gaussian();
-                (low_freq_component + mid_freq_component) * background_noise_amplitude
-            };
-
-            // === 8. BACKGROUND WHITE NOISE ===
-            let white_noise = self.random_gaussian() * background_noise_amplitude * 0.3;
-
-            // === 9. TOTAL BACKGROUND NOISE COMBINATION ===
-            let total_background = gas_flow_noise + environmental_noise + white_noise;
-
-            // === 10. DIFFERENTIAL MICROPHONE CONFIGURATION ===
-            // Calculate actual phase opposition including thermal drift effects
-            let actual_phase_opposition = phase_opposition_rad + temperature_phase_drift;
-
-            // Microphone 1: Reference signal (photoacoustic + background)
-            let mic1_signal = photoacoustic_signal + total_background;
-
-            // Microphone 2: Phase-shifted signal simulating opposite cell position
-            // Signal component is inverted, background shows reduced correlation
-            let mic2_signal =
-                photoacoustic_signal * actual_phase_opposition.cos() + total_background * 0.95;
-
-            // === 11. SIGNAL-TO-NOISE RATIO CONTROL ===
-            // Apply SNR scaling to achieve target differential signal quality
-            let differential_signal = mic1_signal - mic2_signal;
-            let signal_component = 2.0 * photoacoustic_signal; // Expected differential amplitude
-            let noise_component = total_background * 0.05; // Residual noise after subtraction
-
-            // Calculate noise scaling to achieve target SNR
-            let current_signal_power = signal_component.abs();
-            let current_noise_power = noise_component.abs().max(f32::MIN_POSITIVE);
-            let desired_noise_amplitude = current_signal_power / target_snr_linear;
-            let noise_scale = if current_noise_power > 0.0 {
-                desired_noise_amplitude / current_noise_power
+            // The phase is advanced step by step. Computed from the time, a small drift of the
+            // frequency would be multiplied by all the seconds since the start.
+            let laser = if pulsed && position % pulse_period >= pulse_width {
+                0.0
             } else {
-                1.0
+                let phase = 2.0 * PI * self.state.laser_turns as f32;
+                (phase.sin() * laser_modulation_depth).sin()
             };
+            self.state.laser_turns =
+                (self.state.laser_turns + frequency as f64 / sample_rate as f64).fract();
 
-            // Apply noise scaling to both channels
-            let final_mic1 = photoacoustic_signal + total_background * noise_scale;
-            let final_mic2 = photoacoustic_signal * actual_phase_opposition.cos()
-                + total_background * noise_scale * 0.95;
+            let detuning = self.state.frequency_drift / (resonance_frequency / Q_FACTOR);
+            let resonance_gain = 1.0 / (1.0 + detuning * detuning).sqrt();
+            let signal = laser * resonance_gain * self.state.concentration * signal_amplitude;
 
-            // === 12. DIGITAL CONVERSION WITH SOFT CLIPPING ===
-            // Convert to 16-bit integer samples with tanh soft clipping to prevent harsh distortion
-            let mic1_sample = (final_mic1.tanh() * 32767.0) as i16;
-            let mic2_sample = (final_mic2.tanh() * 32767.0) as i16;
+            // Hum of the mains (50 Hz and its third harmonic), then noise of the electronics.
+            let time = position as f64 / sample_rate as f64;
+            let hum =
+                |hertz: f64| (2.0 * std::f64::consts::PI * (hertz * time).fract()).sin() as f32;
+            let environment = hum(50.0) * 0.1 * self.random_gaussian()
+                + hum(150.0) * 0.05 * self.random_gaussian();
+            let electronics = self.random_gaussian() * 0.3;
+            let noise =
+                (gas_flow + environment + electronics) * background_noise_amplitude * noise_scale;
 
-            // === 13. STEREO INTERLEAVING ===
-            // Store samples in interleaved stereo format (L, R, L, R, ...)
-            result.push(mic1_sample); // Left channel (Microphone 1)
-            result.push(mic2_sample); // Right channel (Microphone 2)
+            // At 180 degrees the cosine is -1: the signals are opposed, so that their difference
+            // (left - right) doubles the signal and cancels the shared noise.
+            let opposition = nominal_opposition + self.state.phase_drift;
+            let left = signal + noise;
+            let right = signal * opposition.cos() + noise * (1.0 - UNSHARED_NOISE);
+
+            // tanh limits softly, as a microphone does before its maximum.
+            result.push((left.tanh() * 32767.0) as i16);
+            result.push((right.tanh() * 32767.0) as i16);
         }
 
         result

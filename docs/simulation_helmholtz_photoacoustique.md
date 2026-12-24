@@ -260,20 +260,23 @@ Le choix entre modulation sinusoïdale et pulsée dépend de l'application :
 
 ### 3.3 Contrôle du Rapport Signal/Bruit
 
-Le contrôle SNR opère sur le signal différentiel :
+Le niveau de bruit est **constant** : il ne dépend pas du signal, si bien qu'une cellule sans gaz
+montre le bruit seul, comme une vraie cellule. `snr_factor` est le rapport entre un signal pleine
+échelle et le bruit qui reste après la différence des canaux :
 
 ```rust,ignore
-let signal_component = 2.0 * photoacoustic_signal; // Signal différentiel attendu
-let noise_component = total_background * 0.05; // Bruit résiduel après différentielle
-let desired_noise_amplitude = current_signal_power / target_snr_linear;
-let noise_scale = desired_noise_amplitude / current_noise_power;
+const UNSHARED_NOISE: f32 = 0.05; // Part du bruit non commune aux deux microphones
+let noise_scale = 10.0f32.powf(-snr_factor / 20.0) / UNSHARED_NOISE;
 ```
 
-**Principe** :
+Le bruit est aussi proportionnel à `background_noise_amplitude`. Un signal plus faible a donc un
+rapport signal/bruit plus faible que `snr_factor`.
 
-1. Calcul du SNR instantané sur la composante différentielle
-2. Ajustement de l'amplitude du bruit pour atteindre le SNR cible
-3. Conversion dB → linéaire : $SNR_{lin} = 10^{SNR_{dB}/10}$
+> Les versions précédentes recalaient le bruit sur le signal à chaque échantillon : le bruit
+> disparaissait avec le signal et `background_noise_amplitude` n'avait aucun effet.
+
+La phase, les dérives et le bruit rose continuent d'un appel au suivant : le signal n'a pas de saut
+entre deux trames.
 
 ## 4. Validation et Caractéristiques
 
@@ -286,6 +289,8 @@ La simulation garantit une dérive fréquentielle contrôlée :
 - **Temps de corrélation** : $\tau \approx 10^4$ échantillons
 
 ### 4.2 Performances SNR
+
+> Mesures faites avec l'ancien calcul du bruit : à refaire.
 
 Tests de validation (f₀ = 2 kHz, SNR = 20 dB, durée = 20s) :
 
@@ -327,7 +332,7 @@ graph TD
 | `phase_opposition_degrees` | 175            | °     | Opposition de phase microphones   |
 | `temperature_drift_factor` | 0.02           | -     | Facteur dérive thermique          |
 | `gas_flow_noise_factor`    | 0.7            | -     | Intensité bruit circulation       |
-| `snr_factor`               | 20             | dB    | Rapport signal/bruit cible        |
+| `snr_factor`               | 20             | dB    | Rapport d'un signal pleine échelle |
 
 ## 6. Limitations et Améliorations Proposées
 

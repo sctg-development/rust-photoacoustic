@@ -4194,6 +4194,7 @@
           "thread_count": {
             "description": "Number of threads in the current process",
             "type": "integer",
+            "nullable": true,
             "format": "uint",
             "minimum": 0
           },
@@ -4232,7 +4233,6 @@
           "cpu_usage_percent",
           "memory_usage_mb",
           "virtual_memory_mb",
-          "thread_count",
           "total_cpu_cores",
           "available_memory_mb",
           "uptime_seconds",

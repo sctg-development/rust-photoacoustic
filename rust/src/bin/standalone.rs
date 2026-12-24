@@ -2,14 +2,15 @@
 // This file is part of the rust-photoacoustic project and is licensed under the
 // SCTG Development Non-Commercial License v2.0 (see LICENSE.md for details).
 
-use anyhow::Result;
+use anyhow::{Context, Result};
 use clap::Parser;
-use rocket::config;
-use rust_photoacoustic::{acquisition, config::PhotoacousticConfig, preprocessing, spectral};
+use rust_photoacoustic::preprocessing::filter::{BandpassFilter, Filter};
+use rust_photoacoustic::{acquisition, config::PhotoacousticConfig, spectral};
 
 use std::path::PathBuf;
 
 /// Water vapor analyzer using photoacoustic spectroscopy
+/// Options of the command line
 #[derive(Debug, Parser)]
 #[command(author, version, about, long_about = None)]
 pub struct Args {
@@ -47,6 +48,7 @@ async fn main() -> Result<()> {
     env_logger::init();
     let args = Args::parse();
 
+    // Written before the source is opened: a sound card may take seconds to answer.
     println!("Flexible Gas Analyzer");
     println!("--------------------");
 
@@ -65,14 +67,15 @@ async fn main() -> Result<()> {
         frequency: args.frequency,
         sample_rate: 48000, // Default sample rate
         bandwidth: args.bandwidth,
-        frame_size: args.frame_size as u16,
-        averages: args.averages as u16,
+        frame_size: args.frame_size.try_into()?,
+        averages: args.averages.try_into()?,
         precision: 16,              // Default precision,
         simulated_source: None,     // No simulated source in standalone mode
         record_consumer: false,     // No record consumer in standalone mode
         record_file: String::new(), // No record file in standalone mode
     };
     // Determine input source (device or file)
+    // A device wins over a file, and the default sound card is used when neither is given.
     let source = if let Some(device) = &args.input_device {
         println!("Using audio device: {}", device);
         acquisition::get_audio_source_from_device(config)?
@@ -84,13 +87,9 @@ async fn main() -> Result<()> {
         acquisition::get_default_audio_source(config)?
     };
 
-    // Set up processing pipeline
-    let filter = preprocessing::create_bandpass_filter(args.frequency, args.bandwidth);
-    let analyzer = spectral::create_spectral_analyzer(args.frame_size, args.averages);
-
     // Process audio data
     println!("Processing audio data...");
-    let result = process_audio(source, filter, analyzer)?;
+    let result = process_audio(source, &args)?;
 
     // Output results
     if let Some(output_path) = args.output {
@@ -98,41 +97,83 @@ async fn main() -> Result<()> {
         std::fs::write(output_path, serde_json::to_string_pretty(&result)?)?;
     } else {
         println!("Results:");
-        println!("- Frequency: {} Hz", args.frequency);
-        println!("- Amplitude: {:.6}", result.amplitude);
-        println!(
-            "- Water vapor concentration: {:.2} ppm",
-            result.concentration
-        );
+        println!("- Frequency: {:.1} Hz", result.frequency);
+        println!("- Amplitude: {:.6} (1.0 = full scale)", result.amplitude);
     }
 
     Ok(())
 }
 
+/// Strongest line found near the expected frequency
+///
+/// No concentration: this program knows no calibration, and an invented value could be believed.
+/// The analyzer itself computes it, with the polynomial of its configuration.
 #[derive(Debug, serde::Serialize, serde::Deserialize)]
 struct AnalysisResult {
+    /// Frequency of the line, in Hz
     frequency: f32,
+    /// Its amplitude after the difference of the microphones, 1.0 being full scale
     amplitude: f32,
-    concentration: f32,
+    /// Moment of the measurement
     timestamp: chrono::DateTime<chrono::Utc>,
 }
 
-/// Process audio data through the signal processing pipeline
+/// Measure the photoacoustic line of a source
+///
+/// The two microphones receive the signal in opposition: their difference doubles it and removes the
+/// ambient noise.
+///
+/// ### Errors
+///
+/// Returns an error if the source gives fewer than two frames, or if the band contains no line.
 fn process_audio(
-    source: Box<dyn acquisition::AudioSource>,
-    filter: Box<dyn preprocessing::Filter>,
-    analyzer: Box<dyn spectral::SpectralAnalyzer>,
+    mut source: Box<dyn acquisition::AudioSource>,
+    args: &Args,
 ) -> Result<AnalysisResult> {
-    // Simulate processing
-    // In a real implementation, this would read data from source, apply filter, and perform spectral analysis
-    let frequency = 2000.0;
-    let amplitude = 0.05;
-    let concentration = amplitude * 1000.0; // Simulated conversion factor
+    let sample_rate = source.sample_rate();
+    let filter = BandpassFilter::new(args.frequency, args.bandwidth).with_sample_rate(sample_rate);
+    let mut analyzer = spectral::create_spectral_analyzer(args.frame_size, args.averages);
+
+    let mut spectrum = None;
+    // One frame more than asked: during the first one the filter is still starting.
+    for number in 0..=args.averages {
+        let (left, right) = match source.read_frame() {
+            Ok(frame) => frame,
+            // A short file still gives a result, with fewer averages.
+            Err(e) if spectrum.is_some() => {
+                eprintln!("Stopped after {} frame(s): {e:#}", number - 1);
+                break;
+            }
+            Err(e) => return Err(e),
+        };
+        let difference: Vec<f32> = left.iter().zip(&right).map(|(l, r)| l - r).collect();
+        let filtered = filter.apply(&difference);
+        if number == 0 {
+            continue;
+        }
+        // The last frame of a file is often incomplete. Completing it with zeros would lower the
+        // amplitude.
+        if filtered.len() < args.frame_size {
+            break;
+        }
+        spectrum = Some(analyzer.analyze(&filtered, sample_rate)?);
+    }
+
+    // Only the last spectrum is needed: the analyzer has already averaged the previous ones in it.
+    let spectrum = spectrum.context("The source is too short: at least two frames are needed")?;
+    let (frequency, amplitude) = spectrum
+        .frequencies
+        .iter()
+        .zip(&spectrum.amplitudes)
+        .filter(|(f, _)| (**f - args.frequency).abs() <= args.bandwidth / 2.0)
+        .max_by(|a, b| a.1.total_cmp(b.1))
+        .context(
+            "The band is narrower than the resolution: increase --frame-size or --bandwidth",
+        )?;
 
     Ok(AnalysisResult {
-        frequency,
-        amplitude,
-        concentration,
+        frequency: *frequency,
+        amplitude: *amplitude,
         timestamp: chrono::Utc::now(),
     })
 }

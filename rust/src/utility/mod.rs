@@ -6,7 +6,6 @@
 
 pub mod certificate_utilities;
 pub mod cpal;
-pub mod data_source;
 pub mod jwt_token;
 pub mod noise_generator;
 #[cfg(test)]
@@ -18,7 +17,6 @@ pub mod system_stats;
 pub mod temperature_conversion;
 
 // Re-exports for use in other modules
-pub use data_source::PhotoacousticDataSource;
 pub use temperature_conversion::convert_voltage_to_temperature;
 
 /// Macro to include a PNG file as a base64-encoded string

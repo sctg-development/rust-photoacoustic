@@ -6,6 +6,14 @@
 //!
 //! A simple CLI tool to view and monitor data stored in Redis by the photoacoustic system.
 //! Supports both key-value inspection and pub/sub monitoring.
+//!
+//! ```text
+//! redis_viewer --help                    # all the options
+//! redis_viewer                           # the keys of this computer, once
+//! ```
+//!
+//! The address can contain a user and a password. Prefer a user of Redis that can only read: the
+//! command line of a program is visible to the other users of the computer.
 
 use anyhow::Result;
 use clap::{Arg, Command};
@@ -14,9 +22,18 @@ use redis::{AsyncCommands, Client};
 use serde_json::Value;
 use std::collections::HashMap;
 
+/// Show what the analyzer writes in Redis: its keys, or its messages
+///
+/// This tool only reads. It helps to check the output of the analyzer without writing a program.
+///
+/// ### Errors
+///
+/// Returns an error if the address is wrong, or if the server refuses the connection.
 #[tokio::main]
 async fn main() -> Result<()> {
     // Initialize the default crypto provider for rustls (required for TLS connections)
+    // An address in `rediss://` needs encryption, and the library refuses to choose a provider by
+    // itself when two of them are compiled in the program.
     if rustls::crypto::ring::default_provider()
         .install_default()
         .is_err()
@@ -29,6 +46,8 @@ async fn main() -> Result<()> {
 
     env_logger::init();
 
+    // Everything has a default value: without any option, the tool shows the keys that the analyzer
+    // writes on the same computer.
     let matches = Command::new("redis-viewer")
         .version("1.0")
         .about("View and monitor Redis data from photoacoustic system")
@@ -100,12 +119,18 @@ async fn main() -> Result<()> {
     let watch = matches.get_flag("watch");
     let pretty_json = matches.get_flag("json");
 
-    println!("🔗 Connecting to Redis at: {}", connection_string);
+    // The address may contain a password, which must not stay on the screen or in a log.
+    let host = connection_string
+        .rsplit_once('@')
+        .map_or(connection_string.as_str(), |(_, host)| host);
+    println!("🔗 Connecting to Redis at: {}", host);
 
     let client = Client::open(connection_string.clone())?;
     let mut conn = client.get_multiplexed_async_connection().await?;
 
     // Test connection
+    // The connection is only really tested by a first command. Otherwise a wrong password would be
+    // reported later, as an error on the keys.
     let _: String = redis::cmd("PING").query_async(&mut conn).await?;
     println!("✅ Connected to Redis successfully\n");
 
@@ -118,15 +143,29 @@ async fn main() -> Result<()> {
             }
         }
         "subscribe" => {
+            // The pattern is accepted as a channel, for those who only remember one option.
             let channel = matches.get_one::<String>("channel").unwrap_or(pattern);
             subscribe_channel(&client, channel).await?;
         }
+        // The command line refuses any other mode before arriving here.
         _ => unreachable!(),
     }
 
     Ok(())
 }
 
+/// Print the keys that match a pattern, with their value
+///
+/// ### Parameters
+///
+/// * `conn` - Open connection
+/// * `pattern` - Pattern in the syntax of Redis, such as `photoacoustic*`
+/// * `limit` - Largest number of keys to print; the others are only counted
+/// * `pretty_json` - Print JSON values on several lines
+///
+/// ### Errors
+///
+/// Returns an error if the server stops answering, or refuses a command.
 async fn list_keys(
     conn: &mut redis::aio::MultiplexedConnection,
     pattern: &str,
@@ -135,6 +174,8 @@ async fn list_keys(
 ) -> Result<()> {
     println!("🔍 Searching for keys matching pattern: {}", pattern);
 
+    // `KEYS` blocks the server while it reads all its keys. Harmless on the small database of an
+    // analyzer, but this tool must not be used on a large shared server.
     let keys: Vec<String> = conn.keys(pattern).await?;
     let total_keys = keys.len();
     let keys_to_show = keys.into_iter().take(limit).collect::<Vec<_>>();
@@ -149,10 +190,12 @@ async fn list_keys(
         println!("🔑 Key {}: {}", i + 1, key);
 
         // Get key type
+        // The type decides which command can read the value: the wrong one is an error.
         let key_type: String = redis::cmd("TYPE").arg(key).query_async(conn).await?;
         println!("   Type: {}", key_type);
 
         // Get TTL
+        // Redis answers -1 for a key that never expires and -2 for one that disappeared meanwhile.
         let ttl: i64 = conn.ttl(key).await?;
         if ttl > 0 {
             println!("   TTL: {} seconds", ttl);
@@ -166,6 +209,7 @@ async fn list_keys(
             "string" => {
                 let value: String = conn.get(key).await?;
                 if pretty_json && (value.starts_with('{') || value.starts_with('[')) {
+                    // A text that only looks like JSON is printed as it is, instead of being hidden by an error.
                     match serde_json::from_str::<Value>(&value) {
                         Ok(json_value) => {
                             println!("   Value (JSON):");
@@ -190,6 +234,7 @@ async fn list_keys(
                     println!("   ... and {} more items", list_len - 5);
                 }
             }
+            // The next types only show their first five items: a history may hold thousands.
             "set" => {
                 let set_size: usize = conn.scard(key).await?;
                 println!("   Set size: {}", set_size);
@@ -220,6 +265,7 @@ async fn list_keys(
         println!(); // Empty line for readability
     }
 
+    // Otherwise a missing key would be looked for in the analyzer, and not in this limit.
     if total_keys > limit {
         println!(
             "... and {} more keys (use --limit to see more)",
@@ -230,6 +276,11 @@ async fn list_keys(
     Ok(())
 }
 
+/// Print the keys again every two seconds, until Ctrl+C
+///
+/// ### Parameters
+///
+/// Same as [`list_keys`].
 async fn watch_keys(
     conn: &mut redis::aio::MultiplexedConnection,
     pattern: &str,
@@ -244,6 +295,7 @@ async fn watch_keys(
 
     loop {
         // Clear screen
+        // Clears the screen and goes back to its corner, so that the values change in place.
         print!("\x1B[2J\x1B[1;1H");
 
         println!(
@@ -253,6 +305,7 @@ async fn watch_keys(
         );
         println!("{}", "=".repeat(60));
 
+        // The server may restart while someone is watching: the next attempt can succeed.
         if let Err(e) = list_keys(conn, pattern, limit, pretty_json).await {
             eprintln!("❌ Error reading keys: {}", e);
         }
@@ -261,6 +314,18 @@ async fn watch_keys(
     }
 }
 
+/// Print the messages of a channel as they arrive, until Ctrl+C
+///
+/// The messages sent before the subscription are lost: Redis does not keep them.
+///
+/// ### Parameters
+///
+/// * `client` - A subscription needs its own connection, so the client is given instead
+/// * `channel` - Exact name of the channel, not a pattern
+///
+/// ### Errors
+///
+/// Returns an error if the connection fails, or if a message is not a text.
 async fn subscribe_channel(client: &Client, channel: &str) -> Result<()> {
     println!("📡 Subscribing to channel: {}", channel);
     println!("💡 Waiting for messages (press Ctrl+C to stop)...\n");
@@ -273,6 +338,7 @@ async fn subscribe_channel(client: &Client, channel: &str) -> Result<()> {
     while let Some(msg) = stream.next().await {
         message_count += 1;
         let channel: String = msg.get_channel_name().to_string();
+        // The analyzer only sends text. Another program may use the same channel for something else.
         let payload: String = msg.get_payload()?;
         let timestamp = chrono::Local::now().format("%H:%M:%S%.3f");
 
