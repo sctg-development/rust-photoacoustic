@@ -17,6 +17,7 @@ use crate::processing::nodes::streaming_registry::StreamingNodeRegistry;
 use crate::thermal_regulation::SharedThermalState;
 use crate::visualization::api::action::get_action_routes;
 use crate::visualization::api::graph::graph::*;
+use crate::visualization::api::panel::{get_panel_asset, get_panel_routes};
 use crate::visualization::api::*;
 use crate::visualization::auth::{
     authorize, oauth2::authorize_consent, oauth2::login, oauth2::logout, oauth2::userinfo, refresh,
@@ -121,8 +122,17 @@ pub async fn build_openapi_spec(
         let (_, openapi_spec_graph) = get_graph_routes();
         let (_, openapi_spec_system) = get_system_routes();
         let (_, openapi_spec_action) = get_action_routes();
+        let (_, openapi_spec_panel) = get_panel_routes();
 
         // Merge all visualization-related specs
+        if let Err(e) = rocket_okapi::okapi::merge::merge_specs(
+            &mut openapi_spec,
+            &"/".to_string(),
+            &openapi_spec_panel,
+        ) {
+            warn!("Failed to merge panel OpenAPI spec: {}", e);
+        }
+
         if let Err(e) = rocket_okapi::okapi::merge::merge_specs(
             &mut openapi_spec,
             &"/".to_string(),
@@ -613,9 +623,19 @@ fn add_visualization_state_dependent_routes(
         ) {
             warn!("Failed to merge action OpenAPI spec: {}", e);
         }
+        let (openapi_routes_panel, openapi_spec_panel) = get_panel_routes();
+        if let Err(e) = rocket_okapi::okapi::merge::merge_specs(
+            openapi_spec,
+            &"/".to_string(),
+            &openapi_spec_panel,
+        ) {
+            warn!("Failed to merge panel OpenAPI spec: {}", e);
+        }
 
         rocket_builder
             .manage(shared_state)
+            .mount("/", openapi_routes_panel)
+            .mount("/", routes![get_panel_asset])
             .mount("/", openapi_routes_graph)
             .mount("/", openapi_routes_system)
             .mount("/", openapi_routes_action)

@@ -110,6 +110,8 @@
   "avg-time": "Temps avg",
   "fps": "FPS",
   "graph": "Diagramme",
+  "panel": "Façade",
+  "panel-unavailable": "La façade n’a pas pu être chargée depuis l’appareil",
   "graph-click-node-hint": "Cliquez sur n'importe quel nœud pour afficher les informations détaillées",
   "graph-failed-to-load": "Échec du diagramme de traitement",
   "graph-failed-to-load-title": "Échec du diagramme de traitement",

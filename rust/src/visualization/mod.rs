@@ -65,6 +65,9 @@ pub mod streaming;
 /// Shared state management for visualization components
 pub mod shared_state;
 
+/// State of the instrument in the form common to every analyzer of the range
+pub mod panel;
+
 /// API authentication mechanisms
 ///
 /// This module provides JWT-based authentication for API endpoints, including:

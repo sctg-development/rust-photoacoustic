@@ -14,6 +14,7 @@ import ThermalPage from "./pages/thermal";
 import BlogPage from "./pages/blog";
 import GraphPage from "./pages/graph";
 import LocalPage from "./pages/local";
+import PanelPage from "./pages/panel";
 
 function App() {
   const { isLoading, isAuthenticated } = useAuth();
@@ -51,6 +52,10 @@ function App() {
     <Suspense fallback={<SiteLoading />}>
       <Routes>
         <Route element={<IndexPage />} path="/" />
+        <Route
+          element={<AuthenticationGuard component={PanelPage} />}
+          path="/panel"
+        />
         <Route
           element={<AuthenticationGuard component={AudioPage} />}
           path="/audio"

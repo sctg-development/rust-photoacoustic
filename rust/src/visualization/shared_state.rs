@@ -10,6 +10,7 @@ use tokio::sync::RwLock;
 use crate::processing::computing_nodes::SharedComputingState;
 use crate::processing::graph::{ProcessingGraph, ProcessingGraphStatistics};
 use crate::processing::SerializableProcessingGraph;
+use crate::visualization::panel::PanelMonitor;
 
 /// Global shared state for the visualization server
 ///
@@ -49,6 +50,11 @@ pub struct SharedVisualizationState {
     /// Reached from here and not as a separate state of the web server: a route that asks for a
     /// state that was not declared prevents the whole server from starting.
     computing_state: Arc<RwLock<Option<SharedComputingState>>>,
+
+    /// Alarms and trend of the front panel
+    ///
+    /// Written once per second by the daemon, read by each request of the page.
+    panel_monitor: Arc<RwLock<PanelMonitor>>,
 }
 
 impl Default for SharedVisualizationState {
@@ -66,6 +72,7 @@ impl SharedVisualizationState {
             live_processing_graph: Arc::new(RwLock::new(None)),
             faults: Arc::new(RwLock::new(Vec::new())),
             computing_state: Arc::new(RwLock::new(None)),
+            panel_monitor: Arc::new(RwLock::new(PanelMonitor::new())),
         }
     }
 
@@ -86,6 +93,11 @@ impl SharedVisualizationState {
     /// Results of the measurement, `None` when the processing is disabled
     pub async fn computing_state(&self) -> Option<SharedComputingState> {
         self.computing_state.read().await.clone()
+    }
+
+    /// Alarms and trend of the front panel
+    pub fn panel_monitor(&self) -> Arc<RwLock<PanelMonitor>> {
+        Arc::clone(&self.panel_monitor)
     }
 
     /// Faults reported since the start, oldest first

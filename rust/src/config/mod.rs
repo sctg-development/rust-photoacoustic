@@ -58,6 +58,7 @@ pub mod access;
 pub mod acquisition;
 pub mod generix;
 pub mod modbus;
+pub mod panel;
 pub mod photoacoustic;
 pub mod processing;
 pub mod secrets;
@@ -83,6 +84,7 @@ pub use access::{AccessConfig, User};
 pub use acquisition::AcquisitionConfig;
 pub use generix::GenerixConfig;
 pub use modbus::ModbusConfig;
+pub use panel::{PanelChannelConfig, PanelConfig};
 pub use photoacoustic::PhotoacousticConfig;
 pub use processing::ProcessingConfig;
 pub use simulated_source::SimulatedSourceConfig;
@@ -170,6 +172,13 @@ pub struct Config {
 
     #[serde(default)]
     pub generix: GenerixConfig,
+
+    /// Front panel common to every analyzer of the range.
+    ///
+    /// This section gives the identity of the instrument, its channels and their alarm thresholds.
+    /// If not specified, each concentration node is shown without threshold.
+    #[serde(default)]
+    pub panel: PanelConfig,
 }
 
 impl Default for Config {
@@ -183,6 +192,7 @@ impl Default for Config {
             processing: ProcessingConfig::default(),
             thermal_regulation: ThermalRegulationConfig::default(),
             generix: GenerixConfig::default(),
+            panel: PanelConfig::default(),
         }
     }
 }

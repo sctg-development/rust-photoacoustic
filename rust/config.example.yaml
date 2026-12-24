@@ -100,6 +100,24 @@ visualization:
       concentration_max: 100.0
   
 # =========================
+# Front panel: page common to every analyzer of the range (/client/panel)
+# =========================
+# Read again while the program runs: new thresholds apply without a restart.
+panel:
+  # Name of the instrument in the installation, shown as the title
+  site: ""
+  # Serial number
+  serial: ""
+  # Without this list, each concentration node is shown without threshold.
+  channels:
+    - source: "concentration_calculator"  # Identifier of the concentration node
+      gas: "CO2"
+      full_scale: 100.0       # Upper end of the scale (ppm)
+      high: 50.0              # High alarm (ppm). EXAMPLE VALUE: choose it with your safety officer
+      high_high: 80.0         # High-high alarm (ppm), same remark
+      hysteresis_pct: 5.0     # An alarm ends this many percent below its threshold
+
+# =========================
 # Modbus TCP server settings
 # =========================
 modbus:

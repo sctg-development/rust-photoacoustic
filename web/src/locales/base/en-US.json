@@ -107,6 +107,8 @@
   "average-frame-size": "Frame (average size)",
   "graph-title": "Processing graph",
   "graph": "Graph",
+  "panel": "Panel",
+  "panel-unavailable": "The panel could not be loaded from the instrument",
   "graph-loading": "Loading processing graph...",
   "graph-failed-to-load": "Failed to load processing graph",
   "graph-failed-to-load-title": "Failed to load processing graph",

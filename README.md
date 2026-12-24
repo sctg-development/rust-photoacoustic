@@ -231,6 +231,7 @@ rust-photoacoustic/
 │   │   ├── pages/                # Route pages
 │   │   │   ├── index.tsx         # Dashboard
 │   │   │   ├── audio.tsx         # Audio analyzer
+│   │   │   ├── panel.tsx         # Front panel common to the range
 │   │   │   ├── thermal.tsx       # Thermal monitor
 │   │   │   └── graph.tsx         # Processing graph editor
 │   │   ├── components/           # Reusable UI components
