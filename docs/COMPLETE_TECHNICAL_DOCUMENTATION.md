@@ -163,7 +163,7 @@ flowchart TB
 ## Technology Stack
 
 ### Backend (Rust)
-- **Framework**: Rocket 0.5.1 with async TLS
+- **Framework**: Rocket 0.6.0-rc.1 with async TLS
 - **Audio**: CPAL 0.17 + RustFFT 6.4
 - **Auth**: jsonwebtoken + oxide-auth (OAuth2)
 - **Communication**: analyzer-modbus (shared SCTG crate), redis-rs, rdkafka

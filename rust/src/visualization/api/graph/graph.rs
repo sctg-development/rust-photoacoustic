@@ -243,18 +243,18 @@ pub async fn post_node_config(
                                             "ID mismatch: request ID '{}' does not match existing node ID '{}'",
                                             new_node_config.id, node_config.id
                                         );
-                                        return rocket::Either::Right(Err(status::BadRequest(
-                                            err_msg,
-                                        )));
+                                        return rocket::either::Either::Right(Err(
+                                            status::BadRequest(err_msg),
+                                        ));
                                     }
                                     if new_node_config.node_type != node_config.node_type {
                                         let err_msg = format!(
                                             "Node type mismatch: request node_type '{}' does not match existing node_type '{}'",
                                             new_node_config.node_type, node_config.node_type
                                         );
-                                        return rocket::Either::Right(Err(status::BadRequest(
-                                            err_msg,
-                                        )));
+                                        return rocket::either::Either::Right(Err(
+                                            status::BadRequest(err_msg),
+                                        ));
                                     }
 
                                     let new_params = &new_node_config.parameters;
@@ -264,12 +264,12 @@ pub async fn post_node_config(
                                     if let Some(name) =
                                         changed_file_parameter(&node_config.parameters, new_params)
                                     {
-                                        return rocket::Either::Right(Err(status::BadRequest(
-                                            format!(
+                                        return rocket::either::Either::Right(Err(
+                                            status::BadRequest(format!(
                                                 "Parameter '{name}' names a file of the server: \
                                                  it can only be changed in the configuration file"
-                                            ),
-                                        )));
+                                            )),
+                                        ));
                                     }
 
                                     // Validate parameter compatibility before merging

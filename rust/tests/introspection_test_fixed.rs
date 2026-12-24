@@ -328,7 +328,7 @@ async fn test_oxide_auth_token_introspection() {
             .merge(("shutdown.force", true)) // Force shutdown
             .merge(("hmac_secret", test_secret.clone())) // HMAC secret for JWT
             .merge(("access_config", AccessConfig::default()))
-            .merge(("log_level", rocket::config::LogLevel::Debug)); // Add debug logging
+            .merge(("log_level", "debug")); // Add debug logging
 
         let oxide_state = OxideState::preconfigured(figment.clone());
         let rocket = rocket::custom(figment)

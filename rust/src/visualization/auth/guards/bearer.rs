@@ -121,7 +121,9 @@ const PROXY_HEADERS: [&str; 3] = ["X-Real-IP", "X-Forwarded-For", "Forwarded"];
 fn is_local_request(request: &Request<'_>) -> bool {
     let from_loopback = request
         .remote()
-        .is_some_and(|remote| remote.ip().to_canonical().is_loopback());
+        .and_then(|remote| remote.ip())
+        // A Unix socket has no address: it is refused, since a proxy often stands behind it.
+        .is_some_and(|ip| ip.to_canonical().is_loopback());
     let through_proxy = PROXY_HEADERS
         .iter()
         .any(|name| request.headers().contains(*name));

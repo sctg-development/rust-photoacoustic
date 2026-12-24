@@ -20,7 +20,7 @@ async fn test_openapi_json_root_route() -> Result<()> {
     let figment = rocket::Config::figment()
         .merge(("address", "127.0.0.1"))
         .merge(("port", 0))
-        .merge(("log_level", rocket::config::LogLevel::Off));
+        .merge(("log_level", "off"));
     // Add an access_config to figment to satisfy request guards that extract configuration
     let figment = figment.merge(("access_config", AccessConfig::default()));
 
@@ -39,7 +39,7 @@ async fn test_openapi_json_root_route() -> Result<()> {
         Ok(c) => c,
         Err(e) => {
             eprintln!("Client::tracked() failed: {:?}", e);
-            return Err(e.into());
+            return Err(anyhow::anyhow!("{e}"));
         }
     };
 

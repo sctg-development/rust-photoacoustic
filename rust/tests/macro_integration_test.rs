@@ -109,7 +109,7 @@ mod tests {
         let client = Client::tracked(rocket).expect("valid rocket instance");
         let response = client
             .get("/api/test")
-            .remote("127.0.0.1:8000".parse().unwrap())
+            .remote("127.0.0.1:8000".parse::<std::net::SocketAddr>().unwrap())
             .dispatch();
 
         assert_eq!(response.status(), Status::Ok);

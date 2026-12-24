@@ -16,6 +16,8 @@ use oxide_auth::frontends::simple::endpoint::FnSolicitor;
 use oxide_auth_rocket::{OAuthFailure, OAuthRequest, OAuthResponse};
 use rocket::form::Form;
 use rocket::http::{Cookie, CookieJar, Status};
+use rocket::listener::Endpoint;
+use rocket::request::{FromRequest, Outcome, Request};
 use rocket::serde::json::Json;
 use rocket::time::Duration;
 use rocket::{get, post, State};
@@ -185,6 +187,31 @@ pub fn authorize(
         .clone())
 }
 
+/// Whether the server can only be reached from this computer.
+///
+/// Any doubt gives `false`, the strict answer: an address that cannot be read, or a Unix socket,
+/// behind which a proxy may serve the whole network.
+pub struct ListensOnLoopback(bool);
+
+#[rocket::async_trait]
+impl<'r> FromRequest<'r> for ListensOnLoopback {
+    type Error = std::convert::Infallible;
+
+    /// Read the address in the configuration of the server; never refuses the request.
+    async fn from_request(request: &'r Request<'_>) -> Outcome<Self, Self::Error> {
+        // Not in `Rocket::endpoints`, which is empty with the test client: it opens no port, and
+        // the rule could no longer be tested.
+        let local = request
+            .rocket()
+            .figment()
+            .extract_inner::<Endpoint>("address")
+            .ok()
+            .and_then(|endpoint| endpoint.ip())
+            .is_some_and(|ip| ip.is_loopback());
+        Outcome::Success(Self(local))
+    }
+}
+
 /// Handles user login credentials and sets session if valid
 ///
 /// The access configuration (users and credentials) is read live from the shared
@@ -195,7 +222,7 @@ pub async fn login(
     form: Form<AuthForm>,
     state: &State<OxideState>,
     config: &State<Arc<RwLock<Config>>>,
-    server: &rocket::Config,
+    loopback: ListensOnLoopback,
     cookies: &CookieJar<'_>,
 ) -> Result<OAuthResponse, OAuthFailure> {
     debug!("Login attempt: {:?}", form);
@@ -204,7 +231,7 @@ pub async fn login(
 
     // The password of a published account is known to everybody. It is only accepted when the
     // server cannot be reached from another computer, which is enough to try the program.
-    if !server.address.is_loopback() && is_published_password(&form.password) {
+    if !loopback.0 && is_published_password(&form.password) {
         warn!(
             "Security: sign-in of '{}' refused, this password is public. Set another one in the \
              section access.users of the configuration",

@@ -7,7 +7,7 @@
 //! These tests verify that RapiDoc is properly rendered and displays
 //! the correct API documentation content.
 
-use rocket::{config::LogLevel, http::Status};
+use rocket::http::Status;
 use rust_photoacoustic::config::{AccessConfig, VisualizationConfig};
 use std::sync::Arc;
 use tokio::sync::RwLock;
@@ -16,7 +16,7 @@ fn get_figment() -> rocket::figment::Figment {
     rocket::Config::figment()
         .merge(("port", 8081))
         .merge(("address", "127.0.0.1"))
-        .merge(("log_level", LogLevel::Critical))
+        .merge(("log_level", "error"))
         .merge((
             "hmac_secret",
             "test-hmac-secret-key-for-testing".to_string(),

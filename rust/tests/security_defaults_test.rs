@@ -42,7 +42,7 @@ async fn server(config: Config, address: &str) -> Client {
     let figment = rocket::Config::figment()
         .merge(("address", address))
         .merge(("port", 0))
-        .merge(("log_level", rocket::config::LogLevel::Off))
+        .merge(("log_level", "off"))
         .merge(("secret_key", config.visualization.session_secret.clone()));
     // Shared and locked as in the real program, where the web API changes it while running.
     let config = Arc::new(RwLock::new(config));
@@ -234,7 +234,9 @@ async fn the_local_access_cannot_be_borrowed() {
         ),
     ];
     for (remote, header, expected) in cases {
-        let mut request = client.get(PROTECTED).remote(remote.parse().unwrap());
+        let mut request = client
+            .get(PROTECTED)
+            .remote(remote.parse::<std::net::SocketAddr>().unwrap());
         if let Some((name, value)) = header {
             request.add_header(Header::new(name, value));
             if name == "Host" {

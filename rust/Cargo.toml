@@ -4,11 +4,11 @@ members = [".", "auth-macros"]
 # Shared dependencies for the entire workspace
 [workspace.dependencies]
 # OpenAPI dependencies - shared across workspace
-rocket_okapi = { git = "https://github.com/sctg-development/okapi", branch = "rocket-0.5.1", features = [
+rocket_okapi = { git = "https://github.com/sctg-development/okapi", branch = "rocket-0.6", features = [
     "rapidoc",
     "swagger",
 ] }
-rocket_okapi_codegen = { git = "https://github.com/sctg-development/okapi", branch = "rocket-0.5.1", package = "rocket_okapi_codegen" }
+rocket_okapi_codegen = { git = "https://github.com/sctg-development/okapi", branch = "rocket-0.6", package = "rocket_okapi_codegen" }
 
 # Common proc-macro dependencies
 proc-macro2 = "1.0"
@@ -16,8 +16,8 @@ quote = "1.0"
 syn = { version = "2.0", features = ["full"] }
 
 # Web interface
-rocket = { version = "0.5.1", features = ["json", "tls", "secrets"] }
-rocket_cors = "0.6.0"
+# Exact version: a release candidate may still change its interface
+rocket = { version = "=0.6.0-rc.1", features = ["json", "tls", "secrets"] }
 
 [package]
 name = "rust_photoacoustic"
@@ -55,7 +55,6 @@ clap = { version = "4.6.0", features = ["derive"] }
 
 # Web interface
 rocket = { workspace = true }
-rocket_cors = { workspace = true }
 
 jsonwebtoken = { version = "10.3.0", features = ["rust_crypto"] } # For JWT auth
 
@@ -104,7 +103,8 @@ handlebars = "6.4.0"
 quote = "1.0.42"
 syn = { version = "2.0.111", features = ["full"] }
 auth-macros = { path = "auth-macros" }
-rocket_async_compression = "0.6.1"
+# Our fork, until the original crate supports Rocket 0.6
+rocket_async_compression = { git = "https://github.com/sctg-development/rocket_async_compression", rev = "9d6a68e0a6cb7cb7e70b7ddf00ea32051b82e122" }
 async-trait = "0.1.89"
 uuid = { version = "1.23.0", features = ["v4"] }
 schemars = "1.2.1"
@@ -168,9 +168,6 @@ regex = "1"
 [patch."https://github.com/197g/oxide-auth"]
 oxide-auth-rocket = { path = "./oxide-auth-patched/oxide-auth-rocket" }
 oxide-auth = { path = "./oxide-auth-patched/oxide-auth" }
-
-#[patch."https://github.com/sctg-development/okapi"]
-# Using remote git repo branch `rocket-0.5.1`, local patched path overrides removed.
 
 [[bench]]
 name = "filters"
