@@ -157,6 +157,26 @@ instants. The main use is the reference of the [lock-in](processing_module_guide
 Channels are counted from 1: `frame.channel(3)` is the first one after the microphones. The record
 consumer and the audio streams keep only the two microphones.
 
+A source with one channel gives a silent second microphone, with a warning at the start. Copying the
+first one would make their difference exactly zero, which looks like "no gas".
+
+### Losses and Interruptions
+
+An analyzer runs without anybody watching it, so each event leaves a trace:
+
+| Event | What happens | Where to see it |
+|---|---|---|
+| Sound card unplugged, or silent for 3 s | opened again after 1 s, then 2, 4... up to 30 s; the same card only, never another one | log |
+| Program late by more than 2 s | samples are lost rather than delayed | log and `dropped_frames` |
+| Subscriber late by more than 2 s | it loses the oldest frames and goes on | log and `dropped_frames` |
+| Any loss at the source | one number is missing in `frame_number`; the samples before and after are never joined, which would shift the phase | subscribers |
+| End of a WAV file | the source stops | `is_streaming()` |
+
+The two seconds are constants: `MAX_DELAY_SECONDS` in `microphone.rs` and `stream_buffer_frames` in
+`stream.rs`. The buffer of the subscribers used to hold `frame_size` *frames*, about six minutes and
+130 MB with the default settings. `capture.rs` holds the supervision and its tests, which need no
+sound card.
+
 ### Real-Time Microphone Implementation
 
 ```rust,ignore

@@ -18,6 +18,7 @@ use crate::acquisition::stream::split_channels;
 use crate::acquisition::{AudioFrame, RealTimeAudioSource, SharedAudioStream};
 use crate::config::PhotoacousticConfig;
 
+use super::capture::{supervise, Chunk, ChunkSender, StreamHealth, Timing};
 use super::AudioSource;
 use anyhow::{Context, Result};
 use async_trait::async_trait;
@@ -28,11 +29,15 @@ use cpal::{
 };
 use log::{debug, error, info, warn};
 use std::sync::{
-    atomic::{AtomicBool, Ordering},
-    mpsc::{self, Receiver, Sender},
+    atomic::{AtomicBool, AtomicU64, Ordering},
+    mpsc::{Receiver, RecvTimeoutError},
     Arc, Mutex,
 };
 use std::time::Duration;
+
+/// Longest delay between the sound card and the measurement, in seconds. Beyond it, samples are
+/// lost: a value that is several minutes old is worse than a hole.
+const MAX_DELAY_SECONDS: usize = 2;
 
 /// Error types for microphone source
 #[derive(thiserror::Error, Debug)]
@@ -63,7 +68,11 @@ pub struct MicrophoneSource {
     /// Rate really used by the device, which may differ from the configuration without
     /// `input_channels`: always compute the frequencies from this one
     /// Chunks from the audio thread, one vector per channel
-    receiver: Arc<Mutex<Receiver<Vec<Vec<f32>>>>>,
+    receiver: Arc<Mutex<Receiver<Chunk>>>,
+    /// Chunks lost since the last time they were reported
+    lost_chunks: Arc<AtomicU64>,
+    /// The audio thread stops when this value is dropped
+    _owner: Arc<()>,
     /// Samples received but not yet delivered, one vector per channel
     internal_buffer: Vec<Vec<f32>>,
     /// Samples per channel in a chunk of the audio thread
@@ -90,45 +99,54 @@ impl RealTimeAudioSource for MicrophoneSource {
         let frame_size = self.frame_size;
         let sample_rate = self.sample_rate;
         let streaming = self.streaming.clone();
+        let chunk_size = self.target_chunk_size as u64;
+        let lost = self.lost_chunks.clone();
 
-        let handle = tokio::spawn(async move {
+        // A blocking thread: waiting for the sound card would otherwise occupy one of the few
+        // threads that also serve the web interface.
+        let runtime = tokio::runtime::Handle::current();
+        let handle = tokio::task::spawn_blocking(move || {
             let mut frame_number = 0u64;
             let mut internal_buffer: Vec<Vec<f32>> = Vec::new();
 
             while streaming.load(Ordering::Relaxed) {
-                // Wait for audio chunks from the CPAL stream
-                // The timeout lets the loop see that `streaming` became false when the device is silent.
-                // The lock is released before the `await` below: another task could need it.
-                let chunk_result = {
-                    let receiver = receiver.lock().unwrap();
-                    receiver.recv_timeout(Duration::from_millis(100))
+                // The timeout lets the loop see that `streaming` became false when the device is
+                // silent.
+                let received = receiver
+                    .lock()
+                    .unwrap()
+                    .recv_timeout(Duration::from_millis(100));
+                let chunk = match received {
+                    Ok(chunk) => chunk,
+                    // No sample: the supervision of the card reports it and opens it again.
+                    Err(RecvTimeoutError::Timeout) => continue,
+                    Err(RecvTimeoutError::Disconnected) => {
+                        warn!("Microphone audio stream disconnected");
+                        streaming.store(false, Ordering::Relaxed);
+                        break;
+                    }
                 };
 
-                match chunk_result {
-                    Ok(chunk) => {
-                        append(&mut internal_buffer, chunk);
+                if chunk.after_gap {
+                    internal_buffer.clear();
+                    // The missing number tells the subscribers that the signal is interrupted.
+                    frame_number += 1;
+                    let chunks = lost.swap(0, Ordering::Relaxed);
+                    let frames = (chunks * chunk_size).div_ceil(frame_size as u64).max(1);
+                    warn!("Microphone: about {frames} audio frames lost");
+                    stream.count_dropped(frames);
+                }
+                append(&mut internal_buffer, chunk.channels);
 
-                        // When we have enough data for a complete frame, publish it
-                        while internal_buffer[0].len() >= frame_size {
-                            frame_number += 1;
-                            let audio_frame = AudioFrame::from_channels(
-                                take_frame(&mut internal_buffer, frame_size),
-                                sample_rate,
-                                frame_number,
-                            );
-
-                            if let Err(e) = stream.publish(audio_frame).await {
-                                error!("Failed to publish microphone frame: {}", e);
-                                break;
-                            }
-                        }
-                    }
-                    Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {
-                        // No data available, continue waiting
-                        continue;
-                    }
-                    Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => {
-                        warn!("Microphone audio stream disconnected");
+                while internal_buffer[0].len() >= frame_size {
+                    frame_number += 1;
+                    let audio_frame = AudioFrame::from_channels(
+                        take_frame(&mut internal_buffer, frame_size),
+                        sample_rate,
+                        frame_number,
+                    );
+                    if let Err(e) = runtime.block_on(stream.publish(audio_frame)) {
+                        error!("Failed to publish microphone frame: {}", e);
                         break;
                     }
                 }
@@ -143,8 +161,9 @@ impl RealTimeAudioSource for MicrophoneSource {
     async fn stop_streaming(&mut self) -> Result<()> {
         self.streaming.store(false, Ordering::Relaxed);
 
+        // It ends by itself within 100 ms. Waiting for it leaves the queue free for a new start.
         if let Some(handle) = self.stream_handle.take() {
-            handle.abort();
+            handle.await.context("The microphone thread has failed")?;
         }
 
         Ok(())
@@ -171,8 +190,8 @@ impl MicrophoneSource {
     ///
     /// # Errors
     ///
-    /// When no device fits. A failure of the stream itself comes later, in the audio thread: it is only
-    /// logged, and `read_frame` then answers that the stream has stopped.
+    /// When no device fits. A failure of the stream itself comes later, in the audio thread, which
+    /// logs it and opens the device again.
     /// Create a new MicrophoneSource for the device specified in the configuration
     pub fn new(config: PhotoacousticConfig) -> Result<Self> {
         let mut config = config.clone();
@@ -216,6 +235,12 @@ impl MicrophoneSource {
 
         // Use the device's native configuration
         let stream_config: StreamConfig = supported_config.clone().into();
+        if stream_config.channels < 2 {
+            warn!(
+                "The audio device has one channel only: the second microphone is replaced by \
+                 silence, the noise of the room is not subtracted"
+            );
+        }
         let sample_rate = stream_config.sample_rate;
         let frame_size = config.frame_size as usize;
 
@@ -230,47 +255,45 @@ impl MicrophoneSource {
             frame_size,
             (frame_size as f64 / sample_rate as f64) * 1000.0,
             sample_rate as f64 / frame_size as f64
-        ); // Create channel for passing audio data
-        let (sender, receiver) = mpsc::channel();
+        );
 
         // Calculate optimal chunk size for smoother streaming
         // Use smaller chunks (about 20-50ms) instead of the full frame
         let target_chunk_size = (sample_rate as f32 * 0.02) as usize; // 20ms chunks
         let target_chunk_size = target_chunk_size.max(512).min(frame_size / 4); // Clamp between 512 and 1/4 frame
 
-        // Clone necessary data for the stream thread
-        let device_clone = device.clone();
+        let queue = (MAX_DELAY_SECONDS * sample_rate as usize).div_ceil(target_chunk_size);
+        let (sender, receiver, lost_chunks) = ChunkSender::new(queue);
+
+        let owner = Arc::new(());
+        let owner_seen_by_thread = Arc::downgrade(&owner);
         let stream_config_clone = stream_config.clone();
-        let sample_format = supported_config.sample_format(); // Spawn a detached thread to manage the stream
-                                                              // This keeps the stream alive without requiring Send trait
+        let sample_format = supported_config.sample_format();
+        // The exact name: another card must not replace a missing one, its gain is not calibrated.
+        let device_name = device.name().ok();
+        let mut first_device = Some(device.clone());
         std::thread::spawn(move || {
-            // Create and start the stream in this thread
-            match Self::create_stream(
-                &device_clone,
-                &stream_config_clone,
-                sample_format,
-                sender,
-                target_chunk_size, // Use smaller chunks for the stream
-            ) {
-                Ok(stream) => {
-                    if let Err(e) = stream.play() {
-                        error!("Failed to start audio stream: {}", e);
-                        return;
+            supervise(owner_seen_by_thread, Timing::default(), |health| {
+                let device = match first_device.take() {
+                    Some(device) => device,
+                    None => {
+                        // The old handle designates a card that has disappeared, even when the
+                        // same one is plugged in again.
+                        sender.mark_gap();
+                        Self::find_device(&cpal::default_host(), device_name.as_deref())?
                     }
-
-                    info!("Audio stream started successfully");
-
-                    // Keep the stream alive by holding it in this thread
-                    loop {
-                        std::thread::sleep(std::time::Duration::from_millis(100));
-                        // The stream will be automatically dropped when this thread exits
-                        // or when the main thread terminates
-                    }
-                }
-                Err(e) => {
-                    error!("Failed to create audio stream: {}", e);
-                }
-            }
+                };
+                let stream = Self::create_stream(
+                    &device,
+                    &stream_config_clone,
+                    sample_format,
+                    sender.clone(),
+                    target_chunk_size,
+                    health,
+                )?;
+                stream.play()?;
+                Ok(stream)
+            });
         });
         Ok(Self {
             device,
@@ -278,6 +301,8 @@ impl MicrophoneSource {
             sample_rate,
             frame_size,
             receiver: Arc::new(Mutex::new(receiver)),
+            lost_chunks,
+            _owner: owner,
             internal_buffer: Vec::new(),
             target_chunk_size,
             streaming: Arc::new(AtomicBool::new(false)),
@@ -356,17 +381,18 @@ impl MicrophoneSource {
         device: &Device,
         config: &StreamConfig,
         sample_format: SampleFormat,
-        sender: Sender<Vec<Vec<f32>>>,
+        sender: ChunkSender,
         chunk_size: usize,
+        health: Arc<StreamHealth>,
     ) -> Result<Stream> {
         match sample_format {
-            SampleFormat::F32 => Self::open::<f32>(device, config, sender, chunk_size),
-            SampleFormat::I16 => Self::open::<i16>(device, config, sender, chunk_size),
-            SampleFormat::U16 => Self::open::<u16>(device, config, sender, chunk_size),
+            SampleFormat::F32 => Self::open::<f32>(device, config, sender, chunk_size, health),
+            SampleFormat::I16 => Self::open::<i16>(device, config, sender, chunk_size, health),
+            SampleFormat::U16 => Self::open::<u16>(device, config, sender, chunk_size, health),
             // Multichannel converters give 24 bits, alone or in a word of 32 bits.
-            SampleFormat::I24 => Self::open::<I24>(device, config, sender, chunk_size),
-            SampleFormat::U24 => Self::open::<U24>(device, config, sender, chunk_size),
-            SampleFormat::I32 => Self::open::<i32>(device, config, sender, chunk_size),
+            SampleFormat::I24 => Self::open::<I24>(device, config, sender, chunk_size, health),
+            SampleFormat::U24 => Self::open::<U24>(device, config, sender, chunk_size, health),
+            SampleFormat::I32 => Self::open::<i32>(device, config, sender, chunk_size, health),
             _ => Err(MicrophoneError::UnsupportedFormat(sample_format).into()),
         }
     }
@@ -377,8 +403,9 @@ impl MicrophoneSource {
     fn open<T>(
         device: &Device,
         config: &StreamConfig,
-        sender: Sender<Vec<Vec<f32>>>,
+        sender: ChunkSender,
         chunk_size: usize,
+        health: Arc<StreamHealth>,
     ) -> Result<Stream>
     where
         T: SizedSample,
@@ -387,19 +414,27 @@ impl MicrophoneSource {
         let channels = usize::from(config.channels).max(1);
         let samples_per_chunk = chunk_size * channels;
         let mut buffer = Vec::<f32>::with_capacity(2 * samples_per_chunk);
+        let broken = Arc::clone(&health);
         let stream = device.build_input_stream(
             config,
             move |data: &[T], _: &cpal::InputCallbackInfo| {
+                health.callbacks.fetch_add(1, Ordering::Relaxed);
                 buffer.extend(data.iter().map(|x| f32::from_sample(*x)));
                 while buffer.len() >= samples_per_chunk {
                     let chunk: Vec<f32> = buffer.drain(..samples_per_chunk).collect();
-                    if sender.send(split_channels(&chunk, channels)).is_err() {
-                        // The source was dropped: there is nobody left to listen.
-                        buffer.clear();
-                    }
+                    sender.send(split_channels(&chunk, channels));
                 }
             },
-            |err| error!("Audio stream error: {}", err),
+            move |err| {
+                error!("Audio stream error: {}", err);
+                // The other errors, such as an overrun, do not end the stream.
+                if matches!(
+                    err,
+                    cpal::StreamError::DeviceNotAvailable | cpal::StreamError::StreamInvalidated
+                ) {
+                    broken.broken.store(true, Ordering::Relaxed);
+                }
+            },
             None,
         )?;
         Ok(stream)
@@ -419,12 +454,12 @@ impl MicrophoneSource {
 impl AudioSource for MicrophoneSource {
     /// Wait for the next frame of both microphones
     ///
-    /// A mono device gives the same signal twice, which makes their difference zero.
+    /// The second microphone of a mono device is silent, see [`AudioFrame::from_channels`].
     ///
     /// # Errors
     ///
-    /// When the stream could not be opened. A device unplugged later gives no error here: the driver
-    /// writes one in the log, and this call waits for samples that never come.
+    /// When the audio thread has ended. An unplugged device gives no error: this call waits until it
+    /// is plugged in again.
     fn read_frame(&mut self) -> Result<(Vec<f32>, Vec<f32>)> {
         // Pre-buffer strategy: collect some initial data to smooth streaming
         // One more frame than needed absorbs the irregular arrival of the chunks.
@@ -437,13 +472,16 @@ impl AudioSource for MicrophoneSource {
                 let receiver = self.receiver.lock().unwrap();
                 receiver.recv().context("Audio stream has stopped")?
             };
-            append(&mut self.internal_buffer, chunk);
+            if chunk.after_gap {
+                self.internal_buffer.clear();
+            }
+            append(&mut self.internal_buffer, chunk.channels);
         }
 
         // This interface has two channels only: the others are not used here.
         let mut channels = take_frame(&mut self.internal_buffer, self.frame_size).into_iter();
         let frame_a = channels.next().unwrap_or_default();
-        let frame_b = channels.next().unwrap_or_else(|| frame_a.clone());
+        let frame_b = channels.next().unwrap_or_else(|| vec![0.0; frame_a.len()]);
 
         Ok((frame_a, frame_b))
     }
