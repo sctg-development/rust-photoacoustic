@@ -14,6 +14,7 @@ use async_trait::async_trait;
 use log::info;
 use std::sync::Arc;
 
+mod capture;
 pub mod daemon;
 mod file;
 mod microphone;

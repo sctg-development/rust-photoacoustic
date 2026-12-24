@@ -19,6 +19,8 @@ use super::token_map::JwtTokenMap;
 /// A wrapper around `Arc<Mutex<JwtTokenMap>>` that implements the Issuer trait
 pub struct JwtIssuer(pub Arc<Mutex<JwtTokenMap>>);
 
+/// A clone shares the same tokens: the web server clones the issuer for each request, and a token
+/// issued by one of them must be known by all the others.
 impl Clone for JwtIssuer {
     fn clone(&self) -> Self {
         JwtIssuer(Arc::clone(&self.0))
@@ -77,6 +79,13 @@ impl JwtIssuer {
     }
 
     /// Print the decoded contents of a JWT token for debugging purposes
+    ///
+    /// The claims go to the debug log, never the token itself: whoever reads a valid token in a log can
+    /// use it until it expires.
+    ///
+    /// # Errors
+    ///
+    /// A text for a person when the token is malformed, expired or signed with another key
     pub fn debug_token(&self, token: &str) -> Result<JwtClaims, String> {
         let map = self.map();
 
@@ -87,7 +96,7 @@ impl JwtIssuer {
 
         // Try to decode from map first
         if let Some(entry) = map.access_tokens.get(token) {
-            log::debug!("Found token in map: {:?}", entry.grant);
+            log::debug!("Found token in map for client: {}", entry.grant.client_id);
         }
 
         // Try to decode as JWT
@@ -144,6 +153,8 @@ impl JwtIssuer {
     }
 }
 
+/// Interface required by the OAuth library. Each call locks the tokens for its own duration only, so
+/// that a slow client never blocks the others.
 impl Issuer for JwtIssuer {
     fn issue(&mut self, grant: Grant) -> Result<IssuedToken, ()> {
         self.map_mut().issue(grant)
@@ -162,6 +173,8 @@ impl Issuer for JwtIssuer {
     }
 }
 
+/// Same interface through a shared reference, which is all that a web request holds. A poisoned lock
+/// gives an error here instead of a panic: one failed request must not stop the server.
 impl Issuer for &JwtIssuer {
     fn issue(&mut self, grant: Grant) -> Result<IssuedToken, ()> {
         let mut guard = self.0.lock().map_err(|_| ())?;

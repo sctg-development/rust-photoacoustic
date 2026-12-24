@@ -104,10 +104,9 @@ pub fn validate_user(username: &str, password: &str, access_config: &AccessConfi
                 if let Ok(stored_hash) = String::from_utf8(hash_bytes.to_vec()) {
                     // Use pwhash to verify the password
                     // The stored hash is in the format $algo$salt$hash
-                    debug!(
-                        "Verifying password for user: {} hash: {}",
-                        username, stored_hash
-                    );
+                    // Never the hash: the logs are copied in bug reports, and a hash can be
+                    // attacked offline.
+                    debug!("Verifying password for user: {}", username);
                     if pwhash::verify(password, &stored_hash) {
                         return Some(user.clone());
                     }

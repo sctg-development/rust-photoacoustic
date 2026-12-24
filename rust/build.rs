@@ -2,12 +2,23 @@
 // This file is part of the rust-photoacoustic project and is licensed under the
 // SCTG Development Non-Commercial License v2.0 (see LICENSE.md for details).
 
+//! Build script: prepares everything that must exist before the crate is compiled
+//!
+//! The program is delivered as one binary that contains its web console, its API documentation, its
+//! default certificate and its license notice. The source code includes these files at compile
+//! time, so a missing one is a compilation error. This script creates them:
+//!
+//! * `license_notice.rs` in `OUT_DIR`, included by `main.rs`;
+//! * `resources/cert.pem` and `cert.key`, a self-signed pair for development;
+//! * `../web/dist` and `resources/rapidoc_helper/dist`, built with npm;
+//! * the `GIT_COMMIT_*` and `BUILD_*` variables, read by `build_info.rs`.
+//!
+//! Cargo hides the output of a build script that succeeds. The messages are therefore printed as
+//! `cargo:warning=`: most of them are progress reports and not problems.
+
 use anyhow::Context;
 use anyhow::Result;
 use cargo_metadata::{MetadataCommand, Package};
-use rsa::pkcs1::{EncodeRsaPrivateKey, EncodeRsaPublicKey};
-use rsa::rand_core::le;
-use rsa::{RsaPrivateKey, RsaPublicKey};
 use serde::Deserialize;
 use serde::Serialize;
 use sha2::{Digest, Sha256};
@@ -20,22 +31,32 @@ use std::process::Command;
 use std::str;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-const RS256_KEY_LENGTH: usize = 4096; // Default key length for RS256
-                                      // Checks if any web source files are newer than the compiled files
-
+/// What the license notice says about one dependency
+///
+/// Many open source licenses require the name of the authors and the license to be given with the
+/// program.
 #[derive(Debug, Serialize)]
 struct PackageInfo {
     name: String,
+    /// License expression as written in the manifest of the crate, such as "MIT OR Apache-2.0"
     license: Option<String>,
+    /// The same, cut into single identifiers, to list each license text once
     licenses: Vec<String>,
     authors: Vec<String>,
     repository: Option<String>,
     version: String,
 }
 
-/// For multiple licenses
+/// Cut a license expression into its identifiers
+///
+/// "Apache-2.0 WITH LLVM-exception" gives two identifiers: the exception has its own text, and so
+/// its own link in the notice. The operators AND, OR and WITH are not licenses and are left out.
+///
+/// ### Parameters
+///
+/// * `license` - SPDX expression, or the older form with a slash such as "MIT/Apache-2.0"
 fn split_license(license: &str) -> Vec<String> {
-    // SPDX identifiers: letters, numbers, -, ., + (ex: Apache-2.0, LGPL-2.1-or-later, MIT, BSD-3-Clause, etc.)
+    // SPDX identifiers: letters, numbers, -, ., + (ex: Apache-2.0, LGPL-2.1-or-later, MIT)
     let re = regex::Regex::new(r"[A-Za-z0-9\.\-\+]+").unwrap();
     re.find_iter(license)
         .map(|m| m.as_str().to_string())
@@ -47,6 +68,13 @@ fn split_license(license: &str) -> Vec<String> {
 }
 
 /// Get information about the packages in the current Cargo project
+///
+/// The list comes from `cargo metadata`, thus from the resolved dependencies: indirect ones are
+/// included, and the notice cannot be forgotten when a dependency is added.
+///
+/// ### Errors
+///
+/// `cargo metadata` failed, for instance without network when a dependency is not downloaded yet.
 fn get_packages_info() -> Result<Vec<PackageInfo>> {
     // Use cargo_metadata to get package information
     let metadata = MetadataCommand::new()
@@ -91,6 +119,10 @@ fn get_packages_info() -> Result<Vec<PackageInfo>> {
 /// - Apache-2.0: https://opensource.org/license/apache-2-0/
 /// ...
 /// ```
+///
+/// ### Errors
+///
+/// The dependencies cannot be listed, or the file cannot be written.
 fn generate_license_notice() -> Result<()> {
     // Get package information
     let packages_info = get_packages_info()?;
@@ -131,6 +163,8 @@ fn generate_license_notice() -> Result<()> {
 
     notice.push_str("---\n");
     notice.push_str("You can find the full text of the licenses used by the dependencies at the following URLs:\n");
+    // A license that is not in this table is still named, without its link. Add it here when
+    // "Unknown license URL" shows in the notice.
     for license in oss_licenses {
         match license.as_str() {
             "0BSD" => notice.push_str("- 0BSD: https://opensource.org/license/0bsd/\n"),
@@ -185,9 +219,19 @@ fn generate_license_notice() -> Result<()> {
 }
 
 /// Run generate_license_notice only if the Cargo.lock file has changed
-/// It generates a hash of the Cargo.lock file and compares it to a stored hash
-/// If the hashes are different, it runs the function and updates the stored hash
-/// # Returns true if the function was run, false if it was skipped
+///
+/// Listing the dependencies is slow, and only a change of `Cargo.lock` can change the result. The
+/// hash of this file is kept beside the notice in `OUT_DIR`, so both disappear together after a
+/// `cargo clean`.
+///
+/// ### Returns
+///
+/// True if the notice was written, false if it was already up to date or if there is no
+/// `Cargo.lock`.
+///
+/// ### Errors
+///
+/// A file cannot be read or written, or the notice cannot be generated.
 fn run_generate_license_notice_if_needed() -> Result<bool> {
     // Get the path to the Cargo.lock file
     let cargo_lock_path = PathBuf::from(env::var("CARGO_MANIFEST_DIR")?).join("Cargo.lock");
@@ -223,6 +267,7 @@ fn run_generate_license_notice_if_needed() -> Result<bool> {
     // Run the function to generate the license notice
     let _ = generate_license_notice()?;
 
+    // After the notice and not before: a failure must be tried again at the next build.
     // Write the new hash to the hash file
     fs::write(&hash_file_path, hash)?;
 
@@ -230,8 +275,23 @@ fn run_generate_license_notice_if_needed() -> Result<bool> {
     Ok(true)
 }
 
+/// Tell whether a source file was modified after the last web build
+///
+/// npm takes a long time, so it must not run at each compilation of the Rust code. The dates are
+/// compared to the second.
+///
+/// ### Parameters
+///
+/// * `dist_path` - Folder of the built files
+/// * `src_paths` - Files and folders to watch; those that do not exist are ignored
+///
+/// ### Limit
+///
+/// A deleted source file leaves no date behind it: delete the `dist` folder to force a build.
 fn is_web_source_newer_than_dist(dist_path: &PathBuf, src_paths: &[PathBuf]) -> bool {
     // Get the most recent modification date of files in dist
+    // Without any file in dist, it counts as one day old: only sources modified since then start a
+    // build. The callers test the absence of the folder separately.
     let dist_latest_mod = get_latest_modification_time(dist_path).unwrap_or_else(|| {
         SystemTime::now()
             .duration_since(UNIX_EPOCH)
@@ -253,8 +313,12 @@ fn is_web_source_newer_than_dist(dist_path: &PathBuf, src_paths: &[PathBuf]) -> 
     false
 }
 
-// Gets the most recent modification date in a directory (recursively)
-// or for a single file
+/// Get the most recent modification date in a directory (recursively) or of a single file
+///
+/// ### Returns
+///
+/// Seconds since 1970. `None` when the path does not exist, holds no file, or cannot be read: an
+/// unreadable file must not stop the build.
 fn get_latest_modification_time(path: &PathBuf) -> Option<u64> {
     if !path.exists() {
         return None;
@@ -305,13 +369,19 @@ fn get_latest_modification_time(path: &PathBuf) -> Option<u64> {
     }
 }
 
+/// The part of `package.json` that this script reads and writes
+///
+/// The file is written again from this structure when the version changes. A field that is not
+/// listed here would be lost: add it here before using it in `../web/package.json`.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct PackageJson {
     name: String,
     private: Option<bool>,
     version: String,
+    // `type` is a keyword in Rust.
     #[serde(rename = "type")]
     type_: Option<String>,
+    /// Commands of `npm run`, searched by [`determine_build_command`]
     scripts: HashMap<String, String>,
     dependencies: HashMap<String, String>,
     #[serde(rename = "devDependencies")]
@@ -319,6 +389,7 @@ pub struct PackageJson {
 }
 
 impl PackageJson {
+    /// Create an empty description, without name nor version.
     pub fn new() -> Self {
         Self {
             name: String::new(),
@@ -331,12 +402,14 @@ impl PackageJson {
         }
     }
 
+    /// Replace the version; the caller writes the file.
     pub fn set_version(&mut self, version: &str) {
         self.version = version.to_string();
     }
 }
 
-// Implement a Default trait for PackageJson providing a default npm package.json
+/// Smallest description of a private web project, with the version that npm gives to a project that
+/// is never published.
 impl Default for PackageJson {
     fn default() -> Self {
         Self {
@@ -351,8 +424,9 @@ impl Default for PackageJson {
     }
 }
 
-// We need to compile the utility module directly in the build script
-// to be able to use it during compilation
+/// Creation of a self-signed certificate
+///
+/// A build script cannot use the crate that it prepares, so this code is written here.
 mod certificate_utils {
     use anyhow::{Context, Result};
     use rcgen::string::Ia5String;
@@ -361,6 +435,24 @@ mod certificate_utils {
     use std::io::Write;
     use std::path::Path;
 
+    /// Create a certificate and its private key, both as PEM files
+    ///
+    /// ### Parameters
+    ///
+    /// * `days` - Validity from now
+    /// * `cert_path`, `key_path` - Files to write; existing ones are replaced
+    /// * `common_name` - Name of the server
+    /// * `alt_names` - Names and addresses by which the server is reached. Browsers check this list
+    ///   and not the common name. `None` adds the local computer
+    ///
+    /// ### Errors
+    ///
+    /// The files cannot be written, or the certificate cannot be generated.
+    ///
+    /// ### Panics
+    ///
+    /// When a name holds characters that a certificate does not allow, or when no key can be
+    /// generated.
     pub fn create_self_signed_cert(
         days: u32,
         cert_path: &str,
@@ -387,6 +479,7 @@ mod certificate_utils {
         // Add Subject Alternative Names if provided
         if let Some(names) = alt_names {
             for name in names {
+                // A client that connects to an address only accepts an entry of the type "address".
                 if name.parse::<std::net::IpAddr>().is_ok() {
                     params
                         .subject_alt_names
@@ -410,7 +503,8 @@ mod certificate_utils {
                 .push(SanType::IpAddress("::1".parse().unwrap()));
         }
 
-        // Set to not be a CA certificate
+        // Not an authority: somebody who trusts this certificate must not trust others signed with
+        // its key.
         params.is_ca = IsCa::NoCa;
 
         // Set key usage
@@ -444,7 +538,18 @@ mod certificate_utils {
     }
 }
 
-// Function to create a self-signed certificate if it doesn't exist
+/// Create the development certificate, unless both files already exist
+///
+/// The source code includes the two files, so it does not compile without them. A certificate
+/// placed there by the user is kept. If only one file is missing both are replaced, because a
+/// certificate is useless with the key of another one.
+///
+/// The key is in every copy of the binary built here: an instrument in service needs its own pair,
+/// given in its configuration.
+///
+/// ### Errors
+///
+/// The files cannot be created.
 fn create_certificate_files_if_needed() -> Result<()> {
     let cert_path = "resources/cert.pem";
     let key_path = "resources/cert.key";
@@ -483,58 +588,6 @@ fn create_certificate_files_if_needed() -> Result<()> {
     Ok(())
 }
 
-fn create_rs256_key_pair_if_needed() -> Result<()> {
-    let pub_key_path = "resources/pub.key";
-    let priv_key_path = "resources/private.key";
-
-    // Check if both key files already exist
-    let pub_key_exists = std::path::Path::new(pub_key_path).exists();
-    let priv_key_exists = std::path::Path::new(priv_key_path).exists();
-
-    if pub_key_exists && priv_key_exists {
-        println!("cargo:warning=RS256 key pair files already exist, skipping generation");
-        return Ok(());
-    }
-
-    println!("cargo:warning=Generating RS256 key pair for JWT signing");
-    let mut rng = rsa::rand_core::OsRng;
-
-    // Generate a new random RSA key pair with the specified bits
-    let private_key = RsaPrivateKey::new(&mut rng, RS256_KEY_LENGTH)
-        .context("Failed to generate RSA private key")?;
-    let public_key = RsaPublicKey::from(&private_key);
-
-    // Create resources directory if it doesn't exist
-    let resources_dir = std::path::Path::new("resources");
-    if !resources_dir.exists() {
-        std::fs::create_dir_all(resources_dir)?;
-    }
-    // Convert keys to PKCS#1 PEM format
-    let private_pem = private_key
-        .to_pkcs1_pem(rsa::pkcs1::LineEnding::LF)
-        .context("Failed to encode private key to PEM")?;
-    let public_pem = public_key
-        .to_pkcs1_pem(rsa::pkcs1::LineEnding::LF)
-        .context("Failed to encode public key to PEM")?;
-
-    // Write private key to file
-    let mut private_file = File::create(priv_key_path)
-        .with_context(|| format!("Failed to create private key file at {:?}", priv_key_path))?;
-    private_file
-        .write_all(private_pem.as_bytes())
-        .context("Failed to write private key to file")?;
-
-    // Write public key to file
-    let mut public_file = File::create(pub_key_path)
-        .with_context(|| format!("Failed to create public key file at {:?}", pub_key_path))?;
-    public_file
-        .write_all(public_pem.as_bytes())
-        .context("Failed to write public key to file")?;
-
-    println!("cargo:warning=RS256 key pair generated successfully");
-    Ok(())
-}
-
 /// Build a Node.js project at the specified path
 ///
 /// This function handles the complete build process for a Node.js project:
@@ -554,6 +607,17 @@ fn build_node_project(project_path: PathBuf) -> Result<()> {
     build_node_project_with_env(project_path, None)
 }
 
+/// Same as [`build_node_project`], with environment variables for npm
+///
+/// ### Parameters
+///
+/// * `project_path` - Folder that contains `package.json`
+/// * `env_vars` - Names and values added to the environment of both commands
+///
+/// ### Errors
+///
+/// No such project, npm absent, or a command that failed. Its whole output is in the message,
+/// because Cargo shows nothing else.
 fn build_node_project_with_env(
     project_path: PathBuf,
     env_vars: Option<Vec<(&str, &str)>>,
@@ -581,7 +645,8 @@ fn build_node_project_with_env(
         project_path.display()
     );
 
-    // Platform-specific npm install
+    // On Windows npm is a script that only the command interpreter can start, hence the two
+    // branches. `--force` accepts dependencies whose declared versions disagree.
     println!("cargo:warning=Starting npm install...");
     if is_windows {
         let mut cmd = Command::new("cmd");
@@ -743,8 +808,13 @@ fn build_node_project_with_env(
 
 /// Determine the appropriate build command from package.json
 ///
-/// Checks the scripts section of package.json to find the appropriate build command.
-/// Prioritizes build:env over build over other variants.
+/// Checks the scripts section of package.json and returns the first name found among build,
+/// compile, dist and build:env. "build" is returned when none exists, so that npm itself reports
+/// the missing script.
+///
+/// ### Errors
+///
+/// The file cannot be read, or lacks one of the fields of [`PackageJson`].
 fn determine_build_command(package_json_path: &PathBuf) -> Result<String> {
     let package_content = fs::read_to_string(package_json_path).with_context(|| {
         format!(
@@ -776,7 +846,17 @@ fn determine_build_command(package_json_path: &PathBuf) -> Result<String> {
     Ok("build".to_string())
 }
 
-/// Build the web console by calling the Node.js build process
+/// Build the web console, if its sources or its version have changed
+///
+/// ### Parameters
+///
+/// * `version_changed` - True when `package.json` just received another version: the console shows
+///   it, so it must be built again even if no source changed
+///
+/// ### Errors
+///
+/// The npm build failed or gave no `dist` folder. The server embeds this folder: without it the
+/// crate cannot be compiled.
 fn build_web_console(version_changed: bool) -> Result<()> {
     println!("cargo:warning=build_web_console: Starting function");
 
@@ -797,7 +877,8 @@ fn build_web_console(version_changed: bool) -> Result<()> {
         version_changed
     );
 
-    // Get the most recent modification date of source files
+    // A file that changes the console without being listed here is not noticed. `node_modules` is
+    // left out on purpose: npm modifies it at each installation.
     let src_paths = [
         PathBuf::from("../web/src"),
         PathBuf::from("../web/public"),
@@ -816,7 +897,8 @@ fn build_web_console(version_changed: bool) -> Result<()> {
 
     // If no rebuild is needed, exit early
     if !needs_build && !version_changed {
-        // Delete generix.json if it exists, as it will be generated dynamically
+        // The server answers this address itself, from its configuration. A file of the same name
+        // would carry the settings of the computer that made the build.
         delete_dist_file(&dist_path, "generix.json")?;
         println!("cargo:warning=No changes detected in webconsole files, skipping build");
         return Ok(());
@@ -827,7 +909,7 @@ fn build_web_console(version_changed: bool) -> Result<()> {
     // Use the new build_node_project function
     match build_node_project(web_path) {
         Ok(()) => {
-            // Before ending, remove web/dist/generix.json if it exists because it will be generated dynamically
+            // Same reason as above.
             delete_dist_file(&dist_path, "generix.json")?;
             // If the build was successful, print a success message
             println!("cargo:warning=build_web_console: build_node_project completed successfully")
@@ -853,6 +935,16 @@ fn build_web_console(version_changed: bool) -> Result<()> {
     Ok(())
 }
 
+/// Delete a file of the built console, if it is there
+///
+/// ### Parameters
+///
+/// * `dist_path` - Folder of the built files
+/// * `file` - Name of the file in this folder
+///
+/// ### Errors
+///
+/// The file exists but cannot be deleted.
 fn delete_dist_file(dist_path: &PathBuf, file: &str) -> Result<(), anyhow::Error> {
     let dist_file_path = dist_path.join(file);
     Ok(if dist_file_path.exists() {
@@ -865,7 +957,13 @@ fn delete_dist_file(dist_path: &PathBuf, file: &str) -> Result<(), anyhow::Error
     })
 }
 
-/// Biuld the rapidoc by calling the Node.js build process
+/// Build the page of the API documentation, if its sources have changed
+///
+/// It is a separate web project, embedded in the server like the console.
+///
+/// ### Errors
+///
+/// The npm build failed or gave no `dist` folder.
 fn build_rapidoc() -> Result<()> {
     println!("cargo:warning=build_rapidoc: Starting function");
 
@@ -903,7 +1001,8 @@ fn build_rapidoc() -> Result<()> {
 
     println!("cargo:warning=build_rapidoc: Calling build_node_project");
 
-    // Use the build_node_project function with BUILT_BY_BUILD_RS environment variable
+    // These variables tell the project that the page will be served under /api/doc/ and not at the
+    // root, otherwise its scripts would not be found.
     match build_node_project_with_env(
         web_path,
         Some(vec![
@@ -935,6 +1034,10 @@ fn build_rapidoc() -> Result<()> {
     Ok(())
 }
 
+/// Commit information given by the environment
+///
+/// For the builds that cannot ask Git, such as those of the container images: the caller passes the
+/// three values. All three are needed, a partial description would mix two commits.
 fn get_git_info_from_env() -> Option<(String, String, String)> {
     let short_hash = std::env::var("GIT_COMMIT_HASH_SHORT").ok()?;
     let full_hash = std::env::var("GIT_COMMIT_HASH_FULL").ok()?;
@@ -943,6 +1046,17 @@ fn get_git_info_from_env() -> Option<(String, String, String)> {
 }
 
 /// Extract Git commit information for build metadata
+///
+/// It lets the user of an instrument say exactly which source code is running.
+///
+/// ### Returns
+///
+/// Short hash, full hash and date of the commit. The hashes end with "-dirty" when some files were
+/// not committed: this binary cannot be built again from the commit alone.
+///
+/// ### Errors
+///
+/// Git is absent, or the sources are not in a repository.
 fn get_git_info() -> Result<(String, String, String)> {
     if let Some(info) = get_git_info_from_env() {
         println!("cargo:warning=Using git info from environment variables");
@@ -1031,9 +1145,15 @@ fn get_git_info() -> Result<(String, String, String)> {
     Ok((final_short_hash, final_full_hash, date))
 }
 
+/// Run every step, in the order in which they depend on each other
+///
+/// A failure of the two web builds stops the compilation, because their files are embedded. The
+/// others only give a warning here: without Git the version shown is "unknown", but a missing
+/// certificate or license notice is a compilation error later.
 #[tokio::main]
 async fn main() {
-    // Tells Cargo to rerun build.rs if any files in the web folder change or certificate files change
+    // Tells Cargo when to run this script again. These paths start from the folder of the crate,
+    // whereas the web console and the Git repository are one level above.
     println!("cargo:rerun-if-changed=web");
     println!("cargo:rerun-if-changed=resources/cert.pem");
     println!("cargo:rerun-if-changed=resources/cert.key");
@@ -1062,7 +1182,8 @@ async fn main() {
         }
     }
 
-    // Set additional build information
+    // Date and compiler, to tell apart two binaries made from the same commit. Cargo does not
+    // define `RUSTC_VERSION`: the value is "unknown" unless the caller of the build sets it.
     let build_timestamp = chrono::Utc::now()
         .format("%Y-%m-%d %H:%M:%S UTC")
         .to_string();
@@ -1081,12 +1202,8 @@ async fn main() {
         println!("cargo:warning=Failed to generate certificate files: {}", e);
     }
 
-    // Generate RS256 key pair if it doesn't exist
-    if let Err(e) = create_rs256_key_pair_if_needed() {
-        println!("cargo:warning=Failed to generate RS256 key pair: {}", e);
-    }
-
-    // Process package.json to check for version changes
+    // Give the console the version of the program. Any problem here is only a warning: the console
+    // works with an old number.
     let web_package_path = PathBuf::from("../web/package.json");
     let version_changed = if let Ok(data) = fs::read_to_string(&web_package_path) {
         match serde_json::from_str::<PackageJson>(&data) {
@@ -1099,7 +1216,8 @@ async fn main() {
                 let mut path = PathBuf::from(tmp_dir);
                 path.push("version-1B282C00-C9CC-4C5F-890E-952D88623718.txt");
 
-                // Read the version from the file
+                // Nothing in this repository writes this file. Without it, the version of the crate
+                // applies: this is the usual case.
                 let version = fs::read_to_string(&path).unwrap_or_else(|_| {
                     env::var("CARGO_PKG_VERSION").unwrap_or_else(|_| "0.0.0".to_string())
                 });

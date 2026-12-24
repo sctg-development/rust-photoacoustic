@@ -13,6 +13,7 @@ use tokio::sync::RwLock;
 
 use log::debug;
 use oxide_auth::frontends::simple::endpoint::{Generic, Vacant};
+use oxide_auth::frontends::simple::extensions::{AddonList, Extended, Pkce};
 use oxide_auth::primitives::prelude::*;
 use oxide_auth::primitives::registrar::RegisteredUrl;
 use rocket::figment::Figment;
@@ -20,6 +21,29 @@ use url::Url;
 
 use crate::config::{AccessConfig, GenerixConfig};
 use crate::visualization::jwt::JwtIssuer;
+
+/// Add the verification of PKCE (RFC 7636) to an OAuth endpoint
+///
+/// The web client is public: it has no secret, so the authorization code alone gives the token.
+/// With PKCE the client proves that it is the one that asked for the code, and a code read in the
+/// history of a browser or in a log is worth nothing.
+///
+/// It must wrap both the endpoint that issues the code, which stores the challenge, and the one
+/// that exchanges it, which checks the verifier.
+///
+/// The verification applies to every client that sends a challenge. It is not required, so that
+/// the existing scripts without PKCE keep working; `plain` is accepted for the same reason.
+///
+/// ### Parameters
+///
+/// * `endpoint` - The endpoint to protect, already configured with its solicitor
+pub fn with_pkce<E>(endpoint: E) -> Extended<E, AddonList> {
+    let mut pkce = Pkce::optional();
+    pkce.allow_plain();
+    let mut addons = AddonList::new();
+    addons.push_code(pkce);
+    Extended::extend_with(endpoint, addons)
+}
 
 /// Main state container for the OAuth 2.0 server implementation
 ///

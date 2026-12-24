@@ -41,7 +41,7 @@
         },
         "hmac_secret": {
           "type": "string",
-          "description": "HMAC secret for JWT token signing"
+          "description": "HMAC secret for JWT token signing. Random at each start when absent, empty or copied from the public example"
         },
         "rs256_private_key": {
           "type": [
@@ -71,7 +71,7 @@
         "enable_local_visualization": {
           "type": "boolean",
           "default": false,
-          "description": "Allow loopback clients (::1, 127.0.0.0/8) to access visualization endpoints without JWT auth"
+          "description": "Allow the programs and pages of this computer (::1, 127.0.0.0/8) to access the API without JWT auth. Requests relayed by a proxy or sent by a foreign web page are excluded"
         },
         "output": {
           "type": "array",
@@ -129,11 +129,7 @@
       "required": [
         "port",
         "address",
-        "name",
-        "hmac_secret",
-        "rs256_private_key",
-        "rs256_public_key",
-        "session_secret"
+        "name"
       ]
     },
     "modbus": {

@@ -85,20 +85,20 @@ enum FilterType {
     /// Butterworth bandpass filter using SciPy-style implementation
     ///
     /// Pure Butterworth bandpass filter using sci-rs library for smooth frequency response
-    /// without ripples in the passband. Uses SOS (Second-Order Sections) + filtfilt for
-    /// numerical stability and zero-phase filtering.
+    /// without ripples in the passband. Uses SOS (Second-Order Sections) for
+    /// numerical stability.
     ButterBandpass,
 
     /// Butterworth lowpass filter using SciPy-style implementation
     ///
     /// Pure Butterworth lowpass filter using sci-rs library for smooth frequency response.
-    /// Uses SOS + filtfilt for optimal stability and zero-phase filtering.
+    /// Uses SOS for optimal stability.
     ButterLowpass,
 
     /// Butterworth highpass filter using SciPy-style implementation
     ///
     /// Pure Butterworth highpass filter using sci-rs library for smooth frequency response.
-    /// Uses SOS + filtfilt for optimal stability and zero-phase filtering.
+    /// Uses SOS for optimal stability.
     ButterHighpass,
 }
 
@@ -318,7 +318,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             println!("Filtering all channels");
             channel_samples
                 .iter()
-                .map(|samples| filter.apply(samples))
+                // One copy for each channel: a filter remembers the signal it has seen.
+                .map(|samples| filter.fresh_copy().apply(samples))
                 .collect()
         }
     };

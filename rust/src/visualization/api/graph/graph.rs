@@ -201,6 +201,7 @@ pub async fn get_graph(
 ///   - Node does not support hot reloading
 ///   - Node not found in configuration state
 ///   - Invalid JSON structure in request body
+///   - The request changes a parameter that names a file (`script_path`, `record_file`…)
 /// - `401 Unauthorized`: Missing or invalid JWT token
 /// - `403 Forbidden`: Token lacks required `admin:api` scope
 /// - `500 Internal Server Error`: Server error processing the request or configuration lock failure
@@ -256,7 +257,22 @@ pub async fn post_node_config(
                                         )));
                                     }
 
-                                    let new_params = &new_node_config.parameters; // Validate parameter compatibility before merging
+                                    let new_params = &new_node_config.parameters;
+
+                                    // Checked before anything else: the other rules only look at
+                                    // the first level, a driver keeps its script one level below.
+                                    if let Some(name) =
+                                        changed_file_parameter(&node_config.parameters, new_params)
+                                    {
+                                        return rocket::Either::Right(Err(status::BadRequest(
+                                            format!(
+                                                "Parameter '{name}' names a file of the server: \
+                                                 it can only be changed in the configuration file"
+                                            ),
+                                        )));
+                                    }
+
+                                    // Validate parameter compatibility before merging
                                     let validation_result = if let Some(new_params_obj) =
                                         new_params.as_object()
                                     {
@@ -362,6 +378,48 @@ pub async fn post_node_config(
     }
 }
 
+/// Find a parameter that would make the server use another file
+///
+/// A script path decides which program runs, a recording path which file is overwritten. The
+/// administrator of the web interface tunes a measurement; choosing what runs on the computer
+/// belongs to the person who can edit the configuration file. Without this rule, a stolen
+/// administrator session gives the whole computer.
+///
+/// ### Parameters
+///
+/// * `existing` - The value in service, `Null` when there is none
+/// * `new` - The value received, searched at every depth
+///
+/// ### Returns
+///
+/// The name of the first refused parameter, or `None` when the files stay the same. Sending the
+/// current value again is accepted: the interface sends back the whole node.
+fn changed_file_parameter(existing: &serde_json::Value, new: &serde_json::Value) -> Option<String> {
+    use serde_json::Value::{Array, Null, Object};
+    match new {
+        Object(fields) => fields.iter().find_map(|(name, value)| {
+            let current = existing.get(name).unwrap_or(&Null);
+            if names_a_file(name) {
+                (current != value).then(|| name.clone())
+            } else {
+                changed_file_parameter(current, value)
+            }
+        }),
+        Array(items) => items.iter().enumerate().find_map(|(index, value)| {
+            changed_file_parameter(existing.get(index).unwrap_or(&Null), value)
+        }),
+        _ => None,
+    }
+}
+
+/// Tell whether a parameter holds a path, from the naming convention of the nodes
+/// (`script_path`, `venv_path`, `python_paths`, `record_file`).
+fn names_a_file(name: &str) -> bool {
+    ["path", "paths", "file", "dir"]
+        .iter()
+        .any(|end| name.ends_with(end))
+}
+
 /// Check if two JSON values have compatible types
 ///
 /// Compatible types are:
@@ -397,4 +455,47 @@ fn get_json_type_name(value: &serde_json::Value) -> &'static str {
 /// Centralized function to get all graph routes with OpenAPI documentation
 pub fn get_graph_routes() -> (Vec<rocket::Route>, OpenApi) {
     openapi_get_routes_spec![get_graph_statistics, get_graph, post_node_config]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    /// Another script or another recording file is refused, at any depth.
+    #[test]
+    fn the_files_of_the_server_cannot_be_changed() {
+        let node = json!({"script_path": "a.py", "timeout_seconds": 5});
+        let refused = |existing: &serde_json::Value, new| changed_file_parameter(existing, &new);
+        assert_eq!(
+            refused(&node, json!({"script_path": "/tmp/evil.py"})).as_deref(),
+            Some("script_path")
+        );
+        // A parameter that did not exist yet is a change as well.
+        assert_eq!(
+            refused(&node, json!({"python_paths": ["/tmp"]})).as_deref(),
+            Some("python_paths")
+        );
+        let action = json!({"driver": {"type": "python", "config": {"script_path": "a.py"}}});
+        let nested = json!({"driver": {"type": "python", "config": {"script_path": "b.py"}}});
+        assert_eq!(refused(&action, nested).as_deref(), Some("script_path"));
+        // No parameter at all in service: nothing can justify the new path.
+        assert_eq!(
+            refused(&json!(null), json!([{"record_file": "x"}])).as_deref(),
+            Some("record_file")
+        );
+    }
+
+    /// The interface sends the whole node back: the unchanged paths must not block a tuning.
+    #[test]
+    fn the_other_parameters_can_still_be_tuned() {
+        let node = json!({"script_path": "a.py", "timeout_seconds": 5});
+        let new = json!({"script_path": "a.py", "timeout_seconds": 9});
+        assert_eq!(changed_file_parameter(&node, &new), None);
+        let gain = json!({"gain_db": 3.0});
+        assert_eq!(
+            changed_file_parameter(&json!({"gain_db": 0.0}), &gain),
+            None
+        );
+    }
 }

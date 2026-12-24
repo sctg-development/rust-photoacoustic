@@ -11,6 +11,9 @@ use rust_photoacoustic::processing::graph::ProcessingGraph;
 use rust_photoacoustic::processing::nodes::streaming_registry::StreamingNodeRegistry;
 use serde_json::{json, Value};
 
+/// Configuration of a graph that contains a single node, without connection.
+///
+/// It cannot process a signal, but the factory builds each node alone: nothing more is needed here.
 fn config(node_type: &str, parameters: Value) -> ProcessingGraphConfig {
     ProcessingGraphConfig {
         id: "g".into(),
@@ -24,11 +27,15 @@ fn config(node_type: &str, parameters: Value) -> ProcessingGraphConfig {
     }
 }
 
+/// Build a node, or stop the test with the parameters that were refused.
+///
+/// The parameters are in the message because most tests try several of them in a loop.
 fn builds(node_type: &str, parameters: Value) -> ProcessingGraph {
     ProcessingGraph::from_config(&config(node_type, parameters.clone()))
         .unwrap_or_else(|e| panic!("{node_type} {parameters} should build: {e}"))
 }
 
+/// Check that a node is refused, and return the message that the user would read.
 fn refused(node_type: &str, parameters: Value) -> String {
     match ProcessingGraph::from_config(&config(node_type, parameters.clone())) {
         Ok(_) => panic!("{node_type} {parameters} should have been refused"),
@@ -36,6 +43,8 @@ fn refused(node_type: &str, parameters: Value) -> String {
     }
 }
 
+/// Nodes whose parameters are all optional must accept their absence, since a short configuration
+/// file simply leaves them out. The gain is the exception: its only parameter is required.
 #[test]
 fn simple_nodes_build_with_and_without_parameters() {
     builds("input", Value::Null);
@@ -48,6 +57,8 @@ fn simple_nodes_build_with_and_without_parameters() {
     );
 }
 
+/// The output has a single channel, so "Both" makes no sense here although the filters accept it.
+/// Falling back to channel A would measure one microphone while the user believes in two.
 #[test]
 fn channel_selector_accepts_a_or_b_only() {
     builds("channel_selector", json!({"target_channel": "ChannelA"}));
@@ -59,6 +70,10 @@ fn channel_selector_accepts_a_or_b_only() {
     assert!(refused("channel_selector", json!({"target_channel": 3})).contains("must be a string"));
 }
 
+/// Every accepted way of writing a strategy: the name in lower case, the name with a capital, and
+/// the other key `mix_strategy`.
+///
+/// Without any strategy the mixer still builds, to keep the behaviour of the older files.
 #[test]
 fn channel_mixer_strategies() {
     for params in [
@@ -67,7 +82,8 @@ fn channel_mixer_strategies() {
         json!({"strategy": "average"}),
         json!({"strategy": "weighted", "a_weight": 0.3, "b_weight": 0.7}),
         json!({"strategy": "weighted"}),
-        json!({"strategy": "unknown"}),
+        json!({"strategy": "Subtract"}),
+        json!({"mix_strategy": "Subtract"}),
         json!({}),
         Value::Null,
     ] {
@@ -75,12 +91,38 @@ fn channel_mixer_strategies() {
     }
 }
 
+/// These settings used to give the average of the microphones, which cancels the gas signal.
+///
+/// An instrument that cannot see the gas looks exactly like an instrument in clean air. A refusal
+/// at the start is the only sign that the user cannot miss.
+#[test]
+fn a_wrong_mixer_strategy_stops_the_start() {
+    // In order: unknown name, number instead of a name, weight that is not a number, two keys that
+    // contradict each other, and a second weight that is missing.
+    for params in [
+        json!({"strategy": "unknown"}),
+        json!({"strategy": 1}),
+        json!({"strategy": "weighted", "a_weight": "1"}),
+        json!({"strategy": "add", "mix_strategy": "subtract"}),
+        json!({"mix_strategy": {"a_weight": 1.0}}),
+    ] {
+        refused("channel_mixer", params);
+    }
+}
+
+/// There is no default gain: 0 dB would hide a forgotten or misspelt setting. The message must
+/// therefore name `gain_db`.
+///
+/// The absence of all parameters and an empty list are two cases for the factory, hence the two
+/// checks, here and in the other tests of this file.
 #[test]
 fn gain_requires_its_parameter() {
     assert!(refused("gain", Value::Null).contains("requires parameters"));
     assert!(refused("gain", json!({})).contains("gain_db"));
 }
 
+/// Only the path is required. The file is in a temporary folder, although building the node does
+/// not create it: the recording starts with the first frame.
 #[test]
 fn record_node_parameters() {
     let d = tempfile::tempdir().unwrap();
@@ -95,13 +137,20 @@ fn record_node_parameters() {
         }),
     );
     builds("record", json!({"record_file": file.to_str().unwrap()}));
+    // Without a path there is no sensible default: writing in the current folder could fill the
+    // disk of the system.
     assert!(refused("record", Value::Null).contains("requires parameters"));
     assert!(refused("record", json!({})).contains("record_file"));
 }
 
+/// Without the registry nobody could find the stream: the web interface would stay silent without
+/// any error. This is a mistake of the calling code, so the message names the missing type.
+///
+/// The name shown to the user is optional, and the identifier of the node replaces it.
 #[test]
 fn streaming_node_needs_a_registry() {
     let cfg = config("streaming", json!({"name": "live"}));
+    // A `match` and not `unwrap_err`, which would require the graph to be printable.
     match ProcessingGraph::from_config(&cfg) {
         Ok(_) => panic!("a streaming node without registry must be refused"),
         Err(e) => assert!(e.to_string().contains("StreamingNodeRegistry"), "{e}"),
@@ -114,6 +163,8 @@ fn streaming_node_needs_a_registry() {
         .unwrap();
 }
 
+/// Each limit of the search range can be given alone. The two are read by separate blocks of code,
+/// and the one that is absent must get its default value.
 #[test]
 fn peak_finder_parameters() {
     builds("computing_peak_finder", Value::Null);
@@ -130,6 +181,11 @@ fn peak_finder_parameters() {
     builds("computing_peak_finder", json!({"frequency_max": 5000.0}));
 }
 
+/// The calibration turns a signal into ppm: an error here gives a false concentration, not a
+/// failure. A list of the wrong length or with a text must be refused, never completed with zeros.
+///
+/// The source of the peaks is required as well, since a graph can look for several gases. The
+/// coefficients themselves are optional, which the second case checks.
 #[test]
 fn concentration_node_validates_its_calibration() {
     let ok = json!({
@@ -147,6 +203,8 @@ fn concentration_node_validates_its_calibration() {
     );
     assert!(refused("computing_concentration", Value::Null).contains("requires parameters"));
     assert!(refused("computing_concentration", json!({})).contains("computing_peak_finder_id"));
+    // The three lists are refused by different checks: two coefficients, then a text among the
+    // numbers, then a single number: three ways of writing a wrong list, each with its own message.
     let bad_len = json!({"computing_peak_finder_id": "p", "polynomial_coefficients": [1.0, 2.0]});
     assert!(!refused("computing_concentration", bad_len).is_empty());
     let bad_type =
@@ -156,8 +214,16 @@ fn concentration_node_validates_its_calibration() {
     assert!(refused("computing_concentration", not_array).contains("must be an array"));
 }
 
+/// Every driver must build from its parameters, without contacting the server: the node connects
+/// when its first message is ready. This is why the addresses below can lead nowhere, and why a
+/// configuration file can be checked far from the site where it will be used.
+///
+/// A required address that is missing must be named in the error, and an unknown driver refused:
+/// otherwise the alarms would be lost without anybody knowing.
 #[test]
 fn universal_action_node_drivers() {
+    // Parameters of the node, which are the same for all drivers. The thresholds are in ppm for the
+    // concentration and in dB for the amplitude.
     let base = |driver: Value| {
         json!({
             "buffer_capacity": 100,
@@ -168,6 +234,7 @@ fn universal_action_node_drivers() {
             "driver": driver
         })
     };
+    // A node without driver is legal, it simply sends nothing.
     builds("action_universal", Value::Null);
     builds("action_universal", json!({}));
     builds(
@@ -179,6 +246,8 @@ fn universal_action_node_drivers() {
             "retry_count": 2
         }})),
     );
+    // Each mode has two accepted spellings. An unknown one falls back to the storage of keys, with
+    // a warning: the data still goes out.
     for mode in ["key_value", "pub_sub", "pubsub", "keyvalue", "weird"] {
         builds(
             "action_universal",
@@ -198,6 +267,8 @@ fn universal_action_node_drivers() {
             "alert_topic": "a"
         }})),
     );
+    // An empty `config`, and not an absent one: without `config` the whole driver is ignored by the
+    // factory, and the node builds without it.
     for (driver, expected) in [
         (
             json!({"type": "https_callback", "config": {}}),
@@ -215,6 +286,7 @@ fn universal_action_node_drivers() {
     .is_empty());
 }
 
+/// A misspelt type must stop the start. Skipping the node would leave a chain with a hole in it.
 #[test]
 fn unknown_node_types_and_missing_filter_parameters_are_refused() {
     assert!(refused("teleporter", Value::Null)
@@ -222,6 +294,8 @@ fn unknown_node_types_and_missing_filter_parameters_are_refused() {
         .contains("unknown"));
 }
 
+/// The whole list of parameters must be accepted, with only the path being required. The script is
+/// a real file, but building the node does not run it: it starts with the first frame.
 #[test]
 fn python_node_parameters() {
     let d = tempfile::tempdir().unwrap();
@@ -233,6 +307,9 @@ fn python_node_parameters() {
         json!({
             "script_path": script.to_str().unwrap(),
             "venv_path": d.path().to_str().unwrap(),
+            // The names of the functions differ from the default ones, as a script written for
+            // another purpose could require. The two last settings use the names of the variants of
+            // `ProcessingData`.
             "process_function": "run",
             "init_function": "setup",
             "shutdown_function": "teardown",
@@ -244,10 +321,17 @@ fn python_node_parameters() {
             "output_type": "SingleChannel"
         }),
     );
+    // No parameters at all, then an empty list: two ways of forgetting the path, handled at two
+    // places of the factory.
     assert!(refused("python", Value::Null).contains("requires parameters"));
     assert!(refused("python", json!({})).contains("script_path"));
 }
 
+/// The support of Python is optional when the program is compiled. The first result is thus ignored
+/// on purpose: the driver builds with this support, and is refused without it.
+///
+/// The second part expects the message about `script_path`, so it needs the `python-driver`
+/// feature, which is enabled by default.
 #[test]
 fn universal_action_python_driver() {
     let d = tempfile::tempdir().unwrap();
@@ -260,6 +344,11 @@ fn universal_action_python_driver() {
     assert!(refused("action_universal", missing).contains("script_path"));
 }
 
+/// The shorter constructors must pass on what they receive. A shared state lost on the way gives no
+/// error: the graph runs, and the servers keep showing nothing.
+///
+/// The last case checks that no state is invented when none was given: the caller could otherwise
+/// believe that it reads the measurements of this graph.
 #[test]
 fn graph_builders_with_shared_state_and_photoacoustic_settings() {
     use rust_photoacoustic::config::PhotoacousticConfig;
@@ -273,4 +362,29 @@ fn graph_builders_with_shared_state_and_photoacoustic_settings() {
     assert!(g.get_shared_computing_state().is_some());
     let g = ProcessingGraph::from_config_with_computing_state(&cfg, None).unwrap();
     assert!(g.get_shared_computing_state().is_none());
+}
+
+/// Settings that used to be replaced by a default, or ignored, without a word.
+///
+/// The first one filtered the wrong microphone. The others left an analyzer without alarms, which
+/// nobody notices before the day of the leak.
+#[test]
+fn incomplete_settings_stop_the_start() {
+    let band = |channel| {
+        json!({"type": "bandpass", "center_frequency": 2000.0, "bandwidth": 200.0,
+               "target_channel": channel})
+    };
+    builds("filter", band("ChannelA"));
+    assert!(refused("filter", band("channel_a")).contains("target_channel"));
+
+    for driver in [
+        json!({"type": "redis"}),
+        json!({"config": {}}),
+        json!("redis"),
+    ] {
+        let error = refused("action_universal", json!({"driver": driver}));
+        assert!(error.contains("driver"), "{error}");
+    }
+    // An explicit absence stays possible: the results are then only read by the web interface.
+    builds("action_universal", json!({"driver": null}));
 }

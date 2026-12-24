@@ -93,7 +93,7 @@ impl SynchronousSimulator {
             config.sample_rate
         );
         Ok(Self {
-            sample_rate: u32::from(config.sample_rate),
+            sample_rate: config.sample_rate,
             frame_size: usize::from(config.frame_size),
             step,
             turn: 0.0,
@@ -206,7 +206,7 @@ impl RealTimeAudioSource for SynchronousSource {
     }
 
     fn sample_rate(&self) -> u32 {
-        u32::from(self.config.sample_rate)
+        self.config.sample_rate
     }
 }
 

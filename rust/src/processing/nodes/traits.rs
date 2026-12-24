@@ -315,6 +315,14 @@ pub trait ProcessingNode: Send + Sync {
         // Default implementation: most nodes only use the data of their connections
     }
 
+    /// Learn that no sound arrives any more, about once per second while it lasts
+    ///
+    /// The nodes normally run with the audio frames. Without this call, the node in charge of the
+    /// alarms would stop together with the sound card, exactly when an alarm is needed.
+    fn on_silence(&mut self) {
+        // Default implementation: a node that transforms the sound has nothing to do
+    }
+
     /// Get a reference to this node as Any for downcasting
     ///
     /// This method allows safe downcasting of ProcessingNode trait objects

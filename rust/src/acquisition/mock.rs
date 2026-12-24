@@ -6,6 +6,13 @@
 //!
 //! This module provides a mock audio source that generates synthetic photoacoustic signals
 //! using the NoiseGenerator for testing and simulation purposes.
+//!
+//! It lets the whole measurement chain run without a sound card, a laser or gas: development of the
+//! web interface, demonstrations and tests. The signal is a tone at the modulation frequency with
+//! white noise. It has no gas model, so the concentrations computed from it mean nothing.
+//!
+//! The same source has two faces: [`AudioSource`] is asked for each frame by its caller, whereas
+//! [`RealTimeAudioSource`] publishes them by itself in a background task.
 
 use super::AudioSource;
 use crate::acquisition::{AudioFrame, RealTimeAudioSource, SharedAudioStream};
@@ -21,28 +28,41 @@ use std::sync::{
 use std::time::{Duration, Instant};
 
 /// Mock audio source that generates synthetic photoacoustic signals with controlled correlation
+///
+/// All amplitudes are fractions of full scale (1.0 = limit of the converter).
 pub struct MockSource {
     generator: NoiseGenerator,
     sample_rate: u32,
     frame_size: usize,
     config: PhotoacousticConfig,
-    // Mock signal parameters
+    // Mock signal parameters. The tone lasts `pulse_width` seconds at the start of each period of
+    // the modulation; with the default 40 ms, longer than a period, it is continuous.
     noise_amplitude: f32,
     pulse_width: f32,
     min_pulse_amplitude: f32,
     max_pulse_amplitude: f32,
     correlation: f32,
-    // Timing control for real-time simulation
+    // Timing control for real-time simulation. A sound card gives its frames at a fixed rate;
+    // without a pause, this source would fill the memory and the processor.
     last_frame_time: Option<Instant>,
     frame_duration: Duration,
     real_time_mode: bool,
-    // Real-time streaming support
+    // Real-time streaming support: the flag is shared with the background task, which reads it
+    // before each frame.
     streaming: Arc<AtomicBool>,
     stream_handle: Option<tokio::task::JoinHandle<()>>,
 }
 
 #[async_trait]
 impl RealTimeAudioSource for MockSource {
+    /// Start the background task that publishes the frames. Does nothing if it already runs.
+    ///
+    /// The task works on a copy of the settings: `set_correlation` and the other setters have no
+    /// effect until the next start. It always keeps the real-time pace, whatever
+    /// `set_real_time_mode` says.
+    ///
+    /// If the stream refuses a frame the task ends, but [`is_streaming`](Self::is_streaming) stays
+    /// true until [`stop_streaming`](Self::stop_streaming) is called.
     async fn start_streaming(&mut self, stream: Arc<SharedAudioStream>) -> Result<()> {
         if self.streaming.load(Ordering::Relaxed) {
             return Ok(());
@@ -94,6 +114,8 @@ impl RealTimeAudioSource for MockSource {
                 let mut channel_a = Vec::with_capacity(frame_size);
                 let mut channel_b = Vec::with_capacity(frame_size);
 
+                // The two sides are divided by different values because an i16 goes from -32768 to
+                // 32767: the result then covers exactly -1.0 to 1.0.
                 fn i16_to_f32(sample: i16) -> f32 {
                     if sample >= 0 {
                         sample as f32 / i16::MAX as f32
@@ -123,6 +145,9 @@ impl RealTimeAudioSource for MockSource {
         Ok(())
     }
 
+    /// Stop the background task.
+    ///
+    /// The task is also aborted, because it may be asleep until its next frame.
     async fn stop_streaming(&mut self) -> Result<()> {
         self.streaming.store(false, Ordering::Relaxed);
 
@@ -164,13 +189,13 @@ impl MockSource {
     /// ```
     pub fn new(config: PhotoacousticConfig) -> Result<Self> {
         let generator = NoiseGenerator::new_from_system_time();
-        let sample_rate = config.sample_rate as u32;
+        let sample_rate = config.sample_rate;
         let frame_size = config.frame_size as usize;
 
         let correlation = if let Some(ref simulated_config) = config.simulated_source {
             simulated_config.correlation.clamp(-1.0, 1.0)
         } else {
-            // Legacy fallback - default correlation when no configuration is provided
+            // Older configurations have no such section: they keep the correlation they always had
             0.5
         };
 
@@ -241,22 +266,27 @@ impl MockSource {
         Ok(mock_source)
     }
 
-    /// Update the correlation coefficient between channels
+    /// Update the correlation coefficient between channels, limited to -1.0..1.0
+    ///
+    /// At 1.0 both microphones hear the same signal, and their difference is zero.
     pub fn set_correlation(&mut self, correlation: f32) {
         self.correlation = correlation.clamp(-1.0, 1.0);
     }
 
-    /// Update the noise amplitude
+    /// Update the noise amplitude, limited to 0.0..1.0 (fraction of full scale)
     pub fn set_noise_amplitude(&mut self, amplitude: f32) {
         self.noise_amplitude = amplitude.clamp(0.0, 1.0);
     }
 
-    /// Update the pulse width
+    /// Update the pulse width in seconds; a negative value becomes 0, which leaves the noise alone
     pub fn set_pulse_width(&mut self, width: f32) {
         self.pulse_width = width.max(0.0);
     }
 
     /// Enable or disable real-time simulation
+    ///
+    /// Disabled, `read_frame` answers at once: useful for tests, which must not wait for the
+    /// duration of the sound.
     pub fn set_real_time_mode(&mut self, enabled: bool) {
         self.real_time_mode = enabled;
         if !enabled {
@@ -266,6 +296,10 @@ impl MockSource {
 }
 
 impl AudioSource for MockSource {
+    /// Generate the next frame, after waiting for its turn in real-time mode.
+    ///
+    /// The wait blocks the calling thread. Its duration is counted from the previous call, so the
+    /// time spent by the caller is not added to it.
     fn read_frame(&mut self) -> Result<(Vec<f32>, Vec<f32>)> {
         // Real-time timing simulation
         if self.real_time_mode {
@@ -329,6 +363,7 @@ impl AudioSource for MockSource {
 mod tests {
     use super::*;
     use crate::config::PhotoacousticConfig;
+    /// A complete configuration must be accepted.
     #[test]
     fn test_mock_source_creation() {
         let mut config = PhotoacousticConfig::default();
@@ -339,6 +374,8 @@ mod tests {
         let mock_source = MockSource::new(config);
         assert!(mock_source.is_ok());
     }
+    /// The frame must have the requested size, and never exceed full scale: a sample outside this
+    /// range would be impossible with a real converter, and would hide an error of conversion.
     #[test]
     fn test_mock_source_read_frame() {
         let mut config = PhotoacousticConfig::default();
@@ -363,6 +400,7 @@ mod tests {
             assert!(sample >= &-1.0 && sample <= &1.0);
         }
     }
+    /// Values inside the limits must be stored without being changed.
     #[test]
     fn test_mock_source_parameter_updates() {
         let mut config = PhotoacousticConfig::default();
@@ -381,6 +419,9 @@ mod tests {
         mock_source.set_pulse_width(0.02);
         assert_eq!(mock_source.pulse_width, 0.02);
     }
+    /// Impossible values must be brought back to the nearest limit. A correlation above 1 would
+    /// give the square root of a negative number in the generator, and thus samples without
+    /// meaning.
     #[test]
     fn test_mock_source_parameter_clamping() {
         let mut config = PhotoacousticConfig::default();

@@ -95,10 +95,11 @@ The request body is a `NodeConfig` JSON object — **not** a full `Config`. It t
 
 The handler:
 1. Checks that the node exists in the active graph and supports hot-reload
-2. Validates the parameter types (type mismatch → HTTP 400)
-3. **Merges** the new parameters into `config.processing.default_graph.nodes[i].parameters` (not a full replacement)
-4. Writes atomically to `Arc<RwLock<Config>>`
-5. Returns the merged parameters as JSON
+2. Refuses to change a parameter that names a file (`script_path`, `venv_path`, `python_paths`, `record_file`…, HTTP 400): choosing which program runs, or which file is written, needs access to the configuration file
+3. Validates the parameter types (type mismatch → HTTP 400)
+4. **Merges** the new parameters into `config.processing.default_graph.nodes[i].parameters` (not a full replacement)
+5. Writes atomically to `Arc<RwLock<Config>>`
+6. Returns the merged parameters as JSON
 
 No explicit notification is sent. The monitoring loop (below) picks up the change automatically within 1 second.
 
@@ -158,7 +159,7 @@ pub trait ProcessingNode: Send + Sync {
 | `InputNode` | `input` | ❌ No | — (no configurable parameters) |
 | `GainNode` | `gain` | ✅ Yes | `gain_db` |
 | `FilterNode` | `filter` | ✅ Yes | `target_channel`, all filter params (see below) |
-| `ChannelMixerNode` | `channel_mixer` | ✅ Yes | `mix_strategy` |
+| `ChannelMixerNode` | `channel_mixer` | ✅ Yes | `strategy`, or its other name `mix_strategy`; any case. An unknown value is refused, in the file as in the API |
 | `DifferentialNode` | `channel_mixer` (subtract) | ❌ No | Infrastructure ready, no configurable params yet |
 | `StreamingNode` | `streaming` | ❌ No | State would be lost on rebuild |
 | `RecordNode` | `record` | ❌ No | File management complexity |

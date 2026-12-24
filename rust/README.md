@@ -43,8 +43,9 @@ visualization:
   # cert: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0t...
   # SSL key PEM data (Base64 encoded) - Optional
   # key: LS0tLS1CRUdJTiBQUklWQVRFIEtFWS0tLS0t...
-  # HMAC secret for JWT token signing - Optional, default value will be used if not provided
-  hmac_secret: my-super-secret-jwt-key-for-photoacoustic-app
+  # HMAC secret for JWT token signing - Optional, random at each start if not provided
+  # Create one with: openssl rand -base64 32
+  # hmac_secret: ...
 ```
 
 ### SSL Certificates
@@ -88,16 +89,18 @@ The application uses JSON Web Tokens (JWT) for authentication. The HMAC secret u
 ```yaml
 visualization:
   # Other settings...
-  hmac_secret: your-secure-jwt-secret-key
+  hmac_secret: "<result of: openssl rand -base64 32>"
 ```
 
 2. Via command line:
 
 ```bash
-cargo run -- --hmac-secret your-secure-jwt-secret-key
+cargo run -- --hmac-secret "$(openssl rand -base64 32)"
 ```
 
-For production deployments, it is strongly recommended to set a custom HMAC secret rather than using the default.
+Without a custom secret, a random one is used until the next start. The secrets and the passwords
+written in this repository are public and therefore refused, see
+[JWT tokens](../docs/jwt_tokens.md#default-and-published-secrets).
 
 ## Project Objective
 

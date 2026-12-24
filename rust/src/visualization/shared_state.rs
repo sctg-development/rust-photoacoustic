@@ -7,6 +7,7 @@
 use std::sync::Arc;
 use tokio::sync::RwLock;
 
+use crate::processing::computing_nodes::SharedComputingState;
 use crate::processing::graph::{ProcessingGraph, ProcessingGraphStatistics};
 use crate::processing::SerializableProcessingGraph;
 
@@ -37,6 +38,17 @@ pub struct SharedVisualizationState {
     /// instances without copying data. The graph is wrapped in Arc<RwLock<>> to
     /// allow safe concurrent access between ProcessingConsumer and API endpoints.
     live_processing_graph: Arc<RwLock<Option<Arc<RwLock<ProcessingGraph>>>>>,
+
+    /// Parts of the program that have stopped, in the words shown to the user
+    ///
+    /// Kept until the restart: a part that stops does not come back by itself.
+    faults: Arc<RwLock<Vec<String>>>,
+
+    /// Results of the processing graph, `None` when this program does not measure
+    ///
+    /// Reached from here and not as a separate state of the web server: a route that asks for a
+    /// state that was not declared prevents the whole server from starting.
+    computing_state: Arc<RwLock<Option<SharedComputingState>>>,
 }
 
 impl Default for SharedVisualizationState {
@@ -52,7 +64,33 @@ impl SharedVisualizationState {
             processing_statistics: Arc::new(RwLock::new(None)),
             processing_graph: Arc::new(RwLock::new(None)),
             live_processing_graph: Arc::new(RwLock::new(None)),
+            faults: Arc::new(RwLock::new(Vec::new())),
+            computing_state: Arc::new(RwLock::new(None)),
         }
+    }
+
+    /// Remember that a part of the program has stopped
+    ///
+    /// ### Parameters
+    ///
+    /// * `fault` - Name of the part and reason, for the health report
+    pub async fn report_fault(&self, fault: String) {
+        self.faults.write().await.push(fault);
+    }
+
+    /// Give the results of the measurement to the health report
+    pub async fn set_computing_state(&self, state: SharedComputingState) {
+        *self.computing_state.write().await = Some(state);
+    }
+
+    /// Results of the measurement, `None` when the processing is disabled
+    pub async fn computing_state(&self) -> Option<SharedComputingState> {
+        self.computing_state.read().await.clone()
+    }
+
+    /// Faults reported since the start, oldest first
+    pub async fn faults(&self) -> Vec<String> {
+        self.faults.read().await.clone()
     }
 
     /// Update the processing graph statistics

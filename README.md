@@ -293,7 +293,7 @@ visualization:
   port: 8080
   address: "127.0.0.1"
   name: "LaserSmartApiServer/0.1.0"
-  hmac_secret: "your-secure-jwt-secret-key"
+  # hmac_secret: random when absent. Create one with: openssl rand -base64 32
   # Optional: Base64-encoded SSL certificates
   # cert: "LS0tLS1CRUdJTi..."
   # key: "LS0tLS1CRUdJTi..."
@@ -517,7 +517,9 @@ graph LR
 
 ### Authentication
 
-The API supports OAuth2 with PKCE and JWT bearer tokens:
+The API supports OAuth2 with PKCE and JWT bearer tokens. Before opening the server to a network,
+set your own password and secrets: the published ones are refused
+(see [JWT tokens](docs/jwt_tokens.md#default-and-published-secrets)).
 
 ```bash
 # Get OAuth2 authorization

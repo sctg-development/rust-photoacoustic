@@ -527,27 +527,39 @@ $$H(s) = \prod_{i=1}^{n/2} \frac{1}{s^2 + \frac{\omega_0}{Q_i}s + \omega_0^2}$$
 **Implementation in Rust:**
 
 ```rust
-// SOS coefficients for 4th-order Butterworth bandpass
-// Centered at 2000 Hz with 200 Hz bandwidth
-let filter = ScipyButterBandpassFilter::new(
-    2000.0,    // center_freq_hz
-    200.0,     // bandwidth_hz  
-    48000.0,   // sample_rate_hz
-    4          // order
-)?;
+// Band of 200 Hz around 2000 Hz. `order` is the order of the low-pass prototype
+let filter = ButterBandpassFilter::new(1900.0, 2100.0, 48000.0, 4);
 
-// Zero-phase filtering (forward + backward)
-let filtered = filter.filtfilt(&signal)?;
+// Called for each audio frame: the filter goes on where the previous frame stopped
+let filtered = filter.apply(&frame);
 ```
+
+#### Rules Common to All Filters
+
+- **Gain of 1 in the band**, -3 dB at its edges, whatever the order.
+- **Continuous**: the memory survives from one frame to the next, so that the amplitude does not
+  depend on `frame_size`. The price is a delay, identical on both channels.
+- **One memory per channel**: A and B cannot mix.
+- **The sampling frequency comes from the signal**, not from the configuration.
+- A sample that is not a number counts as silence and writes a warning.
+
+> **Recalibration needed** for a configuration made with an older version. The gain of `bandpass`
+> was 2, 5.2 and 16 for the orders 4 (default), 6 and 8, and the `butter_*` filters attenuated
+> twice (forward then backward). Measure the calibration gas again after the update.
 
 #### Available Filter Types
 
-| Filter | Characteristics | Use Case |
+| `type` | Characteristics | Sections for `order: n` |
 |--------|----------------|----------|
-| **Butterworth** | Maximally flat passband | General purpose |
-| **Chebyshev I** | Steeper rolloff, passband ripple | Sharp cutoff needed |
-| **Chebyshev II** | Flat passband, stopband ripple | Stopband rejection |
-| **Elliptic (Cauer)** | Steepest rolloff, both ripples | Minimum order |
+| `bandpass` | Butterworth, `n` even | n / 2 |
+| `butter_bandpass` | Butterworth, twice as steep for the same `order` | n |
+| `butter_lowpass`, `butter_highpass` | Butterworth | n / 2 |
+| `lowpass`, `highpass` | n identical first-order stages, very gentle slope | n |
+
+The processing time is proportional to the number of sections; `cargo bench --bench filters`
+measures it on the target computer. The Chebyshev and Cauer types are refused: their design is
+missing from the library. A lock-in amplifier (`computing_lock_in`) already keeps a band far
+narrower than any of these filters: in front of it, a low order is enough.
 
 ### FFT Analysis
 
@@ -659,16 +671,39 @@ published as such; the last good value is never kept.
 | `averaging` | Lock-in: less than half of the average is filled, after a start or a change | no |
 
 The JSON interfaces give `null` for a missing value, the Python scripts `nan`, the Modbus server the
-status 2. An action node raises a timeout alarm after 30 seconds without a usable value, and an
-alarm for each `over_range` result.
+status 2. For `over_range`, or above the 6553.5 ppm that a register can hold, Modbus shows the limit with
+the status 1: the true value is higher.
+
+### Alarms
+
+The action node sends **one** message per event, not one per audio frame:
+
+| Alarm | Starts | Ends | Repeated |
+|---|---|---|---|
+| Concentration | above `concentration_threshold`, or `over_range` | below 95 % of the threshold | every 60 s |
+| Level | above `amplitude_threshold` | 1 dB below the threshold | every 60 s |
+| Missing data | 30 s without a usable value, even if the sound card is unplugged | first usable value | every 30 s |
+
+A missing value never ends a concentration alarm: a fault does not mean that the gas has gone.
+
+The driver connects when its first message is ready, so checking a configuration contacts nobody. If the
+connection fails, it is tried again after 1 s, 2 s, 4 s... up to one minute; the last 100 alarms wait,
+and only the latest value of each source.
+
+### Health and Stop
+
+`GET /api/system/health` answers `Critical` when a part of the program has stopped (for example the web
+or Modbus port is occupied), or when no node gives a usable measurement for a reason other than a weak
+signal or an average in progress. The log gives the same reasons.
+
+Ctrl+C and SIGTERM, which a service manager sends, stop every task within about five seconds and close the
+recording correctly.
 
 Known limits:
 
 - with the peak finder there is no line without gas, so the status is `no_peak` and not 0 ppm. The
   [lock-in](processing_module_guide.md#lockinnode) knows the frequency and the phase of the light: it
-  measures a zero;
-- the action nodes run with the audio frames. If the audio source stops, they stop too and raise no
-  alarm: the client must check the age of the measurement, as the Modbus status does.
+  measures a zero.
 
 ### Environmental Corrections
 
@@ -1284,7 +1319,7 @@ flowchart LR
         IR1["1: Amplitude (×1000)"]
         IR2["2: Concentration (ppm×10)"]
         IR3["3-4: Measurement instant (low/high)"]
-        IR5["5: Status Code"]
+        IR5["5: Status (0 normal, 1 over range, 2 error)"]
         IR6["6: Amplitude, signed (dB×100)"]
     end
     
@@ -3868,7 +3903,8 @@ visualization:
   # key: LS0tLS1CRUdJTi...
   
   # JWT configuration
-  hmac_secret: "your-secure-secret-key-min-32-chars"
+  # Random when absent, see jwt_tokens.md. Create one with: openssl rand -base64 32
+  # hmac_secret: ...
 
 # Audio acquisition
 acquisition:

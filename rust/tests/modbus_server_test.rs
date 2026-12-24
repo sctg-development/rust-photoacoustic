@@ -163,6 +163,7 @@ fn unix(at: SystemTime) -> u64 {
 ///
 /// The analyzer needs a few seconds to fill its first FFT window. A client connected meanwhile
 /// must not record a value that looks real.
+/// This is what a client reads just after the start of the analyzer.
 #[tokio::test]
 async fn no_measurement_is_an_error() -> TestResult {
     let a = Analyzer::start(false)?;
@@ -276,6 +277,30 @@ async fn a_refused_signal_is_published_without_waiting() -> TestResult {
         .await;
     let data = ctx.read_input_registers(2, 4).await??;
     assert_eq!((data[0], data[3]), (200, 0), "back to normal at once");
+    Ok(())
+}
+
+/// A leak above what a register can hold must not look like a normal measurement of 6553.5 ppm.
+///
+/// The register holds tenths of ppm in 16 bits. A client that ignores the status would write a
+/// constant and plausible value in its records during the whole leak.
+#[tokio::test]
+async fn a_value_beyond_the_register_is_announced() -> TestResult {
+    let a = Analyzer::start(false)?;
+    let mut ctx = tcp::connect(a.addr).await?;
+    let start = SystemTime::now() - Duration::from_secs(5);
+    // (concentration, register, status)
+    for (second, ppm, shown, status) in [
+        (0, 6_500.0, 65_000, 0),
+        (1, 7_000.0, u16::MAX, 1),
+        (2, 6_000.0, 60_000, 0),
+    ] {
+        let at = start + Duration::from_secs(second);
+        a.measure(2000.0, Some(ppm), at).await;
+        let data = ctx.read_input_registers(2, 4).await??;
+        // The first and last lines check that the status is not simply always 1.
+        assert_eq!((data[0], data[3]), (shown, status), "{ppm} ppm");
+    }
     Ok(())
 }
 

@@ -105,7 +105,7 @@ pub fn new(
     id: String,              // Unique node identifier
     record_file: PathBuf,    // Base file path for recordings
     max_size_kb: usize,      // Max file size in KB before rotation
-    auto_delete: bool,       // Delete same-name files on rotation
+    auto_delete: bool,       // Replace the same-name file of the previous run
     total_limit: Option<usize>, // Total disk space limit in KB
 ) -> Self
 ```
@@ -117,7 +117,7 @@ pub fn new(
 | `id` | `String` | Unique identifier for the node | `"main_recorder"` |
 | `record_file` | `PathBuf` | Base path for recording files | `PathBuf::from("recordings/audio.wav")` |
 | `max_size_kb` | `usize` | File size limit in kilobytes | `1024` (1MB) |
-| `auto_delete` | `bool` | Whether to delete same-name files | `false` |
+| `auto_delete` | `bool` | At the start, replace the file that already has this name. `false` keeps it and gives a dated name to the new one | `false` |
 | `total_limit` | `Option<usize>` | Total disk space limit in KB | `Some(5120)` (5MB) |
 
 ### Configuration Examples
@@ -172,7 +172,7 @@ flowchart TD
 
 ### File Naming Convention
 
-- **First file**: Uses the original `record_file` name
+- **First file**: Uses the original `record_file` name, unless this file exists and `auto_delete` is false
 - **Subsequent files**: Append timestamp suffix
 
 ```text
@@ -183,7 +183,8 @@ recording_1672531260.wav         # Third file (with timestamp)
 
 ### Rolling Algorithm
 
-1. **Track all created files** with their sizes in kilobytes
+1. **Track all created files** with their sizes in kilobytes, those of the previous runs included
+   (dated names only: any other file of the folder is never touched)
 2. **Calculate total disk usage** when a new file is completed
 3. **Remove oldest files** until total usage ≤ `total_limit`
 4. **Update tracking list** to reflect current state

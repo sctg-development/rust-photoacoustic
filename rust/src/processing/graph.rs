@@ -2,10 +2,21 @@
 // This file is part of the rust-photoacoustic project and is licensed under the
 // SCTG Development Non-Commercial License v2.0 (see LICENSE.md for details).
 
-//! Processing graph management
+//! Processing graph: which nodes run, in which order, and what they cost
 //!
-//! This module manages the processing graph structure, connections between nodes,
-//! and graph execution logic.
+//! A graph is the measurement chain described in the configuration file: the microphones enter by
+//! one `input` node, then filters, mixers and computing nodes run one after the other on each audio
+//! frame. This module holds four things:
+//!
+//! * the graph itself ([`ProcessingGraph`]): nodes, connections, execution and hot reload;
+//! * the factory that turns the parameters of the file into nodes. It is the last check before the
+//!   measurement starts, so a setting that would give a false value should be refused here;
+//! * the time statistics, which tell whether the computer keeps up with the sound card;
+//! * the serializable copies sent to the web interface, because the nodes themselves cannot be
+//!   serialized.
+//!
+//! The gas concentration does not come out of [`ProcessingGraph::execute`]: the computing nodes
+//! write it in the shared computing state, and let the signal through unchanged.
 
 use crate::config::processing::{NodeConfig, ProcessingGraphConfig};
 use crate::preprocessing::differential::SimpleDifferential;
@@ -41,11 +52,15 @@ use std::fmt;
 use std::time::{Duration, Instant};
 use thiserror::Error;
 
-/// Module for serializing/deserializing Duration
+/// Durations as a whole number of nanoseconds, the format expected by the clients of the web API
+///
+/// By default serde writes a `Duration` as an object with two fields. A single integer is easier to
+/// use for a client, and the hand-written schemas below describe it.
 mod duration_serde {
     use serde::{Deserialize, Deserializer, Serialize, Serializer};
     use std::time::Duration;
 
+    /// Write a duration in nanoseconds, limited to `u64::MAX`.
     pub fn serialize<S>(duration: &Duration, serializer: S) -> Result<S::Ok, S::Error>
     where
         S: Serializer,
@@ -60,6 +75,9 @@ mod duration_serde {
             .serialize(serializer)
     }
 
+    /// Read a duration written by [`serialize`].
+    ///
+    /// `Duration::MAX` does not survive the round trip: it comes back as `u64::MAX` nanoseconds.
     pub fn deserialize<'de, D>(deserializer: D) -> Result<Duration, D::Error>
     where
         D: Deserializer<'de>,
@@ -70,28 +88,44 @@ mod duration_serde {
 }
 
 /// Errors that can occur during graph operations
+///
+/// The methods of the graph return them inside an `anyhow::Error`: a caller that must tell them
+/// apart has to use `downcast_ref`.
 #[derive(Error, Debug)]
 pub enum ProcessingGraphError {
+    /// A connection, an update or a removal names a node that the graph does not hold.
     #[error("Node '{0}' not found")]
     NodeNotFound(String),
+    /// The connections form a loop: no order could give each node its input before it runs.
     #[error("Connection would create a cycle")]
     CyclicConnection,
+    /// A connection that cannot be used, with the reason. Nothing in this module returns it today.
     #[error("Invalid connection: {0}")]
     InvalidConnection(String),
+    /// No node has the type `input`, so the graph cannot receive the audio frames.
     #[error("No input node defined")]
     NoInputNode,
+    /// A node failed, or has no source, while a frame was processed.
     #[error("Graph execution failed: {0}")]
     ExecutionFailed(String),
 }
 
 /// Represents a connection between two nodes
+///
+/// The data goes from `from` to `to`. Both nodes exist when the connection is made with
+/// [`ProcessingGraph::connect`].
 #[derive(Debug, Clone)]
 pub struct Connection {
+    /// Identifier of the node that gives the data
     pub from: NodeId,
+    /// Identifier of the node that receives it
     pub to: NodeId,
 }
 
 /// Statistics for individual node performance
+///
+/// They answer one question: which node makes the analyzer too slow? The time of a node includes
+/// the copy of its input, because the graph pays for it too.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct NodeStatistics {
     /// Node ID
@@ -106,7 +140,8 @@ pub struct NodeStatistics {
     /// Average processing time per frame
     #[serde(with = "duration_serde")]
     pub average_processing_time: Duration,
-    /// Minimum processing time observed
+    /// Minimum processing time observed. `Duration::MAX` means "nothing measured yet", so that the
+    /// first frame always replaces it
     #[serde(with = "duration_serde")]
     pub fastest_processing_time: Duration,
     /// Maximum processing time observed
@@ -117,6 +152,8 @@ pub struct NodeStatistics {
     pub last_update: Option<Instant>,
 }
 
+/// Schema written by hand: the durations travel as integers (see `duration_serde`), which a derived
+/// schema would not know. A field added to the structure must be added here too.
 impl JsonSchema for NodeStatistics {
     fn schema_name() -> Cow<'static, str> {
         "NodeStatistics".into()
@@ -196,6 +233,12 @@ impl JsonSchema for NodeStatistics {
 }
 
 impl NodeStatistics {
+    /// Create the statistics of a node that has not run yet.
+    ///
+    /// ### Parameters
+    ///
+    /// * `node_id` - Identifier of the node in the graph
+    /// * `node_type` - Its type, as in the configuration file
     pub fn new(node_id: String, node_type: String) -> Self {
         Self {
             node_id,
@@ -209,6 +252,10 @@ impl NodeStatistics {
         }
     }
 
+    /// Add the time of one frame.
+    ///
+    /// The average covers the whole life of the graph and not the last frames: after a long run, a
+    /// recent slowdown shows in the worst time long before it shows in the average.
     pub fn record_processing_time(&mut self, duration: Duration) {
         self.frames_processed += 1;
         self.total_processing_time += duration;
@@ -225,6 +272,7 @@ impl NodeStatistics {
         self.last_update = Some(Instant::now());
     }
 
+    /// Go back to the state of a new node, keeping its identifier and its type.
     pub fn reset(&mut self) {
         self.frames_processed = 0;
         self.total_processing_time = Duration::ZERO;
@@ -235,6 +283,10 @@ impl NodeStatistics {
     }
 }
 
+/// One line for the logs, in milliseconds.
+///
+/// Before the first frame the minimum is `Duration::MAX`, printed as a huge number: check
+/// `frames_processed` first, as the display of the whole graph does.
 impl fmt::Display for NodeStatistics {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(
@@ -251,6 +303,9 @@ impl fmt::Display for NodeStatistics {
 }
 
 /// Overall processing graph statistics
+///
+/// Compare the average time of an execution with the duration of an audio frame (`frame_size /
+/// sample_rate`): above it, the frames arrive faster than they are processed.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ProcessingGraphStatistics {
     /// Statistics for each node
@@ -263,15 +318,17 @@ pub struct ProcessingGraphStatistics {
     /// Average time per graph execution
     #[serde(with = "duration_serde")]
     pub average_graph_processing_time: Duration,
-    /// Fastest graph execution time
+    /// Fastest graph execution time, `Duration::MAX` before the first execution
     #[serde(with = "duration_serde")]
     pub fastest_graph_execution: Duration,
     /// Slowest graph execution time
     #[serde(with = "duration_serde")]
     pub worst_graph_execution: Duration,
-    /// Number of active nodes
+    /// Number of nodes in the graph. Every node runs on every frame, none can be inactive
     pub active_nodes: usize,
-    /// Number of connections
+    /// Number of connections, as it was when a node was last added or removed:
+    /// [`ProcessingGraph::connect`] does not refresh it. [`ProcessingGraph::connection_count`] is
+    /// always exact
     pub connections_count: usize,
     /// Graph creation timestamp (not serialized)
     #[serde(skip)]
@@ -281,6 +338,7 @@ pub struct ProcessingGraphStatistics {
     pub last_execution: Option<Instant>,
 }
 
+/// Schema written by hand, for the same reason as the one of [`NodeStatistics`].
 impl JsonSchema for ProcessingGraphStatistics {
     fn schema_name() -> Cow<'static, str> {
         "ProcessingGraphStatistics".into()
@@ -380,6 +438,7 @@ impl JsonSchema for ProcessingGraphStatistics {
 }
 
 impl ProcessingGraphStatistics {
+    /// Create empty statistics, dated now.
     pub fn new() -> Self {
         Self {
             node_statistics: HashMap::new(),
@@ -395,6 +454,9 @@ impl ProcessingGraphStatistics {
         }
     }
 
+    /// Add the time of one execution of the whole graph.
+    ///
+    /// Only complete executions are counted: a frame on which a node failed changes nothing here.
     pub fn record_graph_execution(&mut self, duration: Duration) {
         self.total_executions += 1;
         self.total_graph_processing_time += duration;
@@ -412,26 +474,35 @@ impl ProcessingGraphStatistics {
         self.last_execution = Some(Instant::now());
     }
 
+    /// Store the size of the graph, which these statistics cannot see by themselves.
     pub fn update_graph_structure(&mut self, nodes_count: usize, connections_count: usize) {
         self.active_nodes = nodes_count;
         self.connections_count = connections_count;
     }
 
+    /// Start to follow a node. Existing statistics with the same identifier are replaced.
     pub fn add_node_statistics(&mut self, node_id: String, node_type: String) {
         self.node_statistics
             .insert(node_id.clone(), NodeStatistics::new(node_id, node_type));
     }
 
+    /// Forget a node. Nothing happens when it is unknown.
     pub fn remove_node_statistics(&mut self, node_id: &str) {
         self.node_statistics.remove(node_id);
     }
 
+    /// Add the time of one frame for a node.
+    ///
+    /// An unknown identifier is ignored: a missing statistic must not stop a measurement.
     pub fn record_node_processing(&mut self, node_id: &str, duration: Duration) {
         if let Some(stats) = self.node_statistics.get_mut(node_id) {
             stats.record_processing_time(duration);
         }
     }
 
+    /// Erase the times but keep the list of the nodes and the size of the graph.
+    ///
+    /// Useful after a change of settings, when the old times would hide the new ones.
     pub fn reset_all_statistics(&mut self) {
         for stats in self.node_statistics.values_mut() {
             stats.reset();
@@ -446,6 +517,9 @@ impl ProcessingGraphStatistics {
     }
 
     /// Get the slowest node by average processing time
+    ///
+    /// `None` only when the graph has no node: before the first frame every average is zero, and
+    /// the node returned has no meaning.
     pub fn get_slowest_node(&self) -> Option<&NodeStatistics> {
         self.node_statistics
             .values()
@@ -453,6 +527,9 @@ impl ProcessingGraphStatistics {
     }
 
     /// Get the fastest node by average processing time
+    ///
+    /// Nodes that have not run are left out, otherwise their average of zero would always win.
+    /// `None` before the first frame.
     pub fn get_fastest_node(&self) -> Option<&NodeStatistics> {
         self.node_statistics
             .values()
@@ -461,6 +538,8 @@ impl ProcessingGraphStatistics {
     }
 
     /// Get nodes sorted by processing time (slowest first)
+    ///
+    /// Nodes that have not run yet come last, with an average of zero.
     pub fn get_nodes_by_performance(&self) -> Vec<&NodeStatistics> {
         let mut nodes: Vec<_> = self.node_statistics.values().collect();
         nodes.sort_by(|a, b| b.average_processing_time.cmp(&a.average_processing_time));
@@ -468,6 +547,10 @@ impl ProcessingGraphStatistics {
     }
 
     /// Calculate throughput in frames per second
+    ///
+    /// This is the number of frames the graph *could* process if they never made it wait, not the
+    /// rate of the sound card. The ratio of the two is the margin of the computer. Returns 0 before
+    /// the first execution.
     pub fn get_throughput_fps(&self) -> f64 {
         if self.total_graph_processing_time.is_zero() {
             return 0.0;
@@ -477,6 +560,10 @@ impl ProcessingGraphStatistics {
     }
 
     /// Get efficiency percentage (0-100)
+    ///
+    /// Ratio of the fastest execution to the slowest one: 100 means a perfectly regular time. It
+    /// measures the regularity, not the load of the processor. A single slow frame, often the first
+    /// one, lowers it until the next reset. Returns 100 before the first execution.
     pub fn get_efficiency_percentage(&self) -> f64 {
         if self.worst_graph_execution.is_zero() {
             return 100.0;
@@ -487,6 +574,7 @@ impl ProcessingGraphStatistics {
     }
 }
 
+/// Report on several lines for the logs, slowest node first.
 impl fmt::Display for ProcessingGraphStatistics {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         writeln!(f, "=== Processing Graph Statistics ===")?;
@@ -545,22 +633,39 @@ impl fmt::Display for ProcessingGraphStatistics {
 }
 
 /// Processing graph that manages nodes and their connections
+///
+/// ### Rules of a usable graph
+///
+/// * one node of type `input`, which receives the frames;
+/// * every other node has one source. When several are connected to it, only the first connection
+///   is used, see [`execute`](Self::execute);
+/// * no loop: [`connect`](Self::connect) refuses the connection that would close one.
+///
+/// ### Order of the computing nodes
+///
+/// A computing node gives its results through the shared state and not through the connections. The
+/// node that reads a result must therefore come *after* the one that writes it on the same branch.
+/// On two parallel branches their order is not defined, and the concentration could be computed
+/// from the peak of the previous frame.
 pub struct ProcessingGraph {
     /// Map of node ID to processing node
     nodes: HashMap<NodeId, Box<dyn ProcessingNode>>,
     /// List of connections between nodes
     connections: Vec<Connection>,
-    /// Cached execution order (topologically sorted)
+    /// Cached execution order (topologically sorted), `None` after any change of the structure.
+    /// Sorting again on each frame would be wasted work
     execution_order: Option<Vec<NodeId>>,
-    /// Input node ID
+    /// Input node ID. If the file declares several, the last one added receives the frames and the
+    /// others fail, having no source
     input_node: Option<NodeId>,
-    /// Output node ID(s)
+    /// Output node ID(s). When empty, the last node of the execution order gives the result
     output_nodes: Vec<NodeId>,
     /// Performance statistics
     statistics: ProcessingGraphStatistics,
-    /// Original node configuration parameters (for serialization)
+    /// Original node configuration parameters (for serialization). The nodes do not give their
+    /// settings back, and the web interface needs them
     node_parameters: HashMap<NodeId, HashMap<String, serde_json::Value>>,
-    /// Shared computing state for all nodes
+    /// Shared computing state for all nodes: peaks, concentrations and level of the microphones
     shared_computing_state: Option<SharedComputingState>,
     /// Registry of the audio streams, kept to give the same one to a rebuilt graph
     streaming_registry: Option<StreamingNodeRegistry>,
@@ -585,8 +690,45 @@ pub const UNSUPPORTED_FILTER_TYPES: [&str; 6] = [
     "cauer_highpass",
 ];
 
+/// Highest accepted filter order. Above it, the rounding of the coefficients of a narrow band
+/// makes the filter unstable.
+const MAX_FILTER_ORDER: u64 = 20;
+
+/// Read the `order` of a filter.
+///
+/// ### Parameters
+///
+/// * `params` - Parameters of the node
+/// * `default` - Value used when the order is absent
+///
+/// ### Errors
+///
+/// A value that is present but unusable is refused. It used to be replaced by the default one, or
+/// to stop the program when the filter was created: the user must know that the file is wrong.
+fn filter_order(
+    params: &serde_json::Map<String, serde_json::Value>,
+    default: usize,
+) -> Result<usize> {
+    match params.get("order") {
+        None | Some(serde_json::Value::Null) => Ok(default),
+        Some(value) => value
+            .as_u64()
+            .filter(|order| (1..=MAX_FILTER_ORDER).contains(order))
+            .map(|order| order as usize)
+            .ok_or_else(|| {
+                anyhow::anyhow!(
+                    "Filter: 'order' must be an integer from 1 to {MAX_FILTER_ORDER}, not {value}"
+                )
+            }),
+    }
+}
+
 impl ProcessingGraph {
     /// Create a new empty processing graph
+    ///
+    /// It has no shared computing state: a graph built this way can be tested alone, but nobody
+    /// sees its results. A real measurement uses
+    /// [`from_config_with_all_params`](Self::from_config_with_all_params).
     pub fn new() -> Self {
         Self {
             nodes: HashMap::new(),
@@ -606,6 +748,11 @@ impl ProcessingGraph {
     /// This method sets the shared computing state that will be propagated to all nodes
     /// in the graph. Computing nodes like PeakFinderNode will use this state to share
     /// their analytical results.
+    ///
+    /// Each node decides what to do with it. The default behaviour of a node is to ignore it, and
+    /// the peak finder and the lock-in keep their current state when `shared_state` is `None`. The
+    /// concentration node only takes the state given when it is created, so prefer the constructors
+    /// that receive the state.
     pub fn set_shared_computing_state(&mut self, shared_state: Option<SharedComputingState>) {
         self.shared_computing_state = shared_state.clone();
 
@@ -619,16 +766,35 @@ impl ProcessingGraph {
     ///
     /// Returns the current shared computing state that contains analytical results
     /// from computing nodes in the graph.
+    ///
+    /// `None` when the graph was built without one: each computing node then has its own.
     pub fn get_shared_computing_state(&self) -> Option<SharedComputingState> {
         self.shared_computing_state.clone()
     }
 
     /// Add a processing node to the graph
+    ///
+    /// The parameters are unknown here, so the web interface shows none for this node.
+    ///
+    /// ### Errors
+    ///
+    /// The identifier is already used.
     pub fn add_node(&mut self, node: Box<dyn ProcessingNode>) -> Result<()> {
         self.add_node_with_params(node, HashMap::new())
     }
 
     /// Add a processing node to the graph with configuration parameters
+    ///
+    /// ### Parameters
+    ///
+    /// * `node` - Node ready to run; its own identifier names it in the graph
+    /// * `parameters` - Settings it was built with. They are only stored, to be shown by the web
+    ///   interface: they do not configure the node
+    ///
+    /// ### Errors
+    ///
+    /// The identifier is already used. The graph is unchanged: replacing a node silently would
+    /// redirect its connections to another processing.
     pub fn add_node_with_params(
         &mut self,
         mut node: Box<dyn ProcessingNode>,
@@ -664,7 +830,14 @@ impl ProcessingGraph {
         Ok(())
     }
 
-    /// Remove a node from the graph
+    /// Remove a node from the graph, with its connections, its parameters and its statistics
+    ///
+    /// The nodes that followed it are not connected to those that preceded it. They keep no source,
+    /// and [`execute`](Self::execute) fails until they are connected again.
+    ///
+    /// ### Errors
+    ///
+    /// [`ProcessingGraphError::NodeNotFound`] when the identifier is unknown.
     pub fn remove_node(&mut self, node_id: &str) -> Result<()> {
         if !self.nodes.contains_key(node_id) {
             return Err(ProcessingGraphError::NodeNotFound(node_id.to_string()).into());
@@ -697,6 +870,19 @@ impl ProcessingGraph {
     }
 
     /// Connect two nodes in the graph
+    ///
+    /// The types of data are not compared here: a node that cannot use the output of the previous
+    /// one reports it on the first frame.
+    ///
+    /// ### Parameters
+    ///
+    /// * `from_id` - Node that gives the data
+    /// * `to_id` - Node that receives it
+    ///
+    /// ### Errors
+    ///
+    /// One of the nodes is unknown, the connection already exists, or it would create a loop. The
+    /// graph is unchanged in all three cases.
     pub fn connect(&mut self, from_id: &str, to_id: &str) -> Result<()> {
         // Validate that both nodes exist
         if !self.nodes.contains_key(from_id) {
@@ -727,7 +913,8 @@ impl ProcessingGraph {
         // Add the connection
         self.connections.push(connection);
 
-        // Validate that this doesn't create a cycle
+        // The search needs the new connection in the list: it is added first, and removed if it
+        // closes a loop.
         if self.has_cycle() {
             // Remove the connection we just added
             self.connections.pop();
@@ -739,6 +926,11 @@ impl ProcessingGraph {
     }
 
     /// Disconnect two nodes
+    ///
+    /// ### Errors
+    ///
+    /// There is no such connection. It is reported because it usually comes from a wrong
+    /// identifier.
     pub fn disconnect(&mut self, from_id: &str, to_id: &str) -> Result<()> {
         let initial_len = self.connections.len();
         self.connections
@@ -753,6 +945,13 @@ impl ProcessingGraph {
     }
 
     /// Set a node as an output node
+    ///
+    /// Can be called for several nodes: [`execute`](Self::execute) returns their data in the order
+    /// of the calls. Asking twice for the same node has no effect.
+    ///
+    /// ### Errors
+    ///
+    /// [`ProcessingGraphError::NodeNotFound`] when the identifier is unknown.
     pub fn set_output_node(&mut self, node_id: &str) -> Result<()> {
         if !self.nodes.contains_key(node_id) {
             return Err(ProcessingGraphError::NodeNotFound(node_id.to_string()).into());
@@ -767,12 +966,14 @@ impl ProcessingGraph {
 
     /// Give the level of the raw microphones to the computing nodes
     ///
-    /// They work on a filtered difference, where a saturated or a dead microphone cannot be seen any
-    /// more: only the entry of the graph can tell.
+    /// They work on a filtered difference, where a saturated or a dead microphone cannot be seen
+    /// any more: only the entry of the graph can tell.
     fn publish_input_level(&self, input: &ProcessingData) {
         let Some(shared_state) = &self.shared_computing_state else {
             return;
         };
+        // These two nodes combine the microphones: losing one halves the signal without any other
+        // sign. In the other graphs a single microphone may be connected on purpose.
         let both_needed = self
             .nodes
             .values()
@@ -789,14 +990,49 @@ impl ProcessingGraph {
             ProcessingData::SingleChannel { samples, .. } => {
                 InputLevel::measure(samples, &[], false)
             }
+            // A final result has no raw samples: the level already published stays.
             ProcessingData::PhotoacousticResult { .. } => return,
         };
+        // The state is shared with the web and Modbus servers. If one of them holds it for too
+        // long, the frame is still measured, only its level is unknown.
         if update_state(shared_state, |state| state.input_level = Some(level)).is_none() {
             warn!("Shared computing state busy: input level of this frame not checked");
         }
     }
 
+    /// Tell every node that the audio source gives nothing any more
+    ///
+    /// See [`ProcessingNode::on_silence`]. To be called from time to time, while it lasts.
+    pub fn notify_silence(&mut self) {
+        for node in self.nodes.values_mut() {
+            node.on_silence();
+        }
+    }
+
     /// Execute the processing graph with the given input data
+    ///
+    /// Called once for each audio frame. The nodes run one after the other in the calling thread,
+    /// so the total must stay below the duration of a frame.
+    ///
+    /// ### Parameters
+    ///
+    /// * `input_data` - Frame of the sound card, given to the input node
+    ///
+    /// ### Returns
+    ///
+    /// The data of the output nodes, or of the last node executed when none is declared. An output
+    /// node that is missing from the results is skipped. The concentrations are not here but in the
+    /// shared computing state.
+    ///
+    /// ### Errors
+    ///
+    /// No input node, a node without source, or a node that refuses its data. The frame is lost,
+    /// but the graph can receive the next one: a filter may simply have a gap in its signal.
+    ///
+    /// ### Limit
+    ///
+    /// Each node receives a *copy* of its input. This is what lets several nodes read the same
+    /// output, at the price of one copy per node and per frame.
     pub fn execute(&mut self, input_data: ProcessingData) -> Result<Vec<ProcessingData>> {
         let graph_start_time = Instant::now();
 
@@ -811,6 +1047,8 @@ impl ProcessingGraph {
         let execution_order = self.get_execution_order()?.clone();
 
         self.publish_input_level(&input_data);
+        // The lock-in needs the raw reference channel, which the input node does not pass on. It is
+        // shown to the nodes before any of them runs.
         for node in self.nodes.values_mut() {
             node.observe_graph_input(&input_data);
         }
@@ -822,6 +1060,7 @@ impl ProcessingGraph {
         for node_id in &execution_order {
             let node_start_time = Instant::now();
 
+            // Cannot fail: the order is computed again after each addition or removal of a node.
             let node = self.nodes.get_mut(node_id).unwrap();
 
             let input_for_node = if node_id == &input_node_id {
@@ -837,7 +1076,7 @@ impl ProcessingGraph {
                     .collect();
 
                 if predecessors.is_empty() {
-                    // This shouldn't happen in a well-formed graph
+                    // Not detected by `validate`: the graph starts, then fails here on every frame.
                     return Err(ProcessingGraphError::ExecutionFailed(format!(
                         "Node '{}' has no input connections",
                         node_id
@@ -845,8 +1084,9 @@ impl ProcessingGraph {
                     .into());
                 }
 
-                // For now, we assume single input per node
-                // In a more complex system, we'd need to handle multiple inputs
+                // One input per node: the first connection of the file wins and the others are
+                // ignored without a warning. To combine two signals, use one node that receives
+                // both channels.
                 let predecessor_id = predecessors[0];
                 node_outputs
                     .get(predecessor_id)
@@ -898,11 +1138,21 @@ impl ProcessingGraph {
     }
 
     /// Create a new processing graph from configuration
+    ///
+    /// Shortest form, for tests and for checking a file. It accepts no `streaming` node, and uses
+    /// the default audio settings instead of those of the instrument.
+    ///
+    /// ### Errors
+    ///
+    /// Same as [`from_config_with_all_params`](Self::from_config_with_all_params).
     pub fn from_config(config: &ProcessingGraphConfig) -> Result<Self> {
         Self::from_config_with_registry(config, None)
     }
 
     /// Create a new processing graph from configuration with photoacoustic parameters
+    ///
+    /// The sampling frequency and the frame size of `photoacoustic_config` set the filters and the
+    /// FFT of the peak finder. No `streaming` node is accepted.
     pub fn from_config_with_photoacoustic(
         config: &ProcessingGraphConfig,
         photoacoustic_config: &crate::config::PhotoacousticConfig,
@@ -911,6 +1161,9 @@ impl ProcessingGraph {
     }
 
     /// Create a new processing graph from configuration with shared computing state
+    ///
+    /// The caller keeps a copy of `computing_state` and reads the measurements in it. With `None`,
+    /// each computing node has a private state, so a concentration node never sees the peaks.
     pub fn from_config_with_computing_state(
         config: &ProcessingGraphConfig,
         computing_state: Option<SharedComputingState>,
@@ -924,6 +1177,8 @@ impl ProcessingGraph {
     }
 
     /// Create a new processing graph from configuration with optional streaming registry
+    ///
+    /// A registry is required as soon as the graph contains a `streaming` node.
     pub fn from_config_with_registry(
         config: &ProcessingGraphConfig,
         streaming_registry: Option<StreamingNodeRegistry>,
@@ -935,7 +1190,10 @@ impl ProcessingGraph {
         )
     }
 
-    /// Create a new processing graph from configuration with optional streaming registry and photoacoustic parameters
+    /// Create a new processing graph from configuration with optional streaming registry and
+    /// photoacoustic parameters
+    ///
+    /// The computing nodes do not share their results: this form cannot measure a concentration.
     pub fn from_config_with_registry_and_photoacoustic(
         config: &ProcessingGraphConfig,
         streaming_registry: Option<StreamingNodeRegistry>,
@@ -945,6 +1203,23 @@ impl ProcessingGraph {
     }
 
     /// Create a new processing graph from configuration with all optional parameters
+    ///
+    /// All the other constructors end here, and this is the one that the running analyzer uses.
+    ///
+    /// ### Parameters
+    ///
+    /// * `config` - Nodes, connections and output node, from the configuration file
+    /// * `streaming_registry` - Where the `streaming` nodes publish their audio for the web
+    ///   interface
+    /// * `photoacoustic_config` - Audio settings shared by all nodes: sampling frequency and frame
+    ///   size
+    /// * `computing_state` - Where the computing nodes write peaks and concentrations
+    ///
+    /// ### Errors
+    ///
+    /// Unknown node type, wrong parameter, identifier used twice, connection to an unknown node,
+    /// connection given twice, or loop. Nothing is half built: the caller gets a complete graph or
+    /// none. A missing `input` node is not an error here, [`validate`](Self::validate) reports it.
     pub fn from_config_with_all_params(
         config: &ProcessingGraphConfig,
         streaming_registry: Option<StreamingNodeRegistry>,
@@ -964,7 +1239,7 @@ impl ProcessingGraph {
             streaming_registry.is_some()
         );
 
-        // First, create all nodes
+        // All the nodes come first: the file may list a connection before the nodes it uses.
         for node_config in &config.nodes {
             debug!(
                 "Creating node: {} of type: {}",
@@ -977,7 +1252,8 @@ impl ProcessingGraph {
                 &computing_state,
             )?;
 
-            // Convert node_config.parameters to HashMap<String, serde_json::Value>
+            // Kept for the web interface. Absent parameters (`null`) become an empty list, not an
+            // error: many nodes work with their default settings.
             let parameters = if let Some(params_object) = node_config.parameters.as_object() {
                 params_object
                     .iter()
@@ -1007,7 +1283,8 @@ impl ProcessingGraph {
             );
         }
 
-        // Set output node if specified
+        // An unknown output node is ignored here, and the last node gives the result.
+        // `ProcessingGraphConfig::validate`, called before by the daemon, refuses it.
         if let Some(ref output_id) = config.output_node {
             debug!("Setting output node: {}", output_id);
             let _ = graph.set_output_node(output_id);
@@ -1045,6 +1322,42 @@ impl ProcessingGraph {
     }
 
     /// Create a processing node from configuration
+    ///
+    /// ### Role of each type in the measurement chain
+    ///
+    /// * `input` - entry of the audio frames, always the first node
+    /// * `channel_selector` - keeps one microphone
+    /// * `channel_mixer`, `differential` - combine the two microphones. The gas signal has opposite
+    ///   signs on them, so the difference adds it up and cancels the noise of the room
+    /// * `filter` - keeps the frequencies around the modulation of the light
+    /// * `gain` - multiplies the signal
+    /// * `computing_peak_finder`, `computing_lock_in` - measure the amplitude of the gas signal
+    /// * `computing_concentration` - converts this amplitude into ppm
+    /// * `action_universal` - sends the results and the alarms to an external system
+    /// * `record`, `streaming` - copy the signal to a file or to the web interface
+    /// * `python` - processing written by the user
+    /// * `photoacoustic_output` - end of the chain, turns the signal into a final result
+    ///
+    /// ### Wrong parameters
+    ///
+    /// Two behaviours exist. A required parameter that is absent or has the wrong type is an error.
+    /// For most optional parameters, a value of the wrong type is ignored like an absent one and
+    /// the default applies, without a message. The comments of each type tell which one applies.
+    /// For a new parameter, prefer an error: a setting that is silently ignored can give a false
+    /// concentration.
+    ///
+    /// ### Parameters
+    ///
+    /// * `config` - Identifier, type and parameters of the node
+    /// * `streaming_registry` - Required by `streaming` only
+    /// * `photoacoustic_config` - Sampling frequency (filters, peak finder) and frame size (peak
+    ///   finder)
+    /// * `computing_state` - Given to the computing and action nodes
+    ///
+    /// ### Errors
+    ///
+    /// Unknown type, or parameter refused. The message names the parameter, for the user who wrote
+    /// the file.
     fn create_node_from_config(
         config: &NodeConfig,
         streaming_registry: &Option<StreamingNodeRegistry>,
@@ -1052,9 +1365,13 @@ impl ProcessingGraph {
         computing_state: &Option<SharedComputingState>,
     ) -> Result<Box<dyn ProcessingNode>> {
         match config.node_type.as_str() {
+            // No parameter. It converts the frame of the sound card into two channels.
             "input" => Ok(Box::new(InputNode::new(config.id.clone()))),
             "channel_selector" => {
-                // Extract target_channel parameter
+                // Role: work with one microphone, for instance to test each of them alone.
+                //
+                // `target_channel`: "ChannelA" (default) or "ChannelB". Another value is refused,
+                // "Both" included, because the output has a single channel.
                 let target_channel = if let Some(params) = config.parameters.as_object() {
                     if let Some(channel_value) = params.get("target_channel") {
                         if let Some(channel_str) = channel_value.as_str() {
@@ -1080,35 +1397,16 @@ impl ProcessingGraph {
                     target_channel,
                 )))
             }
+            // Role: make one signal out of the two microphones.
+            //
+            // `strategy` (or `mix_strategy`): add, subtract, average or weighted, the last one with
+            // `a_weight` and `b_weight`. Use subtract for a differential cell: the default,
+            // average, cancels the gas signal.
             "channel_mixer" => {
-                // Extract mix strategy parameters
-                let mix_strategy = if let Some(params) = config.parameters.as_object() {
-                    if let Some(strategy_value) = params.get("strategy") {
-                        match strategy_value.as_str() {
-                            Some("add") => MixStrategy::Add,
-                            Some("subtract") => MixStrategy::Subtract,
-                            Some("average") => MixStrategy::Average,
-                            Some("weighted") => {
-                                let a_weight = params
-                                    .get("a_weight")
-                                    .and_then(|v| v.as_f64())
-                                    .unwrap_or(0.5)
-                                    as f32;
-                                let b_weight = params
-                                    .get("b_weight")
-                                    .and_then(|v| v.as_f64())
-                                    .unwrap_or(0.5)
-                                    as f32;
-                                MixStrategy::Weighted { a_weight, b_weight }
-                            }
-                            _ => MixStrategy::Average, // Default
-                        }
-                    } else {
-                        MixStrategy::Average // Default
-                    }
-                } else {
-                    MixStrategy::Average // Default
-                };
+                // An absent strategy keeps the default of the older versions; a wrong one stops the
+                // start, because the measurement would be wrong without any visible sign.
+                let mix_strategy = MixStrategy::from_parameters(&config.parameters)?
+                    .unwrap_or(MixStrategy::Average);
 
                 Ok(Box::new(ChannelMixerNode::new(
                     config.id.clone(),
@@ -1116,7 +1414,13 @@ impl ProcessingGraph {
                 )))
             }
             "filter" => {
-                // Extract filter parameters
+                // Role: remove what is outside the band of the photoacoustic signal, such as the
+                // noise of the pumps and the offset of the converter.
+                //
+                // Common parameters: `type` (required), `order` and `target_channel`. All
+                // frequencies are in Hz. The coefficients are computed on the first frame, for the
+                // sampling frequency of the signal itself: the one of the configuration is only a
+                // first value.
                 let params = config
                     .parameters
                     .as_object()
@@ -1127,16 +1431,26 @@ impl ProcessingGraph {
                     .and_then(|v| v.as_str())
                     .ok_or_else(|| anyhow::anyhow!("Filter requires 'type' parameter"))?;
 
+                // `target_channel` only matters when two channels arrive. The other channel then
+                // passes unfiltered. An unknown name means both channels here, whereas an update of
+                // the running node refuses it.
                 let target_channel = if let Some(channel_value) = params.get("target_channel") {
                     if let Some(channel_str) = channel_value.as_str() {
                         match channel_str {
                             "ChannelA" => ChannelTarget::ChannelA,
                             "ChannelB" => ChannelTarget::ChannelB,
                             "Both" => ChannelTarget::Both,
-                            _ => ChannelTarget::Both, // Default
+                            // Filtering the other microphone too would change the measurement without
+                            // any visible sign.
+                            other => {
+                                anyhow::bail!(
+                                    "Invalid target_channel '{other}' for a filter: use ChannelA, \
+                                     ChannelB or Both"
+                                )
+                            }
                         }
                     } else {
-                        ChannelTarget::Both // Default
+                        anyhow::bail!("target_channel must be a string")
                     }
                 } else {
                     ChannelTarget::Both // Default
@@ -1156,6 +1470,13 @@ impl ProcessingGraph {
                 }
 
                 match filter_type {
+                    // Band-pass around `center_frequency`, `bandwidth` wide between its two points
+                    // at -3 dB. The gain is 1 at the center: any other value would change the
+                    // calibration.
+                    //
+                    // `order` is the total order: 4 by default, always even because a section has
+                    // two poles. A band that goes beyond the possible frequencies is cut, not
+                    // refused.
                     "bandpass" => {
                         let center_freq = params
                             .get("center_frequency")
@@ -1171,16 +1492,26 @@ impl ProcessingGraph {
                                 anyhow::anyhow!("Bandpass filter requires 'bandwidth'")
                             })? as f32;
 
-                        let order =
-                            params.get("order").and_then(|v| v.as_u64()).unwrap_or(4) as usize; // Default to 4th order for bandpass
+                        let order = filter_order(params, 4)?;
+                        if order % 2 != 0 {
+                            anyhow::bail!(
+                                "Bandpass filter: 'order' must be even, {order} is not. Each \
+                                 section has two poles"
+                            );
+                        }
 
-                        let filter = BandpassFilter::new(center_freq, bandwidth).with_order(order);
+                        let filter = BandpassFilter::new(center_freq, bandwidth)
+                            .with_sample_rate(photoacoustic_config.sample_rate as u32)
+                            .with_order(order);
                         Ok(Box::new(FilterNode::new(
                             config.id.clone(),
                             Box::new(filter),
                             target_channel,
                         )))
                     }
+                    // Identical first-order stages in cascade, `order` of them, 1 by default. Each
+                    // stage already attenuates at `cutoff_frequency`: with several, the signal
+                    // weakens well before it. Use butter_lowpass to have exactly -3 dB there.
                     "lowpass" => {
                         let cutoff_freq = params
                             .get("cutoff_frequency")
@@ -1189,16 +1520,19 @@ impl ProcessingGraph {
                                 anyhow::anyhow!("Lowpass filter requires 'cutoff_frequency'")
                             })? as f32;
 
-                        let order =
-                            params.get("order").and_then(|v| v.as_u64()).unwrap_or(1) as usize; // Default to 1st order for lowpass
+                        let order = filter_order(params, 1)?;
 
-                        let filter = LowpassFilter::new(cutoff_freq).with_order(order);
+                        let filter = LowpassFilter::new(cutoff_freq)
+                            .with_sample_rate(photoacoustic_config.sample_rate as u32)
+                            .with_order(order);
                         Ok(Box::new(FilterNode::new(
                             config.id.clone(),
                             Box::new(filter),
                             target_channel,
                         )))
                     }
+                    // Same construction as "lowpass", mainly to remove a constant offset and slow
+                    // drifts. `order` is 1 by default.
                     "highpass" => {
                         let cutoff_freq = params
                             .get("cutoff_frequency")
@@ -1207,16 +1541,20 @@ impl ProcessingGraph {
                                 anyhow::anyhow!("Highpass filter requires 'cutoff_frequency'")
                             })? as f32;
 
-                        let order =
-                            params.get("order").and_then(|v| v.as_u64()).unwrap_or(1) as usize; // Default to 1st order for highpass
+                        let order = filter_order(params, 1)?;
 
-                        let filter = HighpassFilter::new(cutoff_freq).with_order(order);
+                        let filter = HighpassFilter::new(cutoff_freq)
+                            .with_sample_rate(photoacoustic_config.sample_rate as u32)
+                            .with_order(order);
                         Ok(Box::new(FilterNode::new(
                             config.id.clone(),
                             Box::new(filter),
                             target_channel,
                         )))
                     }
+                    // Same shape as "bandpass", but `order` is the one of the low-pass model, as in
+                    // SciPy: the filter has twice as many poles. Order 4 here, the default, equals
+                    // order 8 of "bandpass".
                     "butter_bandpass" => {
                         let center_freq = params
                             .get("center_frequency")
@@ -1234,12 +1572,20 @@ impl ProcessingGraph {
                                 anyhow::anyhow!("Butterworth Bandpass filter requires 'bandwidth'")
                             })?;
 
-                        let order =
-                            params.get("order").and_then(|v| v.as_u64()).unwrap_or(4) as usize; // Default to 4th order for Butterworth bandpass
+                        let order = filter_order(params, 4)?;
 
                         // Convert center frequency + bandwidth to low + high frequencies
                         let low_freq = center_freq - bandwidth / 2.0;
                         let high_freq = center_freq + bandwidth / 2.0;
+                        // Only the lower edge is checked. An upper edge above half the sampling
+                        // frequency is found on the first frame: the filter logs an error and gives
+                        // silence, never the raw signal.
+                        if low_freq <= 0.0 || bandwidth <= 0.0 {
+                            anyhow::bail!(
+                                "Butterworth Bandpass filter: a band of {bandwidth} Hz around \
+                                 {center_freq} Hz does not exist"
+                            );
+                        }
                         let sample_rate = photoacoustic_config.sample_rate as f64;
 
                         let filter =
@@ -1250,6 +1596,8 @@ impl ProcessingGraph {
                             target_channel,
                         )))
                     }
+                    // -3 dB at `cutoff_frequency` whatever the order, 2 by default. An impossible
+                    // frequency gives silence and an error in the log, on the first frame.
                     "butter_lowpass" => {
                         let cutoff_freq = params
                             .get("cutoff_frequency")
@@ -1260,8 +1608,7 @@ impl ProcessingGraph {
                             )
                         })?;
 
-                        let order =
-                            params.get("order").and_then(|v| v.as_u64()).unwrap_or(2) as usize; // Default to 2nd order for Butterworth lowpass
+                        let order = filter_order(params, 2)?;
 
                         let sample_rate = photoacoustic_config.sample_rate as f64;
 
@@ -1272,6 +1619,7 @@ impl ProcessingGraph {
                             target_channel,
                         )))
                     }
+                    // Same rules as "butter_lowpass", for the frequencies above the cutoff.
                     "butter_highpass" => {
                         let cutoff_freq = params
                             .get("cutoff_frequency")
@@ -1282,8 +1630,7 @@ impl ProcessingGraph {
                             )
                         })?;
 
-                        let order =
-                            params.get("order").and_then(|v| v.as_u64()).unwrap_or(2) as usize; // Default to 2nd order for Butterworth highpass
+                        let order = filter_order(params, 2)?;
 
                         let sample_rate = photoacoustic_config.sample_rate as f64;
 
@@ -1298,7 +1645,11 @@ impl ProcessingGraph {
                 }
             }
             "differential" => {
-                // Extract differential parameters (if any)
+                // Role: channel A minus channel B, sample by sample. The noise of the room reaches
+                // both microphones and disappears, the gas signal remains.
+                //
+                // There is no parameter: anything written in the file is ignored. A mixer with the
+                // strategy "subtract" does the same.
                 let differential = SimpleDifferential::new();
                 Ok(Box::new(DifferentialNode::new(
                     config.id.clone(),
@@ -1306,7 +1657,14 @@ impl ProcessingGraph {
                 )))
             }
             "photoacoustic_output" => {
-                // Extract photoacoustic output parameters
+                // Role: end of the chain, it packs the signal with information about its
+                // processing.
+                //
+                // `detection_threshold` (fraction of full scale, 0.01 by default) is compared with
+                // the highest sample. It only adds the step "detection_confirmed" to the
+                // information: it blocks no result. `analysis_window_size` (samples, 1024 by
+                // default) is stored but not used by the analysis yet. Values of the wrong type are
+                // ignored.
                 let mut node = PhotoacousticOutputNode::new(config.id.clone());
 
                 if let Some(params) = config.parameters.as_object() {
@@ -1326,7 +1684,11 @@ impl ProcessingGraph {
                 Ok(Box::new(node))
             }
             "record" => {
-                // Extract record parameters
+                // Role: keep the signal in 16-bit WAV files, to study a problem or replay a
+                // measurement. The signal passes unchanged, and a full disk does not stop the
+                // measurement.
+                //
+                // `record_file` is required. The parent folder is created if needed.
                 let params = config
                     .parameters
                     .as_object()
@@ -1339,16 +1701,25 @@ impl ProcessingGraph {
                         anyhow::anyhow!("Record node requires 'record_file' parameter")
                     })?;
 
+                // Size in kilobytes after which another file, with the time in its name, is
+                // started.
                 let max_size = params
                     .get("max_size")
                     .and_then(|v| v.as_u64())
                     .unwrap_or(1024) as usize; // Default 1MB
 
+                // True deletes a file as soon as it is complete. To keep the latest recordings
+                // only, use `total_limit` instead. Limit of both: a completed file is searched
+                // under a name that contains the current time, so only the first file of a run is
+                // really found and deleted.
                 let auto_delete = params
                     .get("auto_delete")
                     .and_then(|v| v.as_bool())
                     .unwrap_or(false); // Default false
 
+                // Disk space in kilobytes wanted for all the files of this run, no limit when
+                // absent. Because of the limit described above, watch the disk during a long
+                // recording.
                 let total_limit = params
                     .get("total_limit")
                     .and_then(|v| v.as_u64())
@@ -1364,7 +1735,10 @@ impl ProcessingGraph {
             }
             "streaming" => {
                 debug!("Creating streaming node: {}", config.id);
-                // Streaming node requires a registry
+                // Role: let the web interface listen to the signal at this point of the chain.
+                //
+                // The registry is how the web server finds the stream. Without it the node would
+                // publish for nobody, so its absence is an error of the caller, not of the file.
                 let registry = streaming_registry
                     .as_ref()
                     .ok_or_else(|| {
@@ -1375,7 +1749,8 @@ impl ProcessingGraph {
                     })?
                     .clone();
 
-                // Extract streaming parameters
+                // `name` is the label shown to the user; the identifier of the node replaces it
+                // when absent.
                 let name = if let Some(params) = config.parameters.as_object() {
                     params
                         .get("name")
@@ -1392,23 +1767,32 @@ impl ProcessingGraph {
                 )))
             }
             "computing_peak_finder" => {
-                // Extract peak finder parameters
+                // Role: find the line of the gas in the spectrum and publish its frequency and its
+                // amplitude. Without a line above the noise it publishes "no value" and the reason.
                 let mut peak_finder = PeakFinderNode::new_with_shared_state(
                     config.id.clone(),
                     computing_state.clone(),
                 );
 
-                // Use global photoacoustic parameters for sample_rate and fft_size (frame_size)
-                peak_finder = peak_finder.with_sample_rate(photoacoustic_config.sample_rate as u32);
+                // Not parameters of the node, so that they cannot disagree with the acquisition.
+                // The frame size must be a power of two, at least 64: another one is refused with a
+                // warning and the FFT keeps 2048 points.
+                peak_finder = peak_finder.with_sample_rate(photoacoustic_config.sample_rate);
                 peak_finder = peak_finder.with_fft_size(photoacoustic_config.frame_size as usize);
 
                 if let Some(params) = config.parameters.as_object() {
+                    // `detection_threshold`: smallest accepted line, as a fraction (0 to 1) of the
+                    // strongest line of the whole spectrum. 0.1 by default.
                     if let Some(threshold_value) = params.get("detection_threshold") {
                         if let Some(threshold) = threshold_value.as_f64() {
                             peak_finder = peak_finder.with_detection_threshold(threshold as f32);
                         }
                     }
 
+                    // `frequency_min` and `frequency_max`: search range in Hz. Either can be given
+                    // alone, the other one is then 20 Hz or 20 kHz. The two blocks handle these
+                    // cases; with both values they set the same range twice. A narrow range around
+                    // the modulation avoids following another sound.
                     if let Some(freq_min_value) = params.get("frequency_min") {
                         if let Some(freq_min) = freq_min_value.as_f64() {
                             let freq_max = params
@@ -1432,16 +1816,22 @@ impl ProcessingGraph {
                         }
                     }
 
+                    // `smoothing_factor`: 0 follows each frame, values near 1 are very slow, 0.7 by
+                    // default. Only the frequency is smoothed, not the amplitude.
                     if let Some(smoothing_value) = params.get("smoothing_factor") {
                         if let Some(smoothing) = smoothing_value.as_f64() {
                             peak_finder = peak_finder.with_smoothing_factor(smoothing as f32);
                         }
                     }
 
+                    // `min_snr`: smallest ratio between the line and the noise around it, 5 by
+                    // default. Below 1 it is brought back to 1.
                     if let Some(ratio) = params.get("min_snr").and_then(|v| v.as_f64()) {
                         peak_finder = peak_finder.with_min_snr(ratio as f32);
                     }
 
+                    // `saturation_level`: level of the raw microphones above which the measurement
+                    // is refused, as a fraction of full scale. Limited to 0.1..1.0, 0.8 by default.
                     if let Some(level) = params.get("saturation_level").and_then(|v| v.as_f64()) {
                         peak_finder = peak_finder.with_saturation_level(level as f32);
                     }
@@ -1449,6 +1839,13 @@ impl ProcessingGraph {
 
                 Ok(Box::new(peak_finder))
             }
+            // Role: measure the signal in phase with the light, using the reference recorded on
+            // another channel of the same frame. It sees weaker signals than the peak finder, and
+            // can measure zero.
+            //
+            // All parameters are optional: `harmonic` (1), `reference_channel` counted from 1 (3),
+            // `averaging_seconds` (5), `phase_degrees` (absent: the modulus is published) and
+            // `saturation_level` (0.8).
             "computing_lock_in" => {
                 let mut lock_in =
                     LockInNode::new_with_shared_state(config.id.clone(), computing_state.clone());
@@ -1457,7 +1854,8 @@ impl ProcessingGraph {
                 Ok(Box::new(lock_in))
             }
             "computing_concentration" => {
-                // Extract concentration calculator parameters
+                // Role: turn the amplitude of a peak into ppm with the calibration polynomial.
+                // Several of these nodes can use the same peak finder with different calibrations.
                 let params = config
                     .parameters
                     .as_object()
@@ -1469,7 +1867,9 @@ impl ProcessingGraph {
                     computing_state.clone(),
                 );
 
-                // Extract computing_peak_finder_id (required)
+                // Required, because with several lines the "latest peak" could belong to another
+                // gas. A lock-in node is accepted too. Nobody checks that the identifier exists:
+                // with a wrong one no concentration is ever published.
                 let peak_finder_id = params
                     .get("computing_peak_finder_id")
                     .and_then(|v| v.as_str())
@@ -1481,7 +1881,12 @@ impl ProcessingGraph {
                 concentration_node =
                     concentration_node.with_peak_finder_source(peak_finder_id.to_string());
 
-                // Extract polynomial coefficients (required array of 5 values)
+                // Five coefficients a0 to a4, constant first: ppm = a0 + a1·A + a2·A² + a3·A³ +
+                // a4·A⁴. A is the linear amplitude (1.0 = full scale).
+                //
+                // A wrong list is refused, but an absent one is not: the default polynomial returns
+                // the amplitude itself, which is not a concentration. A real instrument must give
+                // its calibration.
                 if let Some(coeffs_value) = params.get("polynomial_coefficients") {
                     if let Some(coeffs_array) = coeffs_value.as_array() {
                         if coeffs_array.len() == 5 {
@@ -1509,7 +1914,8 @@ impl ProcessingGraph {
                     }
                 }
 
-                // Extract optional parameters
+                // Accepted but not available yet: the node logs a warning and publishes uncorrected
+                // values.
                 if let Some(temp_comp) = params.get("temperature_compensation") {
                     if let Some(enable_temp_comp) = temp_comp.as_bool() {
                         concentration_node =
@@ -1517,6 +1923,7 @@ impl ProcessingGraph {
                     }
                 }
 
+                // `spectral_line_id`: label copied into the results. It changes no calculation.
                 if let Some(spectral_line) = params.get("spectral_line_id") {
                     if let Some(line_id) = spectral_line.as_str() {
                         concentration_node =
@@ -1524,6 +1931,9 @@ impl ProcessingGraph {
                     }
                 }
 
+                // `min_amplitude_threshold`: below this linear amplitude (0.001 by default) the
+                // result has no value. Use 0 with a lock-in whose phase is set, which measures
+                // around zero.
                 if let Some(min_threshold) = params.get("min_amplitude_threshold") {
                     if let Some(threshold) = min_threshold.as_f64() {
                         concentration_node =
@@ -1531,6 +1941,9 @@ impl ProcessingGraph {
                     }
                 }
 
+                // `max_concentration_ppm`: end of the calibrated range, 10 000 by default. Above it
+                // this limit is published with the status "over range", since the polynomial is not
+                // valid there.
                 if let Some(max_conc) = params.get("max_concentration_ppm") {
                     if let Some(max_ppm) = max_conc.as_f64() {
                         concentration_node =
@@ -1541,7 +1954,11 @@ impl ProcessingGraph {
                 Ok(Box::new(concentration_node))
             }
             "gain" => {
-                // Extract gain parameters
+                // Role: adapt the level of the signal. `gain_db` is required, in decibels: +20 dB
+                // multiplies the samples by 10, a negative value attenuates.
+                //
+                // Placed before the measuring node, it multiplies the amplitude and thus changes
+                // the calibration.
                 let params = config
                     .parameters
                     .as_object()
@@ -1559,7 +1976,11 @@ impl ProcessingGraph {
             "python" => {
                 use crate::processing::nodes::{PythonNode, PythonNodeConfig};
 
-                // Extract python node parameters
+                // Role: a processing written by the user, without compiling the program.
+                // `script_path` is the only required parameter.
+                //
+                // The script is not opened here: a wrong path is discovered on the first frame. The
+                // same holds for a program compiled without the `python-driver` feature.
                 let params = config
                     .parameters
                     .as_object()
@@ -1578,7 +1999,12 @@ impl ProcessingGraph {
                     ..Default::default()
                 };
 
-                // Extract optional parameters
+                // Values of the wrong type are ignored here, and the default applies: a misspelt
+                // type can run another function than the one intended.
+                //
+                // `venv_path` and `python_paths` tell where the modules of the script are. The
+                // `*_function` parameters give the names to call: process_data, initialize,
+                // shutdown and get_status by default.
                 if let Some(venv_path) = params.get("venv_path").and_then(|v| v.as_str()) {
                     python_config.venv_path = Some(std::path::PathBuf::from(venv_path));
                 }
@@ -1605,12 +2031,15 @@ impl ProcessingGraph {
                     python_config.status_function = status_function.to_string();
                 }
 
+                // In seconds, 30 by default. A longer call is only reported in the log, once it is
+                // over: a script that never returns blocks the whole measurement.
                 if let Some(timeout_seconds) =
                     params.get("timeout_seconds").and_then(|v| v.as_u64())
                 {
                     python_config.timeout_seconds = timeout_seconds;
                 }
 
+                // For development: read the script again when it changes. False by default.
                 if let Some(auto_reload) = params.get("auto_reload").and_then(|v| v.as_bool()) {
                     python_config.auto_reload = auto_reload;
                 }
@@ -1622,6 +2051,9 @@ impl ProcessingGraph {
                         .collect();
                 }
 
+                // Names of the variants of `ProcessingData`, such as "DualChannel". When the list
+                // is empty every type is accepted; otherwise another type is an error on each
+                // frame.
                 if let Some(accepted_types) =
                     params.get("accepted_types").and_then(|v| v.as_array())
                 {
@@ -1631,6 +2063,7 @@ impl ProcessingGraph {
                         .collect();
                 }
 
+                // Type that the script must return. Another one is an error, on each frame too.
                 if let Some(output_type) = params.get("output_type").and_then(|v| v.as_str()) {
                     python_config.output_type = Some(output_type.to_string());
                 }
@@ -1638,14 +2071,17 @@ impl ProcessingGraph {
                 Ok(Box::new(PythonNode::new(config.id.clone(), python_config)))
             }
             "action_universal" => {
-                // Extract example display action parameters
+                // Role: watch the results, then send measurements and alarms to an external system.
+                // The signal passes unchanged. Every parameter is optional, but without
+                // `monitored_nodes` the node has nothing to watch.
                 let mut action_node = UniversalActionNode::new_with_shared_state(
                     config.id.clone(),
                     computing_state.clone(),
                 );
 
                 if let Some(params) = config.parameters.as_object() {
-                    // Extract buffer_capacity parameter (optional, maps to history_buffer_capacity)
+                    // `buffer_capacity`: number of past results kept in memory for the web
+                    // interface. Only 1 when absent, so a node used as a history must set it.
                     if let Some(buffer_capacity_value) = params.get("buffer_capacity") {
                         if let Some(buffer_capacity) = buffer_capacity_value.as_u64() {
                             action_node =
@@ -1653,7 +2089,9 @@ impl ProcessingGraph {
                         }
                     }
 
-                    // Extract monitored_nodes parameter (optional array of node IDs)
+                    // `monitored_nodes`: identifiers of the *concentration* nodes to watch, not of
+                    // the peak finders. The peak is found through the concentration. An empty list
+                    // sends nothing.
                     if let Some(monitored_value) = params.get("monitored_nodes") {
                         if let Some(monitored_array) = monitored_value.as_array() {
                             for node_id_value in monitored_array {
@@ -1665,28 +2103,45 @@ impl ProcessingGraph {
                         }
                     }
 
-                    // Extract concentration_threshold parameter (optional)
+                    // `concentration_threshold`: alarm above this value in ppm, 1000 by default.
                     if let Some(threshold_value) = params.get("concentration_threshold") {
                         if let Some(threshold) = threshold_value.as_f64() {
                             action_node = action_node.with_concentration_threshold(threshold);
                         }
                     }
 
-                    // Extract amplitude_threshold parameter (optional)
+                    // `amplitude_threshold`: alarm above this level in dB, 58 by default. Full
+                    // scale is 60 dB: this is not the linear amplitude used by the other nodes.
                     if let Some(threshold_value) = params.get("amplitude_threshold") {
                         if let Some(threshold) = threshold_value.as_f64() {
                             action_node = action_node.with_amplitude_threshold(threshold as f32);
                         }
                     }
 
-                    // Extract update_interval_ms parameter (optional)
+                    // `update_interval_ms`: shortest time between two measurements sent, 1000 by
+                    // default. It protects the receiving server.
                     if let Some(interval_value) = params.get("update_interval_ms") {
                         if let Some(interval) = interval_value.as_u64() {
                             action_node = action_node.with_update_interval(interval);
                         }
                     }
 
-                    // Extract driver configuration
+                    // `driver`: an object with `type` and `config`. If one of them is missing the
+                    // driver is ignored without a message, and nothing is sent.
+                    //
+                    // Creating the driver contacts nobody: it connects when its first message is
+                    // ready, and tries again after a failure. Checking a configuration file is thus
+                    // harmless.
+                    // An incomplete driver used to be ignored: the analyzer ran for months and its
+                    // alarms went nowhere. `driver: null` remains the way to have none.
+                    if let Some(driver) = params.get("driver").filter(|driver| !driver.is_null()) {
+                        anyhow::ensure!(
+                            driver.get("type").is_some_and(|v| v.is_string())
+                                && driver.get("config").is_some_and(|v| v.is_object()),
+                            "The driver of node '{}' requires a 'type' and a 'config'",
+                            config.id
+                        );
+                    }
                     if let Some(driver_config) = params.get("driver") {
                         if let Some(driver_obj) = driver_config.as_object() {
                             if let Some(driver_type) =
@@ -1696,6 +2151,7 @@ impl ProcessingGraph {
                                     driver_obj.get("config").and_then(|v| v.as_object())
                                 {
                                     let driver: Box<dyn ActionDriver> = match driver_type {
+                                        // HTTP POST to the server of the user.
                                         "https_callback" => {
                                             let url = driver_config_obj.get("callback_url")
                                                 .and_then(|v| v.as_str())
@@ -1704,7 +2160,8 @@ impl ProcessingGraph {
                                             let mut http_driver =
                                                 HttpsCallbackActionDriver::new(url);
 
-                                            // Optional auth token
+                                            // Sent as a "Bearer" token; the prefix is added when
+                                            // missing.
                                             if let Some(auth_token) = driver_config_obj
                                                 .get("auth_token")
                                                 .and_then(|v| v.as_str())
@@ -1713,7 +2170,9 @@ impl ProcessingGraph {
                                                     http_driver.with_auth_token(auth_token);
                                             }
 
-                                            // Optional timeout
+                                            // The file counts in ms and the driver in seconds: 1500
+                                            // ms becomes 1 s. The driver keeps the result between 1
+                                            // and 60 s. Default: 10 s.
                                             if let Some(timeout_ms) = driver_config_obj
                                                 .get("timeout_ms")
                                                 .and_then(|v| v.as_u64())
@@ -1722,7 +2181,8 @@ impl ProcessingGraph {
                                                     .with_timeout_seconds(timeout_ms / 1000);
                                             }
 
-                                            // Optional retry count
+                                            // New attempts after a failure, 3 by default and 10 at
+                                            // most.
                                             if let Some(retry_count) = driver_config_obj
                                                 .get("retry_count")
                                                 .and_then(|v| v.as_u64())
@@ -1733,6 +2193,9 @@ impl ProcessingGraph {
 
                                             Box::new(http_driver)
                                         }
+                                        // "key_value" stores the values, so a client can read the
+                                        // last one at any time. "pub_sub" only reaches the clients
+                                        // connected at that moment.
                                         "redis" => {
                                             let connection_string = driver_config_obj.get("connection_string")
                                                 .and_then(|v| v.as_str())
@@ -1768,6 +2231,8 @@ impl ProcessingGraph {
                                                         channel_or_prefix,
                                                     )
                                                 }
+                                                // Tolerated, unlike an unknown driver type: the
+                                                // data still goes out, as keys.
                                                 _ => {
                                                     log::warn!("Unknown Redis mode '{}', defaulting to key_value", mode);
                                                     RedisActionDriver::new_key_value(
@@ -1777,7 +2242,9 @@ impl ProcessingGraph {
                                                 }
                                             };
 
-                                            // Optional expiration (support both 'expiration_seconds' and 'expiry_seconds')
+                                            // Life of the stored keys in seconds, for "key_value"
+                                            // only. Without it (0 or absent) every key stays for
+                                            // ever, and one is created for each measurement sent.
                                             if let Some(expiration_seconds) = driver_config_obj
                                                 .get("expiration_seconds")
                                                 .and_then(|v| v.as_u64())
@@ -1793,6 +2260,9 @@ impl ProcessingGraph {
 
                                             Box::new(redis_driver)
                                         }
+                                        // `bootstrap_servers` is the list of brokers, separated by
+                                        // commas. Alarms have their own topic, so that a consumer
+                                        // can follow them without reading every measurement.
                                         "kafka" => {
                                             let bootstrap_servers = driver_config_obj.get("bootstrap_servers")
                                                 .and_then(|v| v.as_str())
@@ -1816,14 +2286,17 @@ impl ProcessingGraph {
                                         }
                                         #[cfg(feature = "python-driver")]
                                         "python" => {
-                                            // Extract required script_path
+                                            // A script called for each measurement and each alarm,
+                                            // to reach a system that no other driver supports. The
+                                            // other functions have default names.
 
                                             use crate::processing::{computing_nodes::action_drivers::PythonDriverConfig, PythonActionDriver};
                                             let script_path = driver_config_obj.get("script_path")
                                                 .and_then(|v| v.as_str())
                                                 .ok_or_else(|| anyhow::anyhow!("Missing script_path for python driver"))?;
 
-                                            // Create configuration with required script_path
+                                            // This `config` hides the one of the node until the end
+                                            // of the block.
                                             let mut config = PythonDriverConfig {
                                                 script_path: script_path.into(),
                                                 ..Default::default()
@@ -1900,6 +2373,8 @@ impl ProcessingGraph {
 
                                             Box::new(PythonActionDriver::new(config))
                                         }
+                                        // Refused at the start: ignoring it would mean alarms that
+                                        // are never sent.
                                         #[cfg(not(feature = "python-driver"))]
                                         "python" => {
                                             return Err(anyhow::anyhow!(
@@ -1926,7 +2401,12 @@ impl ProcessingGraph {
         }
     }
 
-    /// Get the execution order (topologically sorted)
+    /// Get the execution order (topologically sorted), computed only after a change of the
+    /// structure
+    ///
+    /// ### Errors
+    ///
+    /// [`ProcessingGraphError::CyclicConnection`] when the connections form a loop.
     fn get_execution_order(&mut self) -> Result<Vec<NodeId>> {
         if let Some(ref order) = self.execution_order {
             return Ok(order.clone());
@@ -1951,6 +2431,16 @@ impl ProcessingGraph {
     }
 
     /// Perform topological sort to determine execution order
+    ///
+    /// Kahn's algorithm: start from the nodes without source, then add each node once all its
+    /// sources are placed.
+    ///
+    /// The order is not unique. Between two nodes that do not depend on each other it follows the
+    /// order of a `HashMap`, which changes from one start to the next: never rely on it.
+    ///
+    /// ### Errors
+    ///
+    /// [`ProcessingGraphError::CyclicConnection`] when some nodes wait for each other for ever.
     fn topological_sort(&self) -> Result<Vec<NodeId>> {
         let mut in_degree: HashMap<NodeId, usize> = HashMap::new();
         let mut adjacency: HashMap<NodeId, Vec<NodeId>> = HashMap::new();
@@ -1962,6 +2452,8 @@ impl ProcessingGraph {
         }
 
         // Build adjacency list and calculate in-degrees
+        // The `unwrap` calls are safe: `connect` checks both ends, and removing a node removes its
+        // connections.
         for connection in &self.connections {
             adjacency
                 .get_mut(&connection.from)
@@ -2003,7 +2495,10 @@ impl ProcessingGraph {
         Ok(sorted_order)
     }
 
-    /// Check if the graph has cycles using DFS
+    /// Check if the graph has cycles using a depth-first search
+    ///
+    /// Every node is a possible starting point, because the graph may be in several separate pieces
+    /// while it is being built.
     fn has_cycle(&self) -> bool {
         let mut visited = HashMap::new();
         let mut rec_stack = HashMap::new();
@@ -2024,7 +2519,11 @@ impl ProcessingGraph {
         false
     }
 
-    /// Utility function for cycle detection
+    /// Follow the connections from one node, and tell whether they come back to the current path
+    ///
+    /// * `visited` - nodes already explored; none of them is explored twice
+    /// * `rec_stack` - nodes of the path being followed. Meeting one of them again is a loop,
+    ///   whereas a node that is only visited just means that two branches join
     fn has_cycle_util(
         &self,
         node_id: &str,
@@ -2053,12 +2552,12 @@ impl ProcessingGraph {
         false
     }
 
-    /// Invalidate cached execution order
+    /// Invalidate cached execution order. To call after any change of the nodes or connections
     fn invalidate_execution_order(&mut self) {
         self.execution_order = None;
     }
 
-    /// Get a list of all node IDs
+    /// Get a list of all node IDs, in no particular order
     pub fn node_ids(&self) -> Vec<String> {
         self.nodes.keys().cloned().collect()
     }
@@ -2079,6 +2578,9 @@ impl ProcessingGraph {
     }
 
     /// Reset all nodes in the graph
+    ///
+    /// They forget the past signal: filters, averages and detections start again. The settings and
+    /// the time statistics do not change, see [`reset_statistics`](Self::reset_statistics).
     pub fn reset(&mut self) {
         for node in self.nodes.values_mut() {
             node.reset();
@@ -2086,7 +2588,16 @@ impl ProcessingGraph {
         self.invalidate_execution_order();
     }
 
-    /// Validate the graph structure
+    /// Validate the graph structure before the measurement starts
+    ///
+    /// ### Errors
+    ///
+    /// No input node, a loop, or a connection to an unknown node.
+    ///
+    /// ### Limit
+    ///
+    /// A valid graph can still fail on its first frame: neither a node without source nor two
+    /// connected nodes with incompatible data are detected here.
     pub fn validate(&self) -> Result<()> {
         // Check if we have an input node
         if self.input_node.is_none() {
@@ -2127,11 +2638,16 @@ impl ProcessingGraph {
     }
 
     /// Get statistics for a specific node
+    ///
+    /// `None` when the node is unknown.
     pub fn get_node_statistics(&self, node_id: &str) -> Option<&NodeStatistics> {
         self.statistics.node_statistics.get(node_id)
     }
 
-    /// Get a summary of performance metrics
+    /// Get a summary of performance metrics, in milliseconds, for the web interface
+    ///
+    /// Before the first frame `fastest_execution_time_ms` is a huge number, because it comes from
+    /// `Duration::MAX`. Check `total_executions` before showing it.
     pub fn get_performance_summary(&self) -> PerformanceSummary {
         let nodes_by_performance = self
             .statistics
@@ -2176,6 +2692,13 @@ impl ProcessingGraph {
     /// ### Returns
     ///
     /// A SerializableProcessingGraph containing the current state and statistics
+    ///
+    /// This never fails: a problem found in the graph is written in `validation_errors`, so that
+    /// the interface can show a faulty graph instead of nothing. The nodes come in no particular
+    /// order; use `execution_order` to display them.
+    ///
+    /// The parameters are copied as they are in the file, including the token or the address of a
+    /// driver.
     pub fn to_serializable(&self) -> SerializableProcessingGraph {
         let mut serializable_nodes = Vec::new();
         let mut validation_errors = Vec::new();
@@ -2241,6 +2764,8 @@ impl ProcessingGraph {
     }
 
     /// Update the graph structure information in statistics
+    ///
+    /// Called when a node is added or removed, but not when only a connection changes.
     fn update_statistics_structure(&mut self) {
         self.statistics
             .update_graph_structure(self.node_count(), self.connection_count());
@@ -2278,6 +2803,13 @@ impl ProcessingGraph {
     /// let result = graph.update_node_config("amp", &json!({"gain_db": 6.0}));
     /// assert!(result.unwrap()); // true = hot-reload successful
     /// ```
+    ///
+    /// ### Behaviour to know
+    ///
+    /// The node itself decides what it can change, and only a success modifies the stored
+    /// parameters. `Ok(false)` also comes from some nodes when the value is the one already in use:
+    /// a useless reconstruction, but a harmless one. The caller does the reconstruction, with
+    /// [`rebuild`](Self::rebuild).
     pub fn update_node_config(
         &mut self,
         node_id: &str,
@@ -2322,8 +2854,8 @@ impl ProcessingGraph {
     /// Update configuration for multiple nodes
     ///
     /// Attempts to update the configuration for multiple nodes in the graph.
-    /// Returns a map indicating
-    /// and which require reconstruction.
+    /// Returns a map indicating which nodes were updated
+    /// and which require reconstruction. A refused node does not stop the others.
     ///
     /// ### Arguments
     ///
@@ -2426,34 +2958,54 @@ impl ProcessingGraph {
 }
 
 /// Represents a connection between two nodes in serializable format
+///
+/// Same content as [`Connection`], kept apart so that the web interface does not depend on it.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SerializableConnection {
+    /// Identifier of the node that gives the data
     pub from: NodeId,
+    /// Identifier of the node that receives it
     pub to: NodeId,
 }
 
 /// Represents a processing node in serializable format
+///
+/// Snapshot for the web interface, which draws the graph and offers to change the settings.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SerializableNode {
+    /// Identifier written in the configuration file
     pub id: NodeId,
+    /// Type written in the configuration file
     pub node_type: String,
+    /// Names of the variants of `ProcessingData` that the node accepts
     pub accepts_input_types: Vec<String>,
+    /// Name of the variant it returns, "Unknown" when it cannot be guessed
     pub output_type: String,
+    /// Settings of the file, with the changes made since the start
     pub parameters: Value,
+    /// Older name of `parameters`. Never filled today, and thus never sent
     #[serde(skip_serializing_if = "Option::is_none")]
     pub config: Option<Value>,
+    /// Processing times of the node, absent when the graph does not follow it
     #[serde(skip_serializing_if = "Option::is_none")]
     pub statistics: Option<NodeStatistics>,
+    /// True when some settings can change without rebuilding the graph
     pub supports_hot_reload: bool,
 }
 
 /// Performance summary for the entire processing graph
+///
+/// Times are in milliseconds here, whereas the detailed statistics count in nanoseconds.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PerformanceSummary {
     // Original fields required by client
+    /// Frames per second that the graph could process, not the rate of the sound card
     pub throughput_fps: f64,
+    /// Fastest execution divided by the slowest one, in percent: a measure of regularity
     pub efficiency_percentage: f64,
+    /// Node to improve first if the graph is too slow
     pub slowest_node: Option<String>,
+    /// `None` before the first frame
     pub fastest_node: Option<String>,
 
     // Additional fields for enhanced functionality
@@ -2468,6 +3020,8 @@ pub struct PerformanceSummary {
 }
 
 /// Serializable representation of the entire processing graph
+///
+/// A copy made at one instant: it does not follow the graph. Ask for a new one to see new times.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SerializableProcessingGraph {
     pub nodes: Vec<SerializableNode>,
@@ -2477,12 +3031,78 @@ pub struct SerializableProcessingGraph {
     pub output_nodes: Vec<NodeId>,
     pub statistics: ProcessingGraphStatistics,
     pub performance_summary: PerformanceSummary,
+    /// False when `validation_errors` holds at least one problem
     pub is_valid: bool,
+    /// Problems in plain text, for the user
     pub validation_errors: Vec<String>,
+}
+
+/// Text shown instead of a secret.
+const HIDDEN: &str = "***";
+
+/// Copy a parameter of a node without the secrets it may contain
+///
+/// The structure of the graph is shown to every user who can read the measurement, while the drivers
+/// hold the token of an HTTP server or the password of a database. Knowing the measurement must not
+/// open these servers.
+///
+/// ### Parameters
+///
+/// * `name` - Name of the parameter: it tells whether the whole value is a secret
+/// * `value` - Its value, searched to any depth
+///
+/// ### Returns
+///
+/// The same structure, where secrets are replaced by [`HIDDEN`]. In an address such as
+/// `redis://user:password@host`, only the part before the `@` is hidden.
+fn without_secrets(name: &str, value: &Value) -> Value {
+    const SECRET_NAMES: [&str; 6] = [
+        "token",
+        "password",
+        "secret",
+        "api_key",
+        "apikey",
+        "authorization",
+    ];
+    let name = name.to_ascii_lowercase();
+    match value {
+        Value::Object(fields) => Value::Object(
+            fields
+                .iter()
+                .map(|(name, value)| (name.clone(), without_secrets(name, value)))
+                .collect(),
+        ),
+        Value::Array(items) => {
+            Value::Array(items.iter().map(|v| without_secrets(&name, v)).collect())
+        }
+        Value::Null => Value::Null,
+        _ if SECRET_NAMES.iter().any(|secret| name.contains(secret)) => HIDDEN.into(),
+        Value::String(text) => {
+            let Some((scheme, rest)) = text.split_once("://") else {
+                return value.clone();
+            };
+            // The user part ends at the last `@` before the path: a password may contain one.
+            let host_end = rest.find('/').unwrap_or(rest.len());
+            match rest[..host_end].rfind('@') {
+                Some(at) => format!("{scheme}://{HIDDEN}{}", &rest[at..]).into(),
+                None => value.clone(),
+            }
+        }
+        _ => value.clone(),
+    }
 }
 
 impl SerializableProcessingGraph {
     /// Create a serializable node from a processing node and its stored parameters
+    ///
+    /// ### Parameters
+    ///
+    /// * `node` - Node to describe
+    /// * `stored_parameters` - Its settings, kept by the graph because a node cannot give them back
+    ///
+    /// ### Returns
+    ///
+    /// A description without statistics: the caller, which knows them, adds them.
     pub fn create_serializable_node(
         node: &dyn ProcessingNode,
         stored_parameters: &HashMap<String, Value>,
@@ -2495,7 +3115,7 @@ impl SerializableProcessingGraph {
             parameters: Value::Object(
                 stored_parameters
                     .iter()
-                    .map(|(k, v)| (k.clone(), v.clone()))
+                    .map(|(k, v)| (k.clone(), without_secrets(k, v)))
                     .collect(),
             ),
             config: None,     // Legacy field for backward compatibility
@@ -2505,6 +3125,9 @@ impl SerializableProcessingGraph {
     }
 
     /// Get the accepted input types for a node
+    ///
+    /// A node has no list of its types, it only answers for given data. It is therefore asked with
+    /// one very small example of each type. Nothing is processed, and the values do not matter.
     fn get_accepts_input_types(node: &dyn ProcessingNode) -> Vec<String> {
         let mut input_types = Vec::new();
 
@@ -2562,6 +3185,10 @@ impl SerializableProcessingGraph {
     }
 
     /// Get the output type for a node
+    ///
+    /// The output may depend on the input. Two channels are tried first because most nodes follow
+    /// the input node, which gives two channels. The answer is an indication for the display and
+    /// not a promise.
     fn get_output_type(node: &dyn ProcessingNode) -> String {
         // Try different input types to determine the most common output type
         let test_dual_channel = ProcessingData::DualChannel {
@@ -2605,6 +3232,8 @@ impl SerializableProcessingGraph {
     }
 }
 
+/// Schemas written by hand from here on, with a description of each field for the documentation of
+/// the web API. Nothing checks them against the structures: change both together.
 impl JsonSchema for SerializableConnection {
     fn schema_name() -> Cow<'static, str> {
         "SerializableConnection".into()
@@ -2645,6 +3274,7 @@ impl JsonSchema for SerializableConnection {
     }
 }
 
+/// `config` and `statistics` are not required, because they are left out when empty.
 impl JsonSchema for SerializableNode {
     fn schema_name() -> Cow<'static, str> {
         "SerializableNode".into()
@@ -2718,6 +3348,8 @@ impl JsonSchema for SerializableNode {
     }
 }
 
+/// Five fields are required. The slowest and fastest nodes are not: both are `null` in an empty
+/// graph.
 impl JsonSchema for PerformanceSummary {
     fn schema_name() -> Cow<'static, str> {
         "PerformanceSummary".into()
@@ -2823,6 +3455,7 @@ impl JsonSchema for PerformanceSummary {
     }
 }
 
+/// `statistics` and `performance_summary` are sent as well, but this schema does not describe them.
 impl JsonSchema for SerializableProcessingGraph {
     fn schema_name() -> Cow<'static, str> {
         "SerializableProcessingGraph".into()
@@ -2885,6 +3518,7 @@ impl JsonSchema for SerializableProcessingGraph {
     }
 }
 
+/// Report on several lines for the logs, with the nodes from the slowest to the fastest.
 impl fmt::Display for PerformanceSummary {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         writeln!(f, "Performance Summary:")?;
@@ -2936,5 +3570,33 @@ impl fmt::Display for PerformanceSummary {
         }
 
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod secret_tests {
+    use super::*;
+    use serde_json::json;
+
+    /// The web console receives the graph: it must show the settings, never the passwords.
+    #[test]
+    fn the_secrets_of_the_drivers_are_hidden() {
+        let driver = json!({"type": "redis", "config": {
+            "connection_string": "redis://user:p@ss@localhost:6379/0",
+            "callback_url": "https://example.com/measure",
+            "auth_token": "abc",
+            "timeout_ms": 5000,
+            "servers": [{"password": "x"}],
+        }});
+        assert_eq!(
+            without_secrets("driver", &driver),
+            json!({"type": "redis", "config": {
+                "connection_string": "redis://***@localhost:6379/0",
+                "callback_url": "https://example.com/measure",
+                "auth_token": "***",
+                "timeout_ms": 5000,
+                "servers": [{"password": "***"}],
+            }})
+        );
     }
 }

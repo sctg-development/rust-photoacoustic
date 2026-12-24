@@ -22,13 +22,18 @@
 //! | 1 | Signal amplitude, 0..65.5 only: prefer register 6 | dB | ×1000 |
 //! | 2 | Gas concentration | ppm | ×10 |
 //! | 3, 4 | Instant of the measurement, low then high word | UNIX seconds | 1 |
-//! | 5 | Status | - | 0 = normal, 2 = error |
+//! | 5 | Status | - | 0 = normal, 1 = over range, 2 = error |
 //! | 6 | Signal amplitude, signed (two's complement) | dB | ×100 |
 //!
 //! The status is 2, and the values must not be used, when nothing was measured yet, when the last
 //! measurement is older than [`MAX_AGE`] or when a value is missing. The analyzer refuses to give a
 //! value when the converter saturates, when a microphone is silent and when no peak stands out of
 //! the noise: the missing values then read 0, at once whatever the publication interval.
+//!
+//! The status is 1 when the true concentration is **higher** than the one shown: it exceeds the upper
+//! limit of the concentration node, or the 6553.5 ppm that a register can hold. A client must treat
+//! it as an alarm and never as a measurement. The frequency register stops at 6553.5 Hz too, with
+//! the same status.
 //!
 //! The amplitudes are in dB, full scale being 60 dB. The concentration stops at the upper limit of
 //! the concentration node, and reads 0 for the slightly negative values that are normal without gas.
@@ -73,7 +78,8 @@ use tokio::sync::RwLock;
 
 use crate::config::Config;
 use crate::processing::computing_nodes::{
-    amplitude_to_db, is_recent, ComputingSharedData, SharedComputingState, MAX_RESULT_AGE,
+    amplitude_to_db, is_recent, ComputingSharedData, MeasurementStatus, SharedComputingState,
+    MAX_RESULT_AGE,
 };
 
 /// Age beyond which a measurement is reported as an error. Same limit as
@@ -88,6 +94,8 @@ const LOCK_LIMIT: Duration = Duration::from_millis(500);
 
 /// Status register values.
 const STATUS_NORMAL: u16 = 0;
+/// The value shown is only a lower limit of the real one.
+const STATUS_OVER_RANGE: u16 = 1;
 const STATUS_ERROR: u16 = 2;
 
 /// Allowed values of the holding registers, by address. The gain is signed (two's complement).
@@ -104,6 +112,8 @@ struct Measurement {
     amplitude: f32,
     /// NaN when no concentration node processes this peak, or when it has no value.
     concentration: f32,
+    /// The concentration node stopped at its upper limit.
+    over_range: bool,
     /// Instant of the peak detection.
     at: SystemTime,
 }
@@ -151,18 +161,22 @@ fn latest_measurement(state: &ComputingSharedData) -> Option<Measurement> {
             frequency: state.peak_frequency?,
             amplitude: state.peak_amplitude?,
             concentration: state.concentration_ppm.unwrap_or(f32::NAN),
+            over_range: false,
             at: state.last_update,
         });
     };
-    // A new peak has no concentration for the short time the concentration node takes. The one of
-    // the previous frame avoids a false error; "legacy" is the source name written by a node that
-    // follows the latest peak instead of a given one.
-    let concentration = peak.concentration_ppm.or_else(|| {
+    let results = || {
         state
             .concentration_results
             .values()
             .filter(|c| c.source_peak_finder_id == *id || c.source_peak_finder_id == "legacy")
             .filter(|c| is_recent(c.timestamp))
+    };
+    // A new peak has no concentration for the short time the concentration node takes. The one of
+    // the previous frame avoids a false error; "legacy" is the source name written by a node that
+    // follows the latest peak instead of a given one.
+    let concentration = peak.concentration_ppm.or_else(|| {
+        results()
             .max_by_key(|c| c.timestamp)
             .map(|c| c.concentration_ppm as f32)
     });
@@ -170,6 +184,7 @@ fn latest_measurement(state: &ComputingSharedData) -> Option<Measurement> {
         frequency: peak.frequency,
         amplitude: peak.amplitude,
         concentration: concentration.unwrap_or(f32::NAN),
+        over_range: results().any(|c| c.status == MeasurementStatus::OverRange),
         at: peak.timestamp,
     })
 }
@@ -229,6 +244,8 @@ impl Publication {
             frequency: mean(|m| m.frequency),
             amplitude: mean(|m| m.amplitude),
             concentration: mean(|m| m.concentration),
+            // One limited value is enough to make the mean too low.
+            over_range: self.history.iter().rev().take(n).any(|m| m.over_range),
             at,
         }
     }
@@ -250,6 +267,8 @@ impl Publication {
                 .unwrap_or_default()
                 .as_secs() as u32;
         let level = amplitude_to_db(m.amplitude);
+        let limit = f32::from(u16::MAX) / 10.0;
+        let over_range = m.over_range || m.concentration > limit || m.frequency > limit;
         // Float to integer conversions saturate, and turn NaN into 0.
         [
             (m.frequency * 10.0).round() as u16,
@@ -257,10 +276,10 @@ impl Publication {
             (m.concentration * 10.0).round() as u16,
             at as u16,
             (at >> 16) as u16,
-            if alive && complete {
-                STATUS_NORMAL
-            } else {
-                STATUS_ERROR
+            match (alive && complete, over_range) {
+                (false, _) => STATUS_ERROR,
+                (true, true) => STATUS_OVER_RANGE,
+                (true, false) => STATUS_NORMAL,
             },
             // Register 1 shows 0 below 0 dB and stops at 65.5 dB, two usual levels. It is kept as
             // is for the clients already installed.

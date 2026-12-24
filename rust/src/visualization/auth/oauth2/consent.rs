@@ -8,8 +8,7 @@
 //! OAuth consent forms during the authorization flow.
 
 use handlebars::Handlebars;
-use log::debug;
-use oxide_auth::endpoint::{OwnerConsent, Solicitation};
+use oxide_auth::endpoint::{OwnerConsent, Solicitation, WebRequest};
 use oxide_auth_rocket::OAuthResponse;
 use serde_json::json;
 
@@ -23,7 +22,7 @@ use super::forms::format_scopes;
 ///
 /// ### Parameters
 ///
-/// * `_` - The OAuth request (unused in this implementation)
+/// * `request` - The OAuth request, read for the PKCE parameters
 /// * `solicitation` - Contains information about the authorization request,
 ///   including client ID, requested scope, and redirect URI
 ///
@@ -32,11 +31,19 @@ use super::forms::format_scopes;
 /// An `OwnerConsent` indicating that the authorization flow is still in progress,
 /// with an HTML response containing the consent form
 pub fn consent_form(
-    _: &mut oxide_auth_rocket::OAuthRequest<'_>,
+    request: &mut oxide_auth_rocket::OAuthRequest<'_>,
     solicitation: Solicitation,
 ) -> OwnerConsent<OAuthResponse> {
-    let output = consent_page_html("/authorize", solicitation);
-    debug!("Consent form HTML {}", output);
+    // The code is issued when this form comes back. Without the challenge in the form, the
+    // server would forget that the client asked for PKCE and accept the code from anyone.
+    let pkce: Vec<(&str, String)> = match request.query() {
+        Ok(query) => ["code_challenge", "code_challenge_method"]
+            .into_iter()
+            .filter_map(|name| Some((name, query.unique_value(name)?.into_owned())))
+            .collect(),
+        Err(_) => Vec::new(),
+    };
+    let output = consent_page_html("/authorize", solicitation, &pkce);
     OwnerConsent::InProgress(OAuthResponse::new().body_html(&output).to_owned())
 }
 
@@ -83,12 +90,17 @@ pub fn consent_decision<'r>(
 ///
 /// * `route` - The route that will handle the consent form submission
 /// * `solicitation` - Contains information about the authorization request
+/// * `pkce` - PKCE parameters of the request, sent back with the decision of the user
 ///
 /// ### Returns
 ///
 /// A string containing the HTML for the consent page
 ///
-pub fn consent_page_html(route: &str, solicitation: Solicitation) -> String {
+pub fn consent_page_html(
+    route: &str,
+    solicitation: Solicitation,
+    pkce: &[(&str, String)],
+) -> String {
     let mut handlebars = Handlebars::new();
 
     // Register the consent template
@@ -113,6 +125,8 @@ pub fn consent_page_html(route: &str, solicitation: Solicitation) -> String {
     if let Some(state) = state {
         extra.push(("state", state));
     }
+
+    extra.extend(pkce.iter().map(|(name, value)| (*name, value.as_str())));
 
     let query_params = serde_urlencoded::to_string(extra).unwrap_or_default();
     let formatted_scopes = format_scopes(&grant.scope.to_string());

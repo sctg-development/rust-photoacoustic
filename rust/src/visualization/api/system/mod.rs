@@ -16,6 +16,9 @@ use rocket_okapi::okapi::openapi3::OpenApi;
 use rocket_okapi::openapi_get_routes_spec;
 use rocket_okapi::JsonSchema;
 
+use crate::processing::computing_nodes::{
+    is_recent, ComputingSharedData, MeasurementStatus, MAX_RESULT_AGE,
+};
 use crate::processing::SerializableProcessingGraph;
 use crate::utility::system_stats::SystemStats;
 use crate::visualization::shared_state::SharedVisualizationState;
@@ -136,7 +139,8 @@ pub async fn get_system_stats() -> Result<Json<SystemStats>, Status> {
 ///
 /// - **Healthy**: All systems operating within normal parameters
 /// - **Warning**: Minor performance issues detected but system functional
-/// - **Critical**: Significant performance degradation requiring attention
+/// - **Critical**: No usable measurement, a part of the program has stopped, or the processor is
+///   overloaded
 ///
 /// ### Example Response
 ///
@@ -164,59 +168,99 @@ pub async fn get_system_health(
 ) -> Result<Json<SystemHealthReport>, Status> {
     info!("Generating comprehensive system health report");
 
-    // Collect system statistics and handle potential errors
-    let result = SystemStats::current()
-        .map_err(|e| {
-            let error_msg = format!("Failed to collect system statistics: {}", e);
-            log::error!("{}", error_msg);
-            Status::InternalServerError
-        })
-        .and_then(|system_stats| {
-            // Get processing statistics if available
-            let processing_future = async {
-                if shared_state.has_processing_statistics().await {
-                    match shared_state.get_processing_graph().await {
-                        Some(graph) => Some(create_processing_summary(&graph)),
-                        None => None,
-                    }
-                } else {
-                    None
-                }
-            };
+    build_health_report(shared_state).await
+}
 
-            // Since we can't use async blocks in sync context easily,
-            // we'll handle this synchronously for now
-            Ok(system_stats)
-        });
+/// Gather the state of the computer, of the program and of the measurement
+///
+/// Apart from the route: its macro changes the returned type, which forbids `?` there.
+///
+/// ### Errors
+///
+/// `InternalServerError` when the system refuses to give its statistics
+async fn build_health_report(
+    shared_state: &SharedVisualizationState,
+) -> Result<Json<SystemHealthReport>, Status> {
+    let system_stats = SystemStats::current().map_err(|e| {
+        log::error!("Failed to collect system statistics: {e}");
+        Status::InternalServerError
+    })?;
+    let processing_summary = if shared_state.has_processing_statistics().await {
+        shared_state
+            .get_processing_graph()
+            .await
+            .map(|graph| create_processing_summary(&graph))
+    } else {
+        None
+    };
 
-    match result {
-        Ok(system_stats) => {
-            // Get processing statistics if available (simplified approach)
-            let processing_summary = if shared_state.has_processing_statistics().await {
-                match shared_state.get_processing_graph().await {
-                    Some(graph) => Some(create_processing_summary(&graph)),
-                    None => None,
-                }
-            } else {
-                None
-            };
-
-            // Assess health status and generate recommendations
-            let (health_status, recommendations) =
-                assess_system_health(&system_stats, &processing_summary);
-
-            let health_report = SystemHealthReport {
-                system_stats,
-                processing_summary,
-                health_status,
-                recommendations,
-            };
-
-            info!("System health report generated successfully");
-            Ok(Json(health_report))
-        }
-        Err(status) => Err(status),
+    let mut problems = shared_state.faults().await;
+    // Copied, not held: the measurement writes into it at each frame.
+    let measurement = match shared_state.computing_state().await {
+        Some(state) => Some(state.read().await.clone()),
+        None => None,
+    };
+    if let Some(measurement) = measurement {
+        problems.extend(measurement_problem(
+            &measurement,
+            system_stats.process_uptime_seconds,
+        ));
     }
+    let (health_status, recommendations) =
+        assess_system_health(&system_stats, &processing_summary, &problems);
+
+    info!("System health report generated successfully");
+    Ok(Json(SystemHealthReport {
+        system_stats,
+        processing_summary,
+        health_status,
+        recommendations,
+    }))
+}
+
+/// The analyzer works, but has nothing to show for the moment.
+fn is_waiting(status: MeasurementStatus) -> bool {
+    matches!(
+        status,
+        MeasurementStatus::NoPeak | MeasurementStatus::SignalTooLow | MeasurementStatus::Averaging
+    )
+}
+
+/// Tell why the analyzer gives no measurement
+///
+/// The processor may be idle precisely because nothing is measured any more, so the load of the
+/// computer says nothing about the instrument.
+///
+/// ### Parameters
+///
+/// * `state` - Results of the processing graph
+/// * `uptime` - Seconds since the start of the program
+///
+/// ### Returns
+///
+/// `None` when a node has given a usable and recent result, when the signal is only too weak, or
+/// while the program is starting
+fn measurement_problem(state: &ComputingSharedData, uptime: u64) -> Option<String> {
+    let results = || state.peak_results.values();
+    if results().any(|r| r.status.is_usable() && is_recent(r.timestamp)) {
+        return None;
+    }
+    if uptime <= MAX_RESULT_AGE.as_secs() {
+        return None;
+    }
+    // Three normal situations: clean air gives no line to a peak finder, or a weak one, and a
+    // lock-in averages for a while before its first value. Their status is given with the result itself.
+    if results().any(|r| is_recent(r.timestamp) && is_waiting(r.status)) {
+        return None;
+    }
+    let Some(latest) = results().max_by_key(|r| r.timestamp) else {
+        return Some("No measurement since the start".to_string());
+    };
+    if is_recent(latest.timestamp) {
+        return Some(format!("No usable measurement: {}", latest.status));
+    }
+    let age = latest.timestamp.elapsed().unwrap_or_default().as_secs();
+    Some(format!("No measurement for {age} seconds"))
 }
 
 /// Create processing performance summary from graph statistics
@@ -236,9 +280,16 @@ fn create_processing_summary(graph: &SerializableProcessingGraph) -> ProcessingP
 fn assess_system_health(
     system_stats: &SystemStats,
     processing_summary: &Option<ProcessingPerformanceSummary>,
+    problems: &[String],
 ) -> (HealthStatus, Vec<String>) {
-    let mut issues = Vec::new();
+    // Whatever stops the measurement is critical, even on a computer in perfect health.
+    let mut issues = problems.to_vec();
     let mut recommendations = Vec::new();
+    if !problems.is_empty() {
+        recommendations.push(
+            "Check the sound card, the laser and the log, then restart the program".to_string(),
+        );
+    }
 
     // CPU usage assessment
     if system_stats.cpu_usage_percent > 90.0 {
@@ -298,10 +349,7 @@ fn assess_system_health(
     }
 
     // Determine overall health status
-    let health_status = if issues
-        .iter()
-        .any(|issue| issue.contains("Extremely high") || issue.contains("critical"))
-    {
+    let health_status = if !problems.is_empty() || system_stats.cpu_usage_percent > 90.0 {
         HealthStatus::Critical {
             issues: issues.clone(),
         }
@@ -334,6 +382,7 @@ pub fn get_system_routes() -> (Vec<rocket::Route>, OpenApi) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::processing::computing_nodes::PeakResult;
 
     #[test]
     fn test_health_assessment_healthy() {
@@ -357,7 +406,7 @@ mod tests {
             slowest_node: Some("filter".to_string()),
         });
 
-        let (health_status, recommendations) = assess_system_health(&stats, &processing);
+        let (health_status, recommendations) = assess_system_health(&stats, &processing, &[]);
 
         assert!(matches!(health_status, HealthStatus::Healthy));
         assert!(recommendations.iter().any(|r| r.contains("optimally")));
@@ -377,7 +426,7 @@ mod tests {
             timestamp: 1640995200,
         };
 
-        let (health_status, _) = assess_system_health(&stats, &None);
+        let (health_status, _) = assess_system_health(&stats, &None, &[]);
 
         assert!(matches!(health_status, HealthStatus::Warning { .. }));
     }
@@ -396,8 +445,51 @@ mod tests {
             timestamp: 1640995200,
         };
 
-        let (health_status, _) = assess_system_health(&stats, &None);
+        let (health_status, _) = assess_system_health(&stats, &None, &[]);
 
         assert!(matches!(health_status, HealthStatus::Critical { .. }));
+    }
+
+    /// The computer is idle, but nothing is measured: this used to be reported as healthy.
+    #[test]
+    fn an_analyzer_without_measurement_is_not_healthy() {
+        let result = |status, age| {
+            let mut state = ComputingSharedData::default();
+            let at = std::time::SystemTime::now() - std::time::Duration::from_secs(age);
+            state.update_peak_result("peak".to_string(), PeakResult::without_value(status, at));
+            state
+        };
+        let nothing = ComputingSharedData::default();
+        assert_eq!(measurement_problem(&nothing, 5), None, "still starting");
+        assert!(measurement_problem(&nothing, 100)
+            .unwrap()
+            .contains("since the start"));
+
+        let silent = result(MeasurementStatus::SilentInput, 0);
+        assert!(measurement_problem(&silent, 100)
+            .unwrap()
+            .contains("usable"));
+        let clean_air = result(MeasurementStatus::NoPeak, 0);
+        assert_eq!(measurement_problem(&clean_air, 100), None);
+        let old = result(MeasurementStatus::Valid, 100);
+        assert!(measurement_problem(&old, 1000)
+            .unwrap()
+            .contains("100 seconds"));
+        let good = result(MeasurementStatus::Valid, 1);
+        assert_eq!(measurement_problem(&good, 1000), None);
+
+        let stats = SystemStats {
+            cpu_usage_percent: 1.0,
+            memory_usage_mb: 100,
+            virtual_memory_mb: 100,
+            thread_count: 4,
+            total_cpu_cores: 4,
+            available_memory_mb: 4000,
+            uptime_seconds: 100,
+            process_uptime_seconds: 100,
+            timestamp: 0,
+        };
+        let (status, _) = assess_system_health(&stats, &None, &["No measurement".to_string()]);
+        assert!(matches!(status, HealthStatus::Critical { .. }));
     }
 }

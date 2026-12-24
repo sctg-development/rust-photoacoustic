@@ -80,8 +80,12 @@ use log;
 /// ```
 pub struct FilterNode {
     id: String,
-    filter: Box<dyn Filter>,
+    /// One filter for each channel, with the same settings. A filter remembers the signal it has
+    /// seen: a single one applied to both channels mixed them, which reduced the difference A-B.
+    filters: [Box<dyn Filter>; 2],
     target_channel: ChannelTarget,
+    /// Sampling frequency of the last frame, 0 before the first one.
+    sample_rate: u32,
 }
 
 /// Channel targeting options for filter and other dual-channel operations
@@ -134,8 +138,8 @@ impl FilterNode {
     /// use rust_photoacoustic::processing::{FilterNode, ChannelTarget};
     /// use rust_photoacoustic::preprocessing::BandpassFilter;
     ///
-    /// // Create a 3rd-order bandpass filter (18dB/octave roll-off)
-    /// let filter = Box::new(BandpassFilter::new(1000.0, 100.0).with_order(3)); // 1kHz center, 100Hz bandwidth
+    /// // Create a 4th-order bandpass filter (the order must be even)
+    /// let filter = Box::new(BandpassFilter::new(1000.0, 100.0).with_order(4)); // 1kHz center, 100Hz bandwidth
     /// let filter_node = FilterNode::new(
     ///     "bandpass_filter".to_string(),
     ///     filter,
@@ -143,11 +147,29 @@ impl FilterNode {
     /// );
     /// ```
     pub fn new(id: String, filter: Box<dyn Filter>, target_channel: ChannelTarget) -> Self {
+        let filters = [filter.fresh_copy(), filter];
         Self {
             id,
-            filter,
+            filters,
             target_channel,
+            sample_rate: 0,
         }
+    }
+
+    /// Adjust the filters to the sampling frequency of the signal.
+    ///
+    /// The frame knows it for certain, the configuration only states an intention: a sound card
+    /// can open at another frequency. With a filter computed for 48 kHz, a signal sampled at
+    /// 44.1 kHz was filtered 8 % too low, outside the peak of the cell.
+    fn follow_sample_rate(&mut self, sample_rate: u32) -> Result<()> {
+        if sample_rate != self.sample_rate {
+            let parameters = serde_json::json!({ "sample_rate": sample_rate });
+            for filter in &mut self.filters {
+                filter.update_config(&parameters)?;
+            }
+            self.sample_rate = sample_rate;
+        }
+        Ok(())
     }
 }
 
@@ -161,16 +183,18 @@ impl ProcessingNode for FilterNode {
                 timestamp,
                 frame_number,
             } => {
+                self.follow_sample_rate(sample_rate)?;
+                let [filter_a, filter_b] = &self.filters;
                 match self.target_channel {
                     ChannelTarget::ChannelA => {
-                        channel_a = self.filter.apply(&channel_a);
+                        channel_a = filter_a.apply(&channel_a);
                     }
                     ChannelTarget::ChannelB => {
-                        channel_b = self.filter.apply(&channel_b);
+                        channel_b = filter_b.apply(&channel_b);
                     }
                     ChannelTarget::Both => {
-                        channel_a = self.filter.apply(&channel_a);
-                        channel_b = self.filter.apply(&channel_b);
+                        channel_a = filter_a.apply(&channel_a);
+                        channel_b = filter_b.apply(&channel_b);
                     }
                 }
 
@@ -188,7 +212,8 @@ impl ProcessingNode for FilterNode {
                 timestamp,
                 frame_number,
             } => {
-                let filtered_samples = self.filter.apply(&samples);
+                self.follow_sample_rate(sample_rate)?;
+                let filtered_samples = self.filters[0].apply(&samples);
                 Ok(ProcessingData::SingleChannel {
                     samples: filtered_samples,
                     sample_rate,
@@ -224,12 +249,17 @@ impl ProcessingNode for FilterNode {
     }
 
     fn reset(&mut self) {
-        // Filters might have internal state, but our current implementation is stateless
+        self.filters = self.filters.each_ref().map(|filter| filter.fresh_copy());
     }
 
     fn clone_node(&self) -> Box<dyn ProcessingNode> {
-        // TODO: Implement proper cloning when filter cloning is supported
-        panic!("FilterNode cloning not yet implemented")
+        // The settings are copied, not the memory: the copy may follow another signal.
+        Box::new(Self {
+            id: self.id.clone(),
+            filters: self.filters.each_ref().map(|filter| filter.fresh_copy()),
+            target_channel: self.target_channel.clone(),
+            sample_rate: self.sample_rate,
+        })
     }
 
     fn supports_hot_reload(&self) -> bool {
@@ -268,10 +298,8 @@ impl ProcessingNode for FilterNode {
         // Extract filter-specific parameters from the main parameters object
         let mut filter_params = serde_json::Map::new();
 
-        // Common filter parameters
-        if let Some(sample_rate) = parameters.get("sample_rate") {
-            filter_params.insert("sample_rate".to_string(), sample_rate.clone());
-        }
+        // `sample_rate` is not forwarded: the signal itself imposes it, see
+        // `follow_sample_rate`. A wrong value in the file would move the band.
         if let Some(order) = parameters.get("order") {
             filter_params.insert("order".to_string(), order.clone());
         }
@@ -314,7 +342,12 @@ impl ProcessingNode for FilterNode {
         // If we have filter parameters to update, try to update the underlying filter
         if !filter_params.is_empty() {
             let filter_value = serde_json::Value::Object(filter_params);
-            match self.filter.update_config(&filter_value) {
+            let [filter_a, filter_b] = &mut self.filters;
+            // Both have the same settings: if the first accepts the values, so does the second.
+            let result = filter_a
+                .update_config(&filter_value)
+                .and_then(|_| filter_b.update_config(&filter_value));
+            match result {
                 Ok(filter_updated) => {
                     if filter_updated {
                         updated = true;
@@ -340,7 +373,7 @@ impl ProcessingNode for FilterNode {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::preprocessing::filter::LowpassFilter;
+    use crate::preprocessing::filter::{BandpassFilter, LowpassFilter};
     use crate::processing::nodes::data::ProcessingData;
     use serde_json::json;
 
@@ -377,7 +410,7 @@ mod tests {
     /// `true` when the frequency was ignored.
     #[test]
     fn update_config_accepts_the_names_of_the_configuration_file() {
-        use crate::preprocessing::filter::{BandpassFilter, ButterBandpassFilter, Filter};
+        use crate::preprocessing::filter::ButterBandpassFilter;
         let band =
             |center: f64| json!({"center_frequency": center, "bandwidth": 200.0, "order": 4});
         let filters: [Box<dyn Filter>; 2] = [
@@ -482,5 +515,51 @@ mod tests {
 
         assert!(result.is_ok());
         assert!(!result.unwrap()); // Should return false for no updates
+    }
+
+    /// Two channels carrying different tones, as many samples as a real frame.
+    fn two_tones(sample_rate: u32) -> ProcessingData {
+        let tone = |freq: f32| -> Vec<f32> {
+            (0..sample_rate)
+                .map(|i| (i as f32 * std::f32::consts::TAU * freq / sample_rate as f32).sin())
+                .collect()
+        };
+        ProcessingData::DualChannel {
+            channel_a: tone(2000.0),
+            channel_b: vec![0.0; sample_rate as usize],
+            sample_rate,
+            timestamp: 0,
+            frame_number: 0,
+        }
+    }
+
+    /// The silent channel must stay silent: the shared filter copied the end of A into B.
+    #[test]
+    fn the_channels_do_not_mix() {
+        let filter = Box::new(BandpassFilter::new(2000.0, 100.0).with_order(4));
+        let mut node = FilterNode::new("f".to_string(), filter, ChannelTarget::Both);
+        match node.process(two_tones(48_000)).unwrap() {
+            ProcessingData::DualChannel { channel_b, .. } => {
+                assert!(channel_b.iter().all(|y| *y == 0.0));
+            }
+            other => panic!("unexpected output {other:?}"),
+        }
+    }
+
+    /// The band stays in place whatever the frequency of the sound card.
+    #[test]
+    fn the_band_follows_the_sample_rate_of_the_signal() {
+        for sample_rate in [44_100, 48_000, 96_000] {
+            let filter = Box::new(BandpassFilter::new(2000.0, 100.0).with_order(4));
+            let mut node = FilterNode::new("f".to_string(), filter, ChannelTarget::Both);
+            match node.process(two_tones(sample_rate)).unwrap() {
+                ProcessingData::DualChannel { channel_a, .. } => {
+                    let end = &channel_a[channel_a.len() / 2..];
+                    let peak = end.iter().fold(0.0_f32, |max, y| max.max(y.abs()));
+                    assert!((peak - 1.0).abs() < 0.02, "{sample_rate} Hz: {peak}");
+                }
+                other => panic!("unexpected output {other:?}"),
+            }
+        }
     }
 }

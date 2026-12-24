@@ -60,6 +60,7 @@ pub mod generix;
 pub mod modbus;
 pub mod photoacoustic;
 pub mod processing;
+pub mod secrets;
 pub mod simulated_source;
 pub mod thermal_regulation;
 pub mod utils;
@@ -70,7 +71,7 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result};
-use log::{debug, error};
+use log::{debug, error, warn};
 use rocket::request::{FromRequest, Outcome};
 use rocket::{Request, State};
 use rocket_okapi::r#gen::OpenApiGenerator;
@@ -282,7 +283,7 @@ impl Config {
 
         // Now that YAML has been validated, deserializing to Config
         debug!("Schema validation passed, deserializing into Config structure");
-        let config: Config = match serde_yml::from_str(&contents) {
+        let mut config: Config = match serde_yml::from_str(&contents) {
             Ok(config) => config,
             Err(err) => {
                 error!("Configuration deserialization error: {}", err);
@@ -312,6 +313,12 @@ impl Config {
             // Generate a sample config file
             Self::create_sample_config(path)?;
             return Err(err);
+        }
+
+        // Last, once the file is known to be valid: the replacement secrets concern the memory
+        // only, and the user must learn why the tokens signed with the old ones are refused.
+        for problem in secrets::replace_published_secrets(&mut config.visualization) {
+            warn!("Security: {}", problem);
         }
 
         Ok(config)
@@ -406,6 +413,10 @@ impl Config {
         if let Some(secret) = hmac_secret {
             debug!("Overriding HMAC secret from command line");
             self.visualization.hmac_secret = secret;
+            // The examples of the documentation are given with this option as well.
+            for problem in secrets::replace_published_secrets(&mut self.visualization) {
+                warn!("Security: {}", problem);
+            }
         }
 
         if let Some(enable_local) = enable_local_visualization {

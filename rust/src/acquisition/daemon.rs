@@ -104,6 +104,8 @@ impl AcquisitionDaemon {
             }
         }
 
+        // The end of a file stops the loop too: without this, `is_running` stayed true for ever.
+        self.running.store(false, Ordering::Relaxed);
         info!("Acquisition daemon stopped");
         Ok(())
     }
@@ -147,15 +149,16 @@ impl AcquisitionDaemon {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::acquisition::{get_default_audio_source, AudioStreamConsumer};
+    use crate::acquisition::{AudioStreamConsumer, MockSource};
     use std::time::Duration;
     use tokio::time::{sleep, timeout};
 
     #[tokio::test]
     async fn test_acquisition_daemon() {
-        // Create a mock audio source
+        // A simulated source: the default one is the microphone of the computer, which build machines
+        // do not have, and which a laptop may refuse to open.
         let config = crate::config::PhotoacousticConfig::default();
-        let audio_source = get_default_audio_source(config).unwrap();
+        let audio_source = Box::new(MockSource::new(config).unwrap());
         let mut daemon = AcquisitionDaemon::new(audio_source, 10.0, 50);
 
         // Create a consumer
