@@ -159,7 +159,7 @@ pub trait ProcessingNode: Send + Sync {
 | `InputNode` | `input` | ❌ No | — (no configurable parameters) |
 | `GainNode` | `gain` | ✅ Yes | `gain_db` |
 | `FilterNode` | `filter` | ✅ Yes | `target_channel`, all filter params (see below) |
-| `ChannelMixerNode` | `channel_mixer` | ✅ Yes | `mix_strategy` |
+| `ChannelMixerNode` | `channel_mixer` | ✅ Yes | `strategy`, or its other name `mix_strategy`; any case. An unknown value is refused, in the file as in the API |
 | `DifferentialNode` | `channel_mixer` (subtract) | ❌ No | Infrastructure ready, no configurable params yet |
 | `StreamingNode` | `streaming` | ❌ No | State would be lost on rebuild |
 | `RecordNode` | `record` | ❌ No | File management complexity |

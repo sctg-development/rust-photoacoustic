@@ -164,7 +164,7 @@ impl MockSource {
     /// ```
     pub fn new(config: PhotoacousticConfig) -> Result<Self> {
         let generator = NoiseGenerator::new_from_system_time();
-        let sample_rate = config.sample_rate as u32;
+        let sample_rate = config.sample_rate;
         let frame_size = config.frame_size as usize;
 
         let correlation = if let Some(ref simulated_config) = config.simulated_source {

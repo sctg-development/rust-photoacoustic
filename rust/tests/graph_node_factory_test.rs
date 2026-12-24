@@ -67,11 +67,26 @@ fn channel_mixer_strategies() {
         json!({"strategy": "average"}),
         json!({"strategy": "weighted", "a_weight": 0.3, "b_weight": 0.7}),
         json!({"strategy": "weighted"}),
-        json!({"strategy": "unknown"}),
+        json!({"strategy": "Subtract"}),
+        json!({"mix_strategy": "Subtract"}),
         json!({}),
         Value::Null,
     ] {
         builds("channel_mixer", params);
+    }
+}
+
+/// These settings used to give the average of the microphones, which cancels the gas signal.
+#[test]
+fn a_wrong_mixer_strategy_stops_the_start() {
+    for params in [
+        json!({"strategy": "unknown"}),
+        json!({"strategy": 1}),
+        json!({"strategy": "weighted", "a_weight": "1"}),
+        json!({"strategy": "add", "mix_strategy": "subtract"}),
+        json!({"mix_strategy": {"a_weight": 1.0}}),
+    ] {
+        refused("channel_mixer", params);
     }
 }
 

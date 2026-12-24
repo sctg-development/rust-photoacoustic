@@ -483,3 +483,17 @@ access:
 
     Ok(())
 }
+
+/// 96 kHz is within the schema, but did not fit in the 16 bits of the setting.
+#[test]
+fn a_high_sampling_rate_is_accepted() {
+    let example = include_str!("../config.example.yaml");
+    let line = example
+        .lines()
+        .find(|line| line.trim_start().starts_with("sampling_rate:"))
+        .expect("the example sets the sampling rate");
+    let indent = &line[..line.len() - line.trim_start().len()];
+    let yaml = example.replacen(line, &format!("{indent}sampling_rate: 96000"), 1);
+    let config: Config = serde_yml::from_str(&yaml).unwrap();
+    assert_eq!(config.photoacoustic.sample_rate, 96_000);
+}
