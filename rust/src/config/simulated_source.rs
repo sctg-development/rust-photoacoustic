@@ -155,8 +155,9 @@ pub struct SimulatedSourceConfig {
 
     /// Signal-to-noise ratio factor in dB
     ///
-    /// Controls the overall signal quality by setting the ratio between the
-    /// photoacoustic signal and background noise. Typical values:
+    /// Ratio between a signal at full scale and the noise that remains in the difference of the
+    /// microphones. The noise stays the same when `signal_amplitude` decreases, so a weak signal has
+    /// a lower ratio than the one written here. Typical values:
     /// - 10-20 dB: Poor conditions (high noise environment)
     /// - 20-30 dB: Normal operation
     /// - 30+ dB: Excellent conditions (low noise, high concentration)

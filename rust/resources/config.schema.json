@@ -328,7 +328,7 @@
               "minimum": 0.1,
               "maximum": 100.0,
               "default": 10.0,
-              "description": "Signal-to-noise ratio factor [0.1, 100.0] - measurement quality"
+              "description": "Ratio in dB between a full-scale signal and the noise left after the difference of the microphones [0.1, 100.0]"
             },
             "modulation_mode": {
               "type": "string",
