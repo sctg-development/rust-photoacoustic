@@ -110,6 +110,8 @@
   "connecting": "מְקַשֵׁר...",
   "fps": "Fps",
   "graph": "גרָף",
+  "panel": "לוח מדידה",
+  "panel-unavailable": "לא ניתן לטעון את לוח המדידה מהמכשיר",
   "graph-click-node-hint": "לחץ על כל צומת כדי להציג מידע מפורט",
   "graph-failed-to-load": "נכשל בטעינת גרף עיבוד",
   "graph-failed-to-load-title": "נכשל בטעינת גרף עיבוד",

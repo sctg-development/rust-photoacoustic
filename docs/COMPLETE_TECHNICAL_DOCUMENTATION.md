@@ -705,6 +705,51 @@ Known limits:
   [lock-in](processing_module_guide.md#lockinnode) knows the frequency and the phase of the light: it
   measures a zero.
 
+### Front Panel
+
+The page `/client/panel` shows the instrument as every analyzer of the range does, whatever its
+measurement principle: value, gas alarm, condition (NAMUR NE 107), trend of 24 hours and messages. The
+drawing, the rules and the format come from the shared crate
+[`analyzer-panel`](https://github.com/sctg-development/analyzer-core/blob/main/docs/panel.md).
+
+```yaml
+panel:
+  site: "Unit 12"
+  channels:
+    - source: "concentration_calculator"  # concentration node
+      gas: "CO2"
+      full_scale: 100.0
+      high: 50.0          # ppm
+      high_high: 80.0
+      hysteresis_pct: 5.0
+```
+
+Without `channels`, each concentration node is shown without threshold. The section is read again while
+the program runs.
+
+| Situation | Condition | Value |
+|---|---|---|
+| `valid` | normal | yes |
+| `no_peak`, `signal_too_low` | normal: "below the detection limit" | no |
+| `over_range` | `S` out of specification | the limit, with `>` |
+| `averaging`, first 30 seconds of the program | `C` function check | no |
+| `saturated`, `silent_input`, `no_reference`, `invalid_samples`, `calculation_failed` | `F` failure | no |
+| No result for 30 seconds | `F` failure | no |
+| Another part of the program has stopped (Modbus, driver...) | `M` maintenance required | yes |
+
+The daemon follows the alarms every second, even when nobody looks at the page, and writes their changes
+in the log. They follow the rule above: a missing value never ends an alarm. They are independent from
+the alarms of the action nodes, which send messages to other systems.
+
+| Route | Content | Token |
+|---|---|---|
+| `GET /api/panel` | present state | yes |
+| `GET /api/panel/history` | mean and maximum of each minute | yes |
+| `GET /api/panel/assets/<file>` | component `<analyzer-panel>`, loaded by the page | no |
+
+Code: `rust/src/visualization/panel.rs` (translation, alarms), `rust/src/config/panel.rs`,
+`web/src/pages/panel.tsx`.
+
 ### Environmental Corrections
 
 Temperature and pressure affect the measurement:
@@ -1509,6 +1554,7 @@ web/src/
 ├── pages/                      # Route pages
 │   ├── index.tsx               # Dashboard
 │   ├── audio.tsx               # Audio analyzer
+│   ├── panel.tsx               # Front panel common to the range
 │   ├── thermal.tsx             # Thermal monitor
 │   ├── graph.tsx               # Processing graph
 │   └── not-found.tsx           # 404 page
@@ -1553,6 +1599,7 @@ flowchart TB
         AUDIO["/audio"]
         THERMAL["/thermal"]
         GRAPH["/graph"]
+        PANEL["/panel"]
         BLOG["/blog"]
     end
     
@@ -1574,6 +1621,11 @@ export default function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<IndexPage />} />
+        <Route path="/panel" element={
+          <AuthenticationGuard>
+            <PanelPage />
+          </AuthenticationGuard>
+        } />
         <Route path="/audio" element={
           <AuthenticationGuard>
             <AudioPage />

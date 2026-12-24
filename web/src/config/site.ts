@@ -13,6 +13,10 @@ export const siteConfig = () => ({
       href: "/",
     },
     {
+      label: i18next.t("panel"),
+      href: "/panel",
+    },
+    {
       label: i18next.t("audio"),
       href: "/audio",
     },
@@ -33,6 +37,10 @@ export const siteConfig = () => ({
     {
       label: i18next.t("home"),
       href: "/",
+    },
+    {
+      label: i18next.t("panel"),
+      href: "/panel",
     },
     {
       label: i18next.t("audio"),

@@ -110,6 +110,8 @@
   "connecting": "连接...",
   "fps": "FPS",
   "graph": "图形",
+  "panel": "面板",
+  "panel-unavailable": "无法从仪器加载面板",
   "graph-click-node-hint": "单击任何节点以查看详细信息",
   "graph-failed-to-load": "无法加载处理图",
   "graph-failed-to-load-title": "无法加载处理图",

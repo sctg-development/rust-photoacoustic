@@ -119,9 +119,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "analyzer-alarms"
+version = "0.1.0"
+source = "git+https://github.com/sctg-development/analyzer-core?rev=743a6df5fe9e7b9c672f84ed23ead1bc58986c6e#743a6df5fe9e7b9c672f84ed23ead1bc58986c6e"
+
+[[package]]
 name = "analyzer-hal"
 version = "0.1.0"
-source = "git+https://github.com/sctg-development/analyzer-core?rev=736b444f5dfe9413f83fdbbfa5f4a645ad82ee40#736b444f5dfe9413f83fdbbfa5f4a645ad82ee40"
+source = "git+https://github.com/sctg-development/analyzer-core?rev=743a6df5fe9e7b9c672f84ed23ead1bc58986c6e#743a6df5fe9e7b9c672f84ed23ead1bc58986c6e"
 dependencies = [
  "embedded-hal",
  "linux-embedded-hal",
@@ -131,9 +136,18 @@ dependencies = [
 [[package]]
 name = "analyzer-modbus"
 version = "0.1.0"
-source = "git+https://github.com/sctg-development/analyzer-core?rev=736b444f5dfe9413f83fdbbfa5f4a645ad82ee40#736b444f5dfe9413f83fdbbfa5f4a645ad82ee40"
+source = "git+https://github.com/sctg-development/analyzer-core?rev=743a6df5fe9e7b9c672f84ed23ead1bc58986c6e#743a6df5fe9e7b9c672f84ed23ead1bc58986c6e"
 dependencies = [
  "log",
+]
+
+[[package]]
+name = "analyzer-panel"
+version = "0.1.0"
+source = "git+https://github.com/sctg-development/analyzer-core?rev=743a6df5fe9e7b9c672f84ed23ead1bc58986c6e#743a6df5fe9e7b9c672f84ed23ead1bc58986c6e"
+dependencies = [
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -4726,8 +4740,10 @@ dependencies = [
 name = "rust_photoacoustic"
 version = "0.1.0"
 dependencies = [
+ "analyzer-alarms",
  "analyzer-hal",
  "analyzer-modbus",
+ "analyzer-panel",
  "anyhow",
  "approx",
  "async-trait",

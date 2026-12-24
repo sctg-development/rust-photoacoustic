@@ -110,6 +110,8 @@
   "connecting": "Conectando ...",
   "fps": "FPS",
   "graph": "Gráfico",
+  "panel": "Panel",
+  "panel-unavailable": "No se pudo cargar el panel desde el instrumento",
   "graph-click-node-hint": "Haga clic en cualquier nodo para ver información detallada",
   "graph-failed-to-load": "No se pudo cargar el gráfico de procesamiento",
   "graph-failed-to-load-title": "No se pudo cargar el gráfico de procesamiento",

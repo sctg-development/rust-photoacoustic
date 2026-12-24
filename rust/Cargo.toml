@@ -95,7 +95,10 @@ tokio = { version = "1.51.1", features = [
     "time",
 ] }
 # Modbus slave (server) shared with the other SCTG analyzers (analyzer-core)
-analyzer-modbus = { git = "https://github.com/sctg-development/analyzer-core", rev = "736b444f5dfe9413f83fdbbfa5f4a645ad82ee40" }
+analyzer-modbus = { git = "https://github.com/sctg-development/analyzer-core", rev = "743a6df5fe9e7b9c672f84ed23ead1bc58986c6e" }
+# Alarms and front panel common to every analyzer of the range
+analyzer-alarms = { git = "https://github.com/sctg-development/analyzer-core", rev = "743a6df5fe9e7b9c672f84ed23ead1bc58986c6e" }
+analyzer-panel = { git = "https://github.com/sctg-development/analyzer-core", rev = "743a6df5fe9e7b9c672f84ed23ead1bc58986c6e" }
 # Client only: the `modbus_client` tool and the tests, which thus check the server against an
 # independent implementation of the protocol.
 tokio-modbus = { version = "0.17.0", features = ["tcp"] }
@@ -128,7 +131,7 @@ pyo3 = { version = "0.27.2", optional = true, default-features = false }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 # Linux I2C bus access shared with the other SCTG analyzers (analyzer-core)
-analyzer-hal = { git = "https://github.com/sctg-development/analyzer-core", rev = "736b444f5dfe9413f83fdbbfa5f4a645ad82ee40", features = ["linux-i2c"] }
+analyzer-hal = { git = "https://github.com/sctg-development/analyzer-core", rev = "743a6df5fe9e7b9c672f84ed23ead1bc58986c6e", features = ["linux-i2c"] }
 rdkafka = { version = "0.39.0", features = ["tokio"] }
 
 [target.'cfg(any(target_os = "macos", target_os = "windows"))'.dependencies]

@@ -785,3 +785,60 @@ async fn test_response_consistency_across_requests() -> Result<()> {
 
     Ok(())
 }
+
+/// Tests the front panel common to the range, through the real daemon
+///
+/// The rules of the panel have their own unit tests. Here: the routes exist, the data need a token,
+/// the files of the page do not, and the monitor of the daemon really runs.
+#[tokio::test]
+async fn test_panel_api_endpoints() -> Result<()> {
+    let (daemon, config, access_token, _lock) = init_daemon().await;
+    let base = format!("https://localhost:{}/api/panel", config.visualization.port);
+    let client = reqwest::ClientBuilder::new()
+        .timeout(Duration::from_secs(30))
+        .danger_accept_invalid_certs(true)
+        .danger_accept_invalid_hostnames(true)
+        .build()?;
+
+    let panel: Value = client
+        .get(&base)
+        .bearer_auth(&access_token)
+        .send()
+        .await?
+        .error_for_status()?
+        .json()
+        .await?;
+    // The channel of config.example.yaml, whatever the sound of the test contains.
+    assert_eq!(panel["schema"], analyzer_panel::SCHEMA);
+    assert_eq!(panel["channels"][0]["gas"], "CO2");
+    assert_eq!(panel["channels"][0]["high"], 50.0);
+
+    let history: Value = client
+        .get(format!("{base}/history"))
+        .bearer_auth(&access_token)
+        .send()
+        .await?
+        .error_for_status()?
+        .json()
+        .await?;
+    // A channel appears in the trend as soon as the daemon has recorded it once.
+    assert_eq!(history["channels"][0]["id"], 1);
+
+    // A concentration is not public...
+    assert_eq!(client.get(&base).send().await?.status(), 401);
+    // ...but a browser loads the component without any token.
+    let script = client
+        .get(format!("{base}/assets/analyzer-panel.js"))
+        .send()
+        .await?;
+    assert_eq!(script.status(), 200);
+    // Refused by the browsers with another type.
+    let kind = script.headers()["content-type"].to_str()?;
+    assert!(kind.starts_with("text/javascript"), "{kind}");
+    let unknown = client.get(format!("{base}/assets/Cargo.toml")).send();
+    assert_eq!(unknown.await?.status(), 404);
+
+    daemon.shutdown();
+    daemon.join().await?;
+    Ok(())
+}

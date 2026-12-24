@@ -110,6 +110,8 @@
   "connecting": "الاتصال ...",
   "fps": "FPS",
   "graph": "رسم بياني",
+  "panel": "لوحة القياس",
+  "panel-unavailable": "تعذر تحميل لوحة القياس من الجهاز",
   "graph-click-node-hint": "انقر على أي عقدة لعرض معلومات مفصلة",
   "graph-failed-to-load": "فشل تحميل الرسم البياني المعالجة",
   "graph-failed-to-load-title": "فشل تحميل الرسم البياني المعالجة",

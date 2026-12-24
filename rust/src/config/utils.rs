@@ -91,10 +91,12 @@ pub fn is_valid_ip_address(addr: &str) -> bool {
 ///   the expected format from `openssl passwd`
 /// - **Temperature Formulas**: Tests temperature conversion formulas with sample voltages to ensure they
 ///   work correctly with the `convert_voltage_to_temperature` function
+/// - **Front Panel**: Refuses inverted or impossible alarm thresholds
 pub fn validate_specific_rules(config: &Config) -> Result<()> {
     debug!("Performing additional validation checks");
 
-    // Validate SSL certificates
+    // Validate SSL certificates: one without the other would make the server start without
+    // encryption, or not at all.
     if let Some(cert) = &config.visualization.cert {
         if config.visualization.key.is_none() {
             anyhow::bail!("SSL certificate provided without a key");
@@ -117,7 +119,11 @@ pub fn validate_specific_rules(config: &Config) -> Result<()> {
             .context("SSL key is not valid base64")?;
     }
 
+    // Its message names the channel. Refused at the start rather than noticed during a leak.
+    config.panel.validate()?;
+
     // Check value ranges for certain fields
+    // The type of the port allows 0 and 65535, which cannot be used here.
     if config.visualization.port < 1 || config.visualization.port > 65534 {
         anyhow::bail!("Invalid port number: {}", config.visualization.port);
     }

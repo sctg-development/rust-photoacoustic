@@ -132,6 +132,63 @@
         "name"
       ]
     },
+    "panel": {
+      "type": "object",
+      "description": "Front panel common to every analyzer of the range",
+      "properties": {
+        "site": {
+          "type": "string",
+          "description": "Name of the instrument in the installation, shown as the title"
+        },
+        "serial": {
+          "type": "string",
+          "description": "Serial number of the instrument"
+        },
+        "channels": {
+          "type": "array",
+          "maxItems": 255,
+          "description": "Channels in the order of the page. Empty: one per concentration node",
+          "items": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string",
+                "description": "Identifier of the concentration node that gives the value"
+              },
+              "gas": {
+                "type": "string",
+                "description": "Name of the gas, such as CO2"
+              },
+              "full_scale": {
+                "type": ["number", "null"],
+                "exclusiveMinimum": 0,
+                "description": "Upper end of the scale (ppm)"
+              },
+              "high": {
+                "type": ["number", "null"],
+                "exclusiveMinimum": 0,
+                "description": "Threshold of the high alarm (ppm)"
+              },
+              "high_high": {
+                "type": ["number", "null"],
+                "exclusiveMinimum": 0,
+                "description": "Threshold of the high-high alarm (ppm)"
+              },
+              "hysteresis_pct": {
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMaximum": 100,
+                "default": 5,
+                "description": "An alarm ends this many percent below its threshold"
+              }
+            },
+            "required": ["source", "gas"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
     "modbus": {
       "type": "object",
       "properties": {

@@ -28,6 +28,7 @@ use crate::thermal_regulation::{
     create_shared_thermal_state, SharedThermalState, ThermalRegulationSystemDaemon,
 };
 use crate::visualization::auth::OxideState;
+use crate::visualization::panel::PANEL_PERIOD;
 use crate::visualization::server::{build_rocket, build_rocket_for_daemon};
 use crate::visualization::shared_state::SharedVisualizationState;
 use crate::{config::Config, modbus::PhotoacousticModbusServer};
@@ -239,6 +240,7 @@ impl Daemon {
                 .set_computing_state(self.computing_state.clone())
                 .await;
             self.start_processing_consumer().await?;
+            self.start_panel_monitor();
         }
 
         // Start web server if enabled
@@ -468,6 +470,29 @@ impl Daemon {
 
         self.register("heartbeat", task);
         Ok(())
+    }
+
+    /// Follow the alarms and the trend of the front panel
+    ///
+    /// Apart from the web requests: an alarm must be raised, and written in the log, even when nobody
+    /// looks at the page. The configuration is read again at each turn, so that a new threshold
+    /// applies without a restart.
+    fn start_panel_monitor(&mut self) {
+        let running = Arc::clone(&self.running);
+        let config = Arc::clone(&self.config);
+        let results = Arc::clone(&self.computing_state);
+        let monitor = self.visualization_state.panel_monitor();
+        let task = tokio::spawn(async move {
+            while running.load(Ordering::SeqCst) {
+                let settings = config.read().await.panel.clone();
+                // Copied, not held: the measurement writes into it at each frame.
+                let state = results.read().await.clone();
+                monitor.write().await.update(&settings, &state);
+                time::sleep(PANEL_PERIOD).await;
+            }
+            Ok(())
+        });
+        self.register("panel", task);
     }
 
     /// Start a background task that watches the configuration file for changes.
