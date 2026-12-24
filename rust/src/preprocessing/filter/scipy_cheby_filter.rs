@@ -158,6 +158,16 @@ impl ChebyBandpassFilter {
 }
 
 impl Filter for ChebyBandpassFilter {
+    fn fresh_copy(&self) -> Box<dyn Filter> {
+        Box::new(Self::new(
+            self.low_freq,
+            self.high_freq,
+            self.sample_rate,
+            self.order,
+            self.ripple,
+        ))
+    }
+
     fn apply(&self, signal: &[f32]) -> Vec<f32> {
         // Convert input to f64 for sci-rs
         let signal_f64: Vec<f64> = signal.iter().map(|&x| x as f64).collect();
@@ -322,6 +332,15 @@ impl ChebyLowpassFilter {
 }
 
 impl Filter for ChebyLowpassFilter {
+    fn fresh_copy(&self) -> Box<dyn Filter> {
+        Box::new(Self::new(
+            self.cutoff_freq,
+            self.sample_rate,
+            self.order,
+            self.ripple,
+        ))
+    }
+
     fn apply(&self, signal: &[f32]) -> Vec<f32> {
         let signal_f64: Vec<f64> = signal.iter().map(|&x| x as f64).collect();
 
@@ -474,6 +493,15 @@ impl ChebyHighpassFilter {
 }
 
 impl Filter for ChebyHighpassFilter {
+    fn fresh_copy(&self) -> Box<dyn Filter> {
+        Box::new(Self::new(
+            self.cutoff_freq,
+            self.sample_rate,
+            self.order,
+            self.ripple,
+        ))
+    }
+
     fn apply(&self, signal: &[f32]) -> Vec<f32> {
         let signal_f64: Vec<f64> = signal.iter().map(|&x| x as f64).collect();
 

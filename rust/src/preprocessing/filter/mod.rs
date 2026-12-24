@@ -16,11 +16,11 @@
 //! - **[`standard_filters::LowpassFilter`]**: Cascaded first-order IIR lowpass filter for noise reduction
 //! - **[`standard_filters::HighpassFilter`]**: Cascaded first-order RC highpass filter for DC removal
 //!
-//! ## SciPy-style Digital Filters (SOS + filtfilt)
+//! ## SciPy-style Digital Filters (second-order sections)
 //!
-//! - **[`scipy_butter_filter::ButterBandpassFilter`]**: Butterworth bandpass filter using SOS + filtfilt
-//! - **[`scipy_butter_filter::ButterLowpassFilter`]**: Butterworth lowpass filter using SOS + filtfilt  
-//! - **[`scipy_butter_filter::ButterHighpassFilter`]**: Butterworth highpass filter using SOS + filtfilt
+//! - **[`scipy_butter_filter::ButterBandpassFilter`]**: Butterworth bandpass filter
+//! - **[`scipy_butter_filter::ButterLowpassFilter`]**: Butterworth lowpass filter  
+//! - **[`scipy_butter_filter::ButterHighpassFilter`]**: Butterworth highpass filter
 //!
 //! All filters support configurable order which controls the steepness of the roll-off:
 //! - Order 2: -12dB/octave roll-off (moderate)  
@@ -53,6 +53,7 @@
 pub mod scipy_butter_filter;
 pub mod scipy_cauer_filter;
 pub mod scipy_cheby_filter;
+mod sections;
 pub mod standard_filters;
 
 /// Trait for implementing digital filters
@@ -138,6 +139,24 @@ pub trait Filter: Send + Sync {
     /// assert!(result.is_ok());
     /// ```
     fn update_config(&mut self, parameters: &serde_json::Value) -> anyhow::Result<bool>;
+
+    /// Create a filter with the same settings that has seen no signal yet
+    ///
+    /// A filter remembers the last samples, so it can only follow one signal. Sharing it between
+    /// two channels mixes them; each channel needs its own copy.
+    ///
+    /// ### Examples
+    ///
+    /// ```
+    /// use rust_photoacoustic::preprocessing::filter::{BandpassFilter, Filter};
+    ///
+    /// let channel_a = BandpassFilter::new(2000.0, 100.0);
+    /// let channel_b = channel_a.fresh_copy();
+    /// channel_a.apply(&[1.0; 64]);
+    /// // The other channel is silent: nothing of the first one may appear in it.
+    /// assert!(channel_b.apply(&[0.0; 64]).iter().all(|y| *y == 0.0));
+    /// ```
+    fn fresh_copy(&self) -> Box<dyn Filter>;
 }
 
 // Re-export commonly used filters for backward compatibility

@@ -97,3 +97,28 @@ fn missing_or_invalid_parameters_are_reported() {
         assert!(msg.contains(expected), "{params}: {msg}");
     }
 }
+
+/// A wrong order is a mistake in the file: it must be reported, not stop the program (odd order)
+/// nor be replaced silently by the default value.
+#[test]
+fn wrong_filter_orders_are_reported() {
+    for (kind, order) in [
+        ("bandpass", json!(3)),
+        ("bandpass", json!(0)),
+        ("lowpass", json!(0)),
+        ("highpass", json!(-1)),
+        ("butter_lowpass", json!(21)),
+        ("butter_bandpass", json!("four")),
+    ] {
+        let error = build_error(json!({
+            "type": kind, "order": order,
+            "center_frequency": 2000.0, "bandwidth": 100.0, "cutoff_frequency": 1000.0,
+        }));
+        assert!(error.contains("'order'"), "{kind} {order}: {error}");
+    }
+    // The band would start below 0 Hz.
+    let error = build_error(
+        json!({"type": "butter_bandpass", "center_frequency": 100.0, "bandwidth": 300.0}),
+    );
+    assert!(error.contains("does not exist"), "{error}");
+}
