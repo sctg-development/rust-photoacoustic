@@ -171,3 +171,68 @@ fn standard_lowpass_and_highpass_update_config_validate_every_field() {
         assert!(high.update_config(&bad).is_err(), "highpass: {bad}");
     }
 }
+
+/// The amplitude is the measurement: the gain at the center must be 1 whatever the order. It was
+/// 2, 5.2 and 16 for the orders 4, 6 and 8, and multiplied every concentration.
+#[test]
+fn the_bandpass_gain_is_one_at_the_center_and_minus_3_db_at_the_edges() {
+    for order in [2, 4, 6, 8] {
+        for (center, width) in [(2000.0, 100.0), (2000.0, 400.0), (4280.0, 200.0)] {
+            // `gain` keeps the second half of 8192 samples: long enough for these bands.
+            let band = || BandpassFilter::new(center, width).with_order(order);
+            let middle = gain(&band(), center);
+            assert!(
+                (middle - 1.0).abs() < 0.02,
+                "order {order}, {center} Hz: {middle}"
+            );
+            for edge in [center - width / 2.0, center + width / 2.0] {
+                let level = gain(&band(), edge);
+                assert!(
+                    (level - 0.707).abs() < 0.04,
+                    "order {order}, {edge} Hz: {level}"
+                );
+            }
+        }
+    }
+}
+
+/// A steeper filter must reject more, otherwise the order has no meaning.
+#[test]
+fn a_higher_order_rejects_more() {
+    let far = |order| {
+        gain(
+            &BandpassFilter::new(2000.0, 200.0).with_order(order),
+            2600.0,
+        )
+    };
+    assert!(far(4) < far(2) / 3.0 && far(6) < far(4) / 3.0);
+}
+
+/// Every filter must give the same measurement with short and long audio frames.
+#[test]
+fn no_filter_depends_on_the_frame_size() {
+    let filters: Vec<Box<dyn Filter>> = vec![
+        Box::new(BandpassFilter::new(2000.0, 50.0).with_order(4)),
+        Box::new(LowpassFilter::new(500.0).with_order(2)),
+        Box::new(HighpassFilter::new(3000.0).with_order(2)),
+        Box::new(ButterBandpassFilter::new(1975.0, 2025.0, FS as f64, 2)),
+        Box::new(ButterLowpassFilter::new(500.0, FS as f64, 4)),
+        Box::new(ButterHighpassFilter::new(3000.0, FS as f64, 4)),
+    ];
+    let signal = sine(2000.0, 8192);
+    for (index, filter) in filters.iter().enumerate() {
+        let whole = filter.fresh_copy().apply(&signal);
+        let cut: Vec<f32> = signal
+            .chunks(256)
+            .flat_map(|frame| filter.apply(frame))
+            .collect();
+        assert_eq!(cut, whole, "filter {index}");
+    }
+}
+
+/// An impossible band must not let the raw signal through: it would be taken for a measurement.
+#[test]
+fn an_impossible_band_gives_silence() {
+    let filter = ButterBandpassFilter::new(30_000.0, 31_000.0, FS as f64, 4);
+    assert!(filter.apply(&sine(2000.0, 64)).iter().all(|y| *y == 0.0));
+}

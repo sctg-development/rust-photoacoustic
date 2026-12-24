@@ -527,27 +527,39 @@ $$H(s) = \prod_{i=1}^{n/2} \frac{1}{s^2 + \frac{\omega_0}{Q_i}s + \omega_0^2}$$
 **Implementation in Rust:**
 
 ```rust
-// SOS coefficients for 4th-order Butterworth bandpass
-// Centered at 2000 Hz with 200 Hz bandwidth
-let filter = ScipyButterBandpassFilter::new(
-    2000.0,    // center_freq_hz
-    200.0,     // bandwidth_hz  
-    48000.0,   // sample_rate_hz
-    4          // order
-)?;
+// Band of 200 Hz around 2000 Hz. `order` is the order of the low-pass prototype
+let filter = ButterBandpassFilter::new(1900.0, 2100.0, 48000.0, 4);
 
-// Zero-phase filtering (forward + backward)
-let filtered = filter.filtfilt(&signal)?;
+// Called for each audio frame: the filter goes on where the previous frame stopped
+let filtered = filter.apply(&frame);
 ```
+
+#### Rules Common to All Filters
+
+- **Gain of 1 in the band**, -3 dB at its edges, whatever the order.
+- **Continuous**: the memory survives from one frame to the next, so that the amplitude does not
+  depend on `frame_size`. The price is a delay, identical on both channels.
+- **One memory per channel**: A and B cannot mix.
+- **The sampling frequency comes from the signal**, not from the configuration.
+- A sample that is not a number counts as silence and writes a warning.
+
+> **Recalibration needed** for a configuration made with an older version. The gain of `bandpass`
+> was 2, 5.2 and 16 for the orders 4 (default), 6 and 8, and the `butter_*` filters attenuated
+> twice (forward then backward). Measure the calibration gas again after the update.
 
 #### Available Filter Types
 
-| Filter | Characteristics | Use Case |
+| `type` | Characteristics | Sections for `order: n` |
 |--------|----------------|----------|
-| **Butterworth** | Maximally flat passband | General purpose |
-| **Chebyshev I** | Steeper rolloff, passband ripple | Sharp cutoff needed |
-| **Chebyshev II** | Flat passband, stopband ripple | Stopband rejection |
-| **Elliptic (Cauer)** | Steepest rolloff, both ripples | Minimum order |
+| `bandpass` | Butterworth, `n` even | n / 2 |
+| `butter_bandpass` | Butterworth, twice as steep for the same `order` | n |
+| `butter_lowpass`, `butter_highpass` | Butterworth | n / 2 |
+| `lowpass`, `highpass` | n identical first-order stages, very gentle slope | n |
+
+The processing time is proportional to the number of sections; `cargo bench --bench filters`
+measures it on the target computer. The Chebyshev and Cauer types are refused: their design is
+missing from the library. A lock-in amplifier (`computing_lock_in`) already keeps a band far
+narrower than any of these filters: in front of it, a low order is enough.
 
 ### FFT Analysis
 

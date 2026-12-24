@@ -171,6 +171,10 @@ oxide-auth = { path = "./oxide-auth-patched/oxide-auth" }
 #[patch."https://github.com/sctg-development/okapi"]
 # Using remote git repo branch `rocket-0.5.1`, local patched path overrides removed.
 
+[[bench]]
+name = "filters"
+harness = false
+
 [profile.release]
 strip = true
 

@@ -2,16 +2,21 @@
 // This file is part of the rust-photoacoustic project and is licensed under the
 // SCTG Development Non-Commercial License v1.0 (see LICENSE.md for details).
 
-//! Butterworth digital filters using SciPy-style SOS (Second-Order Sections) + filtfilt
+//! Butterworth digital filters designed like SciPy, as second-order sections
 //!
-//! This module provides Butterworth filter implementations that exactly match SciPy's approach:
-//! 1. Design the filter using `iirfilter_dyn` with `FilterOutputType::Sos` to get SOS coefficients
-//! 2. Apply the filter using `sosfiltfilt_dyn` for zero-phase filtering
+//! The coefficients are those of `scipy.signal.butter(..., output="sos")`. They are applied like
+//! `scipy.signal.sosfilt` with its memory: the filter goes on from one frame to the next.
 //!
-//! This approach ensures:
-//! - Numerical stability through SOS representation
-//! - Zero-phase filtering (no delay) through forward-backward filtering
-//! - Exact compatibility with SciPy's signal.filtfilt function
+//! The former versions used `sosfiltfilt`, which filters each frame forward then backward. It
+//! cancels the delay, but it needs the whole signal: applied to separate frames, it started again
+//! at both ends of each one and its gain depended on `frame_size`. Three consequences for a
+//! configuration written for these versions:
+//!
+//! - the attenuation is the one of the requested order, no longer twice as much: -3 dB at the
+//!   edges of the band instead of -6 dB;
+//! - the signal is delayed. Both channels are delayed by the same amount and the phase of a
+//!   lock-in shifts by a constant, its amplitude does not change;
+//! - the first frames after the start are weaker, while the filter settles.
 //!
 //! # Examples
 //!
@@ -24,20 +29,97 @@
 //! let output = filter.apply(&input);
 //! ```
 
+use super::sections::{Section, SectionCascade};
 use super::Filter;
 use anyhow::Result;
 use sci_rs::signal::filter::design::{
-    iirfilter_dyn, DigitalFilter, FilterBandType, FilterOutputType, FilterType, Sos,
+    iirfilter_dyn, DigitalFilter, FilterBandType, FilterOutputType, FilterType,
 };
-use sci_rs::signal::filter::sosfiltfilt_dyn;
 use serde_json::Value;
 use std::sync::Mutex;
 
-/// Butterworth bandpass filter using SOS + filtfilt
+/// Design a Butterworth filter.
+///
+/// ### Parameters
+///
+/// * `band` - Shape of the filter
+/// * `order` - Order of the low-pass prototype; a band-pass has two poles for each
+/// * `frequencies` - Cutoff frequency, or both edges of the band, in Hz
+/// * `sample_rate` - Sampling frequency in Hz
+///
+/// ### Errors
+///
+/// The frequencies must be increasing, above 0 and below half the sampling frequency. The design
+/// routine does not check them and would return coefficients that amplify without limit.
+pub(super) fn design_butterworth(
+    band: FilterBandType,
+    order: usize,
+    frequencies: &[f64],
+    sample_rate: f64,
+) -> Result<SectionCascade> {
+    let nyquist = sample_rate / 2.0;
+    let increasing = frequencies.windows(2).all(|pair| pair[0] < pair[1]);
+    let inside = frequencies.iter().all(|f| *f > 0.0 && *f < nyquist);
+    if order == 0 || !increasing || !inside {
+        anyhow::bail!(
+            "Butterworth filter impossible: order {order}, {frequencies:?} Hz, sampling at \
+             {sample_rate} Hz"
+        );
+    }
+
+    // SciPy counts the frequencies in fractions of half the sampling frequency.
+    let normalized = frequencies.iter().map(|f| f / nyquist).collect();
+    let filter = iirfilter_dyn(
+        order,
+        normalized,
+        None, // Ripple in the band: none for Butterworth
+        None, // Attenuation out of the band: given by the order
+        Some(band),
+        Some(FilterType::Butterworth),
+        Some(false), // Digital, not analog
+        Some(FilterOutputType::Sos),
+        None, // Sampling frequency: already normalized
+    );
+    let DigitalFilter::Sos(design) = filter else {
+        anyhow::bail!("The design routine did not return second-order sections");
+    };
+    let sections = design.sos.iter().map(|sos| Section {
+        b: sos.b.map(|value| value / sos.a[0]),
+        a: [sos.a[1] / sos.a[0], sos.a[2] / sos.a[0]],
+    });
+    Ok(SectionCascade::new(sections.collect()))
+}
+
+/// Filter the next samples, after computing the sections if a parameter has changed.
+///
+/// An impossible filter gives silence. Letting the raw signal through would be taken for a
+/// measurement, with the noise of the whole spectrum counted as gas.
+pub(super) fn apply_cascade(
+    cascade: &Mutex<Option<SectionCascade>>,
+    design: impl FnOnce() -> Result<SectionCascade>,
+    signal: &[f32],
+) -> Vec<f32> {
+    let mut cascade = cascade.lock().unwrap();
+    if cascade.is_none() {
+        match design() {
+            Ok(new) => *cascade = Some(new),
+            Err(error) => {
+                log::error!("{error}");
+                return vec![0.0; signal.len()];
+            }
+        }
+    }
+    match cascade.as_ref() {
+        Some(ready) => ready.apply(signal),
+        None => vec![0.0; signal.len()],
+    }
+}
+
+/// Butterworth bandpass filter
 ///
 /// Implements a Butterworth bandpass filter using SciPy's approach:
 /// - SOS (Second-Order Sections) representation for numerical stability
-/// - Zero-phase filtering via forward-backward filtering (filtfilt)
+/// - Continuous from one frame to the next
 ///
 /// # Parameters
 /// - `low_freq`: Lower cutoff frequency in Hz
@@ -50,7 +132,8 @@ pub struct ButterBandpassFilter {
     high_freq: f64,
     sample_rate: f64,
     order: usize,
-    sos: Mutex<Option<Vec<Sos<f64>>>>,
+    /// Computed at the first use after a change of parameter.
+    cascade: Mutex<Option<SectionCascade>>,
 }
 
 impl ButterBandpassFilter {
@@ -75,7 +158,7 @@ impl ButterBandpassFilter {
             high_freq,
             sample_rate,
             order,
-            sos: Mutex::new(None),
+            cascade: Mutex::new(None),
         }
     }
 
@@ -100,7 +183,7 @@ impl ButterBandpassFilter {
             high_freq,
             sample_rate: 48000.0, // Default sample rate
             order: 4,             // Default order
-            sos: Mutex::new(None),
+            cascade: Mutex::new(None),
         }
     }
 
@@ -117,60 +200,29 @@ impl ButterBandpassFilter {
     }
 
     /// Get or compute the SOS coefficients
-    fn get_sos(&self) -> Result<Vec<Sos<f64>>> {
-        let mut sos_guard = self.sos.lock().unwrap();
-
-        if sos_guard.is_none() {
-            // Compute normalized frequencies (SciPy uses frequencies normalized to Nyquist)
-            let nyquist = self.sample_rate / 2.0;
-            let low_norm = self.low_freq / nyquist;
-            let high_norm = self.high_freq / nyquist;
-
-            // Design Butterworth bandpass filter using sci-rs
-            let result = iirfilter_dyn(
-                self.order,                     // filter order
-                vec![low_norm, high_norm],      // critical frequencies (normalized)
-                None,                           // rp (not used for Butterworth)
-                None,                           // rs (not used for Butterworth)
-                Some(FilterBandType::Bandpass), // filter type
-                Some(FilterType::Butterworth),  // analog filter type (Butterworth)
-                Some(false),                    // analog = false (digital filter)
-                Some(FilterOutputType::Sos),    // output as SOS
-                None,                           // fs (already normalized)
-            );
-
-            // Extract SOS coefficients from the result
-            match result {
-                DigitalFilter::Sos(sos_filter) => {
-                    *sos_guard = Some(sos_filter.sos);
-                }
-                _ => return Err(anyhow::anyhow!("Expected SOS output from iirfilter_dyn")),
-            }
-        }
-
-        Ok(sos_guard.as_ref().unwrap().clone())
+    /// Compute the sections of the filter.
+    fn design(&self) -> Result<SectionCascade> {
+        design_butterworth(
+            FilterBandType::Bandpass,
+            self.order,
+            &[self.low_freq, self.high_freq],
+            self.sample_rate,
+        )
     }
 }
 
 impl Filter for ButterBandpassFilter {
     fn apply(&self, signal: &[f32]) -> Vec<f32> {
-        // Convert input to f64 for sci-rs
-        let signal_f64: Vec<f64> = signal.iter().map(|&x| x as f64).collect();
+        apply_cascade(&self.cascade, || self.design(), signal)
+    }
 
-        // Get SOS coefficients
-        let sos = match self.get_sos() {
-            Ok(sos) => sos,
-            Err(e) => {
-                eprintln!("Error getting SOS coefficients: {}", e);
-                return signal.to_vec(); // Return original signal on error
-            }
-        };
-
-        // Apply zero-phase filtering using sosfiltfilt_dyn
-        let filtered = sosfiltfilt_dyn(signal_f64.iter(), &sos);
-
-        // Convert back to f32
-        filtered.iter().map(|&x| x as f32).collect()
+    fn fresh_copy(&self) -> Box<dyn Filter> {
+        Box::new(Self::new(
+            self.low_freq,
+            self.high_freq,
+            self.sample_rate,
+            self.order,
+        ))
     }
 
     fn update_config(&mut self, parameters: &Value) -> Result<bool> {
@@ -206,14 +258,14 @@ impl Filter for ButterBandpassFilter {
 
         // Clear cached SOS if parameters were updated
         if updated {
-            *self.sos.lock().unwrap() = None;
+            *self.cascade.lock().unwrap() = None;
         }
 
         Ok(updated)
     }
 }
 
-/// Butterworth lowpass filter using SOS + filtfilt
+/// Butterworth lowpass filter
 ///
 /// # Parameters
 /// - `cutoff_freq`: Cutoff frequency in Hz
@@ -224,7 +276,8 @@ pub struct ButterLowpassFilter {
     cutoff_freq: f64,
     sample_rate: f64,
     order: usize,
-    sos: Mutex<Option<Vec<Sos<f64>>>>,
+    /// Computed at the first use after a change of parameter.
+    cascade: Mutex<Option<SectionCascade>>,
 }
 
 impl ButterLowpassFilter {
@@ -234,7 +287,7 @@ impl ButterLowpassFilter {
             cutoff_freq,
             sample_rate,
             order,
-            sos: Mutex::new(None),
+            cascade: Mutex::new(None),
         }
     }
 
@@ -257,7 +310,7 @@ impl ButterLowpassFilter {
             cutoff_freq,
             sample_rate: 48000.0, // Default sample rate
             order: 4,             // Default order
-            sos: Mutex::new(None),
+            cascade: Mutex::new(None),
         }
     }
 
@@ -273,52 +326,24 @@ impl ButterLowpassFilter {
         self
     }
 
-    fn get_sos(&self) -> Result<Vec<Sos<f64>>> {
-        let mut sos_guard = self.sos.lock().unwrap();
-
-        if sos_guard.is_none() {
-            let nyquist = self.sample_rate / 2.0;
-            let cutoff_norm = self.cutoff_freq / nyquist;
-
-            let result = iirfilter_dyn(
-                self.order,
-                vec![cutoff_norm],
-                None,                          // rp (not used for Butterworth)
-                None,                          // rs (not used for Butterworth)
-                Some(FilterBandType::Lowpass), // filter type
-                Some(FilterType::Butterworth), // analog filter type (Butterworth)
-                Some(false),                   // analog = false (digital filter)
-                Some(FilterOutputType::Sos),   // output as SOS
-                None,                          // fs (already normalized)
-            );
-
-            match result {
-                DigitalFilter::Sos(sos_filter) => {
-                    *sos_guard = Some(sos_filter.sos);
-                }
-                _ => return Err(anyhow::anyhow!("Expected SOS output from iirfilter_dyn")),
-            }
-        }
-
-        Ok(sos_guard.as_ref().unwrap().clone())
+    /// Compute the sections of the filter.
+    fn design(&self) -> Result<SectionCascade> {
+        design_butterworth(
+            FilterBandType::Lowpass,
+            self.order,
+            &[self.cutoff_freq],
+            self.sample_rate,
+        )
     }
 }
 
 impl Filter for ButterLowpassFilter {
     fn apply(&self, signal: &[f32]) -> Vec<f32> {
-        let signal_f64: Vec<f64> = signal.iter().map(|&x| x as f64).collect();
+        apply_cascade(&self.cascade, || self.design(), signal)
+    }
 
-        let sos = match self.get_sos() {
-            Ok(sos) => sos,
-            Err(e) => {
-                eprintln!("Error getting SOS coefficients: {}", e);
-                return signal.to_vec();
-            }
-        };
-
-        let filtered = sosfiltfilt_dyn(signal_f64.iter(), &sos);
-
-        filtered.iter().map(|&x| x as f32).collect()
+    fn fresh_copy(&self) -> Box<dyn Filter> {
+        Box::new(Self::new(self.cutoff_freq, self.sample_rate, self.order))
     }
 
     fn update_config(&mut self, parameters: &Value) -> Result<bool> {
@@ -346,14 +371,14 @@ impl Filter for ButterLowpassFilter {
         }
 
         if updated {
-            *self.sos.lock().unwrap() = None;
+            *self.cascade.lock().unwrap() = None;
         }
 
         Ok(updated)
     }
 }
 
-/// Butterworth highpass filter using SOS + filtfilt
+/// Butterworth highpass filter
 ///
 /// # Parameters
 /// - `cutoff_freq`: Cutoff frequency in Hz
@@ -364,7 +389,8 @@ pub struct ButterHighpassFilter {
     cutoff_freq: f64,
     sample_rate: f64,
     order: usize,
-    sos: Mutex<Option<Vec<Sos<f64>>>>,
+    /// Computed at the first use after a change of parameter.
+    cascade: Mutex<Option<SectionCascade>>,
 }
 
 impl ButterHighpassFilter {
@@ -374,7 +400,7 @@ impl ButterHighpassFilter {
             cutoff_freq,
             sample_rate,
             order,
-            sos: Mutex::new(None),
+            cascade: Mutex::new(None),
         }
     }
 
@@ -397,7 +423,7 @@ impl ButterHighpassFilter {
             cutoff_freq,
             sample_rate: 48000.0, // Default sample rate
             order: 4,             // Default order
-            sos: Mutex::new(None),
+            cascade: Mutex::new(None),
         }
     }
 
@@ -413,52 +439,24 @@ impl ButterHighpassFilter {
         self
     }
 
-    fn get_sos(&self) -> Result<Vec<Sos<f64>>> {
-        let mut sos_guard = self.sos.lock().unwrap();
-
-        if sos_guard.is_none() {
-            let nyquist = self.sample_rate / 2.0;
-            let cutoff_norm = self.cutoff_freq / nyquist;
-
-            let result = iirfilter_dyn(
-                self.order,
-                vec![cutoff_norm],
-                None,                           // rp (not used for Butterworth)
-                None,                           // rs (not used for Butterworth)
-                Some(FilterBandType::Highpass), // filter type
-                Some(FilterType::Butterworth),  // analog filter type (Butterworth)
-                Some(false),                    // analog = false (digital filter)
-                Some(FilterOutputType::Sos),    // output as SOS
-                None,                           // fs (already normalized)
-            );
-
-            match result {
-                DigitalFilter::Sos(sos_filter) => {
-                    *sos_guard = Some(sos_filter.sos);
-                }
-                _ => return Err(anyhow::anyhow!("Expected SOS output from iirfilter_dyn")),
-            }
-        }
-
-        Ok(sos_guard.as_ref().unwrap().clone())
+    /// Compute the sections of the filter.
+    fn design(&self) -> Result<SectionCascade> {
+        design_butterworth(
+            FilterBandType::Highpass,
+            self.order,
+            &[self.cutoff_freq],
+            self.sample_rate,
+        )
     }
 }
 
 impl Filter for ButterHighpassFilter {
     fn apply(&self, signal: &[f32]) -> Vec<f32> {
-        let signal_f64: Vec<f64> = signal.iter().map(|&x| x as f64).collect();
+        apply_cascade(&self.cascade, || self.design(), signal)
+    }
 
-        let sos = match self.get_sos() {
-            Ok(sos) => sos,
-            Err(e) => {
-                eprintln!("Error getting SOS coefficients: {}", e);
-                return signal.to_vec();
-            }
-        };
-
-        let filtered = sosfiltfilt_dyn(signal_f64.iter(), &sos);
-
-        filtered.iter().map(|&x| x as f32).collect()
+    fn fresh_copy(&self) -> Box<dyn Filter> {
+        Box::new(Self::new(self.cutoff_freq, self.sample_rate, self.order))
     }
 
     fn update_config(&mut self, parameters: &Value) -> Result<bool> {
@@ -486,7 +484,7 @@ impl Filter for ButterHighpassFilter {
         }
 
         if updated {
-            *self.sos.lock().unwrap() = None;
+            *self.cascade.lock().unwrap() = None;
         }
 
         Ok(updated)
@@ -498,7 +496,7 @@ mod tests {
     use super::*;
     use std::f32::consts::PI;
 
-    // Helper function to generate a test signal long enough for filtfilt
+    // Helper function to generate a test signal
     fn generate_test_signal(sample_rate: f64, duration: f64, freq: f64) -> Vec<f32> {
         let samples = (sample_rate * duration) as usize;
         (0..samples)

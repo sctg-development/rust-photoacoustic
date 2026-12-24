@@ -585,6 +585,39 @@ pub const UNSUPPORTED_FILTER_TYPES: [&str; 6] = [
     "cauer_highpass",
 ];
 
+/// Highest accepted filter order. Above it, the rounding of the coefficients of a narrow band
+/// makes the filter unstable.
+const MAX_FILTER_ORDER: u64 = 20;
+
+/// Read the `order` of a filter.
+///
+/// ### Parameters
+///
+/// * `params` - Parameters of the node
+/// * `default` - Value used when the order is absent
+///
+/// ### Errors
+///
+/// A value that is present but unusable is refused. It used to be replaced by the default one, or
+/// to stop the program when the filter was created: the user must know that the file is wrong.
+fn filter_order(
+    params: &serde_json::Map<String, serde_json::Value>,
+    default: usize,
+) -> Result<usize> {
+    match params.get("order") {
+        None | Some(serde_json::Value::Null) => Ok(default),
+        Some(value) => value
+            .as_u64()
+            .filter(|order| (1..=MAX_FILTER_ORDER).contains(order))
+            .map(|order| order as usize)
+            .ok_or_else(|| {
+                anyhow::anyhow!(
+                    "Filter: 'order' must be an integer from 1 to {MAX_FILTER_ORDER}, not {value}"
+                )
+            }),
+    }
+}
+
 impl ProcessingGraph {
     /// Create a new empty processing graph
     pub fn new() -> Self {
@@ -1171,10 +1204,17 @@ impl ProcessingGraph {
                                 anyhow::anyhow!("Bandpass filter requires 'bandwidth'")
                             })? as f32;
 
-                        let order =
-                            params.get("order").and_then(|v| v.as_u64()).unwrap_or(4) as usize; // Default to 4th order for bandpass
+                        let order = filter_order(params, 4)?;
+                        if order % 2 != 0 {
+                            anyhow::bail!(
+                                "Bandpass filter: 'order' must be even, {order} is not. Each \
+                                 section has two poles"
+                            );
+                        }
 
-                        let filter = BandpassFilter::new(center_freq, bandwidth).with_order(order);
+                        let filter = BandpassFilter::new(center_freq, bandwidth)
+                            .with_sample_rate(photoacoustic_config.sample_rate as u32)
+                            .with_order(order);
                         Ok(Box::new(FilterNode::new(
                             config.id.clone(),
                             Box::new(filter),
@@ -1189,10 +1229,11 @@ impl ProcessingGraph {
                                 anyhow::anyhow!("Lowpass filter requires 'cutoff_frequency'")
                             })? as f32;
 
-                        let order =
-                            params.get("order").and_then(|v| v.as_u64()).unwrap_or(1) as usize; // Default to 1st order for lowpass
+                        let order = filter_order(params, 1)?;
 
-                        let filter = LowpassFilter::new(cutoff_freq).with_order(order);
+                        let filter = LowpassFilter::new(cutoff_freq)
+                            .with_sample_rate(photoacoustic_config.sample_rate as u32)
+                            .with_order(order);
                         Ok(Box::new(FilterNode::new(
                             config.id.clone(),
                             Box::new(filter),
@@ -1207,10 +1248,11 @@ impl ProcessingGraph {
                                 anyhow::anyhow!("Highpass filter requires 'cutoff_frequency'")
                             })? as f32;
 
-                        let order =
-                            params.get("order").and_then(|v| v.as_u64()).unwrap_or(1) as usize; // Default to 1st order for highpass
+                        let order = filter_order(params, 1)?;
 
-                        let filter = HighpassFilter::new(cutoff_freq).with_order(order);
+                        let filter = HighpassFilter::new(cutoff_freq)
+                            .with_sample_rate(photoacoustic_config.sample_rate as u32)
+                            .with_order(order);
                         Ok(Box::new(FilterNode::new(
                             config.id.clone(),
                             Box::new(filter),
@@ -1234,12 +1276,17 @@ impl ProcessingGraph {
                                 anyhow::anyhow!("Butterworth Bandpass filter requires 'bandwidth'")
                             })?;
 
-                        let order =
-                            params.get("order").and_then(|v| v.as_u64()).unwrap_or(4) as usize; // Default to 4th order for Butterworth bandpass
+                        let order = filter_order(params, 4)?;
 
                         // Convert center frequency + bandwidth to low + high frequencies
                         let low_freq = center_freq - bandwidth / 2.0;
                         let high_freq = center_freq + bandwidth / 2.0;
+                        if low_freq <= 0.0 || bandwidth <= 0.0 {
+                            anyhow::bail!(
+                                "Butterworth Bandpass filter: a band of {bandwidth} Hz around \
+                                 {center_freq} Hz does not exist"
+                            );
+                        }
                         let sample_rate = photoacoustic_config.sample_rate as f64;
 
                         let filter =
@@ -1260,8 +1307,7 @@ impl ProcessingGraph {
                             )
                         })?;
 
-                        let order =
-                            params.get("order").and_then(|v| v.as_u64()).unwrap_or(2) as usize; // Default to 2nd order for Butterworth lowpass
+                        let order = filter_order(params, 2)?;
 
                         let sample_rate = photoacoustic_config.sample_rate as f64;
 
@@ -1282,8 +1328,7 @@ impl ProcessingGraph {
                             )
                         })?;
 
-                        let order =
-                            params.get("order").and_then(|v| v.as_u64()).unwrap_or(2) as usize; // Default to 2nd order for Butterworth highpass
+                        let order = filter_order(params, 2)?;
 
                         let sample_rate = photoacoustic_config.sample_rate as f64;
 
