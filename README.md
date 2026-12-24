@@ -2,7 +2,7 @@
 ![Comments](https://tokeisrv.sctg.eu.org/b1/github.com/sctg-development/rust-photoacoustic?type=TSX,Rust,TypeScript&category=comments&color=abdbe3)
 ![Documentation](https://tokeisrv.sctg.eu.org/b1/github.com/sctg-development/rust-photoacoustic?type=Markdown&label=doc&color=e28743)
 [![codecov](https://codecov.io/github/sctg-development/rust-photoacoustic/branch/main/graph/badge.svg)](https://codecov.io/github/sctg-development/rust-photoacoustic)
-![Rust](https://img.shields.io/badge/Rust-1.75+-orange.svg)
+![Rust](https://img.shields.io/badge/Rust-1.95+-orange.svg)
 ![React](https://img.shields.io/badge/React-19.x-blue.svg)
 ![License](https://img.shields.io/badge/License-SCTG--NC--2.0-green.svg)
 
