@@ -1198,7 +1198,6 @@ pub struct ThermalProperties {
     heat_transfer_coefficient: 10.0,    // Coefficient d'échange (W/m²·K)
     peltier_max_power: 5.0,            // Puissance Peltier maximale (W)
     heater_max_power: 60.0,            // Puissance résistance maximale (W) - DBK HPG-1/10-60x35-12-24V
-    thermal_time_constant: 180.0,      // Constante de temps thermique (s)
 }
 ```
 
@@ -1332,16 +1331,15 @@ impl ThermalCellSimulation {
         let thermal_mass = (self.properties.mass_g / 1000.0) * self.properties.specific_heat; // J/K (conversion g->kg)
         let temp_change = total_heat_rate * dt / thermal_mass;
         
-        // Application du lag thermique (constante de temps)
-        let lag_factor = 1.0 - (-dt / self.properties.thermal_time_constant).exp();
-        let effective_change = temp_change * lag_factor;
-        
-        self.temperature + effective_change
+        // La masse et les pertes donnent déjà la lenteur de la réponse (τ ≈ 870 s).
+        self.temperature + temp_change
     }
 }
 ```
 
 **2. Validation Expérimentale**
+
+> Tableau établi avec un ancien modèle, dont la vitesse dépendait du rythme de lecture : à refaire.
 
 La simulation a été calibrée pour reproduire des réponses thermiques réalistes :
 

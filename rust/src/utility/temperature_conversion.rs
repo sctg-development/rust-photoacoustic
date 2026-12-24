@@ -32,7 +32,9 @@ use evalexpr::{eval_with_context, ContextWithMutableVariables, HashMapContext, V
 /// ```
 pub fn convert_voltage_to_temperature(formula: String, voltage: f32) -> Result<f64> {
     // Validate input voltage
-    if voltage < 0.0 || voltage > 10.0 {
+    // Written as "is inside" and not "is outside": every comparison with NaN is false, so NaN is
+    // refused too.
+    if !(0.0..=10.0).contains(&voltage) {
         return Err(anyhow!(
             "Invalid voltage: {:.3}V (must be between 0V and 10V)",
             voltage
@@ -69,7 +71,9 @@ pub fn convert_voltage_to_temperature(formula: String, voltage: f32) -> Result<f
     })?;
 
     // Validate result (reasonable temperature range in Kelvin: -50°C to 100°C)
-    if temperature_k < 223.15 || temperature_k > 373.15 {
+    // A voltage above the supply of the probe gives the logarithm of a negative number, so NaN. A
+    // regulation that receives it keeps it in its integral and never recovers.
+    if !(223.15..=373.15).contains(&temperature_k) {
         return Err(anyhow!(
             "Calculated temperature {:.2}K ({:.2}°C) is outside reasonable range (-50°C to 100°C)",
             temperature_k,
@@ -143,6 +147,17 @@ mod tests {
 
         let formula_cold = "100.0".to_string(); // 100K = -173.15°C (too cold)
         assert!(convert_voltage_to_temperature(formula_cold, 2.5).is_err());
+    }
+
+    /// A broken wire gives a voltage that the probe can never produce.
+    #[test]
+    fn an_impossible_voltage_never_gives_a_temperature() {
+        let formula =
+            "1.0 / (1.0 / 298.15 + math::ln(10000.0 * voltage / (5.0 - voltage) / 10000.0) / 3977.0)";
+        for voltage in [f32::NAN, 0.0, 5.0, 6.0] {
+            let result = convert_voltage_to_temperature(formula.to_string(), voltage);
+            assert!(result.is_err(), "{voltage} V gives {result:?}");
+        }
     }
 
     #[test]

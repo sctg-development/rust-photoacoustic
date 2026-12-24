@@ -83,7 +83,7 @@ impl CohenCoonCalculator {
     /// Cohen-Coon method provides better performance for processes with
     /// significant dead time. The formulas are:
     ///
-    /// Kp = (1/K) * (τ/L) * (16 + 3*(L/τ)) / (13 + 8*(L/τ))
+    /// Kp = (1/K) * (τ/L) * (16 + 3*(L/τ)) / 12
     /// Ki = Kp / (L * (32 + 6*(L/τ)) / (13 + 8*(L/τ)))
     /// Kd = Kp * L * 4 / (11 + 2*(L/τ))
     ///
@@ -114,8 +114,7 @@ impl CohenCoonCalculator {
         let l_tau_ratio = effective_l / tau;
 
         // Apply Cohen-Coon formulas
-        let kp = (1.0 / k) * (tau / effective_l) * (16.0 + 3.0 * l_tau_ratio)
-            / (13.0 + 8.0 * l_tau_ratio);
+        let kp = (1.0 / k) * (tau / effective_l) * (16.0 + 3.0 * l_tau_ratio) / 12.0;
         let ki_denominator = effective_l * (32.0 + 6.0 * l_tau_ratio) / (13.0 + 8.0 * l_tau_ratio);
         let ki = kp / ki_denominator;
         let kd = kp * effective_l * 4.0 / (11.0 + 2.0 * l_tau_ratio);

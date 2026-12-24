@@ -69,9 +69,18 @@ impl StepResponseTest {
 
     /// Perform a step response test
     ///
-    /// This method applies a step input to the system and records the response
-    /// over the specified duration. The step is applied as a sudden change in
-    /// the control output (PWM duty cycle).
+    /// The power is applied suddenly and stays constant while the temperature is recorded. It is
+    /// always cut at the end, also after an error or Ctrl+C: the electronics would otherwise keep
+    /// heating without anybody watching.
+    ///
+    /// ### Parameters
+    ///
+    /// * `step_amplitude` - Expected change of temperature in °C, negative to cool
+    /// * `duration_seconds` - Duration of the recording after the step
+    ///
+    /// ### Returns
+    ///
+    /// The recorded data, where the step happens at the time zero.
     pub async fn perform_step_response(
         &mut self,
         step_amplitude: f64,
@@ -81,90 +90,71 @@ impl StepResponseTest {
         info!("  Step amplitude: {:.1}°C", step_amplitude);
         info!("  Duration: {} seconds", duration_seconds);
 
-        let mut time_data = Vec::new();
-        let mut temperature_data = Vec::new();
-        let mut setpoint_data = Vec::new();
-        let mut control_output_data = Vec::new();
+        let result = tokio::select! {
+            result = self.record(step_amplitude, duration_seconds) => result,
+            _ = tokio::signal::ctrl_c() => Err(anyhow!("Interrupted by the user")),
+        };
+        self.driver
+            .apply_control_output(0.0)
+            .await
+            .map_err(|e| anyhow!("THE POWER COULD NOT BE CUT, unplug the regulator: {e:#}"))?;
+        result
+    }
 
-        let start_time = Instant::now();
-        let sampling_interval = Duration::from_millis(1000); // 1 Hz sampling
-        let total_samples = duration_seconds as usize;
+    /// Apply the step and record the temperature. The caller must cut the power afterwards.
+    async fn record(
+        &mut self,
+        step_amplitude: f64,
+        duration_seconds: u64,
+    ) -> Result<StepResponseData> {
+        /// Recording before the step, whose average gives the starting temperature
+        const REST_SECONDS: u64 = 10;
+        let sampling_interval = Duration::from_secs(1);
+        let mut data = StepResponseData {
+            time: Vec::new(),
+            temperature: Vec::new(),
+            setpoint: Vec::new(),
+            control_output: Vec::new(),
+        };
 
-        // Pre-stabilization period (10 seconds at initial conditions)
         info!("Pre-stabilization period...");
-        for i in 0..10 {
-            let elapsed = start_time.elapsed().as_secs_f64() - 10.0 + i as f64;
-            let temp = self.driver.read_temperature().await?;
-
-            time_data.push(elapsed);
-            temperature_data.push(temp);
-            setpoint_data.push(self.initial_temperature);
-            control_output_data.push(0.0);
-
+        for i in 0..REST_SECONDS {
+            data.time.push(i as f64 - REST_SECONDS as f64);
+            data.temperature.push(self.driver.read_temperature().await?);
+            data.setpoint.push(self.initial_temperature);
+            data.control_output.push(0.0);
             sleep(sampling_interval).await;
         }
 
-        // Calculate target temperature and required control output
-        let target_temperature = self.initial_temperature + step_amplitude;
-        let step_control_output = calculate_step_control_output(step_amplitude);
+        let output = calculate_step_control_output(step_amplitude);
+        let target = self.initial_temperature + step_amplitude;
+        info!("Applying step input: {:.1}% control output", output);
+        info!("Target temperature: {:.1}°C", target);
 
-        info!(
-            "Applying step input: {:.1}% control output",
-            step_control_output
-        );
-        info!("Target temperature: {:.1}°C", target_temperature);
+        // The step is the origin of the times: counted from the start of the rest, the ten seconds
+        // of waiting would be taken for the dead time of the process.
+        let step_time = Instant::now();
+        // The power is sent again each second: some drivers stop by themselves without news.
+        for i in 0..duration_seconds {
+            self.driver.apply_control_output(output).await?;
+            let temperature = self.driver.read_temperature().await?;
+            let elapsed = step_time.elapsed().as_secs_f64();
+            data.time.push(elapsed);
+            data.temperature.push(temperature);
+            data.setpoint.push(target);
+            data.control_output.push(output);
+            debug!("t={elapsed:.1}s, T={temperature:.2}°C, u={output:.1}%");
 
-        // Apply step input and record response
-        for i in 0..total_samples {
-            let elapsed = start_time.elapsed().as_secs_f64();
-
-            // Apply control output (step input)
-            self.driver
-                .apply_control_output(step_control_output)
-                .await?;
-
-            // Read temperature response
-            let temp = self.driver.read_temperature().await?;
-
-            // Record data point
-            time_data.push(elapsed);
-            temperature_data.push(temp);
-            setpoint_data.push(target_temperature);
-            control_output_data.push(step_control_output);
-
-            debug!(
-                "t={:.1}s, T={:.2}°C, u={:.1}%",
-                elapsed, temp, step_control_output
-            );
-
-            // Progress indication
             if i % 30 == 0 {
-                let progress = 100.0 * i as f64 / total_samples as f64;
-                info!(
-                    "Progress: {:.1}% - Current temperature: {:.2}°C",
-                    progress, temp
-                );
+                let progress = 100.0 * i as f64 / duration_seconds as f64;
+                info!("Progress: {progress:.1}% - Current temperature: {temperature:.2}°C");
             }
-
             sleep(sampling_interval).await;
         }
-
-        // Turn off control output
-        self.driver.apply_control_output(0.0).await?;
 
         info!("Step response test completed");
-        info!("  Samples collected: {}", time_data.len());
-        info!(
-            "  Final temperature: {:.2}°C",
-            temperature_data.last().unwrap_or(&0.0)
-        );
-
-        Ok(StepResponseData {
-            time: time_data,
-            temperature: temperature_data,
-            setpoint: setpoint_data,
-            control_output: control_output_data,
-        })
+        info!("  Samples collected: {}", data.time.len());
+        Ok(data)
     }
 }
 

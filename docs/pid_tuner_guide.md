@@ -121,7 +121,7 @@ The Cohen-Coon method provides improved performance for processes where dead tim
 ```
 L/τ ratio = Dead Time / Time Constant
 
-Kp = (1/K) × (τ/L) × (16 + 3×(L/τ)) / (13 + 8×(L/τ))
+Kp = (1/K) × (τ/L) × (16 + 3×(L/τ)) / 12
 Ki = Kp / (L × (32 + 6×(L/τ)) / (13 + 8×(L/τ)))
 Kd = Kp × L × 4 / (11 + 2×(L/τ))
 ```
@@ -163,12 +163,18 @@ The tuner performs a step response test to identify system characteristics:
 3. **Response Recording**: 1 Hz sampling of temperature response
 4. **Analysis**: Mathematical extraction of process parameters
 
+The power is always cut at the end, also after an error or Ctrl+C. The analysis is refused when the
+temperature changes by less than 0.5 °C.
+
+> Parameters computed by earlier versions are wrong: the gain ignored the applied power, and the
+> 10 seconds of rest were added to the dead time. Run the tuner again.
+
 ### Key Metrics Extracted
 
 | Metric | Description | Control Impact |
 |--------|-------------|----------------|
-| **Process Gain** | Steady-state output/input ratio | Determines proportional gain magnitude |
-| **Time Constant** | Time to reach 63.2% of final value | Affects integral and derivative timing |
+| **Process Gain** | Change of temperature per percent of power (°C/%) | Determines proportional gain magnitude |
+| **Time Constant** | Time to reach 63.2% of final value, counted after the dead time | Affects integral and derivative timing |
 | **Dead Time** | Initial response delay | Critical for stability margins |
 | **Rise Time** | Time from 10% to 90% of final value | Indicates system responsiveness |
 | **Settling Time** | Time to reach ±2% of final value | Shows control effectiveness |

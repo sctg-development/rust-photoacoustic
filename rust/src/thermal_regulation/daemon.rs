@@ -432,6 +432,9 @@ impl ThermalRegulatorDaemon {
                                 "Error in thermal regulator '{}' cycle: {:?}",
                                 regulator_id, e
                             );
+                            // Without a temperature, the last power would stay applied for as long
+                            // as the probe is broken, and nobody would know how hot the cell gets.
+                            cut_the_power(driver.as_mut(), &regulator_id).await;
 
                             // Update status to error
                             {
@@ -460,6 +463,8 @@ impl ThermalRegulatorDaemon {
             }
 
             info!("Thermal regulator '{}' thread stopping", regulator_id);
+            // The electronics keep the last power by themselves, even without this program.
+            cut_the_power(driver.as_mut(), &regulator_id).await;
 
             // Update status to stopped
             {
@@ -514,6 +519,24 @@ impl ThermalRegulatorDaemon {
         }
 
         Ok(())
+    }
+}
+
+/// Stop heating and cooling, whatever the state of the regulation
+///
+/// A failure is only written in the log: the caller is already handling an error or stopping, and
+/// has nothing better to try.
+///
+/// ### Parameters
+///
+/// * `driver` - Electronics to put at rest
+/// * `regulator_id` - Name written in the log
+async fn cut_the_power(
+    driver: &mut (dyn ThermalRegulationDriver + Send + Sync),
+    regulator_id: &str,
+) {
+    if let Err(e) = driver.apply_control_output(0.0).await {
+        error!("The power of the thermal regulator '{regulator_id}' could not be cut: {e:#}");
     }
 }
 
