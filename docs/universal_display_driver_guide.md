@@ -319,13 +319,10 @@ pub struct MockDisplayDriver {
 
 ### Driver Initialization
 ```rust
-// Initialize driver before using the node
-let mut display_node = create_display_node()?;
-display_node.initialize_driver().await?;
-
-// Check driver status
-let status = display_node.get_driver_status().await?;
-println!("Driver status: {}", status.unwrap_or_default());
+// Nothing to call: the node initializes the driver when its first message is ready, and tries again
+// if it fails. Building the node contacts nobody, which allows checking a configuration.
+let display_node = create_display_node()?;
+assert!(display_node.has_driver());
 ```
 
 ## Troubleshooting

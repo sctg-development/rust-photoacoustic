@@ -38,6 +38,15 @@ use rocket::{
     data::{Limits, ToByteUnit},
 };
 
+/// Wait until the program is asked to stop.
+///
+/// The consumers wait for sound, and would never look at the flag if the source had stopped.
+async fn wait_for_stop(running: Arc<AtomicBool>) {
+    while running.load(Ordering::SeqCst) {
+        time::sleep(Duration::from_millis(100)).await;
+    }
+}
+
 /// Represents a daemon task manager that coordinates multiple background services
 ///
 /// This structure maintains a collection of asynchronous tasks and provides methods
@@ -62,7 +71,10 @@ use rocket::{
 /// The `data_source` provides measurement data that can be accessed by multiple
 /// components including the web API, visualizations, and Modbus server.
 pub struct Daemon {
-    tasks: Vec<JoinHandle<Result<()>>>,
+    /// Running tasks with the name shown in the log and in the health report
+    tasks: Vec<(&'static str, JoinHandle<Result<()>>)>,
+    /// Asks the web server to stop. It does not look at `running` by itself.
+    web_shutdown: Option<rocket::Shutdown>,
     running: Arc<AtomicBool>,
     data_source: Arc<PhotoacousticDataSource>,
     #[allow(dead_code)]
@@ -127,6 +139,7 @@ impl Daemon {
     pub fn new() -> Self {
         Daemon {
             tasks: Vec::new(),
+            web_shutdown: None,
             running: Arc::new(AtomicBool::new(true)),
             data_source: Arc::new(PhotoacousticDataSource::new()),
             modbus_server: None,
@@ -225,6 +238,9 @@ impl Daemon {
 
         // Start processing consumer if enabled
         if self.config.read().await.processing.enabled {
+            self.visualization_state
+                .set_computing_state(self.computing_state.clone())
+                .await;
             self.start_processing_consumer().await?;
         }
 
@@ -367,14 +383,15 @@ impl Daemon {
         // calling update_access_config() on this clone will update the live Rocket instance.
         self.oxide_state = Some(oxide_state);
 
-        let _running = self.running.clone();
+        // Ignited here and not in the task: an unusable certificate stops the start with an error.
+        let rocket = rocket.ignite().await?;
+        self.web_shutdown = Some(rocket.shutdown());
         let task = tokio::spawn(async move {
-            let ignited = rocket.ignite().await?;
-            ignited.launch().await?;
+            rocket.launch().await?;
             Ok(())
         });
 
-        self.tasks.push(task);
+        self.register("web server", task);
         Ok(())
     }
 
@@ -415,7 +432,7 @@ impl Daemon {
             Ok(())
         });
 
-        self.tasks.push(task);
+        self.register("auxiliary acquisition", task);
         Ok(())
     }
 
@@ -460,7 +477,7 @@ impl Daemon {
             Ok(())
         });
 
-        self.tasks.push(task);
+        self.register("photoacoustic computation", task);
         Ok(())
     }
     /// Start a heartbeat task that logs system status periodically
@@ -496,7 +513,7 @@ impl Daemon {
             Ok(())
         });
 
-        self.tasks.push(task);
+        self.register("heartbeat", task);
         Ok(())
     }
 
@@ -625,7 +642,7 @@ impl Daemon {
             Ok(())
         });
 
-        self.tasks.push(task);
+        self.register("configuration watcher", task);
     }
 
     /// Launch the modbus server daemon
@@ -707,7 +724,7 @@ impl Daemon {
             Ok(())
         });
 
-        self.tasks.push(task);
+        self.register("Modbus server", task);
         info!("Modbus server started");
         Ok(())
     }
@@ -821,7 +838,7 @@ impl Daemon {
                 }
                 Err(e) => {
                     error!("Failed to start real-time audio acquisition daemon: {}", e);
-                    return Ok(());
+                    return Err(e);
                 }
             }
 
@@ -848,7 +865,7 @@ impl Daemon {
         });
 
         // Register the task for lifecycle management and graceful shutdown
-        self.tasks.push(task);
+        self.register("audio acquisition", task);
         info!("Real-time audio acquisition system started successfully");
         Ok(())
     }
@@ -913,16 +930,25 @@ impl Daemon {
 
         // Start the record consumer in a background task
         let mut record_consumer_for_task = record_consumer;
+        let running = self.running.clone();
         let task = tokio::spawn(async move {
             info!("record consumer task started");
 
             // Start the record consumer daemon
-            match record_consumer_for_task.start().await {
+            // Dropping `start` closes the file, whose header then tells its real length. Without
+            // it, the header says that the recording is empty.
+            let result = tokio::select! {
+                result = record_consumer_for_task.start() => result,
+                _ = wait_for_stop(running) => Ok(()),
+            };
+            drop(record_consumer_for_task);
+            match result {
                 Ok(_) => {
                     info!("record consumer daemon completed successfully");
                 }
                 Err(e) => {
                     error!("record consumer daemon failed: {}", e);
+                    return Err(e);
                 }
             }
 
@@ -937,7 +963,7 @@ impl Daemon {
         ));
 
         // Register the task for lifecycle management and graceful shutdown
-        self.tasks.push(task);
+        self.register("recorder", task);
         info!("record consumer daemon started successfully");
         Ok(())
     }
@@ -1001,17 +1027,24 @@ impl Daemon {
 
         // Start the processing consumer in a background task
         let mut processing_consumer_for_task = processing_consumer;
+        let running = self.running.clone();
 
         let task = tokio::spawn(async move {
             info!("Processing consumer task started");
 
             // Start the processing consumer daemon
-            match processing_consumer_for_task.start().await {
+            let result = tokio::select! {
+                result = processing_consumer_for_task.start() => result,
+                _ = wait_for_stop(running) => Ok(()),
+            };
+            processing_consumer_for_task.stop().await;
+            match result {
                 Ok(_) => {
                     info!("Processing consumer daemon completed successfully");
                 }
                 Err(e) => {
                     error!("Processing consumer daemon failed: {}", e);
+                    return Err(e);
                 }
             }
 
@@ -1025,7 +1058,7 @@ impl Daemon {
         self.processing_consumer_daemon = None;
 
         // Register the task for lifecycle management and graceful shutdown
-        self.tasks.push(task);
+        self.register("processing", task);
         info!("Processing consumer daemon started successfully");
         Ok(())
     }
@@ -1257,7 +1290,75 @@ impl Daemon {
     pub fn shutdown(&self) {
         info!("Shutting down daemon tasks");
         self.running.store(false, Ordering::SeqCst);
-        // Tasks should check the running flag and terminate gracefully
+        if let Some(web_server) = &self.web_shutdown {
+            web_server.clone().notify();
+        }
+    }
+
+    /// Remember a background task, to watch it and to wait for its end.
+    fn register(&mut self, name: &'static str, task: JoinHandle<Result<()>>) {
+        self.tasks.push((name, task));
+    }
+
+    /// Wait until the system or a person asks the program to stop, and watch the tasks meanwhile
+    ///
+    /// A service manager stops a program with SIGTERM, a person with Ctrl+C. The first one used to
+    /// stop the web server only: the measurement went on without interface, until the service
+    /// manager lost patience and killed it, leaving the recording unreadable.
+    ///
+    /// A task that ends on its own, for example because its port is occupied, is written in the log
+    /// and in the health report. The others go on: a measurement without interface is better than
+    /// none.
+    ///
+    /// ### Errors
+    ///
+    /// When the system refuses to give its signals
+    pub async fn run_until_stopped(&mut self) -> Result<()> {
+        let mut check = time::interval(Duration::from_secs(1));
+        #[cfg(unix)]
+        let mut terminate =
+            tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())?;
+        #[cfg(unix)]
+        let terminated = terminate.recv();
+        // Windows has no such signal: this branch never ends.
+        #[cfg(not(unix))]
+        let terminated = std::future::pending::<Option<()>>();
+        tokio::pin!(terminated);
+        loop {
+            tokio::select! {
+                result = tokio::signal::ctrl_c() => {
+                    result?;
+                    info!("Interrupted from the keyboard");
+                    return Ok(());
+                }
+                _ = &mut terminated => {
+                    info!("Stopped by the system");
+                    return Ok(());
+                }
+                _ = check.tick() => self.report_ended_tasks().await,
+            }
+        }
+    }
+
+    /// Report the tasks that have ended although nobody asked them to.
+    async fn report_ended_tasks(&mut self) {
+        let mut index = 0;
+        while index < self.tasks.len() {
+            if !self.tasks[index].1.is_finished() {
+                index += 1;
+                continue;
+            }
+            let (name, task) = self.tasks.remove(index);
+            let reason = match task.await {
+                Ok(Ok(())) => "it has ended".to_string(),
+                Ok(Err(e)) => format!("{e:#}"),
+                Err(e) => format!("internal error: {e}"),
+            };
+            error!("The task '{name}' no longer runs: {reason}");
+            self.visualization_state
+                .report_fault(format!("{name} stopped: {reason}"))
+                .await;
+        }
     }
 
     /// Wait for all tasks to complete
@@ -1321,16 +1422,20 @@ impl Daemon {
         }
 
         // Wait for all tasks to complete
-        for task in self.tasks {
-            match tokio::time::timeout(Duration::from_secs(5), task).await {
+        // One limit for all of them: five seconds for each would exceed the patience of a service
+        // manager.
+        let deadline = time::Instant::now() + Duration::from_secs(5);
+        for (name, mut task) in self.tasks {
+            match time::timeout_at(deadline, &mut task).await {
                 Ok(result) => {
                     if let Err(e) = result {
-                        log::error!("Task panicked: {}", e);
+                        log::error!("Task '{name}' panicked: {e}");
                     }
                 }
                 Err(_) => {
                     // Task didn't complete within timeout
-                    log::warn!("Task did not complete within timeout period, may be hung");
+                    log::warn!("Task '{name}' did not stop in time: aborted");
+                    task.abort();
                 }
             }
         }
