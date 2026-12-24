@@ -3868,7 +3868,8 @@ visualization:
   # key: LS0tLS1CRUdJTi...
   
   # JWT configuration
-  hmac_secret: "your-secure-secret-key-min-32-chars"
+  # Random when absent, see jwt_tokens.md. Create one with: openssl rand -base64 32
+  # hmac_secret: ...
 
 # Audio acquisition
 acquisition:

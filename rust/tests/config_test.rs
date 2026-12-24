@@ -1,5 +1,4 @@
 use anyhow::Result;
-use base64::Engine;
 use rust_photoacoustic::config::{
     AccessConfig, AcquisitionConfig, Config, GenerixConfig, ModbusConfig, PhotoacousticConfig,
     VisualizationConfig, USER_SESSION_SEPARATOR,
@@ -23,10 +22,8 @@ fn test_config_load_and_save() -> Result<()> {
             cert: None,
             key: None,
             hmac_secret: "test-secret".to_string(),
-            rs256_private_key: base64::engine::general_purpose::STANDARD
-                .encode((include_str!("../resources/private.key")).as_bytes()),
-            rs256_public_key: base64::engine::general_purpose::STANDARD
-                .encode((include_str!("../resources/pub.key")).as_bytes()),
+            rs256_private_key: VisualizationConfig::default().rs256_private_key,
+            rs256_public_key: VisualizationConfig::default().rs256_public_key,
             session_secret: "session-secret".to_string(),
             enable_compression: true,
             enable_local_visualization: false,
@@ -73,9 +70,10 @@ fn test_config_load_and_save() -> Result<()> {
     let mut config = Config::default();
     assert_eq!(config.visualization.port, 8080);
     assert_eq!(config.visualization.address, "127.0.0.1");
-    assert_eq!(
-        config.visualization.hmac_secret,
-        "my-super-secret-jwt-key-for-photoacoustic-app"
+    let random_secret = config.visualization.hmac_secret.clone();
+    assert_ne!(
+        random_secret, "my-super-secret-jwt-key-for-photoacoustic-app",
+        "the default secret must not be the public one"
     );
 
     // Apply command-line arguments without HMAC secret
@@ -99,10 +97,7 @@ fn test_config_load_and_save() -> Result<()> {
     // Verify values were overridden
     assert_eq!(config.visualization.port, 9000);
     assert_eq!(config.visualization.address, "192.168.0.1");
-    assert_eq!(
-        config.visualization.hmac_secret,
-        "my-super-secret-jwt-key-for-photoacoustic-app"
-    );
+    assert_eq!(config.visualization.hmac_secret, random_secret);
 
     // Apply command-line arguments with HMAC secret
     config.apply_args(

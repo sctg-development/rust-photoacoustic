@@ -54,6 +54,10 @@ visualization:
   # Server name/version string (for HTTP headers and logs)
   name: LaserSmartApiServer/0.1.0
 
+  # SECURITY: this file is public. The secrets, keys and passwords below only show the format:
+  # the server replaces the secrets by random ones at each start, and refuses the passwords
+  # as soon as `address` lets another computer connect. Write your own values.
+
   # Secret key for signing session cookies (keep this private!)
   # Generate securely: `openssl rand -base64 32`
   session_secret: 6wcVSUhxt1+YPEondChFXtesCL1boh57gqHv2gnEH7U=
@@ -80,6 +84,7 @@ visualization:
   # Enable or disable compression at the rocket server level.
   enable_local_visualization: false
   # Enable local loopback access without JWT for ::1 and 127.0.0.0/8
+  # Requests relayed by a proxy or sent by a foreign web page are always refused.
   # For security, keep this disabled in production or on public network interfaces.
 
   # This is useful for reducing bandwidth usage, especially for large data transfers.

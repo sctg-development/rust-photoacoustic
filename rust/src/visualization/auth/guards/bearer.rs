@@ -105,6 +105,49 @@ pub struct OAuthBearer {
     pub permissions: Option<Vec<String>>,
 }
 
+/// Headers added by the reverse proxies to give the address of the real client.
+const PROXY_HEADERS: [&str; 3] = ["X-Real-IP", "X-Forwarded-For", "Forwarded"];
+
+/// Tell whether a request comes from a program or a page of this computer
+///
+/// It opens the interface without any token, so every doubt gives `false`:
+///
+/// - only the address of the connection counts. `Request::client_ip` trusts the `X-Real-IP`
+///   header, that any remote client can write: `X-Real-IP: 127.0.0.1` was enough to enter;
+/// - a proxy running on this computer connects from the loopback address for clients of the whole
+///   network. Its headers reveal it;
+/// - the browser of this computer also shows foreign sites. Their requests carry an `Origin`
+///   that is not a local one, or a `Host` when they redirect their own name to 127.0.0.1.
+fn is_local_request(request: &Request<'_>) -> bool {
+    let from_loopback = request
+        .remote()
+        .is_some_and(|remote| remote.ip().to_canonical().is_loopback());
+    let through_proxy = PROXY_HEADERS
+        .iter()
+        .any(|name| request.headers().contains(*name));
+    let local_host = request
+        .host()
+        .is_none_or(|host| is_local_name(host.domain().as_str()));
+    let local_origin = request.headers().get_one("Origin").is_none_or(|origin| {
+        url::Url::parse(origin)
+            .ok()
+            .and_then(|url| url.host_str().map(is_local_name))
+            .unwrap_or(false)
+    });
+
+    from_loopback && !through_proxy && local_host && local_origin
+}
+
+/// Tell whether a host name designates this computer, whatever the network says.
+fn is_local_name(name: &str) -> bool {
+    // An IPv6 address is written between brackets in a URL.
+    let name = name.trim_start_matches('[').trim_end_matches(']');
+    name.eq_ignore_ascii_case("localhost")
+        || name
+            .parse::<std::net::IpAddr>()
+            .is_ok_and(|ip| ip.to_canonical().is_loopback())
+}
+
 #[rocket::async_trait]
 impl<'r> FromRequest<'r> for OAuthBearer {
     type Error = (Status, &'static str);
@@ -127,12 +170,7 @@ impl<'r> FromRequest<'r> for OAuthBearer {
         let config = config_state.read().await.clone();
 
         // Local loopback bypass only when explicitly enabled by config
-        let local_loopback = request
-            .client_ip()
-            .map(|ip| ip.is_loopback())
-            .unwrap_or(false);
-
-        if config.visualization.enable_local_visualization && local_loopback {
+        if config.visualization.enable_local_visualization && is_local_request(request) {
             let user_info = UserSysInfo {
                 user_id: "local".to_string(),
                 client_id: "local".to_string(),

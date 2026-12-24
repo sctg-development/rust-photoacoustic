@@ -8,9 +8,10 @@
 //! visualization server in the photoacoustic application.
 
 use base64::Engine;
-use rand::RngExt;
 use rocket_okapi::JsonSchema;
 use serde::{Deserialize, Serialize};
+
+use super::secrets;
 
 /// Configuration item for visualization output display
 ///
@@ -100,6 +101,8 @@ pub struct VisualizationConfig {
     pub key: Option<String>,
 
     /// Secret key for HMAC-based JWT token signing and verification.
+    ///
+    /// Random when absent. A value copied from the public example is replaced, see [`secrets`].
     ///
     /// Used when RS256 keys are not available or for simpler deployments.
     /// Not recommended for production environments.
@@ -200,45 +203,19 @@ fn default_key() -> Option<String> {
     }
 }
 
-/// Provides the default HMAC secret key for JWT token signing.
-///
-/// This key is used for HMAC-based JWT authentication. It should be kept secret
-/// and not shared publicly. The default value is a placeholder and should be
-/// replaced with a strong, randomly generated key in production environments.
-/// The key should be at least 256 bits (32 bytes) long for security.
+/// Random HMAC secret, see [`secrets`]: a constant would let anyone sign an administrator token.
 fn default_hmac_secret() -> String {
-    "my-super-secret-jwt-key-for-photoacoustic-app".to_string()
+    secrets::process_hmac_secret()
 }
 
-/// Provides the default RS256 private key for JWT token signing.
-///
-/// This key is used for RS256-based JWT authentication. It should be kept secret
-/// and not shared publicly. The default value is a placeholder and should be
-/// replaced with a strong, randomly generated key in production environments.
-/// The key should be in PEM format and Base64 encoded.
+/// Private half of the random RS256 key pair, see [`secrets::process_rs256_key_pair`].
 fn default_rs256_private_key() -> String {
-    let key_str = include_str!("../../resources/private.key");
-    if key_str.is_empty() {
-        String::new()
-    } else {
-        base64::engine::general_purpose::STANDARD.encode(key_str.as_bytes())
-    }
+    secrets::process_rs256_key_pair().0
 }
 
-/// Provides the default RS256 public key for JWT token verification.
-///
-/// This key is used for verifying JWT tokens signed with the RS256 algorithm.
-/// It should be shared publicly to allow clients to verify the tokens.
-/// The default value is a placeholder and should be replaced with a strong,
-/// randomly generated key in production environments.
-/// The key should be in PEM format and Base64 encoded.
+/// Public half of the random RS256 key pair, from the same pair as the private one.
 fn default_rs256_public_key() -> String {
-    let key_str = include_str!("../../resources/pub.key");
-    if key_str.is_empty() {
-        String::new()
-    } else {
-        base64::engine::general_purpose::STANDARD.encode(key_str.as_bytes())
-    }
+    secrets::process_rs256_key_pair().1
 }
 
 /// Provides the default enabled state for the visualization server.
@@ -255,12 +232,9 @@ fn default_enable_local_visualization() -> bool {
     false
 }
 
-/// Generate a random session secret key for cookie-based authentication.
+/// Random key of the session cookies: the sessions end when the server restarts.
 fn default_session_secret() -> String {
-    use rand::Rng;
-    let mut rng = rand::rng();
-    let secret: [u8; 32] = rng.random();
-    base64::engine::general_purpose::STANDARD.encode(secret)
+    secrets::process_session_secret()
 }
 
 /// Provides the default list of output items for visualization.

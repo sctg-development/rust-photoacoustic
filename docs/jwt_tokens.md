@@ -146,6 +146,38 @@ The system supports multiple key types:
 1. **Symmetric Keys (HMAC)**: Uses a single secret key for both signing and verification
 2. **Asymmetric Keys (RSA, ECDSA)**: Uses a private key for signing and a public key for verification
 
+### Default and Published Secrets
+
+The sources and `rust/config.example.yaml` are public, so a secret written there protects nothing:
+anyone who can reach the server could sign an administrator token. The server therefore never uses
+one (`rust/src/config/secrets.rs`):
+
+| Value in the configuration | What the server does |
+|---|---|
+| `hmac_secret`, `session_secret`, `rs256_private_key` **absent** | uses a random value |
+| the same, **copied from the example or the documentation** | uses a random value and writes a `Security:` warning |
+| empty `hmac_secret`, RSA key **shorter than 2048 bits** | same |
+| TLS `key` of the example | keeps it and writes a warning: install your own certificate |
+| password of the example or of the default account (`admin123`) | accepts it only when `visualization.address` is a loopback address |
+
+A random value lasts until the next start: the users sign in again after a restart, and the tokens
+made by `create_token` are refused. To avoid both, write your own values:
+
+```bash
+openssl rand -base64 32                       # hmac_secret, and another one for session_secret
+cargo run --bin rs256keygen                   # rs256_private_key and rs256_public_key
+openssl passwd -5 'your password' | base64    # pass, in access.users
+```
+
+A configuration file created by a version older than these rules may contain the key pair that was
+embedded in the program at build time. The server cannot recognize it: generate a new pair.
+
+### Access Without a Token From the Same Computer
+
+`enable_local_visualization` opens the API to the programs of the computer that runs the server.
+Only the address of the connection is trusted, never a header such as `X-Real-IP`. The access is
+refused to a request that carries a proxy header, a foreign `Origin` or a foreign `Host`.
+
 ### Supported Algorithms
 
 - `HS256`, `HS384`, `HS512`: HMAC with SHA-256, SHA-384, SHA-512
@@ -287,6 +319,10 @@ This dual-mapping allows fast token validation and refresh operations.
 3. **Authorization Grant**: Server issues authorization code
 4. **Token Request**: Client exchanges code for tokens at `/oauth/token`
 5. **Token Response**: Server returns access token, optional refresh token, and optional ID token
+
+PKCE (RFC 7636) is verified for every client that sends a `code_challenge`: the exchange fails
+without the matching `code_verifier`. The bundled web client always uses it, with `S256`. It is not
+required, so that a script without PKCE keeps working.
 
 ### Token Refresh Flow
 

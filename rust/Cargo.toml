@@ -158,7 +158,6 @@ tokio = { version = "1.51.1", features = ["full"] }
 rcgen = "0.14.5"                                       # Certificate generation
 time = "0.3.41"                                        # Time handling for certificates
 anyhow = "1.0.98"                                      # Error handling
-rsa = "0.9.8"
 chrono = { version = "0.4.41", features = ["serde"] }  # For build timestamps
 cargo_metadata = "0.23.1"
 sha2 = "0.11.0"
@@ -173,6 +172,11 @@ oxide-auth = { path = "./oxide-auth-patched/oxide-auth" }
 
 [profile.release]
 strip = true
+
+# The default RSA key pair is generated at run time. Without optimization of the arithmetic it
+# would take from ten seconds to a minute in each test program.
+[profile.dev.package.num-bigint-dig]
+opt-level = 3
 
 [[bin]]
 name = "pid_tuner"

@@ -10,8 +10,8 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use log::debug;
-use oxide_auth::endpoint::{Solicitation, WebRequest};
+use log::{debug, warn};
+use oxide_auth::endpoint::{AccessTokenFlow, AuthorizationFlow, Solicitation, WebRequest};
 use oxide_auth::frontends::simple::endpoint::FnSolicitor;
 use oxide_auth_rocket::{OAuthFailure, OAuthRequest, OAuthResponse};
 use rocket::form::Form;
@@ -23,7 +23,8 @@ use tokio::sync::RwLock;
 
 use super::consent::{consent_decision, consent_form};
 use super::forms::{encode_user_session, login_page_html, AuthForm, AuthenticatedUser};
-use super::state::OxideState;
+use super::state::{with_pkce, OxideState};
+use crate::config::secrets::is_published_password;
 use crate::config::Config;
 use crate::visualization::auth::oauth2::validate_user;
 use crate::visualization::auth::OAuthBearer;
@@ -59,12 +60,7 @@ pub fn authorize(
     mut oauth: OAuthRequest<'_>,
     authenticated_user: Option<AuthenticatedUser>,
     state: &State<OxideState>,
-    cookies: &CookieJar<'_>,
 ) -> Result<OAuthResponse, OAuthFailure> {
-    debug!(
-        "Cookies in /authorize: {:?}",
-        cookies.iter().collect::<Vec<_>>()
-    );
     debug!("User authenticated: {:?}", authenticated_user.is_some());
 
     // Try to extract query parameters first to debug potential parsing issues
@@ -199,11 +195,26 @@ pub async fn login(
     form: Form<AuthForm>,
     state: &State<OxideState>,
     config: &State<Arc<RwLock<Config>>>,
+    server: &rocket::Config,
     cookies: &CookieJar<'_>,
 ) -> Result<OAuthResponse, OAuthFailure> {
-    debug!("Login form data: {:?}", form);
+    debug!("Login attempt: {:?}", form);
     // Read live access config from the shared config state
     let access_config = config.read().await.access.clone();
+
+    // The password of a published account is known to everybody. It is only accepted when the
+    // server cannot be reached from another computer, which is enough to try the program.
+    if !server.address.is_loopback() && is_published_password(&form.password) {
+        warn!(
+            "Security: sign-in of '{}' refused, this password is public. Set another one in the \
+             section access.users of the configuration",
+            form.username
+        );
+        return Ok(login_refused(
+            &form,
+            "This password is public. Set another one in the configuration.",
+        ));
+    }
 
     // Validate user credentials
     if let Some(user) = validate_user(&form.username, &form.password, &access_config) {
@@ -246,23 +257,27 @@ pub async fn login(
             .set_location(Some(&redirect_url))
             .clone())
     } else {
-        // Invalid credentials, show login form with error
-        let output = login_page_html(
-            form.response_type.clone(),
-            form.client_id.clone(),
-            form.redirect_uri.clone(),
-            form.state.clone(),
-            form.scope.clone(),
-            form.code_challenge.clone(),
-            form.code_challenge_method.clone(),
-            Some("Invalid username or password."),
-        );
-
-        Ok(OAuthResponse::new()
-            .body_html(&output)
-            .set_status(Status::Unauthorized)
-            .clone())
+        Ok(login_refused(&form, "Invalid username or password."))
     }
+}
+
+/// Show the login form again, with the reason of the refusal and the same OAuth parameters.
+fn login_refused(form: &AuthForm, reason: &'static str) -> OAuthResponse {
+    let output = login_page_html(
+        form.response_type.clone(),
+        form.client_id.clone(),
+        form.redirect_uri.clone(),
+        form.state.clone(),
+        form.scope.clone(),
+        form.code_challenge.clone(),
+        form.code_challenge_method.clone(),
+        Some(reason),
+    );
+
+    OAuthResponse::new()
+        .body_html(&output)
+        .set_status(Status::Unauthorized)
+        .clone()
 }
 
 /// OAuth 2.0 authorization consent handling endpoint
@@ -303,12 +318,14 @@ pub fn authorize_consent(
 
     let user = authenticated_user.unwrap();
 
-    state
-        .endpoint()
-        .with_solicitor(FnSolicitor(move |_: &mut _, grant: Solicitation<'_>| {
+    let endpoint = with_pkce(state.endpoint().with_solicitor(FnSolicitor(
+        move |_: &mut _, grant: Solicitation<'_>| {
             consent_decision(allowed, grant, user.0.username.clone())
-        }))
-        .authorization_flow()
+        },
+    )));
+
+    AuthorizationFlow::prepare(endpoint)
+        .map_err(|err| err.pack::<OAuthFailure>())?
         .execute(oauth)
         .map_err(|err| err.pack::<OAuthFailure>())
 }
@@ -443,8 +460,8 @@ pub async fn token<'r>(
             .map_err(|err| err.pack::<OAuthFailure>())
     } else {
         // Handle authorization code flow
-        let mut endpoint = state.endpoint().access_token_flow();
-        endpoint
+        AccessTokenFlow::prepare(with_pkce(state.endpoint()))
+            .map_err(|err| err.pack::<OAuthFailure>())?
             .execute(oauth)
             .map_err(|err| err.pack::<OAuthFailure>())
     }

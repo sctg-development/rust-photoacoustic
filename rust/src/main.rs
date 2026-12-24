@@ -311,7 +311,8 @@ async fn main() -> Result<()> {
         args.modbus_enabled,
         args.modbus_address.clone(),
         args.modbus_port,
-        Some(args.enable_local_visualization),
+        // An absent flag must leave the file alone: `Some(false)` cancelled the setting of the YAML.
+        args.enable_local_visualization.then_some(true),
     );
 
     // Configure Rocket

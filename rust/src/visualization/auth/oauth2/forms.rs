@@ -19,7 +19,7 @@ use serde_json::json;
 use crate::config::User;
 
 /// Form data for user authentication
-#[derive(FromForm, Debug, Clone, Serialize, Deserialize)]
+#[derive(FromForm, Clone, Serialize, Deserialize)]
 pub struct AuthForm {
     pub username: String,
     pub password: String,
@@ -31,6 +31,19 @@ pub struct AuthForm {
     pub scope: Option<String>,
     pub code_challenge: Option<String>,
     pub code_challenge_method: Option<String>,
+}
+
+/// Written by hand so that no log can ever contain the password, whoever adds it.
+impl std::fmt::Debug for AuthForm {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AuthForm")
+            .field("username", &self.username)
+            .field("password", &"<hidden>")
+            .field("client_id", &self.client_id)
+            .field("redirect_uri", &self.redirect_uri)
+            .field("scope", &self.scope)
+            .finish_non_exhaustive()
+    }
 }
 
 /// Session information for authenticated users

@@ -2,10 +2,15 @@
 // This file is part of the rust-photoacoustic project and is licensed under the
 // SCTG Development Non-Commercial License v1.0 (see LICENSE.md for details).
 
+//! Command that creates an access token without the web sign-in, for scripts and tests
+//!
+//! The token is signed with the secret of the configuration file, so whoever can read this file
+//! can enter as any user: protect it like a password.
+
 mod cli;
 
 use cli::CliArgs;
-use rust_photoacoustic::config::Config;
+use rust_photoacoustic::config::{secrets, Config};
 use rust_photoacoustic::utility::jwt_token::{
     ConfigLoader, JwtAlgorithm, TokenCreationError, TokenCreationParams, TokenCreator,
 };
@@ -20,6 +25,10 @@ async fn main() {
     }
 }
 
+/// Create the token described by the command line and print it
+///
+/// Separate from `main` so that every failure takes the same way out, with a message and a non-zero
+/// exit code: scripts rely on it.
 fn run() -> Result<(), TokenCreationError> {
     // Parse CLI arguments
     let args = CliArgs::parse();
@@ -27,6 +36,17 @@ fn run() -> Result<(), TokenCreationError> {
     // Load and validate configuration
     let config = Config::from_file(&args.config_path)
         .map_err(|e| TokenCreationError::ConfigError { source: e.into() })?;
+
+    // A replaced secret only exists in this process: the server will refuse the token, and
+    // nothing else would tell why. On the error output, since scripts read the token itself.
+    if config.visualization.hmac_secret == secrets::process_hmac_secret()
+        || config.visualization.rs256_private_key == secrets::process_rs256_key_pair().0
+    {
+        eprintln!(
+            "Warning: a signing secret of the configuration is missing or public. The server uses \
+             a random one instead and will refuse a token signed with it."
+        );
+    }
 
     let config_loader = ConfigLoader::from_config(&config)?;
 
@@ -59,6 +79,7 @@ fn run() -> Result<(), TokenCreationError> {
     Ok(())
 }
 
+/// Show the token with its context, for a person who checks what was asked
 fn print_full_results(result: &rust_photoacoustic::utility::jwt_token::TokenCreationResult) {
     println!("✅ Token created successfully!");
     println!("👤 User: {}", result.user_id);
@@ -68,6 +89,7 @@ fn print_full_results(result: &rust_photoacoustic::utility::jwt_token::TokenCrea
     println!("🎫 Token: {}", result.token);
 }
 
+/// Print the token alone, without even a line feed, so that a script can store the output directly
 fn print_short_results(result: &rust_photoacoustic::utility::jwt_token::TokenCreationResult) {
     print!("{}", result.token);
 }
