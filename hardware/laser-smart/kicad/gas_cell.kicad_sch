@@ -1,0 +1,3357 @@
+(kicad_sch (version 20260306) (generator "laser_smart_build") (generator_version "1.0") (uuid "00000000-0000-2000-0000-000000000827") (paper "A3")
+	(title_block (title "Laser+Smart - digital laser / TEC driver") (date "2026-12-22") (rev "A (draft)") (company "SCTG Development")
+		(comment 1 "to be assigned") (comment 2 "draft - not for manufacturing"))
+	(lib_symbols
+		(symbol "laser_smart:+12V"
+			(power global)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "#PWR"
+				(at 0 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "+12V"
+				(at 0 3.556 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Power symbol creates a global label with name \"+12V\""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "global power"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "+12V_0_1"
+				(polyline
+					(pts
+						(xy -0.762 1.27)
+						(xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 2.54)
+						(xy 0.762 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 0)
+						(xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "+12V_1_1"
+				(pin power_in line
+					(at 0 0 90)
+					(length 0)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "laser_smart:+3V3"
+			(power global)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "#PWR"
+				(at 0 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "+3V3"
+				(at 0 3.556 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Power symbol creates a global label with name \"+3V3\""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "global power"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "+3V3_0_1"
+				(polyline
+					(pts
+						(xy -0.762 1.27)
+						(xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 2.54)
+						(xy 0.762 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 0)
+						(xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "+3V3_1_1"
+				(pin power_in line
+					(at 0 0 90)
+					(length 0)
+					(name "+3V3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "laser_smart:+3V3A"
+			(power global)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "#PWR"
+				(at 0 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "+3V3A"
+				(at 0 3.556 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Power symbol creates a global label with name \"+3V3A\""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "global power"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "+3V3A_0_1"
+				(polyline
+					(pts
+						(xy -0.762 1.27)
+						(xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 2.54)
+						(xy 0.762 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 0)
+						(xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "+3V3A_1_1"
+				(pin power_in line
+					(at 0 0 90)
+					(length 0)
+					(name "+3V3A"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "laser_smart:C"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0.254)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "C"
+				(at 0.635 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "C"
+				(at 0.635 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" ""
+				(at 0.9652 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Unpolarized capacitor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "cap capacitor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "C_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "C_0_1"
+				(polyline
+					(pts
+						(xy -2.032 0.762)
+						(xy 2.032 0.762)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -2.032 -0.762)
+						(xy 2.032 -0.762)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "C_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 2.794)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 2.794)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "laser_smart:CELL_LOADS"
+			(pin_names
+				(offset 0.508)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "J"
+				(at 0 2.54 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "CELL_LOADS"
+				(at 0 -2.54 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "Connector of the gas cell, 2 x 3 contacts"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "CELL_LOADS_1_1"
+				(rectangle
+					(start -12.7 36.83)
+					(end 12.7 -36.83)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(pin passive line
+					(at -15.24 33.02 0)
+					(length 2.54)
+					(name "THERMOSTAT"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -15.24 27.94 0)
+					(length 2.54)
+					(name "THERMOSTAT"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -15.24 17.78 0)
+					(length 2.54)
+					(name "PELTIER+"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -15.24 10.16 0)
+					(length 2.54)
+					(name "PELTIER-"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -15.24 -25.4 0)
+					(length 2.54)
+					(name "HEATER+"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -15.24 -33.02 0)
+					(length 2.54)
+					(name "HEATER-"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "laser_smart:C_Polarized"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0.254)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "C"
+				(at 0.635 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "C_Polarized"
+				(at 0.635 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" ""
+				(at 0.9652 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Polarized capacitor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "cap capacitor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "CP_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "C_Polarized_0_1"
+				(rectangle
+					(start -2.286 0.508)
+					(end 2.286 1.016)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.778 2.286)
+						(xy -0.762 2.286)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.27 2.794)
+						(xy -1.27 1.778)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 2.286 -0.508)
+					(end -2.286 -1.016)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+			)
+			(symbol "C_Polarized_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 2.794)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 2.794)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "laser_smart:Conn_4"
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "J"
+				(at 0 5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Conn_01x04"
+				(at 0 -7.62 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Generic connector, single row, 01x04, script generated (kicad-library-utils/schlib/autogen/connector/)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "connector"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Connector*:*_1x??_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Conn_4_1_1"
+				(rectangle
+					(start -1.27 3.81)
+					(end 1.27 -6.35)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(rectangle
+					(start -1.27 2.667)
+					(end 0 2.413)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 0.127)
+					(end 0 -0.127)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -2.413)
+					(end 0 -2.667)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -4.953)
+					(end 0 -5.207)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -5.08 2.54 0)
+					(length 3.81)
+					(name "Pin_1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 3.81)
+					(name "Pin_2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -2.54 0)
+					(length 3.81)
+					(name "Pin_3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -5.08 0)
+					(length 3.81)
+					(name "Pin_4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "laser_smart:D_Schottky"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "D"
+				(at 0 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "D_Schottky"
+				(at 0 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Schottky diode"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "diode Schottky"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "TO-???* *_Diode_* *SingleDiode* D_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "D_Schottky_0_1"
+				(polyline
+					(pts
+						(xy -1.905 0.635)
+						(xy -1.905 1.27)
+						(xy -1.27 1.27)
+						(xy -1.27 -1.27)
+						(xy -0.635 -1.27)
+						(xy -0.635 -0.635)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 1.27)
+						(xy 1.27 -1.27)
+						(xy -1.27 0)
+						(xy 1.27 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 0)
+						(xy -1.27 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "D_Schottky_1_1"
+				(pin passive line
+					(at -3.81 0 0)
+					(length 2.54)
+					(name "K"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 3.81 0 180)
+					(length 2.54)
+					(name "A"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "laser_smart:Fuse"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "F"
+				(at 2.032 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Fuse"
+				(at -1.905 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at -1.778 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Fuse"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "fuse"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "*Fuse*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Fuse_0_1"
+				(rectangle
+					(start -0.762 -2.54)
+					(end 0.762 2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 2.54)
+						(xy 0 -2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "Fuse_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "laser_smart:GND"
+			(power global)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "#PWR"
+				(at 0 -6.35 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "GND"
+				(at 0 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "global power"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "GND_0_1"
+				(polyline
+					(pts
+						(xy 0 0)
+						(xy 0 -1.27)
+						(xy 1.27 -1.27)
+						(xy 0 -2.54)
+						(xy -1.27 -1.27)
+						(xy 0 -1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "GND_1_1"
+				(pin power_in line
+					(at 0 0 270)
+					(length 0)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "laser_smart:L"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "L"
+				(at -1.27 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "L"
+				(at 1.905 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Inductor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "inductor choke coil reactor magnetic"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Choke_* *Coil* Inductor_* L_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "L_0_1"
+				(arc
+					(start 0 2.54)
+					(mid 0.6323 1.905)
+					(end 0 1.27)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 0 1.27)
+					(mid 0.6323 0.635)
+					(end 0 0)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 0 0)
+					(mid 0.6323 -0.635)
+					(end 0 -1.27)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 0 -1.27)
+					(mid 0.6323 -1.905)
+					(end 0 -2.54)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "L_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "laser_smart:NMOS_GDS"
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "Q"
+				(at 5.08 1.905 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "Q_NMOS_GDS"
+				(at 5.08 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" ""
+				(at 5.08 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "N-MOSFET transistor, gate/drain/source"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "transistor NMOS N-MOS N-MOSFET"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "NMOS_GDS_0_1"
+				(polyline
+					(pts
+						(xy 0.254 1.905)
+						(xy 0.254 -1.905)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.254 0)
+						(xy -2.54 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 2.286)
+						(xy 0.762 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 0.508)
+						(xy 0.762 -0.508)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 -1.27)
+						(xy 0.762 -2.286)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 -1.778)
+						(xy 3.302 -1.778)
+						(xy 3.302 1.778)
+						(xy 0.762 1.778)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.016 0)
+						(xy 2.032 0.381)
+						(xy 2.032 -0.381)
+						(xy 1.016 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(circle
+					(center 1.651 0)
+					(radius 2.794)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.54 2.54)
+						(xy 2.54 1.778)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 2.54 1.778)
+					(radius 0.254)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(circle
+					(center 2.54 -1.778)
+					(radius 0.254)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.54 -2.54)
+						(xy 2.54 0)
+						(xy 0.762 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.921 0.381)
+						(xy 3.683 0.381)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 3.302 0.381)
+						(xy 2.921 -0.254)
+						(xy 3.683 -0.254)
+						(xy 3.302 0.381)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "NMOS_GDS_1_1"
+				(pin input line
+					(at -5.08 0 0)
+					(length 2.54)
+					(name "G"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 5.08 270)
+					(length 2.54)
+					(name "D"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 -5.08 90)
+					(length 2.54)
+					(name "S"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "laser_smart:NMOS_GSD"
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "Q"
+				(at 5.08 1.905 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "Q_NMOS_GSD"
+				(at 5.08 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" ""
+				(at 5.08 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "N-MOSFET transistor, gate/source/drain"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "transistor NMOS N-MOS N-MOSFET"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "NMOS_GSD_0_1"
+				(polyline
+					(pts
+						(xy 0.254 1.905)
+						(xy 0.254 -1.905)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.254 0)
+						(xy -2.54 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 2.286)
+						(xy 0.762 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 0.508)
+						(xy 0.762 -0.508)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 -1.27)
+						(xy 0.762 -2.286)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 -1.778)
+						(xy 3.302 -1.778)
+						(xy 3.302 1.778)
+						(xy 0.762 1.778)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.016 0)
+						(xy 2.032 0.381)
+						(xy 2.032 -0.381)
+						(xy 1.016 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(circle
+					(center 1.651 0)
+					(radius 2.794)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.54 2.54)
+						(xy 2.54 1.778)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 2.54 1.778)
+					(radius 0.254)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(circle
+					(center 2.54 -1.778)
+					(radius 0.254)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.54 -2.54)
+						(xy 2.54 0)
+						(xy 0.762 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.921 0.381)
+						(xy 3.683 0.381)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 3.302 0.381)
+						(xy 2.921 -0.254)
+						(xy 3.683 -0.254)
+						(xy 3.302 0.381)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "NMOS_GSD_1_1"
+				(pin input line
+					(at -5.08 0 0)
+					(length 2.54)
+					(name "G"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 -5.08 90)
+					(length 2.54)
+					(name "S"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 5.08 270)
+					(length 2.54)
+					(name "D"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "laser_smart:R"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "R"
+				(at 2.032 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "R"
+				(at 0 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at -1.778 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Resistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "R res resistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "R_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "R_0_1"
+				(rectangle
+					(start -1.016 -2.54)
+					(end 1.016 2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "R_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "laser_smart:UCC27524A_SO8"
+			(pin_names
+				(offset 0.508)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "U"
+				(at 0 2.54 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "UCC27524A_SO8"
+				(at 0 -2.54 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "Dual low-side gate driver with enables, SO-8"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "UCC27524A_SO8_1_1"
+				(rectangle
+					(start -12.7 20.32)
+					(end 12.7 -20.32)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(pin input line
+					(at -15.24 15.24 0)
+					(length 2.54)
+					(name "ENA"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -15.24 10.16 0)
+					(length 2.54)
+					(name "INA"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -15.24 -10.16 0)
+					(length 2.54)
+					(name "INB"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -15.24 -15.24 0)
+					(length 2.54)
+					(name "ENB"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output line
+					(at 15.24 15.24 180)
+					(length 2.54)
+					(name "OUTA"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output line
+					(at 15.24 -15.24 180)
+					(length 2.54)
+					(name "OUTB"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 0 22.86 270)
+					(length 2.54)
+					(name "VDD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 0 -22.86 90)
+					(length 2.54)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "laser_smart:VCC"
+			(power global)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "#PWR"
+				(at 0 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "VCC"
+				(at 0 3.556 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Power symbol creates a global label with name \"VCC\""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "global power"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "VCC_0_1"
+				(polyline
+					(pts
+						(xy -0.762 1.27)
+						(xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 2.54)
+						(xy 0.762 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 0)
+						(xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "VCC_1_1"
+				(pin power_in line
+					(at 0 0 90)
+					(length 0)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+	)
+	(junction (at 66.04 104.14) (diameter 0) (color 0 0 0 0) (uuid "00000000-0000-2000-0000-000000000828"))
+	(junction (at 68.58 40.64) (diameter 0) (color 0 0 0 0) (uuid "00000000-0000-2000-0000-000000000829"))
+	(junction (at 71.12 154.94) (diameter 0) (color 0 0 0 0) (uuid "00000000-0000-2000-0000-00000000082a"))
+	(junction (at 71.12 187.96) (diameter 0) (color 0 0 0 0) (uuid "00000000-0000-2000-0000-00000000082b"))
+	(junction (at 81.28 83.82) (diameter 0) (color 0 0 0 0) (uuid "00000000-0000-2000-0000-00000000082c"))
+	(junction (at 81.28 104.14) (diameter 0) (color 0 0 0 0) (uuid "00000000-0000-2000-0000-00000000082d"))
+	(junction (at 83.82 40.64) (diameter 0) (color 0 0 0 0) (uuid "00000000-0000-2000-0000-00000000082e"))
+	(junction (at 99.06 40.64) (diameter 0) (color 0 0 0 0) (uuid "00000000-0000-2000-0000-00000000082f"))
+	(junction (at 106.68 63.50) (diameter 0) (color 0 0 0 0) (uuid "00000000-0000-2000-0000-000000000830"))
+	(junction (at 106.68 154.94) (diameter 0) (color 0 0 0 0) (uuid "00000000-0000-2000-0000-000000000831"))
+	(junction (at 106.68 187.96) (diameter 0) (color 0 0 0 0) (uuid "00000000-0000-2000-0000-000000000832"))
+	(junction (at 109.22 83.82) (diameter 0) (color 0 0 0 0) (uuid "00000000-0000-2000-0000-000000000833"))
+	(junction (at 167.64 71.12) (diameter 0) (color 0 0 0 0) (uuid "00000000-0000-2000-0000-000000000834"))
+	(junction (at 167.64 101.60) (diameter 0) (color 0 0 0 0) (uuid "00000000-0000-2000-0000-000000000835"))
+	(junction (at 190.50 40.64) (diameter 0) (color 0 0 0 0) (uuid "00000000-0000-2000-0000-000000000836"))
+	(junction (at 190.50 48.26) (diameter 0) (color 0 0 0 0) (uuid "00000000-0000-2000-0000-000000000837"))
+	(junction (at 198.12 91.44) (diameter 0) (color 0 0 0 0) (uuid "00000000-0000-2000-0000-000000000838"))
+	(junction (at 203.20 121.92) (diameter 0) (color 0 0 0 0) (uuid "00000000-0000-2000-0000-000000000839"))
+	(junction (at 223.52 40.64) (diameter 0) (color 0 0 0 0) (uuid "00000000-0000-2000-0000-00000000083a"))
+	(junction (at 223.52 48.26) (diameter 0) (color 0 0 0 0) (uuid "00000000-0000-2000-0000-00000000083b"))
+	(junction (at 238.76 40.64) (diameter 0) (color 0 0 0 0) (uuid "00000000-0000-2000-0000-00000000083c"))
+	(junction (at 238.76 48.26) (diameter 0) (color 0 0 0 0) (uuid "00000000-0000-2000-0000-00000000083d"))
+	(junction (at 254.00 40.64) (diameter 0) (color 0 0 0 0) (uuid "00000000-0000-2000-0000-00000000083e"))
+	(junction (at 254.00 83.82) (diameter 0) (color 0 0 0 0) (uuid "00000000-0000-2000-0000-00000000083f"))
+	(wire (pts (xy 57.15 40.64) (xy 264.16 40.64)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-000000000840"))
+	(wire (pts (xy 198.12 83.82) (xy 264.16 83.82)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-000000000841"))
+	(wire (pts (xy 254.00 40.64) (xy 254.00 83.82)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-000000000842"))
+	(wire (pts (xy 43.18 162.56) (xy 45.72 162.56)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-000000000843"))
+	(wire (pts (xy 43.18 157.48) (xy 45.72 157.48)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-000000000844"))
+	(wire (pts (xy 81.28 91.44) (xy 81.28 93.98)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-000000000845"))
+	(wire (pts (xy 81.28 111.76) (xy 81.28 114.30)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-000000000846"))
+	(wire (pts (xy 86.36 73.66) (xy 86.36 76.20)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-000000000847"))
+	(wire (pts (xy 203.20 129.54) (xy 203.20 132.08)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-000000000848"))
+	(wire (pts (xy 182.88 76.20) (xy 182.88 78.74)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-000000000849"))
+	(wire (pts (xy 182.88 106.68) (xy 182.88 109.22)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-00000000084a"))
+	(wire (pts (xy 106.68 162.56) (xy 106.68 165.10)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-00000000084b"))
+	(wire (pts (xy 106.68 195.58) (xy 106.68 198.12)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-00000000084c"))
+	(wire (pts (xy 218.44 129.54) (xy 218.44 132.08)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-00000000084d"))
+	(wire (pts (xy 99.06 48.26) (xy 99.06 50.80)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-00000000084e"))
+	(wire (pts (xy 167.64 78.74) (xy 167.64 81.28)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-00000000084f"))
+	(wire (pts (xy 167.64 109.22) (xy 167.64 111.76)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-000000000850"))
+	(wire (pts (xy 83.82 48.26) (xy 83.82 50.80)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-000000000851"))
+	(wire (pts (xy 68.58 48.26) (xy 68.58 50.80)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-000000000852"))
+	(wire (pts (xy 132.08 109.22) (xy 132.08 111.76)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-000000000853"))
+	(wire (pts (xy 212.09 48.26) (xy 264.16 48.26)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-000000000854"))
+	(wire (pts (xy 203.20 121.92) (xy 218.44 121.92)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-000000000855"))
+	(wire (pts (xy 203.20 118.11) (xy 203.20 121.92)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-000000000856"))
+	(wire (pts (xy 132.08 60.96) (xy 132.08 63.50)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-000000000857"))
+	(wire (pts (xy 95.25 154.94) (xy 121.92 154.94)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-000000000858"))
+	(wire (pts (xy 95.25 187.96) (xy 121.92 187.96)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-000000000859"))
+	(wire (pts (xy 182.88 48.26) (xy 204.47 48.26)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-00000000085a"))
+	(wire (pts (xy 182.88 48.26) (xy 182.88 66.04)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-00000000085b"))
+	(wire (pts (xy 182.88 91.44) (xy 264.16 91.44)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-00000000085c"))
+	(wire (pts (xy 182.88 91.44) (xy 182.88 96.52)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-00000000085d"))
+	(wire (pts (xy 31.75 25.40) (xy 34.29 25.40)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-00000000085e"))
+	(wire (pts (xy 41.91 25.40) (xy 264.16 25.40)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-00000000085f"))
+	(wire (pts (xy 43.18 30.48) (xy 264.16 30.48)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-000000000860"))
+	(wire (pts (xy 43.18 40.64) (xy 49.53 40.64)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-000000000861"))
+	(wire (pts (xy 43.18 30.48) (xy 43.18 40.64)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-000000000862"))
+	(wire (pts (xy 43.18 154.94) (xy 87.63 154.94)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-000000000863"))
+	(wire (pts (xy 43.18 160.02) (xy 58.42 160.02)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-000000000864"))
+	(wire (pts (xy 58.42 187.96) (xy 87.63 187.96)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-000000000865"))
+	(wire (pts (xy 58.42 160.02) (xy 58.42 187.96)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-000000000866"))
+	(wire (pts (xy 160.02 71.12) (xy 175.26 71.12)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-000000000867"))
+	(wire (pts (xy 160.02 101.60) (xy 175.26 101.60)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-000000000868"))
+	(wire (pts (xy 55.88 104.14) (xy 113.03 104.14)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-000000000869"))
+	(wire (pts (xy 66.04 68.58) (xy 78.74 68.58)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-00000000086a"))
+	(wire (pts (xy 113.03 101.60) (xy 116.84 101.60)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-00000000086b"))
+	(wire (pts (xy 66.04 68.58) (xy 66.04 104.14)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-00000000086c"))
+	(wire (pts (xy 113.03 101.60) (xy 113.03 104.14)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-00000000086d"))
+	(wire (pts (xy 86.36 63.50) (xy 106.68 63.50)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-00000000086e"))
+	(wire (pts (xy 106.68 71.12) (xy 116.84 71.12)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-00000000086f"))
+	(wire (pts (xy 106.68 63.50) (xy 106.68 71.12)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-000000000870"))
+	(wire (pts (xy 147.32 71.12) (xy 152.40 71.12)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-000000000871"))
+	(wire (pts (xy 147.32 101.60) (xy 152.40 101.60)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-000000000872"))
+	(wire (pts (xy 55.88 83.82) (xy 109.22 83.82)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-000000000873"))
+	(wire (pts (xy 109.22 96.52) (xy 116.84 96.52)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-000000000874"))
+	(wire (pts (xy 109.22 76.20) (xy 116.84 76.20)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-000000000875"))
+	(wire (pts (xy 109.22 76.20) (xy 109.22 96.52)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-000000000876"))
+	(wire (pts (xy 106.68 53.34) (xy 106.68 55.88)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-000000000877"))
+	(wire (pts (xy 71.12 144.78) (xy 71.12 147.32)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-000000000878"))
+	(wire (pts (xy 71.12 177.80) (xy 71.12 180.34)) (stroke (width 0) (type default)) (uuid "00000000-0000-2000-0000-000000000879"))
+	(global_label "CMD_CELL" (shape input) (at 55.88 83.82 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "00000000-0000-2000-0000-00000000087a") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 55.88 83.82 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(global_label "CELL_HEAT" (shape input) (at 55.88 104.14 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "00000000-0000-2000-0000-00000000087b") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 55.88 104.14 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(global_label "CELL_TEMP" (shape output) (at 121.92 154.94 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "00000000-0000-2000-0000-00000000087c") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 121.92 154.94 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(global_label "SINK_TEMP" (shape output) (at 121.92 187.96 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "00000000-0000-2000-0000-00000000087d") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 121.92 187.96 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(text "GAS CELL TEMPERATURE" (exclude_from_sim yes) (at 20.32 16.51 0) (effects (font (size 2.0 2.0)) (justify left top)) (uuid "00000000-0000-2000-0000-00000000087e"))
+	(text "THERMISTORS 10k" (exclude_from_sim yes) (at 20.32 137.16 0) (effects (font (size 2.0 2.0)) (justify left top)) (uuid "00000000-0000-2000-0000-00000000087f"))
+	(text "1-2: gas cell    3-4: hot side of the Peltier" (exclude_from_sim yes) (at 20.32 203.20 0) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "00000000-0000-2000-0000-000000000880"))
+	(text "Thermostat on the cell: contacts 1 and 4 of J431.\nWithout a thermostat, join them in the cable." (exclude_from_sim yes) (at 261.62 106.68 0) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "00000000-0000-2000-0000-000000000881"))
+	(symbol (lib_id "laser_smart:+12V") (at 31.75 25.40 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-000000000882")
+		(property "Reference" "#PWR11001" (at 31.75 25.40 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "+12V" (at 27.94 25.40 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 31.75 25.40 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 31.75 25.40 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "#PWR11001") (unit 1)))))
+	(symbol (lib_id "laser_smart:GND") (at 68.58 50.80 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-000000000883")
+		(property "Reference" "#PWR11002" (at 68.58 50.80 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 68.58 54.61 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 68.58 50.80 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 68.58 50.80 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "#PWR11002") (unit 1)))))
+	(symbol (lib_id "laser_smart:GND") (at 83.82 50.80 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-000000000884")
+		(property "Reference" "#PWR11003" (at 83.82 50.80 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 83.82 54.61 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 83.82 50.80 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 83.82 50.80 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "#PWR11003") (unit 1)))))
+	(symbol (lib_id "laser_smart:GND") (at 99.06 50.80 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-000000000885")
+		(property "Reference" "#PWR11004" (at 99.06 50.80 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 99.06 54.61 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 99.06 50.80 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 99.06 50.80 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "#PWR11004") (unit 1)))))
+	(symbol (lib_id "laser_smart:VCC") (at 132.08 60.96 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-000000000886")
+		(property "Reference" "#PWR11005" (at 132.08 60.96 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "VCC" (at 132.08 57.15 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 132.08 60.96 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 132.08 60.96 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "#PWR11005") (unit 1)))))
+	(symbol (lib_id "laser_smart:GND") (at 167.64 81.28 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-000000000887")
+		(property "Reference" "#PWR11006" (at 167.64 81.28 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 167.64 85.09 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 167.64 81.28 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 167.64 81.28 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "#PWR11006") (unit 1)))))
+	(symbol (lib_id "laser_smart:GND") (at 182.88 78.74 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-000000000888")
+		(property "Reference" "#PWR11007" (at 182.88 78.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 182.88 82.55 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 182.88 78.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 182.88 78.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "#PWR11007") (unit 1)))))
+	(symbol (lib_id "laser_smart:GND") (at 167.64 111.76 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-000000000889")
+		(property "Reference" "#PWR11008" (at 167.64 111.76 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 167.64 115.57 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 167.64 111.76 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 167.64 111.76 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "#PWR11008") (unit 1)))))
+	(symbol (lib_id "laser_smart:GND") (at 182.88 109.22 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-00000000088a")
+		(property "Reference" "#PWR11009" (at 182.88 109.22 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 182.88 113.03 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 182.88 109.22 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 182.88 109.22 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "#PWR11009") (unit 1)))))
+	(symbol (lib_id "laser_smart:+3V3") (at 106.68 53.34 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-00000000088b")
+		(property "Reference" "#PWR11010" (at 106.68 53.34 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "+3V3" (at 106.68 49.53 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 106.68 53.34 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 106.68 53.34 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "#PWR11010") (unit 1)))))
+	(symbol (lib_id "laser_smart:VCC") (at 203.20 118.11 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-00000000088c")
+		(property "Reference" "#PWR11011" (at 203.20 118.11 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "VCC" (at 203.20 114.30 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 203.20 118.11 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 203.20 118.11 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "#PWR11011") (unit 1)))))
+	(symbol (lib_id "laser_smart:+3V3A") (at 71.12 144.78 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-00000000088d")
+		(property "Reference" "#PWR11012" (at 71.12 144.78 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "+3V3A" (at 71.12 140.97 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 71.12 144.78 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 71.12 144.78 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "#PWR11012") (unit 1)))))
+	(symbol (lib_id "laser_smart:GND") (at 106.68 165.10 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-00000000088e")
+		(property "Reference" "#PWR11013" (at 106.68 165.10 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 106.68 168.91 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 106.68 165.10 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 106.68 165.10 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "#PWR11013") (unit 1)))))
+	(symbol (lib_id "laser_smart:+3V3A") (at 71.12 177.80 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-00000000088f")
+		(property "Reference" "#PWR11014" (at 71.12 177.80 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "+3V3A" (at 71.12 173.99 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 71.12 177.80 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 71.12 177.80 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "#PWR11014") (unit 1)))))
+	(symbol (lib_id "laser_smart:GND") (at 106.68 198.12 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-000000000890")
+		(property "Reference" "#PWR11015" (at 106.68 198.12 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 106.68 201.93 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 106.68 198.12 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 106.68 198.12 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "#PWR11015") (unit 1)))))
+	(symbol (lib_id "laser_smart:GND") (at 45.72 157.48 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-000000000891")
+		(property "Reference" "#PWR11016" (at 45.72 157.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 49.53 157.48 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 45.72 157.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 45.72 157.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "#PWR11016") (unit 1)))))
+	(symbol (lib_id "laser_smart:GND") (at 45.72 162.56 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-000000000892")
+		(property "Reference" "#PWR11017" (at 45.72 162.56 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 49.53 162.56 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 45.72 162.56 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 45.72 162.56 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "#PWR11017") (unit 1)))))
+	(symbol (lib_id "laser_smart:GND") (at 81.28 93.98 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-000000000893")
+		(property "Reference" "#PWR11018" (at 81.28 93.98 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 81.28 97.79 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 81.28 93.98 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 81.28 93.98 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "#PWR11018") (unit 1)))))
+	(symbol (lib_id "laser_smart:GND") (at 81.28 114.30 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-000000000894")
+		(property "Reference" "#PWR11019" (at 81.28 114.30 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 81.28 118.11 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 81.28 114.30 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 81.28 114.30 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "#PWR11019") (unit 1)))))
+	(symbol (lib_id "laser_smart:GND") (at 86.36 76.20 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-000000000895")
+		(property "Reference" "#PWR11020" (at 86.36 76.20 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 86.36 80.01 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 86.36 76.20 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 86.36 76.20 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "#PWR11020") (unit 1)))))
+	(symbol (lib_id "laser_smart:GND") (at 203.20 132.08 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-000000000896")
+		(property "Reference" "#PWR11021" (at 203.20 132.08 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 203.20 135.89 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 203.20 132.08 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 203.20 132.08 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "#PWR11021") (unit 1)))))
+	(symbol (lib_id "laser_smart:GND") (at 218.44 132.08 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-000000000897")
+		(property "Reference" "#PWR11022" (at 218.44 132.08 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 218.44 135.89 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 218.44 132.08 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 218.44 132.08 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "#PWR11022") (unit 1)))))
+	(symbol (lib_id "laser_smart:GND") (at 132.08 111.76 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-000000000898")
+		(property "Reference" "#PWR11023" (at 132.08 111.76 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 132.08 115.57 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 132.08 111.76 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 132.08 111.76 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "#PWR11023") (unit 1)))))
+	(symbol (lib_id "laser_smart:C") (at 68.58 44.45 0) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-000000000899")
+		(property "Reference" "C431" (at 71.61 43.45 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "10u 50V" (at 71.61 46.05 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Capacitor_SMD:C_1210_3225Metric" (at 68.58 44.45 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 68.58 44.45 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Dielectric" "X7R" (at 68.58 44.45 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "C431") (unit 1)))))
+	(symbol (lib_id "laser_smart:C") (at 83.82 44.45 0) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-00000000089a")
+		(property "Reference" "C432" (at 86.85 43.45 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "10u 50V" (at 86.85 46.05 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Capacitor_SMD:C_1210_3225Metric" (at 83.82 44.45 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 83.82 44.45 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Dielectric" "X7R" (at 83.82 44.45 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "C432") (unit 1)))))
+	(symbol (lib_id "laser_smart:C_Polarized") (at 99.06 44.45 0) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-00000000089b")
+		(property "Reference" "C433" (at 102.35 42.56 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "100u 35V" (at 102.35 45.16 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Capacitor_SMD:CP_Elec_8x10" (at 99.06 44.45 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 99.06 44.45 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "EEEFK1V101P" (at 99.06 44.45 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "C433") (unit 1)))))
+	(symbol (lib_id "laser_smart:C") (at 223.52 44.45 0) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-00000000089c")
+		(property "Reference" "C434" (at 226.55 43.45 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "10u 50V" (at 226.55 46.05 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Capacitor_SMD:C_1210_3225Metric" (at 223.52 44.45 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 223.52 44.45 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Dielectric" "X7R" (at 223.52 44.45 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "C434") (unit 1)))))
+	(symbol (lib_id "laser_smart:C") (at 238.76 44.45 0) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-00000000089d")
+		(property "Reference" "C435" (at 241.79 43.45 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "10u 50V" (at 241.79 46.05 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Capacitor_SMD:C_1210_3225Metric" (at 238.76 44.45 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 238.76 44.45 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Dielectric" "X7R" (at 238.76 44.45 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "C435") (unit 1)))))
+	(symbol (lib_id "laser_smart:C") (at 203.20 125.73 0) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-00000000089e")
+		(property "Reference" "C436" (at 206.23 124.73 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "1u" (at 206.23 127.33 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric" (at 203.20 125.73 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 203.20 125.73 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Dielectric" "X7R" (at 203.20 125.73 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "C436") (unit 1)))))
+	(symbol (lib_id "laser_smart:C") (at 218.44 125.73 0) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-00000000089f")
+		(property "Reference" "C437" (at 221.47 124.73 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "100n" (at 221.47 127.33 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric" (at 218.44 125.73 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 218.44 125.73 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Dielectric" "X7R" (at 218.44 125.73 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "C437") (unit 1)))))
+	(symbol (lib_id "laser_smart:C") (at 106.68 158.75 0) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-0000000008a0")
+		(property "Reference" "C438" (at 109.71 157.75 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "100n" (at 109.71 160.35 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric" (at 106.68 158.75 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 106.68 158.75 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Dielectric" "X7R" (at 106.68 158.75 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "C438") (unit 1)))))
+	(symbol (lib_id "laser_smart:C") (at 106.68 191.77 0) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-0000000008a1")
+		(property "Reference" "C439" (at 109.71 190.77 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "100n" (at 109.71 193.37 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric" (at 106.68 191.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 106.68 191.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Dielectric" "X7R" (at 106.68 191.77 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "C439") (unit 1)))))
+	(symbol (lib_id "laser_smart:D_Schottky") (at 190.50 44.45 270) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-0000000008a2")
+		(property "Reference" "D431" (at 192.77 43.13 90) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "B540C" (at 192.77 45.73 90) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Diode_SMD:D_SMC" (at 190.50 44.45 90) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 190.50 44.45 90) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "B540C-13-F" (at 190.50 44.45 90) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "D431") (unit 1)))))
+	(symbol (lib_id "laser_smart:D_Schottky") (at 198.12 87.63 270) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-0000000008a3")
+		(property "Reference" "D432" (at 200.39 86.31 90) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "B540C" (at 200.39 88.91 90) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Diode_SMD:D_SMC" (at 198.12 87.63 90) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 198.12 87.63 90) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "B540C-13-F" (at 198.12 87.63 90) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "D432") (unit 1)))))
+	(symbol (lib_id "laser_smart:Fuse") (at 38.10 25.40 90) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-0000000008a4")
+		(property "Reference" "F431" (at 38.10 21.04 270) (effects (font (size 1.27 1.27))))
+		(property "Value" "4A slow" (at 38.10 23.44 270) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "Fuse:Fuse_Littelfuse-NANO2-451_453" (at 38.10 25.40 270) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 38.10 25.40 270) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "0452004.MRL" (at 38.10 25.40 270) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "F431") (unit 1)))))
+	(symbol (lib_id "laser_smart:CELL_LOADS") (at 279.40 58.42 0) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-0000000008a5")
+		(property "Reference" "J431" (at 266.70 97.92 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "GAS CELL" (at 279.40 97.92 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Connector_Molex:Molex_Mini-Fit_Jr_5566-06A_2x03_P4.20mm_Vertical" (at 279.40 58.42 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 279.40 58.42 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "J431") (unit 1)))))
+	(symbol (lib_id "laser_smart:Conn_4") (at 38.10 157.48 0) (mirror y) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-0000000008a6")
+		(property "Reference" "J432" (at 40.60 165.68 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "CELL SENSORS" (at 40.60 167.88 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical" (at 38.10 157.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 38.10 157.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "B4B-XH-A" (at 38.10 157.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "J432") (unit 1)))))
+	(symbol (lib_id "laser_smart:L") (at 53.34 40.64 90) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-0000000008a7")
+		(property "Reference" "L431" (at 53.34 42.84 270) (effects (font (size 1.27 1.27))))
+		(property "Value" "2.2u 4A" (at 53.34 45.24 270) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "laser_smart:L_Bourns_SRP4020TA" (at 53.34 40.64 270) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 53.34 40.64 270) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "SRP4020TA-2R2M" (at 53.34 40.64 270) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "L431") (unit 1)))))
+	(symbol (lib_id "laser_smart:L") (at 208.28 48.26 90) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-0000000008a8")
+		(property "Reference" "L432" (at 208.28 50.46 270) (effects (font (size 1.27 1.27))))
+		(property "Value" "47u 6.5A" (at 208.28 52.86 270) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "laser_smart:L_Bourns_SRP1265A" (at 208.28 48.26 270) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 208.28 48.26 270) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "SRP1265A-470M" (at 208.28 48.26 270) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "L432") (unit 1)))))
+	(symbol (lib_id "laser_smart:NMOS_GDS") (at 180.34 71.12 0) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-0000000008a9")
+		(property "Reference" "Q431" (at 185.78 70.12 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "AOD4184A" (at 185.78 72.72 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Package_TO_SOT_SMD:TO-252-2" (at 180.34 71.12 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 180.34 71.12 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "AOD4184A" (at 180.34 71.12 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "Q431") (unit 1)))))
+	(symbol (lib_id "laser_smart:NMOS_GDS") (at 180.34 101.60 0) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-0000000008aa")
+		(property "Reference" "Q432" (at 185.78 100.60 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "AOD4184A" (at 185.78 103.20 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Package_TO_SOT_SMD:TO-252-2" (at 180.34 101.60 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 180.34 101.60 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "AOD4184A" (at 180.34 101.60 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "Q432") (unit 1)))))
+	(symbol (lib_id "laser_smart:NMOS_GSD") (at 83.82 68.58 0) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-0000000008ab")
+		(property "Reference" "Q433" (at 89.27 67.58 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "AO3400A" (at 89.27 70.18 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23" (at 83.82 68.58 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 83.82 68.58 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "AO3400A" (at 83.82 68.58 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "Q433") (unit 1)))))
+	(symbol (lib_id "laser_smart:R") (at 156.21 71.12 90) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-0000000008ac")
+		(property "Reference" "R431" (at 156.21 66.50 270) (effects (font (size 1.27 1.27))))
+		(property "Value" "10" (at 156.21 68.90 270) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric" (at 156.21 71.12 270) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 156.21 71.12 270) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Tolerance" "1 %" (at 156.21 71.12 270) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "R431") (unit 1)))))
+	(symbol (lib_id "laser_smart:R") (at 156.21 101.60 90) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-0000000008ad")
+		(property "Reference" "R432" (at 156.21 96.98 270) (effects (font (size 1.27 1.27))))
+		(property "Value" "10" (at 156.21 99.38 270) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric" (at 156.21 101.60 270) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 156.21 101.60 270) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Tolerance" "1 %" (at 156.21 101.60 270) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "R432") (unit 1)))))
+	(symbol (lib_id "laser_smart:R") (at 167.64 74.93 0) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-0000000008ae")
+		(property "Reference" "R433" (at 165.62 73.93 0) (effects (font (size 1.27 1.27)) (justify right)))
+		(property "Value" "10k" (at 165.62 76.53 0) (effects (font (size 1.27 1.27)) (justify right)))
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric" (at 167.64 74.93 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 167.64 74.93 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Tolerance" "1 %" (at 167.64 74.93 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "R433") (unit 1)))))
+	(symbol (lib_id "laser_smart:R") (at 167.64 105.41 0) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-0000000008af")
+		(property "Reference" "R434" (at 165.62 104.41 0) (effects (font (size 1.27 1.27)) (justify right)))
+		(property "Value" "10k" (at 165.62 107.01 0) (effects (font (size 1.27 1.27)) (justify right)))
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric" (at 167.64 105.41 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 167.64 105.41 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Tolerance" "1 %" (at 167.64 105.41 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "R434") (unit 1)))))
+	(symbol (lib_id "laser_smart:R") (at 81.28 87.63 0) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-0000000008b0")
+		(property "Reference" "R435" (at 83.30 86.63 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "10k" (at 83.30 89.23 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric" (at 81.28 87.63 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 81.28 87.63 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Tolerance" "1 %" (at 81.28 87.63 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "R435") (unit 1)))))
+	(symbol (lib_id "laser_smart:R") (at 81.28 107.95 0) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-0000000008b1")
+		(property "Reference" "R436" (at 83.30 106.95 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "10k" (at 83.30 109.55 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric" (at 81.28 107.95 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 81.28 107.95 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Tolerance" "1 %" (at 81.28 107.95 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "R436") (unit 1)))))
+	(symbol (lib_id "laser_smart:R") (at 106.68 59.69 0) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-0000000008b2")
+		(property "Reference" "R437" (at 108.70 58.69 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "10k" (at 108.70 61.29 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric" (at 106.68 59.69 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 106.68 59.69 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Tolerance" "1 %" (at 106.68 59.69 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "R437") (unit 1)))))
+	(symbol (lib_id "laser_smart:R") (at 71.12 151.13 0) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-0000000008b3")
+		(property "Reference" "R438" (at 73.14 150.13 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "10k" (at 73.14 152.73 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric" (at 71.12 151.13 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 71.12 151.13 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Tolerance" "0.1 %" (at 71.12 151.13 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "R438") (unit 1)))))
+	(symbol (lib_id "laser_smart:R") (at 71.12 184.15 0) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-0000000008b4")
+		(property "Reference" "R439" (at 73.14 183.15 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "10k" (at 73.14 185.75 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric" (at 71.12 184.15 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 71.12 184.15 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Tolerance" "0.1 %" (at 71.12 184.15 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "R439") (unit 1)))))
+	(symbol (lib_id "laser_smart:R") (at 91.44 154.94 90) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-0000000008b5")
+		(property "Reference" "R440" (at 91.44 150.32 270) (effects (font (size 1.27 1.27))))
+		(property "Value" "4.7k" (at 91.44 152.72 270) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric" (at 91.44 154.94 270) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 91.44 154.94 270) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Tolerance" "1 %" (at 91.44 154.94 270) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "R440") (unit 1)))))
+	(symbol (lib_id "laser_smart:R") (at 91.44 187.96 90) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-0000000008b6")
+		(property "Reference" "R441" (at 91.44 183.34 270) (effects (font (size 1.27 1.27))))
+		(property "Value" "4.7k" (at 91.44 185.74 270) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric" (at 91.44 187.96 270) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 91.44 187.96 270) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Tolerance" "1 %" (at 91.44 187.96 270) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "R441") (unit 1)))))
+	(symbol (lib_id "laser_smart:UCC27524A_SO8") (at 132.08 86.36 0) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-0000000008b7")
+		(property "Reference" "U431" (at 119.38 63.86 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "UCC27524A" (at 134.58 63.86 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm" (at 132.08 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "" (at 132.08 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "MPN" "UCC27524ADR" (at 132.08 86.36 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-00000000000b" (reference "U431") (unit 1)))))
+	(embedded_fonts no)
+)

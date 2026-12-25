@@ -1,3 +1,0 @@
-(fp_lib_table (version 7)
-  (lib (name "laser_driver")(type "KiCad")(uri "${KIPRJMOD}/laser_driver.pretty")(options "")(descr "Project footprints"))
-)
