@@ -1494,11 +1494,11 @@
 		)
 		(comp
 			(ref "R5")
-			(value "120k")
+			(value "10M")
 			(footprint "Resistor_SMD:R_0805_2012Metric")
 			(fields
 				(field
-					(name "Tolerance") "0.1 %")
+					(name "Tolerance") "1 %")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
 				(field
@@ -1515,7 +1515,7 @@
 			)
 			(property
 				(name "Tolerance")
-				(value "0.1 %")
+				(value "1 %")
 			)
 			(property
 				(name "Sheetname")
@@ -3402,6 +3402,9 @@
 			(property
 				(name "Sheetfile")
 				(value "laser_supply.kicad_sch")
+			)
+			(property
+				(name "exclude_from_bom")
 			)
 			(property
 				(name "ki_keywords")
@@ -9843,7 +9846,7 @@
 		)
 		(comp
 			(ref "R211")
-			(value "82k")
+			(value "62k")
 			(footprint "Resistor_SMD:R_0805_2012Metric")
 			(fields
 				(field
@@ -10204,12 +10207,12 @@
 		(comp
 			(ref "U211")
 			(value "TPS55340")
-			(footprint "Package_SO:Texas_HTSSOP-14-1EP_4.4x5mm_P0.65mm_EP3.4x5mm_Mask3.155x3.255mm_ThermalVias")
+			(footprint "laser_smart:Texas_HTSSOP-14_Vias0.3mm")
 			(fields
 				(field
 					(name "MPN") "TPS55340PWPR")
 				(field
-					(name "Footprint") "Package_SO:Texas_HTSSOP-14-1EP_4.4x5mm_P0.65mm_EP3.4x5mm_Mask3.155x3.255mm_ThermalVias")
+					(name "Footprint") "laser_smart:Texas_HTSSOP-14_Vias0.3mm")
 				(field
 					(name "Datasheet")
 				)
@@ -12586,6 +12589,8 @@
 				(field
 					(name "MPN") "L7805CV")
 				(field
+					(name "HeatSink") "Fischer Elektronik SK 104 25,4 STS")
+				(field
 					(name "Footprint") "Package_TO_SOT_THT:TO-220-3_Vertical")
 				(field
 					(name "Datasheet")
@@ -12602,6 +12607,10 @@
 			(property
 				(name "MPN")
 				(value "L7805CV")
+			)
+			(property
+				(name "HeatSink")
+				(value "Fischer Elektronik SK 104 25,4 STS")
 			)
 			(property
 				(name "Sheetname")
@@ -28507,7 +28516,7 @@
 		(net
 			(code "1")
 			(name "+3V3")
-			(class "Default")
+			(class "Supply")
 			(node
 				(ref "C306")
 				(pin "1")
@@ -28700,7 +28709,7 @@
 		(net
 			(code "2")
 			(name "+3V3A")
-			(class "Default")
+			(class "Supply")
 			(node
 				(ref "C318")
 				(pin "1")
@@ -28807,7 +28816,7 @@
 		(net
 			(code "3")
 			(name "+5V_PI")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "C408")
 				(pin "1")
@@ -28845,7 +28854,7 @@
 		(net
 			(code "4")
 			(name "+12V")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "C104")
 				(pin "1")
@@ -29010,7 +29019,7 @@
 		(net
 			(code "5")
 			(name "+12V_PUIS_TEC1")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "C19")
 				(pin "1")
@@ -29101,7 +29110,7 @@
 		(net
 			(code "6")
 			(name "+15V_LASER")
-			(class "Default")
+			(class "Supply")
 			(node
 				(ref "C220")
 				(pin "1")
@@ -29165,7 +29174,7 @@
 		(net
 			(code "8")
 			(name "12V_FUSED")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "D5")
 				(pin "1")
@@ -29203,7 +29212,7 @@
 		(net
 			(code "9")
 			(name "ALIM_AOP_LASER")
-			(class "Default")
+			(class "Supply")
 			(node
 				(ref "C10")
 				(pin "1")
@@ -31749,7 +31758,7 @@
 		(net
 			(code "52")
 			(name "Net-(C17-Pad1)")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "C17")
 				(pin "1")
@@ -31980,7 +31989,7 @@
 		(net
 			(code "65")
 			(name "Net-(D2-A)")
-			(class "Default")
+			(class "Supply")
 			(node
 				(ref "D2")
 				(pin "2")
@@ -32002,7 +32011,7 @@
 		(net
 			(code "66")
 			(name "Net-(D2-K)")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "C59")
 				(pin "1")
@@ -32071,7 +32080,7 @@
 		(net
 			(code "69")
 			(name "Net-(D211-A)")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "D211")
 				(pin "2")
@@ -32100,7 +32109,7 @@
 		(net
 			(code "70")
 			(name "Net-(D211-K)")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "C215")
 				(pin "1")
@@ -32180,7 +32189,7 @@
 		(net
 			(code "73")
 			(name "Net-(D401-K)")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "C407")
 				(pin "2")
@@ -32208,7 +32217,7 @@
 		(net
 			(code "74")
 			(name "Net-(D431-A)")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "D431")
 				(pin "2")
@@ -32231,7 +32240,7 @@
 		(net
 			(code "75")
 			(name "Net-(D431-K)")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "C431")
 				(pin "1")
@@ -32291,7 +32300,7 @@
 		(net
 			(code "76")
 			(name "Net-(D432-A)")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "D432")
 				(pin "2")
@@ -32314,7 +32323,7 @@
 		(net
 			(code "77")
 			(name "Net-(F431-Pad2)")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "F431")
 				(pin "2")
@@ -32362,7 +32371,7 @@
 		(net
 			(code "80")
 			(name "Net-(J7-Pin_3)")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "F211")
 				(pin "1")
@@ -32649,7 +32658,7 @@
 		(net
 			(code "96")
 			(name "Net-(J431-PELTIER-)")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "C434")
 				(pin "2")
@@ -32676,7 +32685,7 @@
 		(net
 			(code "97")
 			(name "Net-(J431-THERMOSTAT-Pad4)")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "J431")
 				(pin "4")
@@ -32949,7 +32958,7 @@
 		(net
 			(code "111")
 			(name "Net-(L4-Pad1)")
-			(class "Default")
+			(class "Supply")
 			(node
 				(ref "L4")
 				(pin "1")
@@ -33163,7 +33172,7 @@
 		(net
 			(code "119")
 			(name "Net-(Q71-D)")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "L2")
 				(pin "1")
@@ -33220,7 +33229,7 @@
 		(net
 			(code "122")
 			(name "Net-(Q72-S)")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "Q72")
 				(pin "3")
@@ -33253,7 +33262,7 @@
 		(net
 			(code "123")
 			(name "Net-(Q81-D)")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "L3")
 				(pin "1")
@@ -33343,7 +33352,7 @@
 		(net
 			(code "128")
 			(name "Net-(Q213-S)")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "Q213")
 				(pin "3")
@@ -34726,7 +34735,7 @@
 		(net
 			(code "198")
 			(name "Net-(U303-VBUS)")
-			(class "Default")
+			(class "Supply")
 			(node
 				(ref "J302")
 				(pin "A4")
@@ -35128,7 +35137,7 @@
 		(net
 			(code "216")
 			(name "Net-(U401-VIN)")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "C402")
 				(pin "1")
@@ -35551,7 +35560,7 @@
 		(net
 			(code "236")
 			(name "TEC+")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "J6")
 				(pin "10")
@@ -35567,7 +35576,7 @@
 		(net
 			(code "237")
 			(name "TEC-")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "C18")
 				(pin "1")
@@ -35641,7 +35650,7 @@
 		(net
 			(code "240")
 			(name "VCC")
-			(class "Default")
+			(class "Supply")
 			(node
 				(ref "C1")
 				(pin "2")
@@ -35837,7 +35846,7 @@
 		(net
 			(code "241")
 			(name "VREF1")
-			(class "Default")
+			(class "Supply")
 			(node
 				(ref "C25")
 				(pin "1")
@@ -35902,7 +35911,7 @@
 		(net
 			(code "242")
 			(name "VREF_LAS")
-			(class "Default")
+			(class "Supply")
 			(node
 				(ref "C106")
 				(pin "1")

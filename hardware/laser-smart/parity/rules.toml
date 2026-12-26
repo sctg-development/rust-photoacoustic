@@ -38,6 +38,7 @@ U8 = {1 = "Q82.3", 2 = "Q82.1", 3 = "Q81.3", 4 = "Q81.1", 5 = "Q81.2 Q82.2", rea
 R28 = {new = "22k", reason = "longer dead time for the new transistors of the TEC bridge"}
 C28 = {new = "150p", reason = "keeps the frequency of the TEC bridge with the new R28"}
 RL1 = {new = "G5LE-1 DC12", reason = "current equivalent of the G5CLE-1"}
+R5 = {new = "10M", reason = "120k loaded the output of the DAC, 6.2k: the laser current was 4.9 % too low"}
 R137 = {new = "124", reason = "10 mA at any voltage: the minimum load of the LM1084"}
 R136 = {new = "174", reason = "3.0 V with SW1 open: the lowest step, below the 3.5 V used for laser diodes"}
 D5 = {new = "SMBJ22CA", reason = "both directions, and holds a 24 V supply plugged by mistake: U213 now protects the board"}

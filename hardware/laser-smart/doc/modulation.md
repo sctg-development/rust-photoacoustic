@@ -33,20 +33,29 @@ The two last columns only count the filter of R345, R6 and C339. The current sou
 
 ## Use it up to 2 kHz
 
-The current source, which is the one of the original board, resonates near 10 kHz: C8 with R22 on one side, R21 with the
+The current source, which is the one of the original board, resonates between 7 and 10 kHz: C8 with R22 on one side, R21 with the
 gate of Q2 on the other. Current really given, compared with the one that the program computes (`../sim/laser.py`):
 
 | Frequency | Laser diode, 100 mA | QCL, 700 mA |
 |---|---|---|
 | 1 kHz | 1.00 to 1.01 | 1.00 to 1.01 |
-| 2 kHz | 1.01 to 1.02 | 1.01 to 1.04 |
-| 5 kHz | 1.03 to 1.14 | 1.05 to 1.28 |
-| 10 kHz | 1.08 to 1.40 | 1.18 to 1.89 |
-| 20 kHz | 0.65 to 0.97 | 0.44 to 1.18 |
+| 2 kHz | 1.00 to 1.02 | 1.01 to 1.04 |
+| 5 kHz | 1.01 to 1.12 | 1.06 to 1.30 |
+| 10 kHz | 0.97 to 1.08 | 1.19 to 1.78 |
+| 20 kHz | 0.40 to 0.62 | 0.40 to 1.11 |
 
 The range comes from the capacitance of Q2, which varies from one part to another. **The program does not know this
 effect**: between 5 and 15 kHz the peak current may pass the limit that it has checked, and only the hardware limit of the
 laser key remains. These values are simulated and must be measured on the first board.
+
+**Harmonics.** A laser diode at 100 mA modulated by 70 mA at 2 kHz has 5 % of harmonics, mostly the second one, which a
+detection at twice the frequency reads as gas. It is 0.25 % at 100 Hz, and 0.7 % for a QCL at 700 mA. This is not
+corrected yet: a smaller C8 and R21 lower them, but the pair 220 ohm and 330 pF makes the current source oscillate with a
+cable of 5 uH and a laser of 1 ohm (simulated). With a diode, prefer a lower frequency or a smaller amplitude: 10 % of the mean
+current, which a detection at twice the frequency needs, gives less than 1 % ([limit values](laser_cable_limits.ipynb)).
+
+The program starts the sine wave 0.15 s after the end of a ramp. It first checks the mean current within 1.5 % + 3 mA, which
+the sine wave would hide.
 
 Do not go below 1k: R345 also isolates the output of the audio DAC from C339 and from the track.
 

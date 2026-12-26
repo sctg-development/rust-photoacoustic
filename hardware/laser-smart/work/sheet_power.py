@@ -60,8 +60,10 @@ def power_parts():
     add("L6", "L", "100u", "Inductor_SMD:L_Bourns_SRP1770TA_16.9x16.9mm", MPN="SRP1770TA-101M")
     add("RL1", "G5LE", "G5LE-1 DC12", "Relay_THT:Relay_SPDT_Omron-G5LE-1", MPN="G5LE-1 DC12")
     add("Q1", "BS170", "BS170", "Package_TO_SOT_THT:TO-92_Inline", MPN="BS170")
-    # Its tab is on ground, so it can be screwed to the housing without insulation, unlike U36 and Q2.
-    add("U4", "L7805", "L7805CV", TO220, MPN="L7805CV")
+    # Its tab is on ground, so it needs no insulator, unlike U36 and Q2.  It makes up to 2.9 W with a laser diode of 0.3 A on the
+    # 5 V, and would reach 195 degrees alone.  The heat sink (14 K/W, 35 x 13 mm on the board, 25.4 mm high, M3 screw, two
+    # solder pins 25.4 mm apart) keeps it near 107 degrees in a box at 50.  Its pins touch the tab: ground too.
+    add("U4", "L7805", "L7805CV", TO220, MPN="L7805CV", HeatSink="Fischer Elektronik SK 104 25,4 STS")
     for ref, value, tolerance in (("R45", "1k", "1 %"), ("R46", "10k", "1 %"), ("R61", "140", "1 %"),
                                   ("R65", "600", "1 %"), ("R4", "20k", "1 %"), ("R73", "20k", "1 %"),
                                   ("R69", "15k", "0.1 %"), ("R70", "10k", "0.1 %"), ("R71", "15k", "0.1 %"),

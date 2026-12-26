@@ -21,9 +21,11 @@ Rout z out {rout}
 .ends
 """
 
-# gate, drain, source.  At 0.1 A this 300 A transistor works under its threshold, hence ksubthres: without it the
-# distortion of the modulation would look too good.  Rg and the capacitances are inside the model of ngspice.
-IRLB3034 = (".model irlb3034 vdmos(nchan vto=1.9 kp=290 ksubthres=0.04 rd=0.4m rs=0.4m rg=2 cgs=9.4n cgdmax={reverse}"
+# gate, drain, source.  At 0.1 A this 300 A transistor works under its threshold, where its current is multiplied by ten every
+# 0.18 V (figure 3 of its data sheet).  vto, kp, ksubthres and rs are adjusted together on this curve from 0.1 A to 250 A, and
+# `calibration` of laser.py checks it: a model with a steeper start makes the distortion of the modulation look too good.
+# Rg and the capacitances are inside the model of ngspice.
+IRLB3034 = (".model irlb3034 vdmos(nchan vto=2.415 kp=2500 ksubthres=0.15 rd=0.4m rs=0.5m rg=2 cgs=9.4n cgdmax={reverse}"
             " cgdmin=0.9n a=0.5 cjo=2.5n is=1e-11)")
 BS170 = ".model bs170 vdmos(nchan vto={vto} kp=0.15 rd=1 rs=0.5 rg=10 cgs=25p cgdmax=20p cgdmin=5p cjo=20p is=1e-13)"
 AOD4184A = (".model aod4184a vdmos(nchan vto=2.2 kp=137 rd=2.2m rs=1.5m rg=3.5 cgs=1.6n cgdmax=1.1n cgdmin=0.13n a=0.6"

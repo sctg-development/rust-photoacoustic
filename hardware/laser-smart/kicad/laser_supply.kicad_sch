@@ -4521,7 +4521,7 @@
 		(property "Footprint" "Fuse:Fuse_1812_4532Metric" (at 287.02 38.10 270) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Datasheet" "" (at 287.02 38.10 270) (hide yes) (effects (font (size 1.27 1.27))))
 		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-000000000003" (reference "FU1") (unit 1)))))
-	(symbol (lib_id "laser_smart:Conn_1") (at 185.42 71.12 0) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-0000000001a5")
+	(symbol (lib_id "laser_smart:Conn_1") (at 185.42 71.12 0) (unit 1) (exclude_from_sim yes) (in_bom no) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-0000000001a5")
 		(property "Reference" "J9" (at 182.42 66.52 0) (effects (font (size 1.27 1.27)) (justify left)))
 		(property "Value" "TEST V LASER" (at 182.42 68.72 0) (effects (font (size 1.27 1.27)) (justify left)))
 		(property "Footprint" "TestPoint:TestPoint_Pad_D2.0mm" (at 185.42 71.12 0) (hide yes) (effects (font (size 1.27 1.27))))

@@ -4803,6 +4803,7 @@
 		(property "Footprint" "Package_TO_SOT_THT:TO-220-3_Vertical" (at 66.04 144.78 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Datasheet" "" (at 66.04 144.78 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "MPN" "L7805CV" (at 66.04 144.78 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "HeatSink" "Fischer Elektronik SK 104 25,4 STS" (at 66.04 144.78 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-000000000006" (reference "U4") (unit 1)))))
 	(embedded_fonts no)
 )
