@@ -130,6 +130,17 @@ const TEST_MS: u32 = 100;
 const CHECK_MS: u32 = 150;
 /// The relays open after the current has stopped, so that they never cut an inductive wire.
 const OPENING_MS: u32 = 20;
+/// Deepest modulation, in per cent of the mean current.
+///
+/// Two reasons. The wavelength follows the current: beyond some 10 % the laser leaves the gas line for
+/// most of the period, and the signal falls. And the harmonics grow with the depth, while a detection at
+/// twice the frequency reads the second one as gas. See `hardware/laser-smart/doc/modulation.md`.
+pub const MAX_DEPTH_PERCENT: u32 = 30;
+/// Shortest time during which the converter averages the current, in seconds.
+///
+/// U331 converts at 475 samples per second, 10 % faster at most: 1.9 ms. A little less is used here, for
+/// the response of the current source, which gives up to 4 % more modulation than asked at 2 kHz.
+const AVERAGING_S: f32 = 1.8e-3;
 /// Accepted values of the silence of the host.
 const LEASE_MS: core::ops::RangeInclusive<u32> = 500..=60_000;
 
@@ -156,6 +167,8 @@ pub struct Controller {
     mean_ua: u32,
     /// Peak modulation asked by the host. It stays when the laser stops.
     modulation_ua: u32,
+    /// Its frequency in thousandths of a hertz: it tells how much of it the read-back still shows.
+    modulation_mhz: u32,
     temperature_mk: Option<i32>,
     /// Accepted silence of the host, and date of its last message.
     lease_ms: u32,
@@ -191,6 +204,7 @@ impl Controller {
             mean_target_ua: 0,
             mean_ua: 0,
             modulation_ua: 0,
+            modulation_mhz: 0,
             temperature_mk: None,
             lease_ms: 5_000,
             last_word: 0,
@@ -288,7 +302,8 @@ impl Controller {
     /// Starts the laser, or changes its mean current.
     ///
     /// # Errors
-    /// Refused after a fault, before the temperature is stable, or above the limits of the key.
+    /// Refused after a fault, before the temperature is stable, or above the limits of the key. Also when
+    /// the present modulation would pass [`MAX_DEPTH_PERCENT`] of the new current: reduce it first.
     pub fn laser_on(&mut self, mean_ua: u32, now: u32) -> Result<(), Refusal> {
         let key = self.usable_key()?;
         // With the present modulation: the sum of both is what the laser receives.
@@ -312,16 +327,20 @@ impl Controller {
 
     /// Changes the peak current of the modulation. It is applied while the laser is `On`.
     ///
+    /// `millihertz` is the frequency that the generator will use. A wrong one makes the check of the
+    /// current too strict or too loose, but never changes the limits.
+    ///
     /// # Errors
-    /// Refused above the limits of the key, for the present mean current.
-    pub fn set_modulation(&mut self, peak_ua: u32) -> Result<(), Refusal> {
+    /// Refused above the limits of the key or above [`MAX_DEPTH_PERCENT`], for the present mean current.
+    /// While the laser is off the mean current is unknown: `laser_on` then checks the depth.
+    pub fn set_modulation(&mut self, peak_ua: u32, millihertz: u32) -> Result<(), Refusal> {
         let key = self.key.map_err(Refusal::Key)?;
         if self.laser != LaserState::Off {
             self.check_current(&key, self.mean_target_ua, peak_ua)?;
         } else if peak_ua > key.max_peak_ua || peak_ua > key.range.modulation_full_scale_ua() {
             return Err(Refusal::OutOfRange);
         }
-        self.modulation_ua = peak_ua;
+        (self.modulation_ua, self.modulation_mhz) = (peak_ua, millihertz);
         Ok(())
     }
 
@@ -370,14 +389,15 @@ impl Controller {
         self.key.map_err(Refusal::Key)
     }
 
-    /// The highest instant must stay below the limit, and the lowest above zero.
+    /// The highest instant must stay below the limit, and the modulation be a small part of the mean.
     fn check_current(&self, key: &LaserKey, mean: u32, peak: u32) -> Result<(), Refusal> {
         // Saturating: with a wrapping sum a huge request would look small.
         let highest = mean.saturating_add(peak);
         let ok = mean > 0
             && mean <= key.max_mean_ua
             && highest <= key.max_peak_ua
-            && peak <= mean
+            // After the check of the mean: a huge one would overflow here.
+            && peak <= mean * MAX_DEPTH_PERCENT / 100
             && peak <= key.range.modulation_full_scale_ua();
         if ok { Ok(()) } else { Err(Refusal::OutOfRange) }
     }
@@ -477,32 +497,41 @@ impl Controller {
     /// Compares the measured current with the limit of the key, then with the set-point.
     fn current_is_right(&self, range: Range, code: i16, key: &LaserKey, now: u32) -> bool {
         let measured = scale::laser_current_ua(range, code);
-        // One conversion lasts 2 ms: it averages a fast modulation but follows a slow one.
-        let swing = if self.outputs.modulation_q31 > 0 {
-            self.modulation_ua
-        } else {
-            0
-        };
+        let ripple = self.readback_ripple_ua();
         // 2 mA cover the usual offsets of the amplifiers, 5 % the uncalibrated gains.
-        let limit = key.max_mean_ua / 20 * 21 + 2_000 + swing;
+        let limit = key.max_mean_ua / 20 * 21 + 2_000 + ripple;
         // The absolute limit has no delay: it holds during ramps as well.
         if code >= scale::ADC_SATURATED || measured > limit {
             return false;
         }
         // The read-back is a few milliseconds late, which only matters just after a change.
         let settled = now.wrapping_sub(self.laser_since) >= TEST_MS / 2;
-        // A steady current without modulation is compared closely. 3 mA cover the worst offsets of U21
+        // A steady current is compared closely, with or without modulation. 3 mA cover the worst offsets of U21
         // and U28 with their drift, and the input current of U28 in R12 (2.8 mA together); 1.5 % the
         // resistors, the reference and the ADC (0.8 %). R23 does not count: it makes the current and measures it.
         // The laser current was once 4.9 % too low on every board, and 10 % did not see it.
         let steady = now.wrapping_sub(self.steady_since) >= TEST_MS / 2;
-        let accepted = if steady && swing == 0 {
-            self.mean_ua * 3 / 200 + 3_000
+        let accepted = if steady {
+            self.mean_ua * 3 / 200 + 3_000 + ripple
         } else {
-            // Ramp: the read-back is late. Modulation: one reading can fall on a crest.
-            self.mean_ua / 10 + 2_000 + swing
+            // Ramp: the read-back is late.
+            self.mean_ua / 10 + 2_000 + ripple
         };
         !settled || measured.abs_diff(self.mean_ua) <= accepted
+    }
+
+    /// Largest part of the modulation that one reading can still show, in microamperes.
+    ///
+    /// The mean of a sine over a time T is at most `peak / (pi x f x T)`: 9 % at 2 kHz, everything below
+    /// 177 Hz. Averaging several readings would not be safe: they come every 13 ms, so at 77 Hz they
+    /// all fall on the same point of the sine, and their mean is as wrong as one of them.
+    fn readback_ripple_ua(&self) -> u32 {
+        if self.outputs.modulation_q31 == 0 {
+            return 0;
+        }
+        let turns = core::f32::consts::PI * AVERAGING_S * self.modulation_mhz as f32 / 1_000.0;
+        // Never more than the modulation itself, also for a frequency of zero.
+        (self.modulation_ua as f32 / turns.max(1.0)) as u32
     }
 
     /// Moves the set-point of the TEC and follows its error. The regulation itself is analog, in

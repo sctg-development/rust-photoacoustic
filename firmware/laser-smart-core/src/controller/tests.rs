@@ -65,6 +65,9 @@ use crate::key::sample;
 /// of steps, so the difference does not matter.
 const PERIOD: u32 = 10;
 
+/// Usual frequency of the modulation in thousandths of a hertz, the highest that the manual recommends.
+const KHZ_2: u32 = 2_000_000;
+
 /// Board, laser and host.
 struct Bench {
     /// What is tested.
@@ -263,7 +266,7 @@ fn orders_outside_the_limits_are_refused() {
     assert_eq!(c.laser_on(130_000, 0), Err(Refusal::OutOfRange));
     assert_eq!(c.laser_on(0, 0), Err(Refusal::OutOfRange));
     assert_eq!(c.laser_on(50_000, 0), Err(Refusal::NotReady));
-    assert_eq!(c.set_modulation(200_000), Err(Refusal::OutOfRange));
+    assert_eq!(c.set_modulation(200_000, KHZ_2), Err(Refusal::OutOfRange));
     assert_eq!(c.set_lease(10), Err(Refusal::OutOfRange));
     assert_eq!(c.set_lease(1_000), Ok(()));
     c.set_key(Err(KeyError::Checksum));
@@ -275,7 +278,7 @@ fn orders_outside_the_limits_are_refused() {
 #[test]
 fn a_small_error_of_the_mean_current_is_reported() {
     // Modulation asked from the start, as a host does: the sine wave must not hide the error.
-    for modulation in [0, 45_000] {
+    for modulation in [0, 30_000] {
         for (gain, extra_ua, fault) in [
             (0.951, 0.0, Some(Fault::Current)),
             (1.049, 0.0, Some(Fault::Current)),
@@ -289,7 +292,7 @@ fn a_small_error_of_the_mean_current_is_reported() {
             // The offset belongs to the laser: no current flows yet, so nothing is seen here.
             bench.run(12_000);
             bench.controller.laser_on(100_000, bench.now).unwrap();
-            bench.controller.set_modulation(modulation).unwrap();
+            bench.controller.set_modulation(modulation, KHZ_2).unwrap();
             bench.run(2_000);
             assert_eq!(bench.fault(), fault, "{gain} {extra_ua} {modulation}");
             assert_eq!(
@@ -300,35 +303,73 @@ fn a_small_error_of_the_mean_current_is_reported() {
     }
 }
 
-/// A sum of two acceptable values may not be acceptable: this is the case where a check of each
-/// order alone would let the laser burn.
+/// Each order alone may be acceptable and their sum not: a check of each one would let the laser burn.
 #[test]
-fn modulation_respects_the_peak_and_the_zero() {
+fn modulation_respects_the_peak_and_the_depth() {
     let mut bench = Bench::lit();
-    // Peak limit 150 mA with 100 mA of mean current.
-    assert_eq!(
-        bench.controller.set_modulation(51_000),
-        Err(Refusal::OutOfRange)
-    );
-    bench.controller.set_modulation(50_000).unwrap();
+    // 30 % of 100 mA, exactly and just above.
+    let c = &mut bench.controller;
+    assert_eq!(c.set_modulation(30_001, KHZ_2), Err(Refusal::OutOfRange));
+    c.set_modulation(30_000, KHZ_2).unwrap();
     bench.run(10);
     assert!(bench.out.modulation_q31 > 0);
-    // More mean current would exceed the peak; much less would go below zero.
-    assert_eq!(
-        bench.controller.laser_on(110_000, bench.now),
-        Err(Refusal::OutOfRange)
-    );
-    assert_eq!(
-        bench.controller.laser_on(40_000, bench.now),
-        Err(Refusal::OutOfRange)
-    );
-    // No modulation during a ramp.
-    bench.controller.laser_on(60_000, bench.now).unwrap();
+    // Less mean current makes the same modulation too deep.
+    let now = bench.now;
+    let c = &mut bench.controller;
+    assert_eq!(c.laser_on(99_000, now), Err(Refusal::OutOfRange));
+    // 120 mA and 30 mA are the limit of the key, 150 mA. One microampere more is refused, although it
+    // is only 25 % of the mean: the two rules are independent.
+    c.laser_on(120_000, now).unwrap();
+    assert_eq!(c.set_modulation(30_001, KHZ_2), Err(Refusal::OutOfRange));
+    // The way to go down: modulation first. None of it flows during the ramp.
+    c.set_modulation(18_000, KHZ_2).unwrap();
+    c.laser_on(60_000, now).unwrap();
     bench.run(10);
     assert_eq!(bench.out.modulation_q31, 0);
     bench.run(1_000);
     assert!(bench.out.modulation_q31 > 0);
     assert_eq!(bench.fault(), None);
+}
+
+/// While the laser is off the mean current is unknown, so the depth can only be refused at the start.
+#[test]
+fn a_modulation_prepared_too_deep_prevents_the_start() {
+    let mut bench = Bench::new();
+    bench.controller.tec_on(25_000, 0).unwrap();
+    bench.run(12_000);
+    bench.controller.set_modulation(31_000, KHZ_2).unwrap();
+    assert_eq!(
+        bench.controller.laser_on(100_000, bench.now),
+        Err(Refusal::OutOfRange)
+    );
+    bench.controller.set_modulation(30_000, KHZ_2).unwrap();
+    bench.controller.laser_on(100_000, bench.now).unwrap();
+}
+
+/// The modulation once made the program accept 42 mA of error on 100 mA. A reading only follows a slow
+/// sine wave: a fast one is averaged by the converter, and must not hide a wrong mean current.
+#[test]
+fn a_drift_under_modulation_is_reported() {
+    // Extreme values of the readings, on both sides of the mean, that a good board gives: 1.8 ms of
+    // average at 2 kHz, and nothing averaged at 50 Hz. Then an error of the mean that must be seen.
+    for (millihertz, ripple, drift) in [(KHZ_2, 2_600.0, 10_000.0), (50_000, 29_900.0, 65_000.0)] {
+        for (error, fault) in [
+            (0.0, None),
+            (drift, Some(Fault::Current)),
+            (-drift, Some(Fault::Current)),
+        ] {
+            let mut bench = Bench::lit();
+            bench.controller.set_modulation(30_000, millihertz).unwrap();
+            bench.run(100);
+            for turn in 0..100 {
+                // Alternate signs: three bad readings in a row are needed, whatever their sign is.
+                let side = if turn % 2 == 0 { ripple } else { -ripple };
+                bench.extra_ua = error + side;
+                bench.run(PERIOD);
+            }
+            assert_eq!(bench.fault(), fault, "{millihertz} mHz, error {error}");
+        }
+    }
 }
 
 /// Every fault that must cut the laser, and whether the TEC keeps running.

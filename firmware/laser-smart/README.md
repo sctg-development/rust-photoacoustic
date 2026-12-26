@@ -51,13 +51,17 @@ The same messages go through the USB port (serial port, any speed) and the UART 
 | `Info`, `Status`, `Key` | always |
 | `TecOn` | valid key, no fault |
 | `LaserOn` | TEC `Ready` for three seconds, current within the limits of the key |
-| `Modulation` | sine wave, 0.1 Hz to 20 kHz; mean and peak currents within the limits of the key. It starts 0.15 s after the end of a ramp, once the mean current is checked within 1.5 % + 3 mA |
+| `Modulation` | sine wave, 0.1 Hz to 20 kHz; mean and peak currents within the limits of the key, peak at most 30 % of the mean current. It starts 0.15 s after the end of a ramp, once the mean current is checked within 1.5 % + 3 mA |
 | `LaserOff`, `ClearFault` | always |
 | `TecOff` | laser off |
 | `Cell` | 5 to 65 degrees Celsius, thermistors of the cell configured |
 | `CellSensors`, `Microphones` | always |
 | `SetMicrophones` | gains of -12 to +32 dB, also while the laser is on |
 | `WriteKey`, `SetCellSensors`, `Bootloader` | everything off |
+
+To lower the mean current under a modulation, lower the modulation first: `LaserOn` refuses a current whose 30 % is less than the
+present modulation. While the laser is on, one reading of the current may move by 9 % of the modulation at 2 kHz; the rest of a
+difference above 1.5 % + 3 mA is a fault. Below 177 Hz the reading follows the sine wave, and the whole modulation is accepted.
 
 While the laser is on the host must speak at least every 5 seconds (`Lease` changes it). Repeating `Status` is enough.
 

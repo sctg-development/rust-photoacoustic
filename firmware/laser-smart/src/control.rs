@@ -359,7 +359,7 @@ impl Control {
         }
         // A frequency of zero is allowed with a zero current: a host that stops needs no valid
         // value.
-        self.controller.set_modulation(peak_ua)?;
+        self.controller.set_modulation(peak_ua, millihertz)?;
         if peak_ua > 0 {
             (self.wave.millihertz, self.wave.sync_shift) = (millihertz, sync_shift);
         }
