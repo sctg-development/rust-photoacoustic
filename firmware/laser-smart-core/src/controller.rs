@@ -125,6 +125,9 @@ const LASER_UA_PER_MS: u32 = 100;
 const CLOSING_MS: u32 = 100;
 /// Length of the test at low current, and delay before the read-back is trusted.
 const TEST_MS: u32 = 100;
+/// Steady current before the modulation starts: the read-back settles, then three good readings.
+/// A sine wave hides an error of a few per cent, so this is the moment when the mean is verified.
+const CHECK_MS: u32 = 150;
 /// The relays open after the current has stopped, so that they never cut an inductive wire.
 const OPENING_MS: u32 = 20;
 /// Accepted values of the silence of the host.
@@ -146,6 +149,8 @@ pub struct Controller {
     tec_since: u32,
     good_since: u32,
     laser_since: u32,
+    /// Last change of the mean current. The current is compared closely once it no longer moves.
+    steady_since: u32,
     /// Mean current asked by the host, and the one given to the DAC now, during a ramp.
     mean_target_ua: u32,
     mean_ua: u32,
@@ -182,6 +187,7 @@ impl Controller {
             tec_since: 0,
             good_since: 0,
             laser_since: 0,
+            steady_since: 0,
             mean_target_ua: 0,
             mean_ua: 0,
             modulation_ua: 0,
@@ -477,7 +483,7 @@ impl Controller {
         } else {
             0
         };
-        // 2 mA cover the offsets of the amplifiers, 5 % and 10 % the uncalibrated gains.
+        // 2 mA cover the usual offsets of the amplifiers, 5 % the uncalibrated gains.
         let limit = key.max_mean_ua / 20 * 21 + 2_000 + swing;
         // The absolute limit has no delay: it holds during ramps as well.
         if code >= scale::ADC_SATURATED || measured > limit {
@@ -485,7 +491,18 @@ impl Controller {
         }
         // The read-back is a few milliseconds late, which only matters just after a change.
         let settled = now.wrapping_sub(self.laser_since) >= TEST_MS / 2;
-        !settled || measured.abs_diff(self.mean_ua) <= self.mean_ua / 10 + 2_000 + swing
+        // A steady current without modulation is compared closely. 3 mA cover the worst offsets of U21
+        // and U28 with their drift, and the input current of U28 in R12 (2.8 mA together); 1.5 % the
+        // resistors, the reference and the ADC (0.8 %). R23 does not count: it makes the current and measures it.
+        // The laser current was once 4.9 % too low on every board, and 10 % did not see it.
+        let steady = now.wrapping_sub(self.steady_since) >= TEST_MS / 2;
+        let accepted = if steady && swing == 0 {
+            self.mean_ua * 3 / 200 + 3_000
+        } else {
+            // Ramp: the read-back is late. Modulation: one reading can fall on a crest.
+            self.mean_ua / 10 + 2_000 + swing
+        };
+        !settled || measured.abs_diff(self.mean_ua) <= accepted
     }
 
     /// Moves the set-point of the TEC and follows its error. The regulation itself is analog, in
@@ -564,6 +581,7 @@ impl Controller {
                     // times too high here, which is still harmless.
                     self.go_laser(LaserState::Testing, now);
                     self.mean_ua = self.mean_target_ua.min(key.max_mean_ua / 10);
+                    self.steady_since = now;
                 }
             }
             // The current is compared by `check`, which stops everything if it is wrong. Reaching
@@ -576,8 +594,11 @@ impl Controller {
             LaserState::On => {
                 let step = (LASER_UA_PER_MS * elapsed) as i32;
                 // Both values are below 1.5 million: the conversions are exact.
-                self.mean_ua =
-                    approach(self.mean_ua as i32, self.mean_target_ua as i32, step) as u32;
+                let next = approach(self.mean_ua as i32, self.mean_target_ua as i32, step) as u32;
+                if next != self.mean_ua {
+                    self.steady_since = now;
+                }
+                self.mean_ua = next;
             }
             LaserState::Opening => {
                 if age >= OPENING_MS {
@@ -596,8 +617,10 @@ impl Controller {
         let tec_on = self.tec != TecState::Off;
         let lit = matches!(self.laser, LaserState::Testing | LaserState::On);
         // The modulation waits for the end of the ramp: its limits were checked with the final
-        // mean current, not with the ones in between.
-        let modulated = self.laser == LaserState::On && self.mean_ua == self.mean_target_ua;
+        // mean current, not with the ones in between. It also waits for the check of this current.
+        let modulated = self.laser == LaserState::On
+            && self.mean_ua == self.mean_target_ua
+            && self.last_step.wrapping_sub(self.steady_since) >= CHECK_MS;
         Outputs {
             tec_on,
             laser_relays: self.laser != LaserState::Off,

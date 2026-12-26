@@ -51,7 +51,7 @@ The same messages go through the USB port (serial port, any speed) and the UART 
 | `Info`, `Status`, `Key` | always |
 | `TecOn` | valid key, no fault |
 | `LaserOn` | TEC `Ready` for three seconds, current within the limits of the key |
-| `Modulation` | sine wave, 0.1 Hz to 20 kHz; mean and peak currents within the limits of the key |
+| `Modulation` | sine wave, 0.1 Hz to 20 kHz; mean and peak currents within the limits of the key. It starts 0.15 s after the end of a ramp, once the mean current is checked within 1.5 % + 3 mA |
 | `LaserOff`, `ClearFault` | always |
 | `TecOff` | laser off |
 | `Cell` | 5 to 65 degrees Celsius, thermistors of the cell configured |

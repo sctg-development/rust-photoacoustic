@@ -224,7 +224,8 @@ pub enum Fault {
     LaserSupply,
     /// The laser is outside its limits, or its temperature never became stable.
     Temperature,
-    /// The measured current is not the requested one: check JP2, JP4 and the cable.
+    /// The measured current is not the requested one: check JP2, JP4 and the cable. When it is only
+    /// a few per cent away, look for a wrong resistor or a load on the output of the DAC U5.
     Current,
     /// The host has been silent for too long.
     LinkLost,

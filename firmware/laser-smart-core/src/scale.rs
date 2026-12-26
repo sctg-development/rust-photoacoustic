@@ -6,7 +6,7 @@
 //!
 //! Every constant comes from a resistor of `hardware/laser-smart`; the references are given so
 //! that a change of the schematic can be followed here. The values are nominal: no calibration
-//! is applied yet, so expect about 1 % on the currents.
+//! is applied yet, so expect about 1 % on the currents. The load of R5 on the DAC (0.06 %) is left out.
 
 use serde::{Deserialize, Serialize};
 

@@ -90,6 +90,8 @@ struct Bench {
     host: bool,
     /// Error added to the measured current, in microamperes.
     extra_ua: f32,
+    /// Real gain of the current source divided by the one of the schematic.
+    gain: f32,
 }
 
 impl Bench {
@@ -110,6 +112,7 @@ impl Bench {
             armed: true,
             host: true,
             extra_ua: 0.0,
+            gain: 1.0,
         }
     }
 
@@ -118,7 +121,9 @@ impl Bench {
         if self.out.laser_inhibit || !self.out.laser_relays || !self.armed {
             return 0.0;
         }
-        f32::from(self.out.laser_code) / 65_536.0 * self.set_jumper.full_scale_ua() as f32
+        f32::from(self.out.laser_code) / 65_536.0
+            * self.set_jumper.full_scale_ua() as f32
+            * self.gain
             + self.extra_ua
     }
 
@@ -263,6 +268,36 @@ fn orders_outside_the_limits_are_refused() {
     assert_eq!(c.set_lease(1_000), Ok(()));
     c.set_key(Err(KeyError::Checksum));
     assert_eq!(c.tec_on(25_000, 0), Err(Refusal::Key(KeyError::Checksum)));
+}
+
+/// A resistor on the output of the DAC once took 4.9 % of the current of every board, and nothing
+/// reported it. The laser then emits on another wavelength, next to the gas line.
+#[test]
+fn a_small_error_of_the_mean_current_is_reported() {
+    // Modulation asked from the start, as a host does: the sine wave must not hide the error.
+    for modulation in [0, 45_000] {
+        for (gain, extra_ua, fault) in [
+            (0.951, 0.0, Some(Fault::Current)),
+            (1.049, 0.0, Some(Fault::Current)),
+            // Worst sum of the tolerances of a good board, in both directions: never a false alarm.
+            (0.992, -2_800.0, None),
+            (1.008, 2_800.0, None),
+        ] {
+            let mut bench = Bench::new();
+            (bench.gain, bench.extra_ua) = (gain, extra_ua);
+            bench.controller.tec_on(25_000, 0).unwrap();
+            // The offset belongs to the laser: no current flows yet, so nothing is seen here.
+            bench.run(12_000);
+            bench.controller.laser_on(100_000, bench.now).unwrap();
+            bench.controller.set_modulation(modulation).unwrap();
+            bench.run(2_000);
+            assert_eq!(bench.fault(), fault, "{gain} {extra_ua} {modulation}");
+            assert_eq!(
+                bench.out.modulation_q31 > 0,
+                fault.is_none() && modulation > 0
+            );
+        }
+    }
 }
 
 /// A sum of two acceptable values may not be acceptable: this is the case where a check of each
