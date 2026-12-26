@@ -221,9 +221,9 @@ def main():
         tops = [(curve[1].max(), curve[0][curve[1].argmax()]) for curve in curves]
         print(f"       resonance: up to {max(tops)[0]:.2f} at {max(tops)[1] / 1000:.0f} kHz")
         # Above 2 kHz nothing is judged: the manual tells not to work there.
-        # 70 % of the mean current, or 90 % of the scale of the DAC.
+        # 30 % of the mean current, the most that the program accepts (MAX_DEPTH_PERCENT), or 90 % of the scale of the DAC.
         for wanted in (100, 2_000):
-            peak = min(0.7 * LASERS[laser][4], 0.9 * 2.97 * modulation(spice, laser, 100, 0.3)[0] / 0.3)
+            peak = min(0.3 * LASERS[laser][4], 0.9 * 2.97 * modulation(spice, laser, 100, 0.3)[0] / 0.3)
             volts = 0.3 * peak / modulation(spice, laser, 100, 0.3)[0]
             peak, distortion = modulation(spice, laser, wanted, volts)
             check(f"modulation {wanted:5d} Hz: {peak * 1000:5.1f} mA peak, distortion {distortion * 100:.2f} %",

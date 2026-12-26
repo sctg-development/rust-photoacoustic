@@ -34,9 +34,8 @@ design is corrected, the build stops too and asks to remove the mark: the list c
 
 | Problem | Result | Limit |
 |---|---|---|
-| Q2 shorted: current of a diode until the relays open | 4.5 times the limit of the key | 1 |
-| Harmonics of a diode modulated at 70 %, 2 kHz | 4.6 % | 2 % |
-| Laser current at 10 kHz / current asked | 1.8 | 1.05 |
+| Q2 shorted: current of a diode until the relays open | 5.8 times the limit of the key | 1 |
+| Laser current at 10 kHz / current asked | 2.5 | 1.05 |
 | U36 and U23: no capacitor at their output pin | 0 | 1 |
 | U401 at 5 A: temperature, peak current | 132 degC, 5.6 A | 125 degC, 5.5 A |
 | Load of the fuse F211 | 86 % | 75 % |
@@ -51,5 +50,6 @@ Corrected on the board in December 2026, with the same limits:
 | Start of the 15 V converter, worst case: R211 82k, now 62k | 12.4 V | 9.7 V | 11.4 V |
 | U4 with a laser diode of 0.3 A: a heat sink of 14 K/W is now named | 195 degC | 107 degC | 125 degC |
 | Mean laser current too low: R5 120k, now 10M | 4.9 % | 0.06 % | 1 % |
+| Harmonics of a diode at 2 kHz, cold Q2: C8 1 nF, now 470 pF, and modulation of 70 %, now limited to 30 % by the program | 4.6 % | 0.7 % | 2 % |
 
 The note gives the calculation, the doubts, and the comparison with the simulations of the board.

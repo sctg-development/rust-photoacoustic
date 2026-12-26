@@ -228,7 +228,7 @@ def results():
     slopes = [x / math.log(10) for x in (0.18, 0.30)]
     for name, mean, laser in (("diode10k", 0.1, 2), ("qcl10k", 0.7, 3)):
         found[name] = max(response(1e4, mean / ve, cgd, laser) for ve in slopes for cgd in (2e-9, 6e-9, 9e-9))
-    found["thdDiode"], found["thdQcl"] = distortion(0.1, 0.07, slopes[0]), distortion(0.7, 0.2887, slopes[0])
+    found["thdDiode"], found["thdQcl"] = distortion(0.1, 0.03, slopes[0]), distortion(0.7, 0.21, slopes[0])
     found["fTec"] = fast = 750e6 / (V("R28") * 1e-3 * V("C28") * 1e12)
     # Both sides move in opposite directions: twice the ripple of one.
     found["ripTec"] = 2 * ripple(12, 0.75, fast, V("L2"), V("C17")) / (2 + V("R59"))

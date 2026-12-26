@@ -65,7 +65,7 @@ def current_source_parts():
     add("R23", "R", "1R 20W", "Package_TO_SOT_THT:TO-220-2_Vertical", "MP820-1R-1%", "1 %")
     # C9, C10, C11 and C127 feed the fast current of one amplifier each.  C6, C8 and C13 decide the speed of a stage, so
     # their value matters; so does the one of C40, which is seen by the current regulator.
-    for ref, value in (("C9", "100n"), ("C11", "100n"), ("C127", "100n"), ("C10", "100n"), ("C6", "1n"), ("C8", "1n"),
+    for ref, value in (("C9", "100n"), ("C11", "100n"), ("C127", "100n"), ("C10", "100n"), ("C6", "1n"), ("C8", "470p"),
                        ("C40", "1u"), ("C13", "10n")):
         add(ref, "C", value, C0805)
     # The 0 to 70 C version is enough inside the instrument, and easy to find.
@@ -192,11 +192,12 @@ def current_source(sh):
     path("SENSE_LAS", (112, 88), (112, 91), (132, 91), (132, 76))
     place("C8", 144, 67)
     # R21 separates U57 from the gate capacitance of Q2 (about 10 nF), which would make it oscillate.
-    # C8 and R22 decide the frequency, 16 kHz, above which U57 no longer listens to Q2 and to the laser.  A smaller C8 gives
-    # fewer harmonics (5 % at 2 kHz with a diode), but Q2 then meets the inductance of the laser cable while the loop is
-    # still active.  Do not reduce R21 or C8 after one good simulation: 220 ohm with 330 pF look perfect with 1 uH of cable,
-    # and oscillate at full current with 5 uH and a laser of 1 ohm.  They also let the current go higher before the
-    # hardware limit acts.  Try the whole range of cables, lasers, temperatures and amplifiers.
+    # C8 and R22 decide the frequency, 34 kHz, above which U57 no longer listens to Q2 and to the laser.  C8 was 1 nF, the
+    # value of the original board: 470 pF divides the harmonics of the modulation by two.
+    # A smaller C8 lets Q2 meet the inductance of the laser cable while the loop is still active.  Keep R21 at 1 kohm: with
+    # it 470 pF stays stable up to 5 uH.  Do not reduce either after one good simulation: 220 ohm with 330 pF look perfect
+    # with 1 uH of cable, and oscillate at full current with 5 uH and a laser of 1 ohm.  They also let the current go
+    # higher before the hardware limit acts.  Try the whole range of cables, lasers, temperatures and amplifiers.
     place("R21", 151, 58, 90)
     place("R22", 153, 76, 90)
     path("U57_OUT", (138, 58), (148, 58))

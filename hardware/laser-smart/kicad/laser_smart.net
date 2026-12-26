@@ -640,7 +640,7 @@
 		)
 		(comp
 			(ref "C8")
-			(value "1n")
+			(value "470p")
 			(footprint "Capacitor_SMD:C_0805_2012Metric")
 			(fields
 				(field

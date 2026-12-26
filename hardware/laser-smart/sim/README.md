@@ -10,8 +10,7 @@ python3 converters.py    # 15 V and 5 V converters: loops, start, load steps    
 
 They need KiCad 10, whose simulator (ngspice) is used, and numpy. The resistors, capacitors and coils are read from
 `../kicad/laser_smart.net`: after a change of the schematic, build it and run them again. Each line marked `BAD` makes the
-exit code 1. **`laser.py` gives one `BAD` today**: the harmonics of a diode at 2 kHz. The fault is in the circuit, not in the
-limit: do not change the limit.
+exit code 1. None does today. If one appears, the fault is in the circuit: do not change the limit.
 
 | File | Content |
 |---|---|
@@ -28,9 +27,9 @@ limit: do not change the limit.
 | Is the current regulator stable? | yes, 60 degrees of phase margin for a laser diode and for a QCL |
 | Does the slow start of the program overshoot? | no, less than 0.1 % |
 | Is the mean current the one asked? | 0.06 % less, by the load of R5 on the DAC (4.9 % with the original 120k) |
-| Is the modulation right up to 2 kHz? | within 4 %; **harmonics of 5.1 % on a diode modulated at 70 %**, for 3 % allowed; 0.7 % on a QCL |
-| **And above?** | **no: resonance between 7 and 10 kHz, the current is up to 1.9 times the one asked** ([details](../doc/modulation.md)) |
-| Set-point DAC suddenly at its maximum | 0.74 A for a limit of 0.51 A, back under the limit after 7 us; 0.88 A in the worst corner |
+| Is the modulation right up to 2 kHz? | within 2 %; harmonics of 0.8 % on a diode modulated at 30 %, 0.3 % on a QCL, for 3 % allowed (1.4 % with a hot Q2) |
+| **And above?** | **no: resonance between 12 and 16 kHz, the current is up to 2.8 times the one asked** ([details](../doc/modulation.md)) |
+| Set-point DAC suddenly at its maximum | 0.73 A for a limit of 0.51 A, back under the limit after 7 us; 0.99 A in the worst corner |
 | How long may the cable of the laser be? | 2 m in a twisted pair of 0.34 mm2; stable up to 5 uH ([notebook](../doc/laser_cable_limits.ipynb)) |
 | Does the TEC bridge short its supply? | no with R28 = 22k. The original 10k would add 2.6 W of loss in the worst case |
 | Current when the 12 V is plugged | 1.4 A, 3.2 A with 2 A already taken; 12 V after 45 ms |
@@ -60,6 +59,9 @@ One value inside U401, its slope compensation, is not published: it was adjusted
 - The model of Q2 now follows the curve of its data sheet from 0.1 A to 250 A, within 23 mV. The first one gave 3.7 A/V at 0.1 A instead of
   1.3 A/V, so it announced harmonics of 1.7 % where 5.1 % are expected.
 - The hardware trip used C221, which became the 100 uF of the 15 V. It now uses C227, the 1 nF of the comparator.
+
+- C8 went from 1 nF to 470 pF: half the harmonics up to 2 kHz, but a stronger resonance above 10 kHz, and a higher peak when the
+  set-point fails (0.99 A instead of 0.85 A in the same corner). The limit of a laser key must take this peak into account.
 
 ## Not covered
 

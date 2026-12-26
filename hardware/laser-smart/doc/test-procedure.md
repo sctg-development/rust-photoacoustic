@@ -280,8 +280,11 @@ Back to content D, all its settings and the 10 ohm dummy. `LaserOn 150 mA`, osci
    twice this amplitude at the resonance would still be under the hardware limit.
 3. Second channel on J401.11: a square wave of the same frequency, without any jump during ten seconds. Write its phase against the
    current at 1 kHz.
-4. `LaserOn 50 mA` then `Modulation 1 kHz, 60 mA`: refused, because the current would go below zero.
-5. `Modulation` with 0 mA: the sine wave stops, the mean current stays.
+4. `Modulation 1 kHz, 0 mA`, `LaserOn 50 mA` then `Modulation 1 kHz, 16 mA`: refused, because the program accepts 30 % of the mean
+   current at most. 15 mA is accepted.
+5. `LaserOn 150 mA`, `Modulation 2 kHz, 44 mA` during one minute: no `Current` fault. The program compares the mean current more
+   closely above 177 Hz, and the noise of a real board was not simulated.
+6. `Modulation` with 0 mA: the sine wave stops, the mean current stays.
 
 ### Microphones
 

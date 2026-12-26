@@ -2129,7 +2129,7 @@
 		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-000000000002" (reference "C6") (unit 1)))))
 	(symbol (lib_id "laser_smart:C") (at 220.98 118.11 0) (unit 1) (exclude_from_sim yes) (in_bom yes) (on_board yes) (dnp no) (uuid "00000000-0000-2000-0000-0000000000ae")
 		(property "Reference" "C8" (at 224.01 117.11 0) (effects (font (size 1.27 1.27)) (justify left)))
-		(property "Value" "1n" (at 224.01 119.71 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "470p" (at 224.01 119.71 0) (effects (font (size 1.27 1.27)) (justify left)))
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric" (at 220.98 118.11 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Datasheet" "" (at 220.98 118.11 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(instances (project "laser_smart" (path "/00000000-0000-2000-0000-000000000001/00000000-0000-2000-0000-000000000002" (reference "C8") (unit 1)))))

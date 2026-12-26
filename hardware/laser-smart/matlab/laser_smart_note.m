@@ -30,9 +30,11 @@ kT4  = 4 * 1.380649e-23 * 300;            % J, for the thermal noise of the resi
 %%
 % Two lasers are used as examples, as in |sim/laser.py|. They are assumptions and not real products. The supply comes from
 % |doc/test-procedure.md|: contents D (diode) and Q (quantum cascade laser, QCL).
-lasers = table(["diode"; "QCL"], [0.1; 0.7], [0.07; 0.2887], [1.2; 9], [2; 3], ["R100"; "R101"], ...
+lasers = table(["diode"; "QCL"], [0.1; 0.7], [0.03; 0.21], [1.2; 9], [2; 3], ["R100"; "R101"], ...
     'VariableNames', ["Laser" "Mean_A" "Modulation_A" "Threshold_V" "Series_ohm" "Range"]);
 disp(lasers)
+%%
+% The modulation is 30 % of the mean current: the program refuses more (|MAX_DEPTH_PERCENT|), for the reasons of |doc/modulation.md|.
 
 %% 2. 12 V input
 % *Question.* Which voltages are accepted, and does the protection close before a part is destroyed?
@@ -261,7 +263,7 @@ checks = addCheck(checks, "6.3", "Reference of U5 above its supply, worst case",
 IchargeC4 = val("C4") * 30e-6 / val("C226");
 fprintf("Current of C4 during the start: %.2f A; U4 can give 1 A or more.\n", IchargeC4)
 %%
-% *Stability.* Above 16 kHz, C8 closes the loop around U57 alone. The laser and Q2 are then outside of the loop, whose speed is the
+% *Stability.* Above 34 kHz, C8 closes the loop around U57 alone. The laser and Q2 are then outside of the loop, whose speed is the
 % one of the amplifier (3 MHz, p. 3). Its second pole is not published: 6 MHz is an assumption of |sim/models.py|.
 fT = 3e6;  fp2 = 6e6;
 fcLoop = fzero(@(f) fT / f / sqrt(1 + (f/fp2)^2) - 1, [1e5 1e7]);
@@ -302,7 +304,8 @@ VmodPeak = 2.1 * sqrt(2);
 Imod = VmodPeak * val("R6") / (val("R6") + val("R345")) * G * val("R24") / (val("R25") + Rs);
 fIn = 1 / (2*pi * Rs * val("C339"));
 fprintf("Highest amplitude: %.1f mA (low range), %.1f mA (high range). Input filter: %.1f kHz.\n", 1e3*Imod, fIn/1e3)
-checks = addCheck(checks, "7.1", "Amplitude for the diode, 70 % of the mean current", 1e3 * Imod(1), ">=", 70, "mA");
+% The largest need of the low range: 30 % of 250 mA, more than any diode known today.
+checks = addCheck(checks, "7.1", "Amplitude for a diode, 30 % of 250 mA", 1e3 * Imod(1), ">=", 75, "mA");
 r345 = [1e3 2.2e3 3.9e3 8.2e3 22e3]';
 peak = zeros(numel(r345), 2);
 for n = 1:numel(r345)
@@ -314,7 +317,7 @@ for n = 1:numel(r345)
 end
 disp(array2table([r345 peak], 'VariableNames', ["R345_ohm" "Low_range_mA" "High_range_mA"]))
 %%
-% *Resonance.* C8 with R22 (time _t_ = 10 us), and R21 with the gate of Q2, form a second order. With _g_ the transconductance of Q2
+% *Resonance.* C8 with R22 (time _t_ = 4.7 us), and R21 with the gate of Q2, form a second order. With _g_ the transconductance of Q2
 % and _R_ the impedance of R23 in parallel with C40 (1 uF: it adds 8 % at 10 kHz):
 %
 % $$H(s)=\frac{R_{23}}{R}\cdot\frac{1+st}{1+st\left(1+\frac{1}{gR}\right)+s^2t\,B},\quad
@@ -347,17 +350,18 @@ disp(ranges)
 aQ = abs(resp(f, 2, Ve(1), 9e-9));
 [peakQ, at] = max(aQ);
 fprintf("QCL, 9 nF: %.2f times the wanted current at %.1f kHz.\n", peakQ, f(at)/1e3)
-checks = addCheck(checks, "7.2", "Current / wanted current at 2 kHz", max(high(:, 2)), "<=", 1.05, "", true);
+checks = addCheck(checks, "7.2", "Current / wanted current at 2 kHz", max(high(:, 2)), "<=", 1.05, "");
 checks = addCheck(checks, "7.3", "Current / wanted current at 10 kHz", max(high(:, 4)), "<=", 1.05, "", true);
 %%
-% At 2 kHz only the worst corner (9 nF, Q2 at 175 degC) passes the limit of 5 %, by one point. At 10 kHz the error is large.
+% At 2 kHz every corner stays within 5 %. At 10 kHz the error is large: C8 went from 1 nF to 470 pF to lower the harmonics, and the
+% resonance is now higher in frequency (about 12 to 16 kHz instead of 7 to 10) but also stronger.
 % The program does not correct this: *the modulation must stay at 2 kHz or below*. Another reason concerns U56 and U57
 % (LTC2050HV): they sample their input at 7.5 kHz (p. 3). A modulation close to 7.5 kHz, or whose harmonic falls there, gives a slow beat.
 figure("Color", "w", "Position", [100 100 760 380])
 % The simulation also contains the input filter, which lowers its points at 10 and 20 kHz.
-simF = [1 2 5 10 20] * 1e3;  simD = [1.01 1.02 1.12 1.08 0.62];  simQ = [1.01 1.04 1.30 1.78 1.11];
+simF = [1 2 5 10 20] * 1e3;  simD = [1.00 1.01 1.09 1.40 1.10];  simQ = [1.00 1.02 1.13 1.80 1.93];
 semilogx(f, abs(resp(f, 1, Ve(1), 9e-9)), "-", f, aQ, "-", simF, simD, "o", simF, simQ, "s", "LineWidth", 2)
-grid on, ylim([0 2.2]), xlabel("Modulation frequency (Hz)"), ylabel("Real current / wanted current")
+grid on, ylim([0 3.2]), xlabel("Modulation frequency (Hz)"), ylabel("Real current / wanted current")
 legend("diode 100 mA, formula", "QCL 700 mA, formula", "diode, sim (highest)", "QCL, sim (highest)", "Location", "northwest")
 title("Response of the laser current, Q2 with 9 nF")
 %%
@@ -376,7 +380,7 @@ for k = 1:2
 end
 fprintf("Distortion at 2 kHz: diode %.1f to %.1f %%, QCL %.1f to %.1f %%.\n", 100 * thd')
 checks = addCheck(checks, "7.4", "Distortion at 2 kHz, QCL, cold Q2", 100 * thd(2, 1), "<=", 2, "%");
-checks = addCheck(checks, "7.5", "Distortion at 2 kHz, diode modulated at 70 %, cold Q2", 100 * thd(1, 1), "<=", 2, "%", true);
+checks = addCheck(checks, "7.5", "Distortion at 2 kHz, diode modulated at 30 %, cold Q2", 100 * thd(1, 1), "<=", 2, "%");
 
 %% 8. Temperature control of the laser (TEC)
 % *Question.* Is the current smooth, is the dead time long enough, and what is the smallest temperature step?
@@ -591,7 +595,7 @@ fprintf("1 kg of steel: %.1f K per minute, so %.0f minutes from 20 to 50 degC.\n
 % The protection against overheating is described in |doc/gas-cell-safety.md|: this note does not judge it.
 
 %% 13. Comparison with the simulations
-% Results of the four programs of |sim|, run on 25 December 2026 with the same net list.
+% Results of the four programs of |sim|, run on 26 December 2026 with the same net list.
 % The simulation works at 25 degC and contains the input filter. The response at 10 kHz is therefore calculated again with both, and with the
 % transconductance _g_ of the simulated transistor (1.29 and 8.6 A/V, for 1.28 and 9 on the curve of the data sheet).
 simG = [1.29 8.6];  sameG = zeros(2, 1);
@@ -608,19 +612,21 @@ names = ["12 V: lowest accepted (V)"; "12 V: highest accepted (V)"; "Start curre
 note = [Vlow; Vhigh; Istart; fc15/1e3; pm15; fc5/1e3; pm5; pmLoop; 1e3*Imod; sameG; ...
     1 - dacLoss; 100*thd(:,1); ...
     1e3*ripTec; Pbridge; Tbuck(3) - Tair];
-simu = [10.01; 13.42; 1.4; 3.0; 133; 28.1; 52; 60; 88; 291; 1.08; 1.78; 0.9994; 5.12; 0.68; 43; 1.10; 82];
+simu = [10.01; 13.42; 1.4; 3.0; 133; 28.1; 52; 60; 88; 290; 1.40; 1.80; 0.9994; 0.79; 0.25; 43; 1.10; 82];
 compare = table(names, note, simu, 100*(note./simu - 1), 'VariableNames', ["Quantity" "Note" "Simulation" "Gap_percent"]);
 disp(compare)
 %%
 % *Explanation of the gaps above 15 %.*
 %
 % * Start current: the simulation leaves out C4, which charges through U4 at the same time.
+% * 10 kHz: the formula takes 9 nF between drain and gate of Q2 at any voltage. The simulation gives less near the resonance; the
+%   formula is on the safe side. Probable, not proven: only a measurement will tell.
 % * QCL, distortion: the formula keeps the capacitance of Q2 constant. In the simulation it varies with the voltage, which is low here.
 %   This explanation is probable, not proven.
 % * TEC ripple: the formula takes ideal edges and no loss, so it gives an upper bound. The gap is on the safe side and not fully explained.
 %
-% The first model of Q2 had a transconductance of 3.7 A/V at 0.1 A and gave a distortion of 1.7 % for the diode. It now follows the data sheet,
-% and the simulation confirms the formula: about 5 %. The simulated trip of the laser key, with C227 (1 nF): 0.74 A at most for a limit of
+% The first model of Q2 had a transconductance of 3.7 A/V at 0.1 A and underestimated the distortion of the diode by three.
+% It now follows the data sheet. The simulated trip of the laser key, with C227 (1 nF): 0.73 A at most for a limit of
 % 0.51 A, back under the limit after 7 us.
 
 %% 14. Result

@@ -19,14 +19,14 @@ import laser
 import models
 from spice import Spice
 
-# (R21 in ohms, C8 in farads).  The first pair is the one of the board; the others were studied to lower the harmonics.
-PAIRS = ((1000, 1e-9), (470, 470e-12), (220, 470e-12), (220, 330e-12))
+# (R21 in ohms, C8 in farads).  The first pair is the one of the board, the second one was there before.
+PAIRS = ((1000, 470e-12), (1000, 1e-9), (470, 470e-12), (220, 470e-12), (220, 330e-12))
 INDUCTANCES = (0.5e-6, 1e-6, 1.5e-6, 2e-6, 3e-6, 5e-6)
 CORNERS = 200
 
 # Same layout as laser.LASERS: jumper, threshold (V), resistance (ohm), supply (V), current (A).
-# 1582 nm: 2.5 V at most for 300 mA (data sheet).  2004 nm: 100 mA (data sheet), voltage not published, hence assumed.
-DIODES = {"2004 nm": ("R100", 1.2, 4.0, 4.4, 0.10), "1582 nm": ("R100", 1.2, 4.3, 4.4, 0.30)}
+# 1582 nm: 2.5 V at most for 300 mA (data sheet), 60 % of 250 mA leaves room for the modulation under the limit of the key.  2004 nm: 100 mA (data sheet), voltage not published, hence assumed.
+DIODES = {"2004 nm": ("R100", 1.2, 4.0, 4.4, 0.10), "1582 nm": ("R100", 1.2, 4.3, 4.4, 0.25)}
 
 # What changes from one board, one day or one laser to another.  The data sheets give few guaranteed limits: the ranges of the
 # amplifier (gain-bandwidth product, second pole, output resistance) are assumptions, wide on purpose.
@@ -118,11 +118,11 @@ def harmonics(job):
     (r21, c8), diode = job
     spice, rows = Spice(), []
     laser.LASERS.update(DIODES)
-    for current, share, frequency in itertools.product((0.6, 1.0), (0.1, 0.3, 0.5, 0.7), (100, 1000, 2000)):
+    for current, share, frequency in itertools.product((0.6, 1.0), (0.1, 0.3, 0.5), (100, 1000, 2000)):
         *start, nominal = DIODES[diode]
         mean = current * nominal
         laser.LASERS["studied"] = (*start, mean)
-        # 88 mA is the full scale of the modulation on the low range: no program can ask for more.
+        # The program stops at 30 %; 50 % shows why.  88 mA is the full scale of the modulation on the low range: no program can ask for more.
         peak, row = min(share * mean, 0.079), {}
         for label, channel in (("cold", COLD), ("hot", HOT)):
             worst = 0
@@ -165,11 +165,11 @@ def main():
         first = pool.map_async(stability, list(itertools.product(PAIRS, INDUCTANCES)), chunksize=1)
         second = pool.map_async(harmonics, list(itertools.product(PAIRS, DIODES)), chunksize=1)
         faults = [(*case, "2004 nm", 0.1, 0.12) for case in itertools.product(PAIRS, (0, 10e-9, 100e-9))]
-        # The 1582 nm diode is destroyed above 350 mA.  Limits of the key from 240 to 300 mA, each at the top of its
+        # The 1582 nm diode is destroyed above 350 mA.  Limits of the key from 220 to 280 mA, each at the top of its
         # tolerance of 5 %: this is the threshold that the worst board really has.
         # Without the capacitor only: with it, the current is still rising at the end of the time simulated.
-        faults += [(PAIRS[0], 0, "1582 nm", before, 1.05 * limit) for limit in (0.24, 0.26, 0.28, 0.30)
-                   for before in (0.05, 0.25)]
+        faults += [(PAIRS[0], 0, "1582 nm", before, 1.05 * limit) for limit in (0.22, 0.23, 0.24, 0.26, 0.28)
+                   for before in (0.02, 0.10)]
         third = pool.map_async(overshoot, faults, chunksize=1)
         results = {"stability": first.get(), "harmonics": sum(second.get(), []), "overshoot": third.get()}
     # Highest steady current of the low range: set-point DAC at its 5 V reference.  The modulation comes on top of it.

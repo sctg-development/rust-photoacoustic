@@ -39,6 +39,7 @@ R28 = {new = "22k", reason = "longer dead time for the new transistors of the TE
 C28 = {new = "150p", reason = "keeps the frequency of the TEC bridge with the new R28"}
 RL1 = {new = "G5LE-1 DC12", reason = "current equivalent of the G5CLE-1"}
 R5 = {new = "10M", reason = "120k loaded the output of the DAC, 6.2k: the laser current was 4.9 % too low"}
+C8 = {new = "470p", reason = "half the harmonics of the modulation; the limit of the laser key must be lower, see doc/laser_cable_limits.ipynb"}
 R137 = {new = "124", reason = "10 mA at any voltage: the minimum load of the LM1084"}
 R136 = {new = "174", reason = "3.0 V with SW1 open: the lowest step, below the 3.5 V used for laser diodes"}
 D5 = {new = "SMBJ22CA", reason = "both directions, and holds a 24 V supply plugged by mistake: U213 now protects the board"}
