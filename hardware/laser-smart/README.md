@@ -7,16 +7,18 @@ One complete board that replaces the analog driver and its interface boards: use
 Raspberry Pi in an analyser. The laser stage reproduces the original circuit, which is proven on real lasers.
 
 **Status: draft.** The laser and TEC stages, the laser key, the processor, the measurements, the modulation,
-the USB port, the Raspberry Pi connector, the gas cell stage and the microphones are drawn. The power
-stages are simulated, nothing has been tested. Do not manufacture.
+the USB port, the Raspberry Pi connector, the gas cell stage and the microphones are drawn. The board
+is placed and routed (four layers, 180 x 160 mm). The power stages are simulated, the heat of the routed board is not, no person has
+reviewed the layout yet and nothing has been tested. Do not manufacture.
 
 | Folder | Content |
 |---|---|
-| `work/` | the scripts that draw the schematic: `sheets.py` holds the parts, their place and their wires |
+| `work/` | the scripts that draw the schematic (`sheets.py` holds the parts, their place and their wires), then place and route the board |
 | `kicad/` | the generated KiCad project, its net list and a PDF; never edit these files by hand |
 | `parity/` | the check against the original board |
 | [`sim/`](sim/README.md) | simulations of the laser, TEC, input and converter stages |
-| [`doc/`](doc/README.md) | the manual: modulation range, 12 V supply, safety of the gas cell, microphones, test procedure of a board |
+| [`matlab/`](matlab/README.md) | calculation note of the board, in MATLAB and PDF |
+| [`doc/`](doc/README.md) | the manual: modulation range, 12 V supply, safety of the gas cell, microphones, placement, routing, limits of the laser cable, test procedure of a board |
 | [`../../firmware/laser-smart`](../../firmware/laser-smart/README.md) | the program of its processor |
 
 ## Drawing
