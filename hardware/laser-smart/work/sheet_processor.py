@@ -25,18 +25,21 @@ from schematic import G, Part
 from sheets import C0805, R0805, at
 
 C0603 = "Capacitor_SMD:C_0603_1608Metric"
+# Small button, pushed from above.  The lid is open when it is used: programming is not a task of the customer.
 PUSH = "Button_Switch_SMD:SW_SPST_PTS810"
 
 # Net of each GPIO.  All are used: another function must go on the I2C bus or replace one of these.
-GPIO = {0: "PI_RXD", 1: "PI_TXD", 8: "MOD_SYNC", 2: "CLK_LAS", 3: "DIN_LAS", 5: "CONSIGNE/CS_LAS", 4: "KEY_ID", 6: "VBUS_SENSE#2", 7: "MIC_DATA",
-        9: "CONSIGNE/CS_TEC", 10: "CLK_TEC", 11: "DIN_TEC", 12: "I2C_SDA", 13: "I2C_SCL", 14: "DAC_BCK",
+GPIO = {0: "PI_RXD", 1: "PI_TXD", 8: "MOD_SYNC", 2: "CLK_LAS", 3: "DIN_LAS", 5: "CONSIGNE/CS_LAS", 4: "KEY_ID", 6: "VBUS_SENSE#2",
+        7: "MIC_DATA", 9: "CONSIGNE/CS_TEC", 10: "CLK_TEC", 11: "DIN_TEC", 12: "I2C_SDA", 13: "I2C_SCL", 14: "DAC_BCK",
         15: "DAC_LRCK", 16: "DAC_DIN", 17: "DAC_ON", 18: "CMD_LAS", 19: "CMD_OFF", 20: "CMD_TEC", 21: "CMD_REG",
         22: "FAULT_TEC", 23: "H/C_TEC", 24: "ARMED_3V3", 26: "CELL_TEMP", 27: "SINK_TEMP", 28: "CMD_CELL",
         29: "CELL_HEAT"}
+# Seen from the processor.  The direction only gives the shape of the label on the drawing.
 INPUTS = ("PI_TXD", "VBUS_SENSE#2", "MIC_DATA", "FAULT_TEC", "H/C_TEC", "ARMED_3V3", "CELL_TEMP", "SINK_TEMP")
 BOTH_WAYS = ("KEY_ID", "I2C_SDA")
 # GPIO 0 to 29 are not in a continuous order around the package.
 GPIO_PINS = (2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 18, 27, 28, 29, 30, 31, 32, 34, 35, 36, 37, 38, 39, 40, 41)
+# Six supply pins for the signals: each one needs its own capacitor beside it, see `processor_parts`.
 IOVDD = (1, 10, 22, 33, 42, 49)
 
 
@@ -69,6 +72,7 @@ def processor_parts():
     # Small parts, to be put close to the pins.  One for each supply pin of U301, and C314 for the memory.
     for i in range(306, 315):
         add(f"C{i}", "C", "100n", C0603)
+    # Reserve of the regulator and of the two sides of FB301.
     for ref in ("C316", "C317", "C318"):
         add(ref, "C", "10u", C0805, Dielectric="X5R")
     return parts

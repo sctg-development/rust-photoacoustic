@@ -24,7 +24,8 @@ the simulations and from the program. The limits marked (*) are starting values,
 - **Never raise a limit to make a test pass.** All the tests fit inside the limits of the test key, so there is nothing to
   open before and nothing to restore afterwards. A limit opened for a calibration and then forgotten destroys lasers.
 - Remove the 12 V before moving a jumper, a switch, a key or a cable, unless the step says otherwise. Wait until D4 is off.
-- The heat sinks must be mounted: U36, Q2 and R23 heat within seconds. The tabs of U36 and Q2 are not at ground.
+- The heat sinks must be mounted: U4, U36, Q2 and R23 heat within seconds. The tabs of U36 and Q2 are not at ground; the one of U4
+  is. For U4: Fischer Elektronik SK 104 25,4 STS, 14 K/W, with an M3 screw and thermal grease, without insulator.
 - Stop at the first result out of its limits. Do not adjust a part to hide it: look for the cause.
 - Fill the [record sheet](#record-sheet) during the tests, failures included.
 
@@ -99,7 +100,7 @@ Current limit of the supply: 2 A. The start alone takes up to 1.4 A for some ten
 | 2.2 | unplug it, apply 12.0 V on J7 (3-4 positive, 1-2 ground) | D4 on, D3 off; less than 0.5 A (*) once started |
 | 2.3 | measure the voltages of the table below | inside the limits |
 | 2.4 | lower the input slowly | J8 is cut between 10.2 V and 9.8 V; it then falls slowly, because of its capacitors |
-| 2.5 | raise it slowly to 12.0 V | J8 is back below 10.7 V (*) |
+| 2.5 | raise it slowly to 12.0 V, with a voltmeter on JP25.1 | J8 is back below 10.7 V (*), and JP25.1 goes to 15 V at the same time, not later |
 | 2.6 | raise it slowly, **never above 13.8 V** | J8 is cut between 13.2 V and 13.65 V |
 | 2.7 | lower it slowly to 12.0 V | J8 comes back before the input is under 12.3 V |
 | 2.8 | remove the 12 V, wait for D4, reverse the two wires, 12.0 V with a limit of 0.2 A | J8 at zero, no current, F211 good |
@@ -184,7 +185,12 @@ Settings of content D. Obtain `Ready` as in steps 4.1 and 4.2.
 3. `laser_mv` must be the voltage measured between J6.4 and J6.7, within 2 % (*).
 4. Take one line for each current: 25, 50, 100, 150, 200 and 250 mA. Wait 10 seconds before reading.
 5. `LaserOn 251 mA` must be refused with `OutOfRange`, and the current must not change.
-6. `LaserOff`: the ammeter falls to zero.
+6. Leave 250 mA for 30 minutes, then measure the tab of U4, which feeds this laser: about 62 degrees in a room at 25, 80 degrees at
+   most (*).
+7. `LaserOff`: the ammeter falls to zero.
+
+A `Current` fault here means that *read* is more than 1.5 % + 3 mA away from *asked*: look for a wrong resistor, or for something
+that loads the output of U5. Do not raise this limit.
 
 ### Verdict
 
@@ -245,7 +251,7 @@ This protection works without the program, so it is tested below the limits of t
 2. `ClearFault`, start again at 80 mA, or 10 mA below the value just found if it is lower, then `Modulation 1 kHz, 40 mA`. It must
    trip at once: the protection sees the peaks, not the mean value.
 3. Record this last trip with the oscilloscope on R23, one shot. The current is cut less than 50 us (*) after it has passed the limit;
-   the simulation gives 7 us.
+   the simulation gives 7 us at the limit of 0.51 A.
 4. Put R_LAS = 113k back.
 
 ## 7. Laser current, QCL range
@@ -263,7 +269,7 @@ and check 12.2 V on J9 **before** the first `LaserOn`.
 
 Back to content D, all its settings and the 10 ohm dummy. `LaserOn 150 mA`, oscilloscope on R23.
 
-1. `Modulation 1 kHz, 44 mA`: a clean sine wave of 88 mV peak to peak, +/- 10 % (*), and the mean value on the ammeter moves by less than 1 mA.
+1. `Modulation 1 kHz, 44 mA`, which starts 0.15 s after the end of a ramp: a clean sine wave of 88 mV peak to peak, +/- 10 % (*), and the mean value on the ammeter moves by less than 1 mA.
 2. Change only the frequency, and write the amplitude relative to the one at 1 kHz.
 
 | Frequency | 100 Hz | 1 kHz | 2 kHz | 5 kHz | 10 kHz | 20 kHz |
@@ -274,8 +280,11 @@ Back to content D, all its settings and the 10 ohm dummy. `LaserOn 150 mA`, osci
    twice this amplitude at the resonance would still be under the hardware limit.
 3. Second channel on J401.11: a square wave of the same frequency, without any jump during ten seconds. Write its phase against the
    current at 1 kHz.
-4. `LaserOn 50 mA` then `Modulation 1 kHz, 60 mA`: refused, because the current would go below zero.
-5. `Modulation` with 0 mA: the sine wave stops, the mean current stays.
+4. `Modulation 1 kHz, 0 mA`, `LaserOn 50 mA` then `Modulation 1 kHz, 16 mA`: refused, because the program accepts 30 % of the mean
+   current at most. 15 mA is accepted.
+5. `LaserOn 150 mA`, `Modulation 2 kHz, 44 mA` during one minute: no `Current` fault. The program compares the mean current more
+   closely above 177 Hz, and the noise of a real board was not simulated.
+6. `Modulation` with 0 mA: the sine wave stops, the mean current stays.
 
 ### Microphones
 
@@ -363,6 +372,7 @@ Stages 5 and 7
 
 Stage 6   steps 6.1 to 6.12 good: ......   hardware trip at ...... mA (86 to 112), cut in ...... us
 Stage 7   hardware trip at ...... mA (485 to 529)    temperatures: U36 ......  Q2 ......  R23 ......
+          U4 (stage 5, 250 mA) ......
 Stage 8   amplitude 100 Hz ....  2 kHz ....  5 kHz ....  10 kHz ....  20 kHz ....   phase of J401.11 ...... deg
           microphones: steps 8.1 to 8.6 good: ......   interference of the laser ...... uV   noise A ...... B ...... uV
 Stage 9   steps 9.1 to 9.11 good: ......   5 V of the Pi at 2.1 A ...... V

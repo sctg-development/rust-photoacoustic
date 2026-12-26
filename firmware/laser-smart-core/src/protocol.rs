@@ -46,7 +46,8 @@ pub enum Request {
     Modulation {
         /// Frequency in thousandths of a hertz, 0.1 to 20 000 Hz.
         millihertz: u32,
-        /// Peak current: half of the peak-to-peak value. Zero stops the modulation.
+        /// Peak current: half of the peak-to-peak value, 30 % of the mean current at most. Zero stops
+        /// the modulation.
         peak_ua: u32,
         /// Moves the edges of the synchronisation signal, in thousandths of a turn.
         sync_shift: u16,
@@ -224,7 +225,8 @@ pub enum Fault {
     LaserSupply,
     /// The laser is outside its limits, or its temperature never became stable.
     Temperature,
-    /// The measured current is not the requested one: check JP2, JP4 and the cable.
+    /// The measured current is not the requested one: check JP2, JP4 and the cable. When it is only
+    /// a few per cent away, look for a wrong resistor or a load on the output of the DAC U5.
     Current,
     /// The host has been silent for too long.
     LinkLost,

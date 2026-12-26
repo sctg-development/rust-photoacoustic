@@ -58,8 +58,10 @@ def microphone_parts():
         # Against radio waves only.  A larger value would form a filter with the 2.4 kohm and turn the phase.
         for i in (3, 4):
             add(f"C{c + i}", "C", "1n", C0603, Dielectric="C0G")
+    # In series with the data wire: it damps the reflections of the clock edges, 100 mm away from the processor.
     add("R464", "R", "47", R0805, Tolerance="1 %")
     add("C462", "C", "1u", C0805, Dielectric="X7R")
+    # Two values for each supply pin, as the datasheet asks: 100 nF at the pin for the fast currents, 10 uF beside it.
     for ref in ("C463", "C465", "C467", "C468"):
         add(ref, "C", "100n", C0603)
     for ref in ("C464", "C466", "C469"):

@@ -33,20 +33,56 @@ The two last columns only count the filter of R345, R6 and C339. The current sou
 
 ## Use it up to 2 kHz
 
-The current source, which is the one of the original board, resonates near 10 kHz: C8 with R22 on one side, R21 with the
+The current source resonates between 12 and 16 kHz: C8 with R22 on one side, R21 with the
 gate of Q2 on the other. Current really given, compared with the one that the program computes (`../sim/laser.py`):
 
 | Frequency | Laser diode, 100 mA | QCL, 700 mA |
 |---|---|---|
-| 1 kHz | 1.00 to 1.01 | 1.00 to 1.01 |
-| 2 kHz | 1.01 to 1.02 | 1.01 to 1.04 |
-| 5 kHz | 1.03 to 1.14 | 1.05 to 1.28 |
-| 10 kHz | 1.08 to 1.40 | 1.18 to 1.89 |
-| 20 kHz | 0.65 to 0.97 | 0.44 to 1.18 |
+| 1 kHz | 1.00 | 1.00 |
+| 2 kHz | 1.00 to 1.01 | 1.00 to 1.02 |
+| 5 kHz | 1.03 to 1.09 | 1.03 to 1.13 |
+| 10 kHz | 1.11 to 1.40 | 1.11 to 1.80 |
+| 20 kHz | 0.83 to 1.10 | 0.87 to 1.93 |
 
 The range comes from the capacitance of Q2, which varies from one part to another. **The program does not know this
-effect**: between 5 and 15 kHz the peak current may pass the limit that it has checked, and only the hardware limit of the
+effect**: above 5 kHz the peak current may pass the limit that it has checked, and only the hardware limit of the
 laser key remains. These values are simulated and must be measured on the first board.
+
+## At most 30 % of the mean current
+
+The program refuses a peak above 30 % of the mean current (`MAX_DEPTH_PERCENT` in `controller.rs`), for two reasons.
+
+**The signal falls.** The wavelength follows the current. A deep modulation drives the laser far from the gas line, where it spends
+most of the period. Calculated for one line at atmospheric pressure (half width of 0.08 cm-1, order of magnitude), 100 mA, laser
+tuned for the largest signal at each depth, relative values:
+
+| Peak / mean current | 3 % | 10 % | 30 % | 50 % |
+|---|---|---|---|---|
+| signal at twice the frequency, 2004 nm, 0.025 nm/mA | 31 | 26 | 7 | 5 |
+| signal at twice the frequency, 1582 nm, 0.012 nm/mA | 30 | 26 | 10 | 6 |
+| background at the frequency itself (window, broad absorber) | 3 | 10 | 30 | 50 |
+
+The tuning falls when the frequency rises, so the best depth on a real laser is a little higher than calculated. **Start at 3 % and
+look for the maximum up to 10 %.**
+
+**The harmonics grow.** They come from Q2, mostly the second one, which a detection at twice the frequency reads as gas. Worst
+case at 2 kHz, Q2 hot:
+
+| Mean current of the diode | 30 % | 50 %, refused by the program |
+|---|---|---|
+| 60 mA | 2.3 % | 4.3 % |
+| 100 mA | 1.4 % | 2.6 % |
+
+C8 is 470 pF for this reason: with the 1 nF of the original board these values were twice as large. The price is a higher peak when
+the set-point fails, which lowers the limit of the laser key ([limit values](laser_cable_limits.ipynb)). R21 must stay at 1 kohm: 220
+ohm with 330 pF makes the current source oscillate with a cable of 5 uH and a laser of 1 ohm (simulated).
+
+## Check of the mean current
+
+
+The program starts the sine wave 0.15 s after the end of a ramp, once the mean current is right within 1.5 % + 3 mA. It goes on
+checking it during the modulation. The converter averages the current during 1.9 ms: at 2 kHz one reading keeps 9 % of the sine wave
+at most, and only this part is added to the tolerance. Below 177 Hz the reading follows the sine wave, and all of it is added.
 
 Do not go below 1k: R345 also isolates the output of the audio DAC from C339 and from the track.
 
@@ -59,7 +95,7 @@ peak  = 2.97 x 3900 / (R345 + 3900) x 1/(120000 + Rs) / (1/120000 + 1/(120000 + 
 
 ## Limits that R345 does not change
 
-- The peak cannot be larger than the mean current: a laser current never goes below zero, and the sine wave would be cut.
+- The peak cannot be larger than 30 % of the mean current, see above.
 - Mean plus peak must stay under the limit of the laser key, for the program and for the hardware latch.
 - The laser supply (SW1) must cover the voltage of the laser at mean plus peak, plus 1 V per ampere for R23.
 

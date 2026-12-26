@@ -52,23 +52,29 @@ def current_source_parts():
         parts[ref] = Part(ref, sym, value, footprint, fields)
 
     # Set-point chain and current sense: the accuracy and the drift of the laser current depend on them.
-    for ref, value, tol in (("R24", "120k", "0.1 %"), ("R5", "120k", "0.1 %"), ("R100", "8.2k", "0.1 %"),
+    for ref, value, tol in (("R24", "120k", "0.1 %"), ("R100", "8.2k", "0.1 %"),
                             ("R101", "39k", "0.05 %"), ("R1", "82k", "0.05 %"), ("R108", "4.7k", "0.1 %"),
                             ("R109", "18k", "0.1 %")):
         add(ref, "R", value, R0805, tolerance=tol)
-    for ref, value in (("R25", "120k"), ("R6", "3.9k"), ("R2", "10k"), ("R3", "10k"), ("R7", "1k"), ("R8", "10k"),
+    # R5 loads the output of the DAC U5, which has no amplifier: 6.2 kohm, +/- 20 %.  With the original 120k the laser current
+    # was 4.9 % too low; 10M leaves 0.06 %.  Its tolerance no longer matters.
+    for ref, value in (("R5", "10M"), ("R25", "120k"), ("R6", "3.9k"), ("R2", "10k"), ("R3", "10k"), ("R7", "1k"), ("R8", "10k"),
                        ("R21", "1k"), ("R22", "10k"), ("R12", "10k")):
         add(ref, "R", value, R0805, tolerance="1 %")
     # 1 ohm, 20 W, TO-220 on the heat sink: its value must not move when the laser current heats it.
     add("R23", "R", "1R 20W", "Package_TO_SOT_THT:TO-220-2_Vertical", "MP820-1R-1%", "1 %")
-    for ref, value in (("C9", "100n"), ("C11", "100n"), ("C127", "100n"), ("C10", "100n"), ("C6", "1n"), ("C8", "1n"),
+    # C9, C10, C11 and C127 feed the fast current of one amplifier each.  C6, C8 and C13 decide the speed of a stage, so
+    # their value matters; so does the one of C40, which is seen by the current regulator.
+    for ref, value in (("C9", "100n"), ("C11", "100n"), ("C127", "100n"), ("C10", "100n"), ("C6", "1n"), ("C8", "470p"),
                        ("C40", "1u"), ("C13", "10n")):
         add(ref, "C", value, C0805)
     # The 0 to 70 C version is enough inside the instrument, and easy to find.
     add("U56", "OPAMP_SOT23_5", "LTC2050HV", SOT23_5, "LTC2050HVCS5#TRPBF")
+    # U57 compares the voltage of R23 with the set-point: its offset (3 uV) is an error of the laser current, 3 uA.
     add("U57", "OPAMP_SOT23_5", "LTC2050HV", SOT23_5, "LTC2050HVCS5#TRPBF")
     add("U21", "OPAMP_SOT23_5", "OPA237NA", SOT23_5, "OPA237NA/250E4")
     add("U28", "OPAMP_SOT23_5", "OPA237NA", SOT23_5, "OPA237NA/250E4")
+    # Used far below its 195 A, for the heat of its large case.  The price is a large gate capacitance, hence R21.
     add("Q2", "NMOS_GDS", "IRLB3034", TO220, "IRLB3034PBF")
     add("Q3", "BS170", "BS170", "Package_TO_SOT_THT:TO-92_Inline", "BS170")
     add("D212", "D_Schottky", "BAT54", "Diode_SMD:D_SOD-123", "BAT54T1G")
@@ -114,7 +120,8 @@ def current_source(sh):
     frame("LASER CURRENT SET-POINT SUMMER", -4, 24, 99, 134)
     sh.port("MODUL_LASER", *at(12, 40), 0, "input")
     place("R25", 40, 40, 90)
-    # R6 and R5 hold both inputs at zero when nothing drives them: an unplugged cable must not leave a set-point.
+    # R6 and R5 hold both inputs at zero when nothing drives them: a bad solder joint must not leave a set-point.  The input
+    # current of U56, 0.1 nA at most, makes only 1 mV in the 10M of R5, that is 0.2 mA in the laser.
     place("R6", 22, 47)
     path("MODUL_LASER", (12, 40), (37, 40))
     path("MODUL_LASER", (22, 40), (22, 44))
@@ -185,6 +192,12 @@ def current_source(sh):
     path("SENSE_LAS", (112, 88), (112, 91), (132, 91), (132, 76))
     place("C8", 144, 67)
     # R21 separates U57 from the gate capacitance of Q2 (about 10 nF), which would make it oscillate.
+    # C8 and R22 decide the frequency, 34 kHz, above which U57 no longer listens to Q2 and to the laser.  C8 was 1 nF, the
+    # value of the original board: 470 pF divides the harmonics of the modulation by two.
+    # A smaller C8 lets Q2 meet the inductance of the laser cable while the loop is still active.  Keep R21 at 1 kohm: with
+    # it 470 pF stays stable up to 5 uH.  Do not reduce either after one good simulation: 220 ohm with 330 pF look perfect
+    # with 1 uH of cable, and oscillate at full current with 5 uH and a laser of 1 ohm.  They also let the current go
+    # higher before the hardware limit acts.  Try the whole range of cables, lasers, temperatures and amplifiers.
     place("R21", 151, 58, 90)
     place("R22", 153, 76, 90)
     path("U57_OUT", (138, 58), (148, 58))
@@ -295,6 +308,8 @@ def laser_supply_parts():
         add(ref, "C", value, C0805)
     # Test pad: measure the voltage here, with the laser unplugged, after each change of SW1.
     add("J9", "Conn_1", "TEST V LASER", "TestPoint:TestPoint_Pad_D2.0mm")
+    # The pad stays on the board and in the drawing; only the purchase list ignores it.
+    parts["J9"].in_bom = False    # a bare copper pad: nothing to buy
     for ref in ("Q13", "Q9"):
         add(ref, "BS170", "BS170", "Package_TO_SOT_THT:TO-92_Inline", "BS170")
     # Low threshold: it must close fully with the 5 V of the logic, less the drop of the key.

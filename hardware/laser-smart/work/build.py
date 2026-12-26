@@ -11,6 +11,7 @@ import re
 import subprocess
 import sys
 
+import board_rules
 import footprints
 import sheet_boost
 import sheet_cell
@@ -26,6 +27,7 @@ import symlib
 from schematic import PROJECT, Sheet, reset_uid, uid
 from sexp import dump
 
+# The project is written beside the scripts, wherever the repository was cloned.
 KICAD = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "kicad")
 FOOTPRINTS = "/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints"
 KICAD_CLI = os.environ.get("KICAD_CLI", "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli")
@@ -101,6 +103,7 @@ def build():
         sheet = Sheet(contents, shapes, texts, name, file, page, sheet_uuid, root_uuid)
         layout(sheet)
         errors += [f"{file}: {error}" for error in sheet.build()]
+        # A part in the list and not on the drawing would be bought and never connected.
         placed = {ref for ref, _ in sheet.units}
         errors += [f"{file}: {ref} is not placed" for ref in sorted(set(contents) - placed)]
         write(file, sheet.text(TITLE_BLOCK))
@@ -109,7 +112,8 @@ def build():
     # KiCad reads the title block from the board section for the PCB and from the other one for the schematic.
     worksheet = {"page_layout_descr_file": f"{PROJECT}.kicad_wks"}
     write(f"{PROJECT}.kicad_pro", json.dumps({
-        "board": {"design_settings": {}, **worksheet}, "meta": {"filename": f"{PROJECT}.kicad_pro", "version": 3},
+        "board": {"design_settings": board_rules.design_settings(), **worksheet},
+        "meta": {"filename": f"{PROJECT}.kicad_pro", "version": 3}, "net_settings": board_rules.net_settings(),
         "schematic": {**worksheet, "meta": {"version": 1}}, "sheets": [],
         "text_variables": {"AUTHOR": "SCTG Development"}}, indent=2) + "\n")
     write("sym-lib-table", f'(sym_lib_table (version 7)\n  (lib (name "{PROJECT}")(type "KiCad")'
@@ -128,6 +132,7 @@ def export():
     running = []
     for command, output in ((["netlist", "--format", "kicadsexpr"], f"{PROJECT}.net"), (["pdf"], f"{PROJECT}.pdf"),
                             (["erc", "--format", "json", "--severity-all"], "erc.json")):
+        # The electrical check is a command of its own, the two others are exports.
         verb = ["sch", "erc"] if command[0] == "erc" else ["sch", "export", command[0]]
         running.append(subprocess.Popen([KICAD_CLI, *verb, *command[1:], "-o", os.path.join(KICAD, output), source],
                                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
@@ -139,6 +144,7 @@ def export():
     netlist = f"{PROJECT}.net"
     with open(os.path.join(KICAD, netlist), encoding="utf-8") as file:
         text = file.read()
+    # One replacement only: the same words may appear further in the text of a part.
     text = re.sub(r'\(source "[^"]*"\)', f'(source "{PROJECT}.kicad_sch")', text, count=1)
     write(netlist, re.sub(r'\(date "[^"]*"\)', '(date "")', text, count=1))
 
@@ -149,6 +155,7 @@ def footprint_faults():
     A thermal pad without a pin, or a pin without a pad, is not seen by the ERC and would only show on the board.  Equal
     numbers do not prove that the functions are the same: that needs the datasheet.
     """
+    # Only the numbers are compared: KiCad joins a pin and a pad by their number, never by their name.
     pins = {name: set(re.findall(r'\(number "([^"]+)"', dump(node))) for name, node in symlib.all_symbols().items()}
     faults = []
     for _, _, _, parts, _ in SHEETS:
@@ -157,6 +164,7 @@ def footprint_faults():
                 faults.append(f"{ref} has no footprint")
                 continue
             library, name = part.footprint.split(":")
+            # The few footprints drawn by footprints.py are in the project, all the others come with KiCad.
             folder = KICAD if library == PROJECT else FOOTPRINTS
             path = os.path.join(folder, f"{library}.pretty", f"{name}.kicad_mod")
             if not os.path.exists(path):
@@ -177,6 +185,7 @@ def wiring_faults():
     middle of a wire looks connected on the paper, and KiCad ignores it.
     """
     with open(os.path.join(KICAD, "erc.json"), encoding="utf-8") as file:
+        # One entry for each sheet, even without fault.
         report = json.load(file)
     # Only this one is accepted: KiCad does not know that a fuse or a coil lets the supply through.
     return [f"{sheet['path']} {fault['type']}: " + ", ".join(item["description"] for item in fault["items"])
@@ -184,6 +193,7 @@ def wiring_faults():
 
 
 if __name__ == "__main__":
+    # The export comes before the two checks: they read what KiCad understood, not what we meant.
     problems = build()
     export()
     problems += wiring_faults() + footprint_faults()

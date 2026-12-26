@@ -39,7 +39,7 @@ def boost_parts():
 
     # The package with visible leads, not the QFN: it can be inspected and replaced by hand.
     add("U211", "TPS55340_PWP", "TPS55340",
-        "Package_SO:Texas_HTSSOP-14-1EP_4.4x5mm_P0.65mm_EP3.4x5mm_Mask3.155x3.255mm_ThermalVias", MPN="TPS55340PWPR")
+        "laser_smart:Texas_HTSSOP-14_Vias0.3mm", MPN="TPS55340PWPR")
     # Its saturation current is above the highest current limit of U211 (7.75 A): it survives a short circuit.
     add("L211", "L", "10u 10A", "laser_smart:L_Bourns_SRP1265A", MPN="SRP1265A-100M")
     add("L212", "L", "2.2u 4A", "laser_smart:L_Bourns_SRP4020TA", MPN="SRP4020TA-2R2M")
@@ -54,7 +54,7 @@ def boost_parts():
     # Electrolytic because of its series resistance: it damps the resonance of L212 with C220.  Not to be replaced by a
     # ceramic one, however large.
     add("C221", "C_Polarized", "100u 35V", "Capacitor_SMD:CP_Elec_8x10", MPN="EEEFK1V101P")
-    for ref, value in (("R211", "82k"), ("R212", "10k"), ("R213", "78.7k"), ("R214", "113k"), ("R215", "10k"),
+    for ref, value in (("R211", "62k"), ("R212", "10k"), ("R213", "78.7k"), ("R214", "113k"), ("R215", "10k"),
                        ("R216", "1.5k")):
         add(ref, "R", value, R0805, Tolerance="1 %")
     return parts
@@ -95,8 +95,12 @@ def boost(sh):
     net("+15V_LASER", "L212.2 C220.1", [(185, 20), (208, 20)], [(196, 20), (196, 25)])
 
     # ---------------------------------------------------------------- settings of U211
-    # Start above 10 V, stop below 8.5 V.  With a weak input the converter would ask for more and more current, and pull
-    # the supply of the whole board down.
+    # Start at 7.8 V, stop at 6.7 V (typical).  The enable threshold of U211 varies much from one part to another (0.90 to
+    # 1.30 V when rising): the start lies between 6.4 V and 9.73 V, resistors included.  The highest value must stay below
+    # 9.82 V, the lowest input that U213 accepts, otherwise some boards would have no 15 V and no message: with the first
+    # value, 82k, the worst part needed 12.4 V.  62k is the largest E24 value that respects this.
+    # The lowest stop, 5.3 V, is above the 2.9 V that U211 needs, and at 1.5 A the coil then peaks at 4.7 A, under the
+    # 5.25 A limit.  The weak supplies are the work of U213, which cuts the whole board below 10 V.
     place("R211", 60, 35)
     place("R212", 60, 54)
     net("LAS_EN", "R211.2 R212.1 U211.4", [(60, 38), (60, 51)], [(60, 46), (78, 46)])
@@ -125,6 +129,6 @@ def boost(sh):
     for pin in ("R212.2", "C214.2", "R213.2", "R215.2", "C218.2", "C219.2"):
         sh.rail(pin, "GND")
     sh.note("15.1 V, 1.5 A, 600 kHz\n"
-            "Starts above 10 V, stops below 8.5 V\n"
+            "Starts at 7.8 V, stops at 6.7 V (typical); 9.7 V at most: below 10 V, U213 cuts the board\n"
             "The output stays at 12 V when U211 is off: the relays switch the laser off, not this converter\n"
             "C221 damps L212 and C220: keep an electrolytic capacitor", *at(146, 56))

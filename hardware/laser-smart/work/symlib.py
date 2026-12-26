@@ -188,7 +188,8 @@ def _block(name, desc, half_width, top, bottom, pins, ref="U", graphics=()):
     """Rectangular symbol drawn like on the original sheets, so that both can be compared at a glance.
 
     Dimensions and pin positions are in grid cells, y down as on the sheet.  `pins` is a list of
-    (number, name, x, y, electrical type); a pin at (0, 0) is hidden: it exists in the package only.  The side of a pin is found from its position.
+    (number, name, x, y, electrical type); a pin at (0, 0) is hidden: it exists in the package only.  The side of a
+    pin is found from its position.
     """
     drawn = []
     for number, label, x, y, etype in pins:
@@ -214,6 +215,7 @@ def _laser_supply_symbols():
     led = [_poly([(-7.62, 1.27), (-5.08, 1.27), (-6.35, -1.27), (-7.62, 1.27)]), _poly([(-7.62, -1.27), (-5.08, -1.27)]),
            _poly([(-3.81, 0.6), (-1.27, 0.6), (-2.0, 1.1)])]
     return [
+        # The metal tab is the output, not the ground: the heat sink carries this voltage.
         _block("LM1084_ADJ", "Adjustable regulator 5 A, TO-220: 1 ADJ, 2 OUT, 3 IN", 6, -4, 5,
                [(3, "VI", -8, 0, supply), (2, "VO", 8, 0, "power_out"), (1, "ADJ", 0, 7, passive)]),
         # The four outputs are one node in the package: passive, or the ERC would report outputs tied together.
@@ -221,10 +223,12 @@ def _laser_supply_symbols():
                [(8, "IN", -10, -6, supply), (7, "IN", -10, -2, supply), (5, "VCTRL", -10, 2, supply),
                 (6, "NC", -10, 6, "no_connect"), (1, "OUT", 10, -6, "power_out"), (2, "OUT", 10, -2, passive),
                 (3, "OUT", 10, 2, passive), (9, "OUT", 10, 6, passive), (4, "SET", 0, 10, passive)]),
+        # The maker writes "internally connected, do not use" on pins 1, 7 and 8: no track may go there.
         _block("MAX6350", "5 V reference, 1 ppm/K, SO-8; pins 1, 7 and 8 are not connected inside", 8, -7, 5,
                [(2, "VIN", -10, -4, supply), (3, "NR", -10, 2, passive), (6, "VOUT", 10, -4, out),
                 (5, "TRIM", 10, 2, passive), (4, "GND", 0, 7, supply), (1, "NC", 0, 0, "no_connect"),
                 (7, "NC", 0, 0, "no_connect"), (8, "NC", 0, 0, "no_connect")]),
+        # The SO-8 package of this part has another order of pins, and is obsolete: MSOP-8 only.
         _block("LTC2641_MS8", "16-bit DAC, MSOP-8: 7 VDD, 8 GND", 8, -7, 7,
                [(4, "DIN", -10, -4, logic), (3, "CLK", -10, 0, logic), (2, "~{CS}", -10, 4, logic),
                 (6, "VOUT", 10, -4, out), (1, "REF", 10, 0, passive), (5, "~{CLR}", 10, 4, logic),
@@ -264,10 +268,12 @@ def _tec_symbols():
     return [
         _block("LTC1923_GN", "TEC controller, full bridge, SSOP-28 narrow", 12, -28, 28, pins),
         _symbol("OPAMP_SO8", "U", "Single op-amp, SO-8: 2 -IN, 3 +IN, 4 V-, 6 OUT, 7 V+", [([triangle], opamp)]),
+        # The -SYNC version has a clock input on pin 1 in place of the enable: do not order it.
         _block("LTC2053_MS8", "Instrumentation amplifier, MSOP-8; low EN enables it", 8, -7, 7,
                [(3, "+IN", -10, -4, logic), (2, "-IN", -10, 4, logic), (7, "OUT", 10, 0, out),
                 (8, "V+", -4, -9, supply), (1, "EN", 4, -9, logic), (4, "V-", -4, 9, supply),
                 (5, "REF", 0, 9, logic), (6, "RG", 4, 9, passive)]),
+        # The -2 version inverts its second output, and the -3 is a single driver: only the -1 fits.
         _block("LTC1693_1", "Dual MOSFET driver, SO-8, 13.2 V maximum", 8, -8, 8,
                [(1, "INA", -10, -6, logic), (2, "GNDA", -10, -2, supply), (3, "INB", -10, 2, logic),
                 (4, "GNDB", -10, 6, supply), (8, "VCCA", 10, -6, supply), (7, "OUTA", 10, -2, out),
@@ -325,6 +331,7 @@ def _key_symbols():
                [(3, "A+", -12, -8, "input"), (2, "A-", -12, -4, "input"), (5, "B+", -12, 4, "input"),
                 (6, "B-", -12, 8, "input"), (1, "OUT A", 12, -6, "open_collector"),
                 (7, "OUT B", 12, 6, "open_collector"), (8, "VCC", 0, -14, supply), (4, "GND", 0, 14, supply)]),
+        # Set and clear work on a low level, at once and without the clock.
         _block("74LVC1G74_DCU", "D flip-flop with set and clear, VSSOP-8", 8, -10, 10,
                [(7, "~{PRE}", -10, -8, "input"), (2, "D", -10, -4, "input"), (1, "CLK", -10, 0, "input"),
                 (6, "~{CLR}", -10, 6, "input"), (5, "Q", 10, -4, "output"), (3, "~{Q}", 10, 4, "output"),
@@ -446,10 +453,12 @@ def _pi_symbols():
     header = [(i + 1, f"GPIO{name}" if name[0].isdigit() and "V" not in name else name, 18 if i % 2 else -18,
                -38 + 4 * (i // 2), passive) for i, name in enumerate(names)]
     return [
+        # The pad under the package is the ground and the way out of the heat: it must be soldered.
         _block("TPS54531_DDA", "Buck converter 5 A, 570 kHz, SO-8 with thermal pad", 10, -12, 14,
                [(2, "VIN", -12, -8, supply), (3, "EN", -12, -2, logic), (4, "SS", -12, 8, passive),
                 (1, "BOOT", 12, -8, passive), (8, "PH", 12, -2, passive), (5, "VSENSE", 12, 4, logic),
                 (6, "COMP", 12, 10, passive), (7, "GND", -4, 16, supply), (9, "PAD", 4, 16, supply)]),
+        # Same order as the connector seen from above, pin 1 at the top left.
         _block("RASPBERRY_PI", "Raspberry Pi 40-pin connector: odd pins on the left, even pins on the right", 16, -40, 40,
                header, ref="J"),
     ]

@@ -19,6 +19,10 @@ the TEC bridge are destroyed at 14 V, and then the bridge, and maybe the laser.
   case). The laser does not: the program always starts with it off.
 - **No sign tells that U213 has cut**: no light is on. Measure the voltage on J7 first.
 
+- The 15 V converter U211 must start whenever U213 accepts the input. With R211 = 62k it starts at 7.8 V, between 6.4 V and 9.73 V
+  with the tolerances, and U213 opens at 9.82 V or above. It stops between 5.3 V and 8.4 V. Do not raise R211: with 82k, some
+  boards would not start at 12 V, without any message.
+
 ## Limits of this protection
 
 - It does not limit the current: F211 (10 A) does. A short circuit on the board or on J8 blows it.
