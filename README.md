@@ -244,11 +244,12 @@ rust-photoacoustic/
 │   └── package.json
 │
 ├── firmware/                      # 🔌 Embedded programs
-│   ├── laser-driver/             # RP2040 of the digital laser / TEC driver
-│   └── laser-driver-core/        # Its logic and link protocol, tested on a computer
+│   ├── laser-smart/              # RP2040 of the digital laser / TEC driver
+│   └── laser-smart-core/         # Its logic and link protocol, tested on a computer
 │
 ├── hardware/                      # ⚡ Hardware Designs
-│   └── 6C47543F-DEE8-4421-881E-CF5E1C8FF55D/  # Laser+Smart
+│   ├── laser-smart/          # Laser+Smart: digital laser / TEC driver, RP2040 (draft)
+│   └── 6C47543F-DEE8-4421-881E-CF5E1C8FF55D/  # Laser+Smart, older USB interface board
 │       ├── *.SchDoc              # Altium schematics
 │       ├── components/           # JLCPCB component library
 │       └── doc/                  # Hardware documentation
@@ -501,7 +502,7 @@ graph LR
 | i18n | i18next | 25.x |
 | Auth | Auth0 / OIDC | 2.x |
 
-### Hardware (Laser+Smart)
+### Hardware (Laser+Smart, older USB interface board)
 
 | Component | Part Number | Function |
 |-----------|-------------|----------|
@@ -590,9 +591,11 @@ Interactive API documentation available at:
 
 ## ⚡ Hardware Interface
 
-### Laser+Smart Board
+### Laser+Smart Board (older USB interface)
 
-The Laser+Smart interface board provides:
+The digital driver that takes over the name is described in [`hardware/laser-smart`](../hardware/laser-smart/README.md).
+
+The older interface board provides:
 
 - **4× 16-bit ADC channels** (ADS1115) for microphone and sensor inputs
 - **12-bit DAC** (LTC2641) for laser power control
@@ -673,7 +676,7 @@ cd web && npm run dev:env
 - **[Acquisition Daemon Guide](acquisition_daemon_guide_en.md)** - Audio acquisition system
 - **[JWT Tokens](jwt_tokens.md)** - Authentication details
 - **[Hardware Analysis](../hardware/doc/driver-analysis-doc.md)** - Laser+Smart interface
-- **[Laser / TEC driver board](../hardware/laser-driver/README.md)** and **[its firmware](../firmware/laser-driver/README.md)** - Digital driver (draft)
+- **[Laser+Smart, digital laser / TEC driver](../hardware/laser-smart/README.md)** and **[its firmware](../firmware/laser-smart/README.md)** - Digital driver (draft)
 
 ---
 
