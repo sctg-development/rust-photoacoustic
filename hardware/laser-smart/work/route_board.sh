@@ -29,6 +29,8 @@ rules placed; rules prepared
 # --layer-costs: no track on the ground plane (-1), few on the supply plane (3), else both would be cut in
 # pieces.  With 6 two to four connections stayed open around the processor; with 2 there were still four, elsewhere.
 # --escalation board: never below the minimums of the project.  --same-net-pad-clearance: no via in a pad.
+# JLCPCB wants 0.102 mm there.  Not asked here, because any change of the input can close the way out of the processor:
+# route_finish.py moves these vias by some hundredths of a millimetre afterwards.
 # --keep-away: the switched nodes stay at 1 mm from the microphones and from the measure of the thermistor.
 "$KRT_PY" -X utf8 "$KRT/py_router/route.py" "$D/prepared.kicad_pcb" "$D/routed.kicad_pcb" --nets "*" "!GND" \
   --keep-input-copper --track-width 0.2 --class-track-widths --clearance 0.15 --via-size 0.6 --via-drill 0.3 \
@@ -48,6 +50,8 @@ cp "$D/final.kicad_pcb" "$D/project/laser_smart.kicad_pcb"
   "$D/project/laser_smart.kicad_pcb" > /dev/null
 python3 "$HERE/read_drc.py" "$D/drc.json" || FAULT=1
 "$KRT_PY" -X utf8 "$HERE/route_check.py" "$D/final.kicad_pcb" "$D" || FAULT=1
+# What the factory refuses and KiCad accepts.
+"$KPY" "$HERE/maker_check.py" "$D/final.kicad_pcb" 2>> "$D/kicad.log" || FAULT=1
 
 if [ -n "$FAULT" ]; then
   echo "NOT WRITTEN in the project: a check failed.  The board is $D/final.kicad_pcb"

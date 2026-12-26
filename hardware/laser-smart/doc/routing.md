@@ -56,12 +56,42 @@ four, elsewhere.
 
 ## Checks
 
-1. Rules of KiCad, every severity, with the comparison with the schematic: `work/read_drc.py`. The only accepted fault is the
-   drawing of the USB socket, which passes over the edge as its maker asks.
+1. Rules of KiCad, every severity, with the comparison with the schematic: `work/read_drc.py`. Accepted: the drawing of the USB
+   socket, which passes over the edge as its maker asks, and the shortened lines of SW301 and SW302.
 2. Voltage drop of 33 paths at full current, and no track nor via above its rated current: `work/route_check.py`. The limits are
    in the file, with their reasons. The second part is needed: a drop can be correct with one via that is too hot.
 3. Two runs give the same file: done on the present board.
 4. A person looks at each layer. The programs do not see a strange detour.
+5. Distances that JLCPCB measures and KiCad does not, inside one net and between ink and pads: `work/maker_check.py`.
+6. Check of JLCPCB (DFM), after each routing: see below. A board that the manufacturer refuses cannot be made, whatever the DRC
+   says (<https://jlcdfm.com>).
+
+## Check of JLCPCB (DFM)
+
+Report of 2026-12-26 on the present board: every layer recognised, 180 x 160 mm, no error of annular ring, of spacing, nor of
+silkscreen on a pad. The errors left are in the table "Accepted". The first report, on the board before, had asked for these corrections.
+
+Corrected:
+
+| Remark, level "error" | Where | Correction |
+|---|---|---|
+| Pad spacing 0.012 mm | one +12V via beside J8.3 | removed by `route_finish.py`: the pad has a hole and already joins every layer |
+| Pad spacing 0.05 to 0.10 mm for 0.102 mm | groups of vias (D432, LASER1+, LASER1-, D1), via of C404.2 | moved apart by some hundredths of a millimetre by `route_finish.py` |
+| Silkscreen to pad 0.12 mm for 0.127 mm | buttons SW301 and SW302 | lines shortened by 0.03 mm by `route_finish.py`, on the board |
+
+All this is done **after** the router. Asking the larger distances before it, or adding one footprint to the project library, changes
+the order of the parts in the file and the place of a few vias, and three connections around the processor stay open (four trials).
+
+Accepted:
+
+| Remark, level "error" | Where | Reason |
+|---|---|---|
+| Solder mask opening exposing a trace | C333.1 | track of the same net as the pad |
+| Through-hole pad to SMD pad, 1.0 to 2.0 mm | U4, Q9, JP4, J301, RL2 | the limit is for wave soldering; these parts are soldered by hand, after the SMD parts |
+| Slot of 0.60 mm for 0.61 mm | the four legs of the USB socket J302 | size of the footprint; **ask the manufacturer to confirm at the order** |
+| Silkscreen to hole, 0 mm | texts and lines over vias | small vias can be ignored; no silkscreen touches the 202 holes of the components |
+
+The analysis only gives the 50 worst places of each layer for the silkscreen over holes.
 
 ## Pinouts
 
