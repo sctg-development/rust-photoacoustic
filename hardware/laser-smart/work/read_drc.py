@@ -9,6 +9,8 @@ import sys
 # (kind of fault, part): why it is accepted.  Nothing else passes, warnings included.
 ACCEPTED = {
     ("silk_edge_clearance", "J302"): "the USB socket passes over the edge, as its maker asks, and its drawing with it",
+    ("lib_footprint_mismatch", "SW301"): "lines of the silkscreen shortened by route_finish.py, for JLCPCB",
+    ("lib_footprint_mismatch", "SW302"): "the same",
 }
 
 

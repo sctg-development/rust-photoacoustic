@@ -80,7 +80,9 @@ class Copper:
     All the parts are turned by quarters, so a rectangle describes each pad: no need of the geometry engine of KiCad.
     """
 
-    def __init__(self, board):
+    def __init__(self, board, pitch=HOLE_PITCH, own_pad=FROM_OWN_PAD):
+        # The two distances can be larger for the vias added after the router: they block nothing any more.
+        self.pitch, self.own_pad = pitch, own_pad
         # pads: (x0, y0, x1, y1, net, part, object of KiCad).  vias: (x, y, what its hole has more than a normal one).
         self.board, self.pads, self.vias, self.areas = board, [], [], []
         for footprint in board.GetFootprints():
@@ -113,9 +115,9 @@ class Copper:
             return False
         for x0, y0, x1, y1, other, _, _ in self.pads:
             gap = math.hypot(max(x0 - x, 0, x - x1), max(y0 - y, 0, y - y1)) - RADIUS
-            if gap < (FROM_OWN_PAD if other == net else CLEARANCE + 0.05):
+            if gap < (self.own_pad if other == net else CLEARANCE + 0.05):
                 return False
-        if any(math.hypot(x - a, y - b) < HOLE_PITCH + more for a, b, more in self.vias):
+        if any(math.hypot(x - a, y - b) < self.pitch + more for a, b, more in self.vias):
             return False
         # A via goes through all the layers: it must avoid the tracks of each one.
         if any(other != net and near([(a, b), (c, d)], x, y, half + RADIUS + CLEARANCE + 0.02)
